@@ -8,7 +8,7 @@ import { pricePurchase } from '../src/sim-core/exchange';
 import { generateGalaxy, starList } from '../src/sim-core/galaxy';
 import { RECIPE_LIST } from '../src/sim-core/production';
 import { newGameSnapshot } from '../src/sim-core/new-game';
-import type { ResearchId, SimStateSnapshot } from '../src/sim-core/types';
+import type { HaulJob, ResearchId, SimStateSnapshot } from '../src/sim-core/types';
 import { hydrateStarSystem, oresIn } from '../src/sim-core/universe';
 
 const docked = (cargo: object, unlockedResearch: ResearchId[]): SimStateSnapshot => {
@@ -120,6 +120,15 @@ describe('trading and moving goods at a station', () => {
     expect(sellEverything(all)).toMatchObject({ units: 7, sold: 7 });
     expect(sellEverything(all).credits).toBeGreaterThan(0);
     expect(sellEverything({ ...all, exchangeAllowance: 0 })).toEqual({ units: 7, sold: 0, credits: 0, commands: [] });
+  });
+  it('leaves the goods of haul jobs aboard, and says which they are', () => {
+    const taken = [{ id: 'job:1', resourceId: 'ferrite', quantity: 20, loaded: 9, delivered: 4 }] as unknown as HaulJob[];
+    const all = { ...snap, hauls: { offers: [], taken, record: { done: 0, missed: 0 }, proven: false, atOnce: 1 }, player: { ...snap.player, cargo: { ferrite: 7, silicate: 3 } } };
+    expect(sellEverything(all)).toMatchObject({ units: 5, sold: 5, commands: [{ type: 'SELL_CARGO' }] });
+    expect(sellEverything({ ...all, player: { ...all.player, cargo: { ferrite: 5 } } })).toMatchObject({ units: 0, commands: [] });
+    const sell = choice(all).find((a) => a.id === 'sell')!;
+    expect(sell.start).toBe(2);
+    expect(sell.note).toContain('5 in your hold are for a haul job');
   });
   it('lists the hold first, then what is stored, then the rest', () => {
     const html = renderMarketTabHtml({ ...snap, warehouses: { [snap.currentSystemId]: { carbon: 5 } } }, newAmountState());

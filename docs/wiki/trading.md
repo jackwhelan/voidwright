@@ -15,7 +15,7 @@ Goods in your hold come first, then those stored here, then the rest. Each good 
 
 The game picks the best offers for you, one after the other, and uses the station for the rest. Goods you sell come from your hold first, then your warehouse here. Goods from other pilots and colonies arrive in your **warehouse in this system**, and those from the station in your hold.
 
-**Sell everything**, at the top, does this for your whole hold, except relics, research data and things you made, so you can't lose those by accident.
+**Sell everything**, at the top, does this for your whole hold, except relics, research data, things you made and what you carry for a [haul job](hauling.md), so you can't lose those by accident.
 
 ### Delivery
 

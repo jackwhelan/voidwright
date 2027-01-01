@@ -148,6 +148,24 @@ func TestMoveContractsThatFail(t *testing.T) {
 	}
 }
 
+func TestSellingEverythingKeepsTheGoodsOfJobs(t *testing.T) {
+	w, _, worker, job := newHaulWorld(t)
+	do(t, w, "issuer", postMove(`{"quantity":20}`))
+	do(t, w, "worker", job("ACCEPT_CONTRACT"))
+	do(t, w, "worker", job("LOAD_HAUL"))
+	worker.Haul.Taken = []catalog.HaulJob{{ID: "job", ResourceID: ferrite, Quantity: 10, Loaded: 10, Delivered: 4, DueAtMs: 1 << 60}}
+	worker.Player.Cargo[ferrite] += 6 + 3 // three of their own
+	do(t, w, "worker", `{"type":"SELL_CARGO"}`)
+	if n := worker.Player.Cargo[ferrite]; n != 26 {
+		t.Fatalf("%d left in the hold, want the 26 of both jobs", n)
+	}
+	refuse(t, w, "worker", `{"type":"SELL_CARGO"}`)
+	do(t, w, "worker", `{"type":"SELL_CARGO","resourceId":"ferrite"}`)
+	if n := worker.Player.Cargo[ferrite]; n != 0 {
+		t.Errorf("%d left after selling them by name", n)
+	}
+}
+
 func TestProvenHaulers(t *testing.T) {
 	w, _, worker, job := newHaulWorld(t)
 	do(t, w, "issuer", postMove(`{"quantity":1,"rewardCredits":10,"provenOnly":true}`))

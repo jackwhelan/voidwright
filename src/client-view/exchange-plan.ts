@@ -1,5 +1,6 @@
 import { isMade, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { pricePurchase, priceSale } from '../sim-core/exchange';
+import { haulGoods } from '../sim-core/hauls';
 import { exchangeBuys, RULES } from '../sim-core/rules';
 import type { ExchangeOffer, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 
@@ -113,14 +114,15 @@ export function planPurchase(snap: SimStateSnapshot, id: ResourceId, units: numb
 }
 
 /**
- * Everything in the hold, one good after the other, except relics, research data and what pilots make.
+ * Everything in the hold, one good after the other, except relics, research data, what pilots make and the goods of haul jobs.
  * `units` counts what there is, `sold` what somebody buys now.
  */
 export function sellEverything(snap: SimStateSnapshot): { units: number; sold: number; credits: number; commands: Command[] } {
   let allowance = snap.exchangeAllowance;
   const all = { units: 0, sold: 0, credits: 0, commands: [] as Command[] };
+  const notTheirs = haulGoods(snap);
   for (const r of RESOURCE_LIST) {
-    const have = snap.player.cargo[r.id] ?? 0;
+    const have = (snap.player.cargo[r.id] ?? 0) - (notTheirs[r.id] ?? 0);
     if (have <= 0 || r.keep || isMade(r)) continue;
     const plan = planSale(snap, r.id, have, allowance);
     allowance = plan.allowance;

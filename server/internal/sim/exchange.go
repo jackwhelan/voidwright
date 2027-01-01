@@ -43,8 +43,8 @@ func (w *World) purchaseCostLocked(sysID string, rid catalog.ResourceID, units i
 	return int64(math.Ceil(total)), mult
 }
 
-// sellToExchangeLocked sells one resource, or everything but relics and research data when resID is empty, from the
-// hold or from the player's warehouse here. It sells at most that many units of each.
+// sellToExchangeLocked sells one resource, or everything but relics, research data and the goods of haul jobs when resID
+// is empty, from the hold or from the player's warehouse here. It sells at most that many units of each.
 func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, fromWarehouse bool, units int) *CmdError {
 	if !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to sell cargo."}
@@ -60,11 +60,15 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 	if resID != "" {
 		keys = []catalog.ResourceID{resID}
 	}
+	var notTheirs map[catalog.ResourceID]int
+	if resID == "" && !fromWarehouse {
+		notTheirs = w.haulGoodsLocked(ps)
+	}
 	var total int64
 	left := 0
 	entries := make([]store.LedgerEntry, 0)
 	for _, rid := range keys {
-		have := min(goods[rid], units)
+		have := min(goods[rid]-notTheirs[rid], units)
 		if have <= 0 || (resID == "" && catalog.Resources[rid].Keep) {
 			continue
 		}
@@ -94,7 +98,7 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
 	}
 	if total == 0 && left == 0 {
-		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is nothing to sell. Relics and research data must be sold on their own."}
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is nothing to sell. Relics, research data and the goods of a haul job must be sold on their own."}
 	}
 	if left > 0 {
 		if total == 0 {

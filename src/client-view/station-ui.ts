@@ -1,4 +1,5 @@
 import { FUEL_PRICE_PER_UNIT, HULL_LIST, HULLS, REPAIR_PRICE_PER_HP } from '../sim-core/catalog';
+import { haulGoods } from '../sim-core/hauls';
 import { FLEET_RESEARCH, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { lookOf, shipLength } from './art/ship-hulls';
 import { flownShip } from '../sim-core/ships';
@@ -234,10 +235,11 @@ function shipPage(snap: SimStateSnapshot, place: StationPlace, ui: StationUi): s
 
 function tradePage(snap: SimStateSnapshot, place: StationPlace, ui: StationUi): string {
   const sale = sellEverything(snap);
+  const job = Object.values(haulGoods(snap)).some((n) => n! > 0) ? '. The goods of your haul job stay aboard' : '';
   const worth = sale.units === 0 ? (snap.cargoUsed > 0 ? 'Nothing that the market buys' : 'Empty. Mine some ore and come back') : sale.sold === 0 ? 'The market can pay no more now' : `Worth about <b>${cr(sale.credits)}</b>${sale.sold < sale.units ? ` for ${sale.sold.toLocaleString()} of ${sale.units.toLocaleString()} units` : ''}`;
   return `${lacksHtml(snap, place)}
-    ${place.hasMarket ? `<div class="vw-hold-card"><div><strong>Your hold</strong><small>${worth}</small></div>
-      <button type="button" id="btn-sell-all" class="vw-btn vw-btn-primary" ${sale.sold > 0 ? '' : 'disabled'} title="Everything in your hold, except relics, research data and what you made">Sell everything</button></div>` : ''}
+    ${place.hasMarket ? `<div class="vw-hold-card"><div><strong>Your hold</strong><small>${worth}${job}</small></div>
+      <button type="button" id="btn-sell-all" class="vw-btn vw-btn-primary" ${sale.sold > 0 ? '' : 'disabled'} title="Everything in your hold, except relics, research data, what you made and the goods of haul jobs">Sell everything</button></div>` : ''}
     ${place.hasMarket ? renderMarketTabHtml(snap, ui.move, ui.state.find, pilotTradeHtml(snap)) : pilotTradeHtml(snap)}`;
 }
 
