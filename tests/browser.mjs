@@ -49,6 +49,19 @@ try {
     assert((await saved('table.getAllKeys()')).includes('world/mark'));
     console.log('✓ a reload continues the save');
 
+    const planet = page.locator('#planet-modal');
+    for (const [tab, opens] of [['#nav-contacts', '#mobile-sheet-backdrop'], ['#nav-map', '#app.on-map'], ['#nav-empire', '#empire-modal']]) {
+      await page.locator('#nav-system').tap();
+      await page.locator('#nav-contacts').tap();
+      await page.locator('#mobile-sheet-body').getByText('Cradle Prime I', { exact: true }).tap();
+      await page.locator('#tap-explore-pl').tap();
+      await planet.waitFor();
+      await page.locator(tab).tap();
+      await planet.waitFor({ state: 'hidden' });
+      await page.locator(opens).waitFor();
+    }
+    console.log('✓ the tabs lead away from a planet');
+
     await page.locator('#btn-menu').tap();
     await page.locator('[data-menu="settings"]').tap();
     await page.locator('#btn-desktop-reset-save').tap(); // asks first

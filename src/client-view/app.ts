@@ -1184,7 +1184,8 @@ export class VoidwrightApp {
 
     // Exact 5-tab Mobile Thumb-Reach Bottom Nav
     document.getElementById('nav-system')?.addEventListener('click', () => {
-      const inside = this.isStationOpen() && !this.mobileSheet && !this.empireModalOpen;
+      const covered = this.closePages();
+      const inside = this.isStationOpen() && !this.mobileSheet && !this.empireModalOpen && !covered;
       this.closeMobileSheet();
       this.closeEmpireModal();
       this.setMode('system');
@@ -1193,20 +1194,24 @@ export class VoidwrightApp {
       else if (this.transport.getSnapshot().player.dockedStationId) this.openDeck();
     });
     document.getElementById('nav-map')?.addEventListener('click', () => {
+      this.closePages();
       this.closeMobileSheet();
       this.closeEmpireModal();
       if (this.isStationOpen()) this.closeStationModal();
       this.setMode('archipelago');
     });
     document.getElementById('nav-contacts')?.addEventListener('click', () => {
+      this.closePages();
       this.closeEmpireModal();
       this.toggleMobileSheet('contacts');
     });
     document.getElementById('nav-empire')?.addEventListener('click', () => {
+      this.closePages();
       this.closeMobileSheet();
       this.toggleEmpireModal();
     });
     document.getElementById('nav-ship')?.addEventListener('click', () => {
+      this.closePages();
       this.closeEmpireModal();
       this.toggleMobileSheet('ship');
     });
@@ -1515,6 +1520,17 @@ export class VoidwrightApp {
       this.keysPressed.clear();
       this.syncManualThrust();
     });
+  }
+
+  /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
+  private closePages(): boolean {
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.mpModalOpen || this.landmarkOpen || this.isCrewAwayOpen();
+    this.planetScreen.close();
+    this.guide.close();
+    if (this.mpModalOpen) this.closeMpModal();
+    this.closeLandmark();
+    this.closeCrewAway();
+    return open;
   }
 
   /** From a page back to the tab it opened from. False on a tab itself. */
