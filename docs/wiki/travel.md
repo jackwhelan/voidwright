@@ -159,7 +159,7 @@ A server keeps your ship moving if you disconnect mid-jump.
 ## Fuel
 
 - Refuel at any market for 2 cr a unit.
-- One Deuterium Ice makes 18 fuel, anywhere, even in flight. **Every system has some in its asteroids**, so you can always mine your way home.
+- One Deuterium Ice makes 18 fuel, anywhere, even in flight. A full tank takes none. **Every system has some in its asteroids**, so you can always mine your way home.
 - [Lone traders](#lone-traders) sell it for 6 cr a unit, far from any market.
 - A trip by [relay](#travelling-a-chain-of-relays) can use Deuterium or credits when your tank runs short.
 - Outposts with a refinery make fuel that you can collect for free.

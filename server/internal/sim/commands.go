@@ -514,6 +514,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if avail <= 0 {
 			return &CmdError{Code: "INVALID_INPUT", Message: "No Deuterium Ice in cargo."}
 		}
+		if ps.Player.Fuel >= stats.MaxFuel {
+			return &CmdError{Code: "FORBIDDEN", Message: "Your tank is full."}
+		}
 		if units > avail {
 			units = avail
 		}
