@@ -651,6 +651,11 @@ function fuelStep(v: View): NextStep | null {
   const ice = Math.floor(p.cargo.deuterium ?? 0);
   if (ice > 0) return { ...base, title, text: `You carry ${ice} Deuterium Ice. Each makes 18 fuel.`, button: 'Turn it into fuel', go: { do: 'refine', units: Math.min(ice, Math.ceil((s.stats.maxFuel - p.fuel) / 18)) } };
   const text = 'Mine some Deuterium Ice here and turn it into fuel. Each makes 18.';
+  if (!canMine(s)) {
+    const icy = s.activeSystem.planets.find((x) => x.primaryResource === 'deuterium' || x.secondaryResource === 'deuterium');
+    return { ...base, title, text: `Deuterium Ice makes 18 fuel each. This ship can't mine it, but a rover can bring some up from ${icy?.name ?? 'an icy planet'}.`, ...(icy ? { button: 'Open the planet', go: { do: 'planet', id: icy.id } as Go } : {}) };
+  }
+  if (freeRoom(s) < RESOURCES.deuterium.volumePerUnit) return { ...base, title, text: 'Your hold is full. Dump something you can spare from it on the Ship tab, then mine Deuterium Ice. Each makes 18 fuel.' };
   if (isMining(s)) return { ...base, title, text };
   const ore = canMine(s) ? nearestOre(s, (id) => id === 'deuterium') : null;
   return { ...base, title, text, ...(ore ? { button: 'Mine Deuterium Ice', go: { do: 'mine', id: ore } as Go } : {}) };

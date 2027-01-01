@@ -76,6 +76,11 @@ describe('the next step', () => {
     const low = game({ fuel: 1 }, at('core-1'));
     expect(next(low)).toMatchObject({ id: 'fuel', urgent: true });
     expect(next(game({ fuel: 1, cargo: { deuterium: 3 } }, at('core-1'))).go).toEqual({ do: 'refine', units: 3 });
+    // With a full hold there is no room to mine any, and a cruiser cannot.
+    expect(next(game({ fuel: 1, cargo: { ferrite: 60 } }, { ...at('core-1'), cargoUsed: 60 })).text).toContain('Dump something');
+    const heavy = next(game({ fuel: 1, hullId: 'rampart' }, at('core-1')));
+    expect(heavy.text).toContain('a rover can bring some up');
+    expect(heavy.go).toMatchObject({ do: 'planet' });
     expect(next(game({ fuel: 100 }, at('core-1'))).id).not.toBe('fuel');
     expect(next(game({ fuel: 5 })).go).toMatchObject({ do: 'dock', tab: 'ship' });
   });
