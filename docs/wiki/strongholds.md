@@ -17,10 +17,10 @@ Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. For a cruiser that
 ## Finding one
 
 - **Every raid on you leaves a clue** to the stronghold nearest to the place that was raided, and destroying every wave leaves two. After the first clue a circle on the map shows about where it is, the second makes the circle smaller, and the third shows the system.
-- A [ping](travel.md#scanning) finds any stronghold in range at once. So does jumping into its system.
+- A [scan](travel.md#scanning) finds any stronghold in range at once. So does jumping into its system.
 - Helping to destroy one shows you the next: near, then middle, then far.
 
-**Empire → Summary** says what you know so far.
+**Empire → Drone raids** says what you know so far.
 
 ## The fight
 

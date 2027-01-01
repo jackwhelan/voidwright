@@ -73,20 +73,17 @@ export const PLAIN_SHAPES_NOTE =
 
 export function graphicsSettingsHtml(g: GraphicsSettings, works: boolean): string {
   const options: [QualitySetting, string][] = [
-    ['auto', `Automatic (${g.setting === 'auto' ? g.quality : 'picks for this device'})`],
+    ['auto', 'Automatic'],
     ['low', 'Low'],
     ['medium', 'Medium'],
     ['high', 'High'],
   ];
   return `
-    <div class="vw-card vw-graphics">
-      <div class="vw-card-title">Graphics</div>
-      <label><span>Quality</span>
-        <select id="graphics-quality" class="vw-input">
-          ${options.map(([id, name]) => `<option value="${id}" ${g.setting === id ? 'selected' : ''}>${name}</option>`).join('')}
-        </select>
-      </label>
-      <label><input id="graphics-calm" type="checkbox" ${g.calm ? 'checked' : ''}> Less shaking and flashing</label>
-      ${works ? '' : PLAIN_SHAPES_NOTE}
-    </div>`;
+    <label class="vw-switch"><span><strong>Picture quality</strong><small>${g.setting === 'auto' ? `It is ${g.quality} on this device now` : 'Lower it if the game runs slowly'}</small></span>
+      <select id="graphics-quality" class="vw-input">
+        ${options.map(([id, name]) => `<option value="${id}" ${g.setting === id ? 'selected' : ''}>${name}</option>`).join('')}
+      </select>
+    </label>
+    <label class="vw-switch"><span><strong>Less shaking and flashing</strong></span><input id="graphics-calm" type="checkbox" role="switch" ${g.calm ? 'checked' : ''}></label>
+    ${works ? '' : PLAIN_SHAPES_NOTE}`;
 }

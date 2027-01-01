@@ -5,7 +5,7 @@ On 31 December 2026 a reviewer opened 24 issues, 92 and 94 to 116. Jack left it 
 | Issue | When | Why then |
 |---|---|---|
 | [114](https://github.com/jackwhelan/voidwright/issues/114), test the client against real server messages | After the features now being built | They all add to the messages. |
-| [112](https://github.com/jackwhelan/voidwright/issues/112) and [113](https://github.com/jackwhelan/voidwright/issues/113), split up `app.ts` | With the later pass over the interface | It rewrites these screens anyway, and splitting them now would collide with every feature. |
+| [112](https://github.com/jackwhelan/voidwright/issues/112), split up `app.ts` | After the new interface | The station, colonies, Empire, menus, guide and the selected target have their own files since 1 January 2027. What starts and ends a game still sits in `app.ts`. [113](https://github.com/jackwhelan/voidwright/issues/113) is done: `selection.ts` describes a target once, for the phone and the wide screen. |
 | [115](https://github.com/jackwhelan/voidwright/issues/115), compare more previews with the server | With the next change to routes or workshops | The test already fails if a whole table is left out. |
 | [116](https://github.com/jackwhelan/voidwright/issues/116), browser tests | Add to `npm run test:browser` as needed | It covers offline play and resetting. Touch controls and losing the connection are missing. |
 | [110](https://github.com/jackwhelan/voidwright/issues/110), drawing on phones | When an old phone is tried | It needs measuring on one. |

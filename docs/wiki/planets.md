@@ -1,6 +1,6 @@
 # Exploring planets
 
-Every planet has its own hex map. Scan it from orbit, land a rover, and bring back what you find. Select a planet and press **Explore**.
+Every planet has its own hex map. Scan it from orbit, land a rover, and bring back what you find. Select a planet and press **Explore**. The card at the top always shows what to do next: fly closer, scan, land a rover, put an [outpost](colonies.md) there or found a colony.
 
 Once you know the ground, you can also [send a crew](crew.md). They stay out longer, camp and go underground.
 
@@ -8,7 +8,7 @@ Once you know the ground, you can also [send a crew](crew.md). They stay out lon
 
 Fly within 220 units of the planet and press **Scan the planet**. This rough scan shows land, high ground and liquid.
 
-Then you get a few **close scans**. Each covers one region of the planet and one subject:
+Then you get a few **close scans**. Tap **Close scans** to see them. Each covers one region of the planet and one subject:
 
 | Scan | Shows |
 |---|---|
@@ -46,7 +46,7 @@ Zoom out to see the names of the regions. Pick one from the list under **Close s
 
 ## 2. Land
 
-Pick flat, solid ground and press **Land rover**. (**Send a crew** is [another kind of trip](crew.md).) The rover has:
+Pick flat, solid ground and press **Land a rover**. *Show me where to land* picks a good place. (**Send a crew** is [another kind of trip](crew.md).) The rover has:
 
 - **30 power**, less 2 for each level of radiation and 4 under Magnetic Storms
 - **3 hull**
@@ -80,7 +80,7 @@ Night crosses each planet once every 20 minutes, and everyone sees it at the sam
 
 Night and weather are only for looks, and never change what the rover can do. On **Low** [graphics](controls.md) the map shows plain hexes without them, and towns without traffic or steam.
 
-**Bring it home.** Drive back to the landing site and press **Bring rover aboard** to keep the haul. If it runs out of power or hull, or you use **Emergency recall**, you lose the haul and pay **150 cr**. What you explored stays explored.
+**Bring it home.** Drive back to the landing site and press **Bring the rover aboard** to keep the haul. If it runs out of power or hull, or you use **Emergency recall**, you lose the haul and pay **150 cr**. What you explored stays explored.
 
 ## 4. Stop at sites
 

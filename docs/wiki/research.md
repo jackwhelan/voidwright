@@ -1,11 +1,13 @@
 # Research
 
-Open **Empire → Tech**. There are 37 projects in 6 branches. You can finish all of them.
+Open **Empire → Research**. There are 41 projects in 6 branches. You can finish all of them.
+
+What runs now is at the top, then the projects **you can start now**, and those to **save up for**. Tap one to see what it gives and takes, and press **Start**. The rest waits under **Opens later**, by branch.
 
 ## How it works
 
-- You pay credits and data when you queue a project. **Queue all** adds any missing projects it needs.
-- The queue holds **3** projects and works on one at a time.
+- You pay credits and data when you start a project. **Research all**, on one that opens later, adds the missing projects it needs.
+- You can line up **3** projects. They are worked on one at a time.
 - It keeps running while you are offline, however long you are away.
 - Data can come from your hold, or from your warehouse, outposts and stations in the system you are in.
 - Cancelling refunds everything, but the time spent is lost.

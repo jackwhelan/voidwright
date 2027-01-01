@@ -6,14 +6,15 @@ The game opens on the same menu in a browser and in the app:
 
 | Choose | To |
 |---|---|
-| **New pilot** | Start playing online straight away, without a password. You can read chat, and write once you [set one](multiplayer.md#your-pilot) |
-| **Sign in** | Continue with your account |
-| **New account** | Make a pilot you can play anywhere |
-| **Play offline** | Play [solo](#solo) |
+| **Play now** | Play online with other players, straight away and without a password. Choose a callsign and tick the box first. You can read chat, and write once you [set a password](multiplayer.md#your-pilot) |
+| **Play offline** | Play [solo](#solo), in a galaxy of your own |
+| **Sign in or create an account** | Continue with your account, or make a pilot you can play on any device |
+
+If you have played online before, **Continue as** your callsign stands at the top, and **Play another pilot** opens the rest.
 
 If the menu says the server is not running, it is down for a moment, often for an update. Your progress is safe: try again in a few minutes, or play offline.
 
-Once you have a pilot online, the game takes you straight back to it next time. To return to the menu, press the **SOLO** or online label at the top, then **Main Menu**. You stay signed in, and **Continue as** your callsign takes you back. You cannot leave during combat.
+Once you have a pilot online, the game takes you straight back to it next time. To return to the menu, open the [settings](controls.md#settings), then press **Main menu**. You stay signed in. You cannot leave during combat.
 
 ## Solo
 
@@ -37,7 +38,7 @@ On the website, the first game downloads about 3 MB. After that, solo works with
 
 If your save can't be opened, the main menu says so and offers **Start a new offline game**, which keeps a copy of the old save on the device. The same happens when an update redraws the galaxy, as your ship and colonies would be in systems that have moved.
 
-**Your solo save is lost if you clear your browser data or uninstall the app.** "Reset Local Save" in settings also erases it.
+**Your solo save is lost if you clear your browser data or uninstall the app.** **Erase the offline game**, at the bottom of the settings, also erases it. It asks first.
 
 Once the game has loaded fully in your browser, you can start it and play solo without a connection, also if you never played solo before.
 
@@ -45,7 +46,7 @@ A browser from before 2023 can't play offline. The menu says so if you try.
 
 ### Test tools
 
-Solo has tools for trying things without playing for hours first. Press **SOLO** at the top, then unfold **Test tools**.
+Solo has tools for trying things without playing for hours first. Open the [settings](controls.md#settings), then **Test tools**, and then a group: ships and goods, colonies and planets, travel, or time. What a tool did is shown above the groups.
 
 | Button | What it does |
 |---|---|
@@ -56,7 +57,7 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 | **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
 | **Raise a monument here** | Builds a [monument](colonies.md#monuments) in space in this system, at once and for free. Each further tap turns it into the next kind. It also changes one that stands in your colony here |
 | **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
-| **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a ping would |
+| **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a scan would |
 | **Fly the Rampart**, **Fly the Caravan** | Puts you in a fitted [cruiser](cruisers.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock, and skip hours |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
@@ -67,7 +68,7 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 
 To fly one of the new ships, dock at a shipyard such as Cradle Exchange and board it there.
 
-They change your solo game for good, and only **Reset Local Save** starts over. Online play does not have them.
+They change your solo game for good, and only **Erase the offline game** starts over. Online play does not have them.
 
 ## Android app
 
@@ -85,4 +86,4 @@ There is no app yet. Open the website in Safari, tap **Share**, then **Add to Ho
 
 ## Computer
 
-Play in the browser. Chrome and Edge can also install the game as an app from settings.
+Play in the browser. Chrome and Edge can also install it as an app: press **Install the game** in the settings.

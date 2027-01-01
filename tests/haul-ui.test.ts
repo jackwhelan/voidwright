@@ -75,7 +75,7 @@ describe('haul jobs', () => {
     expect(html).toContain('Only for proven haulers');
     expect(html).toContain('&lt;b&gt;');
     expect(html).not.toContain('data-haul-accept');
-    expect(renderContractsTabHtml(game([], { contracts: [move] }))).toContain('Active Board (0)');
+    expect(renderContractsTabHtml(game([], { contracts: [move] }))).toContain('No pilot has posted one right now');
   });
 
   it('shows who took your goods, and offers to withdraw until they are loaded', () => {

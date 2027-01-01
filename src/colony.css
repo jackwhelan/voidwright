@@ -1,0 +1,426 @@
+/* Colonies, outposts and planets. See src/client-view/colony-ui.ts and planet-ui.ts. */
+.co-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vw-planet-panel p.co-note,
+.co-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.co-note:empty {
+  display: none;
+}
+.co-note.text-amber { color: var(--accent-amber); }
+.co-note.text-danger { color: #f08a80; }
+.co-note.text-success { color: #7ad6a2; }
+
+.co-picture {
+  position: relative;
+  height: 170px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.co-picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.co-picture span {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  background: rgba(6, 10, 16, 0.78);
+}
+
+/* A page of one holding has its own way back, and needs the room. */
+#empire-modal-body:has(.co-page) > .vw-subtabs { display: none; }
+
+/* ---------- Somebody says something ---------- */
+.co-says {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.co-says > div {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px 12px;
+  background: #16202e;
+  border-radius: 4px 16px 16px 16px;
+}
+.co-says small { font-size: 13px; color: var(--text-secondary); }
+.co-says p {
+  margin: 3px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.co-says b { font-weight: 650; }
+.co-says.is-bad b { color: #f08a80; }
+.co-says.is-warn b { color: var(--accent-amber); }
+.co-says.is-good b { color: #7ad6a2; }
+.co-answer:focus-visible,
+.co-kind:focus-visible,
+.co-stop:focus-visible,
+.co-toggle:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 1px;
+}
+.vw-callout .vw-callout-actions .vw-btn-big {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  white-space: normal;
+}
+
+/* ---------- Pages ---------- */
+.co-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.co-facts > div {
+  padding: 10px 12px;
+  background: #121c28;
+  border-radius: 10px;
+}
+.co-facts small,
+.co-facts strong {
+  display: block;
+}
+.co-facts small { font-size: 13px; color: var(--text-secondary); }
+.co-facts strong { font-size: 15px; font-weight: 600; }
+
+.co-lines {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: #121c28;
+  overflow: hidden;
+}
+.co-lines > .co-note { padding: 12px; }
+.co-lines > .vw-amount { padding: 0 12px 12px; }
+.co-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+}
+.co-lines > * + .co-line,
+.co-lines > * + .co-toggle {
+  border-top: 1px solid var(--border-hairline);
+}
+.co-line > div { min-width: 0; }
+.co-line strong,
+.co-toggle strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.co-line small,
+.co-toggle small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.co-line > span {
+  flex: none;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.co-line .vw-btn {
+  flex: none;
+  min-height: 44px;
+}
+.co-line.is-good strong::after { content: ' ✓'; color: #7ad6a2; }
+.co-line.is-warn strong { color: var(--accent-amber); }
+.co-line.is-bad strong { color: #f08a80; }
+
+.co-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.co-toggle i {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: #2b3847;
+}
+.co-toggle i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #cfd8e3;
+}
+.co-toggle[aria-checked='true'] i { background: var(--accent-teal); }
+.co-toggle[aria-checked='true'] i::after { left: 21px; background: #06110f; }
+
+.co-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.co-goods span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  background: #121c28;
+}
+
+.co-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.co-page .vw-btn-big,
+.vw-planet-panel .vw-btn-big {
+  flex: none;
+  height: auto;
+  white-space: normal;
+}
+.co-two {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* ---------- Governors and the council ---------- */
+/* Three stops on a line: how often a governor asks. */
+.co-often {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.co-often::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 16.6%;
+  right: 16.6%;
+  height: 4px;
+  border-radius: 2px;
+  background: #2b3847;
+}
+.co-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 68px;
+  padding: 6px 2px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.co-stop i {
+  width: 16px;
+  height: 16px;
+  margin: 8px 0 12px;
+  border-radius: 50%;
+  background: #4a5a6c;
+}
+.co-stop.is-on { font-weight: 600; color: var(--text-primary); }
+.co-stop.is-on i {
+  width: 28px;
+  height: 28px;
+  margin: 2px 0 6px;
+  background: var(--accent-teal);
+  box-shadow: 0 0 0 5px rgba(76, 201, 192, 0.22);
+}
+.co-gov {
+  padding: 14px;
+  background: #16323a;
+  border: 1px solid rgba(76, 201, 192, 0.55);
+  border-radius: 14px;
+}
+.co-gov .co-person { margin-bottom: 10px; }
+.co-gov .co-person strong { font-size: 18px; }
+.co-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--border-hairline);
+}
+.co-fact span { color: var(--text-secondary); }
+.co-fact strong { font-weight: 600; text-align: right; }
+.co-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.co-kind {
+  min-height: 56px;
+  padding: 8px 4px;
+  font: inherit;
+  text-align: center;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.co-kind.is-on { border-color: var(--accent-teal); }
+.co-kind strong,
+.co-kind small { display: block; }
+.co-kind strong { font-size: 15px; font-weight: 600; }
+.co-kind small { font-size: 13px; color: var(--text-secondary); }
+
+.co-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.co-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(76, 201, 192, 0.14);
+}
+.co-person strong,
+.co-person small { display: block; }
+.co-person small { font-size: 13px; color: var(--text-secondary); }
+.co-ask { margin: 4px 0; font-size: 20px; }
+.co-ask ~ .vw-rows { margin-top: 12px; }
+.co-council {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.co-council .co-answers { margin: 0 0 6px 62px; }
+.co-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.co-answers .co-answer { display: flex; flex-direction: column; padding: 11px 12px; }
+.co-answers .co-answer:nth-child(3) { grid-column: 1 / -1; }
+.co-answers .co-answer strong { font-size: 15px; line-height: 1.25; }
+.co-total {
+  padding: 10px 14px;
+  font-size: 15px;
+  background: #16202e;
+  border-radius: 12px;
+}
+.co-answer {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.co-answer.is-on { border-color: var(--accent-teal); background: #16323a; }
+.co-answer:disabled { opacity: 0.65; cursor: default; }
+.co-answer strong { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
+.co-answer small { display: block; font-size: 13px; color: var(--text-secondary); }
+.co-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.co-chip {
+  padding: 4px 9px;
+  font-size: 13px;
+  border-radius: 7px;
+  background: rgba(154, 181, 210, 0.12);
+}
+.co-chip.is-good { color: #7ad6a2; background: rgba(91, 189, 134, 0.16); }
+.co-chip.is-bad { color: #f08a80; background: rgba(224, 90, 79, 0.16); }
+
+/* ---------- The planet's panel ---------- */
+.co-fold > summary { list-style: none; }
+.co-fold > summary::-webkit-details-marker { display: none; }
+.co-fold-body { padding: 12px 4px 4px; }
+.co-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -4px;
+  padding: 4px 12px 12px;
+}
+.co-close { margin: -10px -10px -10px 0; }
+.vw-planet-chosen {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.vw-planet-chosen .vw-rows { gap: 6px; }
+.vw-planet-chosen .vw-row { background: #0f1823; }
+.vw-planet-panel .vw-btn:not(.vw-btn-big) { min-height: 44px; }
+.vw-planet-panel > * { flex: none; }
+
+.co-page > div:not([class]) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.co-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.co-hull { font-size: 14px; color: var(--text-secondary); }
+.co-hull.text-danger { color: #f08a80; }
+.co-marks {
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.vw-planet-legend > div { font-size: 13px; }
+/* The button stays in sight under long questions and facts. */
+[data-testid='colony-council'] .co-foot,
+[data-testid='colony-hire'] .co-foot {
+  position: sticky;
+  bottom: -18px;
+  z-index: 1;
+  margin: 0 -12px;
+  padding: 10px 12px 18px;
+  /* The panel colour lets the text behind it through. */
+  background: #0c131d;
+  border-top: 1px solid var(--border-hairline);
+}

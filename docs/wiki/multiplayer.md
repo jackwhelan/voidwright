@@ -15,9 +15,9 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 | Chat | Can read it | Can write too |
 | Stations and contracts | Get a plain name | You name them |
 
-Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, press **Comms** to do it before you write or name anything.
+Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, open the chat to do it before you write or name anything.
 
-**Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
+**Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign, then pressing **Create account**. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
 
 ### If you forget your password
 
@@ -41,7 +41,7 @@ You can have the game open on up to 5 devices or tabs at once. They all control 
 
 ## Chat
 
-Press **Comms** to talk. On a phone it is under **Ship**. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
+Open the chat with the menu button at the top right and then **Chat** on a phone, or with **Chat** at the top of the screen on a computer. **Everyone** reaches all pilots online, and **This system** reaches those in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
 **Strangers read what you write.** Never share your real name, address, school, phone number or photos, and do not ask others for theirs.
 
@@ -57,7 +57,7 @@ If it refuses something harmless, write it another way.
 
 Press **⋯** beside someone's message to:
 
-- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told who reported them. **Comms** tells you later whether it was taken away.
+- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told who reported them. **Chat** tells you later whether it was taken away.
 - **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade.
 
 The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
@@ -71,7 +71,7 @@ The operator can:
 - **Keep a pilot out of chat**, or out of the game, for a time or for good. The game then says how long is left.
 - **Close chat** for everyone for a while. You can still read it.
 
-If the operator takes away something of yours, **Comms** shows a dot, and on a phone so does **Ship**. Open it to read what was removed and why, then press **I've read this**.
+If the operator takes away something of yours, **Chat** shows a dot, or the menu button at the top right on a phone. Open **Chat** to read what was removed and why, then press **I've read this**.
 
 Messages and reports are deleted after about 30 days. If you think a decision was wrong, the [rules](https://voidwright.jackwhelan.dev/rules.html) say how to appeal. The [privacy policy](https://voidwright.jackwhelan.dev/privacy.html) lists what the game keeps about you.
 
@@ -102,24 +102,24 @@ A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, j
 
 ## Contracts
 
-Post and accept jobs in the **Contracts** tab, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.
+Jobs of other pilots are under **Jobs** at any station, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). Tap one to read and take it. To post one, open **Post a job for other pilots**. The reward is set aside when the job is posted, so the payment is certain.
 
 | Kind | The job | Paid when |
 |---|---|---|
-| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **Complete**. The goods go to the issuer's warehouse in that system. |
+| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **It is done**. The goods go to the issuer's warehouse in that system. |
 | **Bounty** | Destroy a number of drones in a system | The last drone falls. Kills by your AI escorts count. |
-| **Chart** | Share the location of a system | You have charted it and press **Complete** |
-| **Escort** | Travel with the issuer to a system | You are both there and you press **Complete** |
+| **Chart** | Share the location of a system | You have charted it and press **It is done** |
+| **Escort** | Travel with the issuer to a system | You are both there and you press **It is done** |
 
 To have goods of yours moved from one warehouse to another, [post a haul job](hauling.md#pay-someone-to-move-your-goods-multiplayer) instead.
 
-You can have 10 contracts posted at a time, haul jobs included. A **collateral**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
+You can have 10 contracts posted at a time, haul jobs included. A **deposit**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
 
 The issuer can cancel at any time for a refund, except a haul job of which something is loaded. If you drop a job, it opens again for others.
 
 ## Blueprint copies
 
-The **Contracts** tab can also make a copy of the Starter station design, good for 3 builds. You can keep 20 copies. Building from it costs the same as usual.
+**Blueprint copies**, at the bottom of **Jobs**, makes a copy of the Starter station design, good for 3 builds. You can keep 20 copies. Building from it costs the same as usual.
 
 ## Leaving
 
@@ -134,8 +134,8 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 | Login, pilot, ships, credits, goods, outposts, AI ships, research and [monuments](colonies.md#monuments) in space | Erased |
 | Your chat messages, and reports about you | Erased |
 | Waiting orders | Cancelled |
-| Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
-| Contracts you were working on | Dropped, so the issuer keeps your collateral |
+| Contracts you posted | Cancelled. Whoever was working on one gets their deposit back |
+| Contracts you were working on | Dropped, so the issuer keeps your deposit |
 | [Haul jobs](hauling.md) you posted | Goods and pay that were set aside are erased. A pilot who has loaded some is paid in full, and keeps what is in their hold |
 | Stations and relays you built | The [Free Settlers](stations.md#free-settlers) take them over, under a new name. What was stored in them is lost |
 | Colonies with more than 100 people | The Free Settlers take them over with their land and buildings, under a new name. What was stored in them is lost. No player can take them over, and [they close](colonies.md#colonies-that-are-already-there) if nobody supplies them for long |

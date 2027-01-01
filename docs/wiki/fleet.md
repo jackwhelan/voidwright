@@ -1,31 +1,32 @@
 # AI fleet
 
-AI ships work without you. Buy them in the **Shipyard** tab, and manage them in **Empire → Fleet**.
+AI ships work without you. Buy them at a shipyard, under **Ship**, **Change or buy a ship**, **AI ships**, and manage them in **Empire → AI ships**. Tap a ship there to see its cargo, give it a new job or call it home.
 
 | Ship | Job | Price | Hold | Research |
 |---|---|---|---|---|
-| **AI Auto-Miner** | Mines one ore in one system | 2,600 cr | 45 m³ | Autonomous Fleet Cores |
-| **AI Freighter Hauler** | Moves goods between your stores | 3,600 cr | 90 m³ | Automated Freight |
-| **AI Patrol Escort** | Fights drones and protects outposts | 4,200 cr | 20 m³ | Patrol Escorts |
+| **Miner** | Mines one ore in one system | 2,600 cr | 45 m³ | Autonomous Fleet Cores |
+| **Hauler** | Moves goods between your stores | 3,600 cr | 90 m³ | Automated Freight |
+| **Escort** | Fights drones and protects outposts | 4,200 cr | 20 m³ | Patrol Escorts |
 
 ## Limits and upkeep
 
 - You can run **3** ships. Research raises this to 12: Closed-Loop Colony Domes (+2), Cryo-Catalytic Refining (+3) and Precursor Slipstream Matrix (+4).
 - Each costs **150 cr an hour**. If you cannot pay, the whole fleet stops until you can. You never go into debt.
 - **New job** changes where a ship works and for what, at any time. A hauler, or a miner with ore aboard, first has to fly there from where it is, so its cargo never arrives at once.
+- The lists of systems show the 150 nearest to you, and those where you own something. Fly closer to choose another.
 - They work for 8 hours after you leave.
 - Past 350 LY from Cradle, both the system they work in and their home must be joined to Cradle by [relays](travel.md#jump-relays).
 
-## Recalling and scrapping
+## Calling a ship home, and scrapping it
 
 You scrap an AI ship in person, where it waits for you:
 
-1. Press **Recall**. This works from anywhere. The ship finishes the trip it is on, flies home with its cargo and waits there. The Fleet tab shows when it arrives.
+1. Open the ship and press **Call it home**. This works from anywhere. The ship finishes the trip it is on, flies home with its cargo and waits there. The same page shows when it arrives.
 2. Go to its home system and press **Scrap**. You need not dock.
 3. Choose how much of each item to move into your hold. The game fills in as much as fits, dearest goods first. Whatever you leave is **destroyed with the ship**, and the game lists it before you confirm.
 4. You get half the ship's price back.
 
-A recalled ship does no work, and a recalled escort protects nothing. It still costs upkeep and counts towards your limit until you scrap it. It flies home even if you cannot pay the upkeep. To put it back to work, press **New job**: a hauler waiting with cargo unloads it into your warehouse first.
+A ship you called home does no work, and an escort protects nothing. It still costs upkeep and counts towards your limit until you scrap it. It flies home even if you cannot pay the upkeep. To put it back to work, press **New job**: a hauler waiting with cargo unloads it into your warehouse first.
 
 ## Miners
 
@@ -33,13 +34,13 @@ Choose a system, an ore found in its asteroids, and a home system with a market.
 
 If the ore you chose is no longer in that system, the miner switches to the dearest one there and tells you.
 
-It fills your outposts and vaults in that system first, then your warehouse there if the system has a market. If there is no room anywhere, it waits.
+It fills your outposts and stations in that system first, then your warehouse there if the system has a market. If there is no room anywhere, it waits.
 
-Miners draw on a deep deposit that is separate from the asteroids you mine. It refills by 8% an hour. If the Fleet tab shows it running low, move some miners elsewhere.
+Miners draw on a deep deposit that is separate from the asteroids you mine. It refills by 8% an hour. If the ship's page shows it running low, move some miners elsewhere.
 
 ## Haulers
 
-A hauler takes goods from your outposts, vaults and warehouse in one system to your warehouse in another. It carries 90 m³ and never takes relics, research data, Hive cores Food or things you [made](crafting.md).
+A hauler takes goods from your outposts, stations and warehouse in one system to your warehouse in another. It carries 90 m³ and never takes relics, research data, Hive cores Food or things you [made](crafting.md).
 
 - It does not sell. Collect your goods from the warehouse, or put them up for sale there.
 - Relays between the two systems cut its travel time by 65%.
