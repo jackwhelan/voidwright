@@ -1787,7 +1787,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

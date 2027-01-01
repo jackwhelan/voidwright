@@ -118,6 +118,7 @@ export const OBJECT_KINDS = [
   'caravan', 'st_dry_dock',
   'monolith', 'haven', 'st_great_slip',
   'leviathan',
+  'snare',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
@@ -260,6 +261,9 @@ m=vec2(length(p)-.42,12.);float c=9.;for(int i=0;i<6;i++){float f=float(i);vec3 
 vec3 q=p;q.y=abs(p.y)-.80;m=U(m,vec2(bx(q,vec3(.92,.10,.16),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.18),vec3(.80,.03,.02),.01),2.));q=p;q.x=abs(abs(p.x)-.36)-.30;m=U(m,vec2(bx(q-vec3(0,0,.44),vec3(.05,.86,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.80,p.z-.28),vec3(.05,.05,.18),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.07,.74),12.));q=p;q.x=mod(p.x+.09,.18)-.09;m=U(m,vec2(max(bx(vec3(q.x,p.yz),vec3(.025,.40,.10),.01),abs(p.x)-.66),1.));m=U(m,vec2(bx(p-vec3(-.10,0,.06),vec3(.28,.30,.12),.04),10.));
 #elif K==53
 vec3 q=p;q.y=abs(p.y)-.88;m=U(m,vec2(bx(q,vec3(.96,.07,.22),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.24),vec3(.88,.025,.02),.01),2.));q=p;q.x=p.x-clamp(floor(p.x/.62+.5),-1.,1.)*.62;m=U(m,vec2(bx(q-vec3(0,0,.56),vec3(.05,.92,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.88,p.z-.38),vec3(.05,.05,.20),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.10,.90),12.));q=p;q.x=p.x-clamp(floor(p.x/.15+.5),-5.,5.)*.15;m=U(m,vec2(bx(q,vec3(.022,.60-.16*smoothstep(.1,.9,p.x),.13),.01),1.));m=U(m,vec2(bx(p-vec3(-.34,0,.08),vec3(.44,.44,.16),.05),10.));m=U(m,vec2(bx(p-vec3(-.34,0,.28),vec3(.20,.18,.10),.03),9.));
+#elif K==55
+float a=atan(p.y,p.x),l=length(p.xy);m=vec2(max(length(vec2(l-.78,p.z))-.17,.62-abs(a)),10.);m=U(m,vec2(max(length(vec2(l-.78,p.z-.15))-.06,.7-abs(a)),8.));m=U(m,vec2(length(p)-.28,11.));m=eye(m,p,vec3(0,0,.2),.17);
+vec3 q=vec3(p.x,abs(p.y),p.z);m=U(m,vec2(cap(q,vec3(.62,.46,0),vec3(1.1,.34,.05),.08),11.));m=eye(m,q,vec3(1.1,.34,.05),.09);m=U(m,vec2(cap(q,vec3(-.1,.15,0),vec3(-.5,.55,0),.08),11.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}
@@ -267,7 +271,7 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y*Q;float ca=cos(V.x),sa=sin(V.x),ct
 vec3 ro=M*vec3(u,3.),rd=M*vec3(0,0,-1),L=M*normalize(vec3(-.55,.62,.62));
 float t=0.,mn=9.;vec2 m;bool hit=false;float px=2.*Q/R.y;for(int i=0;i<90;i++){m=map(ro+rd*t);mn=min(mn,m.x);if(m.x<.0025){hit=true;break;}t+=m.x*.85;if(t>6.)break;}
 float id=m.y;vec3 gl=C;
-#if K>=4&&K<=11
+#if K>=4&&K<=11||K==55
 gl=vec3(1.,.27,.22);
 #endif
 if(!hit){float k=exp(-mn*9.)*.28*smoothstep(Q,Q*.8,length(u));gl_FragColor=mix(vec4(gl*k,k*.2),vec4(gl*.9,1.),smoothstep(px*1.2,0.,mn)*.5);return;}

@@ -59,15 +59,25 @@ func (w *World) stepAmbushLocked(ps *PlayerSession, inst *SystemInstance, dt flo
 	if p.AmbushIn -= dt; p.AmbushIn > 0 {
 		return
 	}
+	w.ambushLocked(ps, inst, a.SnareChance)
+}
+
+// ambushLocked brings the drones of an ambush, and perhaps one that keeps the pilot from jumping.
+func (w *World) ambushLocked(ps *PlayerSession, inst *SystemInstance, snareChance float64) {
+	p, a := &ps.Player, catalog.Encounters.Ambush
 	p.AmbushIn, p.AmbushRisk = 0, 0
 	star := inst.State.Star
 	rng := prng.NewSeededRng(prng.HashCoords(star.Seed, int32(w.simTime), 0, ambushSalt))
 	group := universe.PickGroup(rng, a.Groups, hazardOf(star))
 	from := rng.Range(0, math.Pi*2)
+	said := "Ambush! Drones attack."
+	if rng.Chance(snareChance) {
+		group, said = append(slices.Clone(group), catalog.DroneSnare), "Ambush! A Snare is with them: you can't jump near it."
+	}
 	for _, dr := range w.addVisitorsLocked(inst, rng, group, p.X+math.Cos(from)*a.Distance, p.Y+math.Sin(from)*a.Distance, p.X, p.Y, "") {
 		dr.AlertLeft, dr.AlertedBy = a.AlertSec, ps.ID
 	}
-	w.pushEvent(ps, "danger", "Ambush! Drones attack.")
+	w.pushEvent(ps, "danger", said)
 }
 
 // escapeAmbushLocked is for pilots who dock or jump before the drones arrive.
@@ -430,4 +440,13 @@ func (w *World) recordHitLocked(dr *catalog.DroneEntity, owner string, dealt flo
 			}
 		}
 	}
+}
+
+// heldLocked says whether a drone keeps a ship from jumping, which its pilot sees as a circle around it.
+func (w *World) heldLocked(ps *PlayerSession) bool {
+	inst := w.systems[ps.CurrentSystemID]
+	return inst != nil && slices.ContainsFunc(inst.State.Drones, func(dr catalog.DroneEntity) bool {
+		hold := catalog.DroneTypes[dr.Variant].Hold
+		return hold != nil && math.Hypot(dr.X-ps.Player.X, dr.Y-ps.Player.Y) <= hold.Radius
+	})
 }

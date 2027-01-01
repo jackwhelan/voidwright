@@ -1245,7 +1245,7 @@ func (w *World) Step(dt float64) {
 			continue
 		}
 		activeSystems[ps.CurrentSystemID] = true
-		if ps.Player.JumpSpool != nil {
+		if ps.Player.JumpSpool != nil && !w.heldLocked(ps) { // a Snare stops the charging
 			ps.Player.JumpSpool.Remaining -= dt
 			if ps.Player.JumpSpool.Remaining <= 0 {
 				w.enterJumpTransitLocked(ps)

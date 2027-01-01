@@ -138,12 +138,13 @@ type encounterData struct {
 		MaxLaunched    int      `json:"maxLaunched"`
 	} `json:"notice"`
 	Ambush struct {
-		FillSec  map[SecurityZone]float64 `json:"fillSec"` // seconds of work until drones come
-		WarnSec  float64                  `json:"warnSec"`
-		Distance float64                  `json:"distance"`
-		AlertSec float64                  `json:"alertSec"`
-		LeaveSec float64                  `json:"leaveSec"` // drones with nobody to hunt leave after this long
-		Groups   []DroneGroup             `json:"groups"`
+		FillSec     map[SecurityZone]float64 `json:"fillSec"` // seconds of work until drones come
+		WarnSec     float64                  `json:"warnSec"`
+		Distance    float64                  `json:"distance"`
+		AlertSec    float64                  `json:"alertSec"`
+		LeaveSec    float64                  `json:"leaveSec"`    // drones with nobody to hunt leave after this long
+		SnareChance float64                  `json:"snareChance"` // that one of them keeps the pilot from jumping
+		Groups      []DroneGroup             `json:"groups"`
 	} `json:"ambush"`
 	Distress struct {
 		WaitSec           float64         `json:"waitSec"` // outside the Core, on average, until a pilot hears a call
@@ -213,7 +214,7 @@ var Encounters = mustLoad[encounterData]("encounters.json")
 
 func validateEncounters() error {
 	a, d, b := Encounters.Ambush, Encounters.Distress, Encounters.Board
-	if a.WarnSec < 15 || a.Distance <= 0 || a.AlertSec <= 0 || a.LeaveSec <= 0 || a.FillSec[SecurityFrontier] <= 0 || a.FillSec[SecurityDeepVoid] <= 0 || a.FillSec[SecurityCore] != 0 {
+	if a.WarnSec < 15 || a.Distance <= 0 || a.AlertSec <= 0 || a.LeaveSec <= 0 || a.SnareChance < 0 || a.SnareChance > 1 || a.FillSec[SecurityFrontier] <= 0 || a.FillSec[SecurityDeepVoid] <= 0 || a.FillSec[SecurityCore] != 0 {
 		return fmt.Errorf("ambushes need a warning of 15 seconds or more, and never happen in the Core")
 	}
 	drones := func(where string, group []string) error {

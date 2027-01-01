@@ -100,6 +100,7 @@ The Hive notices ships as big as its own. While you fly a Monolith, a Haven or a
 - From 50%, the top of the screen says how much it knows.
 - Once it has found you, you get a warning **60 seconds** ahead. Dock or jump away and it loses your trail.
 - Each jump takes away a third of what it knows, and docking all of it within 10 minutes. It learns nothing while you fight, in the Core, or while you are offline.
+- It brings a **Snare**, which [keeps you from jumping](combat.md#drones) while you are within 420 of it. Destroy it first if you want to leave.
 - The carrier launches swarm drones every 30 seconds. It is as strong as the ships in the system. It and its guard leave wrecks as usual, but no Hive core: those come from [nests](combat.md#hive-nests) and strongholds.
 - A ship that only waits is beaten in a few minutes. Take the helm, or leave.
 

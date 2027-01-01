@@ -24,6 +24,7 @@ const (
 	ToolHaven      = "haven"      // the same with the carrier
 	ToolLeviathan  = "leviathan"  // the same with the flagship
 	ToolHunter     = "hunter"     // brings the Hive carrier that hunts capital ships
+	ToolSnare      = "snare"      // brings an ambush that keeps the pilot from jumping
 	ToolRepair     = "repair"     // hull, shields and fuel
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
@@ -96,6 +97,12 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		}
 		ps.Player.Notice, ps.Player.NoticeIn = 1, 10
 		said = "The Hive is on its way. Its carrier arrives in 10 seconds."
+	case ToolSnare:
+		if ps.Player.DockedStationID != nil {
+			return &CmdError{Code: "FORBIDDEN", Message: "Undock first."}
+		}
+		w.ambushLocked(ps, w.ensureSystem(ps.CurrentSystemID), 1)
+		said = "A Snare and its friends are here. Try to jump."
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."

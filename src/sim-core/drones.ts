@@ -1,8 +1,8 @@
 import drones from '../../server/internal/catalog/data/drones.json';
 import { hashCoords, SeededRng } from './prng';
-import type { DroneEntity, ResourceId, StarSystemDef } from './types';
+import type { DroneEntity, ResourceId, SimStateSnapshot, StarSystemDef } from './types';
 
-export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'sentinel' | 'carrier' | 'hive_pylon' | 'hive_hangar' | 'hive_heart';
+export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'snare' | 'sentinel' | 'carrier' | 'hive_pylon' | 'hive_hangar' | 'hive_heart';
 
 export interface DroneDef {
   variant: DroneVariant;
@@ -30,6 +30,8 @@ export interface DroneDef {
   beam?: { chargeSec: number; lockSec: number; cooldownSec: number; damage: number; length: number; width: number };
   /** Share of the damage to other drones kept out while its shield holds. */
   ward?: { radius: number; share: number };
+  /** Nobody can jump from inside it. */
+  hold?: { radius: number };
   repair?: { range: number; hullPerSec: number };
   mines?: { everySec: number; armSec: number; lifeSec: number; radius: number; damage: number };
   pointDefence?: { range: number; everySec: number };
@@ -134,5 +136,14 @@ export function wardenOver(all: readonly DroneEntity[], drone: DroneEntity): Dro
   return all.find((w) => {
     const ward = DRONE_TYPES[w.variant].ward;
     return ward && w.shield > 0 && Math.hypot(w.x - drone.x, w.y - drone.y) <= ward.radius;
+  });
+}
+
+/** Whether a Snare keeps the ship from jumping. */
+export function isHeld(snap: Pick<SimStateSnapshot, 'player' | 'activeSystem'>): boolean {
+  const p = snap.player;
+  return !p.jumpTransit && snap.activeSystem.drones.some((d) => {
+    const hold = DRONE_TYPES[d.variant].hold;
+    return hold && Math.hypot(d.x - p.x, d.y - p.y) <= hold.radius;
   });
 }
