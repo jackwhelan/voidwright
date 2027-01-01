@@ -54,6 +54,10 @@ import {
   bindEmpireEvents,
   bindFleetCommissionEvents,
   createInitialEmpireState,
+  empireBack,
+  empireKey,
+  empirePage,
+  goTab,
   type EmpireUiState,
   escapeHtml,
   renderEmpireBodyHtml,
@@ -80,7 +84,7 @@ import { describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
-import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
+import { bindTuningEvents, canFieldRepair, renderTuningHtml } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
 import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
 import { bindHaulEvents, doStep, type Haul, haulBar, haulKey, hintId, type HaulStep, newHaulUiState, renderHaulsHtml } from './haul-ui';
@@ -245,6 +249,7 @@ export class VoidwrightApp {
   private lastSheetKey = '';
   private lastCommsKey = '';
   private lastEmpireKey = '';
+  private lastEmpirePage = '';
   private confirmRecycleStructId: string | null = null;
   private confirmJumpStarId: string | null = null;
 
@@ -854,8 +859,10 @@ export class VoidwrightApp {
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
     else if (this.mobileSheet) this.closeMobileSheet();
-    else if (this.empireModalOpen) this.closeEmpireModal();
-    else if (this.planetScreen.isOpen) this.planetScreen.close();
+    else if (this.empireModalOpen) {
+      if (empireBack(this.transport.getSnapshot(), this.empireState)) this.renderEmpireModal(this.transport.getSnapshot(), true);
+      else this.closeEmpireModal();
+    } else if (this.planetScreen.isOpen) this.planetScreen.close();
     else if (this.isStationOpen()) this.closeStationModal();
     else if (this.mode === 'archipelago') this.setMode('system');
     else return false;
@@ -1681,7 +1688,7 @@ export class VoidwrightApp {
 
   private openEmpireModal(tab?: EmpireUiState['tab']): void {
     this.combat.leave();
-    if (tab) this.empireState.tab = tab;
+    goTab(this.empireState, tab ?? 'summary');
     this.confirmRecycleStructId = null;
     this.empireModalOpen = true;
     this.closeMobileSheet();
@@ -1699,10 +1706,7 @@ export class VoidwrightApp {
   private closeEmpireModal(): void {
     if (!this.empireModalOpen) return;
     this.empireModalOpen = false;
-    this.empireState.scrapShipId = null;
-    this.empireState.jobShipId = null;
-    this.empireState.confirmLetGo = null;
-    this.empireState.confirmMonument = null;
+    goTab(this.empireState, 'summary');
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
   }
@@ -2267,66 +2271,16 @@ export class VoidwrightApp {
     if (!body) return;
     this.setText('empire-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);
 
-    const mp = snap.multiplayer;
-    const ownedShared = mp ? mp.sharedStructures.filter((s) => s.ownerId === mp.playerId) : [];
-    const key = JSON.stringify({
-      tab: this.empireState.tab,
-      brush: this.empireState.selectedBrush,
-      edit: this.empireState.editingStructureId,
-      confirmDecomm: this.empireState.confirmDecommStructId,
-      monument: this.empireState.tab === 'monuments' ? [this.empireState.confirmMonument, snap.monuments, snap.player.cargo, snap.warehouses[snap.currentSystemId], snap.expedition?.planetId] : null,
-      scrap: this.empireState.scrapShipId,
-      job: this.empireState.jobShipId,
-      hire: this.empireState.hiringFor,
-      letGo: this.empireState.confirmLetGo,
-      lost: snap.holdings.lost,
-      council: this.empireState.council,
-      hold: this.empireState.scrapShipId ? snap.player.cargo : null,
-      grid: this.empireState.draftGrid,
-      cr: Math.floor(snap.player.credits),
-      sys: snap.currentSystemId,
-      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.stage}:${o.works?.levels}:${o.roads?.length}:${JSON.stringify(o.project ?? '')}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.margin ?? 0}:${o.governor ? `${o.governor.type}:${o.governor.agenda}:${o.governor.missed}:${Math.floor(o.governor.since * 1440)}` : ''}:${Math.floor(o.neglect ?? 0)}:${o.noParts}:${o.noLeader}:${o.standIn}:${Object.values(o.delivery ?? {})}:${Object.keys(o.supplied ?? {})}:${Object.values(o.short ?? {})}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
-      st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
-      res: snap.unlockedResearch,
-      rq: this.empireState.tab === 'research' ? researchKey(snap) : null,
-      fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}:${getStorageUsed(f.cargo)}`),
-      sh: ownedShared.map((s) => `${s.id}:${s.accessMode}:${s.tollCredits}`),
-      dock: snap.player.dockedStationId,
-      role: this.empireState.fleetRole,
-      fHome: this.empireState.fleetHomeId,
-      fTgt: this.empireState.fleetTargetId,
-      fRes: this.empireState.fleetResource,
-    });
+    const key = empireKey(snap, this.empireState);
     if (!force && (key === this.lastEmpireKey || isPicking(body))) return;
     this.lastEmpireKey = key;
 
-    const relayAccessHtml =
-      this.transport.mode === 'multiplayer' && ownedShared.length > 0 && this.empireState.tab === 'summary'
-        ? `<div class="vw-card">
-            <div class="vw-card-title">Multiplayer Relay &amp; Station Access</div>
-            ${ownedShared
-              .map(
-                (s) => `
-                <div class="vw-list-row">
-                  <div>
-                    <strong>${escapeHtml(s.name)}</strong>
-                    <div class="vw-mono-dim">${escapeHtml(s.accessMode)} · Toll ${s.tollCredits} cr</div>
-                  </div>
-                  <div class="vw-btn-row">
-                    <input type="number" min="0" max="50000" value="${s.tollCredits}" class="vw-input" style="width:74px" data-mp-toll-input="${escapeHtml(s.id)}" />
-                    <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-mp-access-toggle="${escapeHtml(s.id)}" data-mode="${s.accessMode}">Set Toll</button>
-                    <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-mp-access-toggle="${escapeHtml(s.id)}" data-mode="${s.accessMode === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'}">
-                      Set ${s.accessMode === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'}
-                    </button>
-                  </div>
-                </div>`,
-              )
-              .join('')}
-          </div>`
-        : '';
-
+    const page = empirePage(snap, this.empireState);
     const restoreInputs = keepInputs(body);
-    body.innerHTML = renderEmpireBodyHtml(snap, this.empireState) + relayAccessHtml;
+    const restoreFocus = keepFocus(body);
+    body.innerHTML = renderEmpireBodyHtml(snap, this.empireState);
+    if (page !== this.lastEmpirePage) body.scrollTop = 0;
+    this.lastEmpirePage = page;
     bindEmpireEvents(
       body,
       snap,
@@ -2342,19 +2296,17 @@ export class VoidwrightApp {
         this.renderHud(this.transport.getSnapshot(), true);
       },
       (planetId, monument) => this.openPlanet(planetId, monument),
+      {
+        showOnMap: (systemId) => {
+          this.closeEmpireModal();
+          this.showOnMap(systemId);
+        },
+        close: () => this.closeEmpireModal(),
+      },
     );
     this.paintMonuments();
+    restoreFocus();
 
-    body.querySelectorAll<HTMLButtonElement>('[data-mp-access-toggle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const structureId = btn.dataset.mpAccessToggle!;
-        const accessMode = btn.dataset.mode as 'PUBLIC' | 'PRIVATE';
-        const input = body.querySelector<HTMLInputElement>(`[data-mp-toll-input="${CSS.escape(structureId)}"]`);
-        const tollCredits = Math.min(50000, Math.max(0, Math.floor(Number(input?.value || 0))));
-        this.dispatch({ type: 'SET_RELAY_ACCESS', structureId, accessMode, tollCredits });
-        this.lastEmpireKey = '';
-      });
-    });
     restoreInputs();
   }
 

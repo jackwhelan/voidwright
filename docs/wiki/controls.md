@@ -64,13 +64,21 @@ The colour of a module's icon shows its tier: grey for I, teal for II, amber for
 
 ## Empire screen
 
-| Tab | What it is for |
+The screen opens with what **needs you**, the most urgent first: raids, colonies that lack something, questions from your people, repairs, unpaid costs, and research or AI ships with nothing to do. Each has one button that does it or takes you there.
+
+Below that is a line for each part of your empire. Tap it to open its page, and use the arrow at the top, or your phone's back button, to return. What you can't use yet says how to open it.
+
+| Page | What it is for |
 |---|---|
-| **Summary** | Totals, your stations, objectives, and who may use your stations |
-| **Outposts** | Deploy, upgrade and collect, open a colony to build, and answer colony events |
-| **5×5 Grid** | Design and build stations |
-| **Tech** | Research |
-| **Fleet** | Your AI ships |
+| **Colonies and outposts** | Deploy, upgrade and collect, open a colony to build, and answer colony events |
+| **Stations** | See, change and build [stations](stations.md), and choose who may use them |
+| **Research** | Start [projects](research.md) |
+| **AI ships** | Buy [AI ships](fleet.md) and give them jobs |
+| **Monuments** | Build [something to be remembered by](colonies.md#monuments) |
+| **Drone raids** | When the next [raid](raids.md) comes, and how the last ones went |
+| **Goals** | What to do next |
+
+**Going away for a while?** shows how long your colonies can run without you, and who can look after them.
 
 ## Settings
 

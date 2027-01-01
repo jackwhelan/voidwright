@@ -43,9 +43,14 @@
   border-radius: 12px;
   cursor: pointer;
 }
-.vw-row:hover,
 .vw-row.is-open {
   border-color: rgba(76, 201, 192, 0.55);
+}
+/* A phone would keep it on the row that was tapped last. */
+@media (hover: hover) {
+  .vw-row:hover {
+    border-color: rgba(76, 201, 192, 0.55);
+  }
 }
 .vw-row:focus-visible {
   outline: 2px solid var(--accent-teal);
@@ -195,13 +200,11 @@
 
 /* On a phone every tab is in sight. */
 @media (max-width: 900px) {
-  .vw-tabs,
-  .vw-subtabs {
+  .vw-tabs {
     flex-wrap: wrap;
     overflow: visible;
   }
-  .vw-tab,
-  .vw-subtab {
+  .vw-tab {
     flex: 1 0 auto;
     min-width: 23%;
     min-height: 42px;
@@ -211,7 +214,7 @@
   .vw-modal-credits {
     display: none;
   }
-  .vw-modal .vw-btn:not(.vw-chip-btn) {
+  .vw-modal .vw-btn {
     min-height: 40px;
   }
 }

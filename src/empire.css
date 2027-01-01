@@ -1,0 +1,418 @@
+/* The Empire screen: its first page, and the pages of stations, research, AI ships, raids and monuments. */
+.vw-need-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vw-need-head b {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 11px;
+  font-size: 13px;
+  text-align: center;
+  color: #fff;
+  background: #c2473d;
+}
+.vw-needs {
+  display: flex;
+  flex-direction: column;
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.vw-need {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 9px 12px;
+}
+.vw-need + .vw-need,
+.vw-need-more {
+  border-top: 1px solid var(--border-hairline);
+}
+.vw-need > div {
+  flex: 1;
+  min-width: 0;
+}
+.vw-need strong,
+.vw-need small {
+  display: block;
+}
+.vw-need strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.vw-need small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.vw-need.is-bad .vw-row-ico { background: var(--accent-danger-dim); }
+.vw-need.is-warn .vw-row-ico { background: var(--accent-amber-dim); }
+.vw-need .vw-btn {
+  flex: none;
+  min-height: 44px;
+  max-width: 104px;
+  white-space: normal;
+}
+.vw-need-more {
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--accent-teal);
+  background: none;
+  border-width: 1px 0 0;
+  cursor: pointer;
+}
+.vw-calm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  color: #7ad6a2;
+  border: 1px solid rgba(91, 189, 134, 0.35);
+  border-radius: 12px;
+}
+.vw-steps {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* What opens below a row. */
+.vw-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -4px;
+  padding: 12px;
+  font-size: 14px;
+  background: rgba(18, 28, 40, 0.6);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+}
+.vw-row-body p,
+.vw-row-body ul,
+.vw-fold p,
+.vw-emp-body h4 {
+  margin: 0;
+}
+.vw-row-body ul {
+  padding-left: 18px;
+  line-height: 1.6;
+}
+.vw-emp-body h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.vw-emp-body .vw-btn,
+.vw-emp-body select.vw-input,
+.vw-emp-body input.vw-input {
+  min-height: 44px;
+  font-size: 14px;
+}
+.vw-emp-body .vw-kv-label,
+.vw-emp-body .vw-mono-dim,
+.vw-emp-body .vw-muted-note {
+  font-size: 13px;
+}
+.vw-emp-body .vw-kv-grid {
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+.vw-row-end {
+  white-space: nowrap;
+}
+
+.vw-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  list-style: none;
+  cursor: pointer;
+}
+.vw-fold summary::-webkit-details-marker {
+  display: none;
+}
+.vw-fold summary small {
+  flex: 1;
+  font-size: 13px;
+}
+.vw-fold summary .vw-ico {
+  margin-left: auto;
+}
+.vw-fold[open] summary .vw-ico {
+  transform: rotate(90deg);
+}
+.vw-fold p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.vw-row-body .vw-price {
+  padding: 0;
+  list-style: none;
+}
+.vw-price li::before {
+  content: '·';
+  display: inline-block;
+  width: 18px;
+  text-align: center;
+}
+.vw-price li.is-met::before {
+  content: '✓';
+  color: var(--accent-success);
+}
+.vw-emp-body .vw-locked {
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.vw-emp-body .vw-locked small {
+  flex: 0 0 100%;
+  padding-left: 30px;
+  text-align: left;
+}
+
+/* One of a few. */
+.vw-choices {
+  display: grid;
+  gap: 8px;
+}
+.vw-choices.is-two { grid-template-columns: 1fr 1fr; }
+.vw-choices.is-three { grid-template-columns: repeat(3, 1fr); }
+.vw-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 10px;
+  text-align: left;
+  font: inherit;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.vw-choice.active {
+  border-color: var(--accent-teal);
+  background: rgba(76, 201, 192, 0.12);
+}
+.vw-choice > span {
+  flex: 1;
+  min-width: 0;
+}
+.vw-choice strong,
+.vw-choice small {
+  display: block;
+}
+.vw-choice strong {
+  font-size: 14px;
+}
+.vw-choice small,
+.vw-choice em {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--text-secondary);
+}
+.vw-choices.is-two .vw-choice {
+  text-align: center;
+}
+.vw-choices.is-three .vw-choice {
+  align-items: flex-start;
+}
+
+/* Stations */
+.vw-toll {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vw-toll label {
+  flex: 1 0 auto;
+}
+.vw-toll input.vw-input {
+  flex: 1;
+  width: 90px;
+  min-width: 80px;
+}
+.vw-name-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.vw-name-field .vw-input {
+  flex: 1;
+  min-width: 0;
+}
+.vw-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px;
+}
+.vw-part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+  padding: 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.vw-part.active {
+  border-color: var(--accent-teal);
+  background: rgba(76, 201, 192, 0.14);
+}
+.vw-part-note {
+  min-height: 3em;
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.vw-build-sum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.vw-build-sum b,
+.vw-build-cost b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.vw-build-sum b.text-danger { color: var(--accent-danger); }
+.vw-build-cost b.text-amber { color: var(--accent-amber); }
+.vw-build-cost {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.vw-why {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--accent-amber);
+  background: var(--accent-amber-dim);
+  border-radius: 10px;
+}
+.vw-why p {
+  margin: 0;
+}
+
+/* Research */
+.vw-running {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #121c28;
+  border: 1px solid rgba(76, 201, 192, 0.4);
+  border-radius: 12px;
+}
+.vw-running > div {
+  flex: 1;
+  min-width: 0;
+}
+.vw-running small {
+  display: block;
+  margin: 2px 0 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.vw-data {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.vw-data span {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0 6px;
+  padding: 6px 2px;
+  background: rgba(154, 181, 210, 0.07);
+  border-radius: 10px;
+}
+.vw-data small {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* AI ships */
+.vw-fleet-form p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.vw-fleet-form p.text-amber {
+  color: var(--accent-amber);
+}
+.vw-step {
+  display: flex;
+  gap: 10px;
+}
+.vw-step > b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  color: #06110f;
+  background: var(--accent-teal);
+}
+.vw-step > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.vw-step select.vw-input {
+  width: 100%;
+  min-height: 44px;
+}
+
+/* Monuments */
+.vw-monument {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+}
+.vw-monument-go {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+/* Every page is as high, so that nothing jumps under a finger. */
+#empire-modal .vw-modal {
+  height: min(100%, 860px);
+}
+@media (min-width: 901px) {
+  #empire-modal .vw-modal {
+    max-width: 760px;
+  }
+}

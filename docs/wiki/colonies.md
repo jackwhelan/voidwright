@@ -15,7 +15,7 @@ An **outpost** digs a little by itself and needs no attention. A **colony** is a
 
 1. Research **Automated Extraction Rigs**.
 2. Fly to the system.
-3. Open **Empire → Outposts** and press **Deploy**.
+3. Open **Empire → Colonies and outposts** and press **Deploy**.
 
 Your first two outposts cost nothing to keep. Each further one costs **60 cr an hour**, wherever it is.
 
@@ -56,7 +56,7 @@ You need all of these:
 - At least 6 hexes to the nearest colony, yours or anyone else's
 - [Room near Cradle](#what-more-colonies-cost), if you already have a colony there
 
-Press **Found colony** in **Empire → Outposts**, or open the planet. The card at the top leads you through it:
+Press **Found colony** in **Empire → Colonies and outposts**, or open the planet. The card at the top leads you through it:
 
 1. **Scan the planet.**
 2. **Land a rover.** *Show me where to land* picks a place. A colony can stand only on ground that a rover has seen, and landing already shows the ground around it.
@@ -74,7 +74,7 @@ The founder sees all the ground the colony may ever build on.
 
 ## Building
 
-Fly to the system, then press **Build** in **Empire → Outposts**, or select the planet and press **Explore**. Tap a free hex inside your borders to see what can stand there and what it costs. Tap a building to upgrade, move or remove it, or a road to remove it.
+Fly to the system, then press **Build** in **Empire → Colonies and outposts**, or select the planet and press **Explore**. Tap a free hex inside your borders to see what can stand there and what it costs. Tap a building to upgrade, move or remove it, or a road to remove it.
 
 - **Goods** come from your hold and your stores in that system. Most buildings need Ferrite Plate, Optical Glass, Coolant or Circuitry, which you [make](crafting.md) or buy from other pilots.
 - **Everything must touch** the Hub, another building or a road, in one group. A road costs 100 cr and takes no building place.
@@ -279,7 +279,7 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 
 - **From the seventh on, a colony digs half as much ore.** Its wages and research data are not halved.
 - Administration also rises and falls with what the [exchange](trading.md) is paying everyone. Cryo-Catalytic Refining and Precursor Slipstream Matrix each take 15% off.
-- Administration and [outpost](#outposts) upkeep are taken every 10 minutes while you play, and for 8 hours after. **Empire → Outposts** shows what yours cost.
+- Administration and [outpost](#outposts) upkeep are taken every 10 minutes while you play, and for 8 hours after. **Empire → Colonies and outposts** shows what yours cost.
 - **If you can't pay**, the two colonies you founded first and your first two outposts work on. The others stop until you can. You never go into debt, and nothing is lost.
 
 **Land near Cradle is kept for new pilots.** You can found 1 colony in the Core and Frontier together, and 2 within 60 LY of Cradle. Further out you can have as many as you like, up to 100 in all.
@@ -345,7 +345,7 @@ A colony that [relays](travel.md#jump-relays) join to Cradle Prime gets supplies
 
 Maintenance Parts are sent the same way, for 14 days at a time.
 
-Choose how in **Empire → Outposts**, from anywhere, for each colony:
+Choose how in **Empire → Colonies and outposts**, from anywhere, for each colony:
 
 - **Send mine** takes supplies from your warehouses in the Core and in other systems that relays join, the nearest first. It leaves what your colonies there need. You pay freight: 10% of what the goods are worth, and 10% more for each 100 LY. This is on from the start.
 - **Buy the rest** buys what your warehouses lack, at twice what it is worth plus freight from Cradle Prime. This is off until you turn it on. The card shows what it would cost an hour. Making your own is much cheaper.
@@ -357,7 +357,7 @@ A colony without relays gets nothing sent, so bring supplies yourself.
 
 ### Condition and maintenance
 
-Every colony has a **condition** from 0 to 100, shown in **Empire → Outposts** and on the planet. It stays at 100 as long as the colony has two things:
+Every colony has a **condition** from 0 to 100, shown in **Empire → Colonies and outposts** and on the planet. It stays at 100 as long as the colony has two things:
 
 1. **Maintenance Parts.** A colony uses one a day for each 40 building levels, counting the Hub as one. A small Camp uses one every week or two, a full Town about one a day and a full City about 2.7 a day.
 2. **Someone in charge.** That is you, if you played in the last 14 days, or a [governor](#governors) who had a council lately.
@@ -377,7 +377,7 @@ If either is missing, condition falls by **2 a day**. If both are there, it rise
 - **To get more,** [make them](crafting.md#supplies-for-colonies), or buy them from [a colony near the Core](#colonies-that-are-already-there). Unload them at the colony, or keep them in your warehouse in that system. [Deliveries](#deliveries) can send or buy them.
 - **While you are away,** deliveries go on for 8 hours, or for as long as it takes if a governor runs the colony.
 - **Repair now** uses a day's worth of parts for each 10 points and restores the condition at once. It works from anywhere, with parts in the colony or your warehouse there.
-- **Empire** shows at the top how many days your colonies can run without you, and repairs all of them with one button.
+- **Empire** shows at the bottom how many days your colonies can run without you. Those that are run-down stand at the top, with one button that repairs them all.
 - You get a message when fewer than 5 days of parts are left, when they run out, and each time a colony gets worse.
 
 #### Losing a colony
@@ -417,15 +417,15 @@ A colony you [let go](#letting-a-colony-go), or one in ruins, can't be won back.
 
 #### Going away
 
-Press **I'm going away** at the top of **Empire**. A free Caretaker then runs each colony for up to 45 days before it starts to decline, as long as it has parts. Ore, Food, research data and wages are 25% lower meanwhile. Press **I'm back** when you return, and everything is run as you left it. You need [Colony Specialisation](research.md) for this.
+Open **Going away for a while?** in **Empire** and press **I'm going away**. A free Caretaker then runs each colony for up to 45 days before it starts to decline, as long as it has parts. Ore, Food, research data and wages are 25% lower meanwhile. Press **I'm back** when you return, and everything is run as you left it. You need [Colony Specialisation](research.md) for this.
 
 #### Letting a colony go
 
-If a colony is not worth the trouble, press **Let this colony go** on its card in **Empire → Outposts**, from anywhere. What it has stored and half of the goods in its buildings go to your warehouse in that system. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
+If a colony is not worth the trouble, press **Let this colony go** on its card in **Empire → Colonies and outposts**, from anywhere. What it has stored and half of the goods in its buildings go to your warehouse in that system. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 
-Every 5 to 10 hours something happens, and you have **12 hours** to choose what to do. Restless planets have events more often. Answer in **Empire → Outposts**, from anywhere.
+Every 5 to 10 hours something happens, and you have **12 hours** to choose what to do. Restless planets have events more often. Answer in **Empire → Colonies and outposts**, from anywhere.
 
 Spending credits or ore from the colony's storage is usually the safe way to raise morale. Free options tend to risk it. If you don't answer, the colony picks for itself and loses 10 morale. All choices and odds are [listed here](sites-and-events.md) (spoilers).
 
@@ -447,7 +447,7 @@ A governor runs a colony for you. Instead of events every few hours, they ask yo
 | To appoint one | 1,000 cr | 1,000 cr | Free |
 | How many | 3 | Any | Any |
 
-Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Each is also paid 40 cr an hour out of the colony's wages. A colony of under about 1,000 people doesn't earn that much, so its wages stop, but you never pay on top.
+Press **Choose a governor** in **Empire → Colonies and outposts**, on the colony's card. Each is also paid 40 cr an hour out of the colony's wages. A colony of under about 1,000 people doesn't earn that much, so its wages stop, but you never pay on top.
 
 - **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Pick an answer to each question and press **Close the council**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free. A change in mine output lasts 2 days and replaces one that is still running.
 - **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.

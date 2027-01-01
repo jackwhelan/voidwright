@@ -1796,33 +1796,6 @@ body {
 .vw-landmark-row .vw-bar-track { width: 100%; }
 #lm-give { width: 100%; margin-top: 12px; }
 
-.vw-subtabs {
-  flex-shrink: 0;
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border-hairline);
-}
-.vw-subtab {
-  border: 1px solid var(--border-hairline);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 7px 11px;
-  border-radius: 5px;
-  cursor: pointer;
-  white-space: nowrap;
-  min-height: 36px;
-}
-.vw-subtab.active {
-  color: var(--accent-teal);
-  border-color: rgba(76, 201, 192, 0.55);
-  background: rgba(76, 201, 192, 0.1);
-}
 
 .vw-emp-body {
   display: flex;
@@ -1830,11 +1803,6 @@ body {
   gap: 10px;
 }
 
-.vw-emp-kpis {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7px;
-}
 .vw-kpi {
   background: var(--bg-elevated);
   border: 1px solid var(--border-hairline);
@@ -1852,11 +1820,6 @@ body {
   color: var(--text-muted);
 }
 
-.vw-emp-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
 
 .vw-card {
   background: var(--bg-elevated);
@@ -1867,9 +1830,6 @@ body {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-}
-.vw-card.card-done {
-  border-color: rgba(91, 189, 134, 0.4);
 }
 .vw-card-head {
   display: flex;
@@ -1970,31 +1930,6 @@ body {
   flex-direction: column;
   gap: 8px;
 }
-.vw-chip-palette {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.vw-chip-btn {
-  min-height: 34px;
-  padding: 5px 9px;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  background: #0b111a;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.vw-chip-btn.active {
-  color: var(--chip-col, var(--accent-teal));
-  border-color: var(--chip-col, var(--accent-teal));
-  background: rgba(255, 255, 255, 0.06);
-}
 
 .vw-modular-grid {
   display: grid;
@@ -2036,33 +1971,6 @@ body {
   border-width: 2px;
 }
 
-.vw-builder-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-secondary);
-  justify-content: center;
-}
-.vw-val-errors {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent-danger);
-  background: rgba(224, 90, 79, 0.1);
-  border: 1px solid rgba(224, 90, 79, 0.35);
-  border-radius: 4px;
-  padding: 6px 9px;
-}
-.vw-val-ok {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent-success);
-  background: rgba(91, 189, 134, 0.1);
-  border: 1px solid rgba(91, 189, 134, 0.35);
-  border-radius: 4px;
-  padding: 6px 9px;
-}
 
 /* Sector Comms Drawer */
 .vw-comms-drawer {
@@ -2243,10 +2151,6 @@ body {
 }
 
 @media (max-width: 900px) {
-  .vw-emp-kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .vw-emp-grid,
   .vw-form-grid {
     grid-template-columns: 1fr;
   }

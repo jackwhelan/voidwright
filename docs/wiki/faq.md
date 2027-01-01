@@ -57,7 +57,7 @@ A mine digs only the deposit under it, and only with enough workers. Open the co
 Bring [supplies](colonies.md#supplies), build Clinics and Parks, keep homes away from mines, and answer colony events. Event options that cost credits usually raise it.
 
 **Why are people leaving my colony?**
-It has been without one of its [supplies](colonies.md#supplies) for 12 hours, or it has too few homes. The colony's card in **Empire → Outposts** shows what is missing. Turn on **Buy the rest** there to have it sent.
+It has been without one of its [supplies](colonies.md#supplies) for 12 hours, or it has too few homes. The colony's card in **Empire → Colonies and outposts** shows what is missing. Turn on **Buy the rest** there to have it sent.
 
 **Where do I find relics?**
 Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
