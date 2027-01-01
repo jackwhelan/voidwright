@@ -30,8 +30,8 @@ export interface DroneDef {
   beam?: { chargeSec: number; lockSec: number; cooldownSec: number; damage: number; length: number; width: number };
   /** Share of the damage to other drones kept out while its shield holds. */
   ward?: { radius: number; share: number };
-  /** Nobody can jump from inside it. */
-  hold?: { radius: number };
+  /** Nobody can jump or dock inside it. */
+  hold?: { radius: number; behind: number };
   repair?: { range: number; hullPerSec: number };
   mines?: { everySec: number; armSec: number; lifeSec: number; radius: number; damage: number };
   pointDefence?: { range: number; everySec: number };
@@ -139,7 +139,7 @@ export function wardenOver(all: readonly DroneEntity[], drone: DroneEntity): Dro
   });
 }
 
-/** Whether a Snare keeps the ship from jumping. */
+/** Whether a Snare keeps the ship from jumping and docking. */
 export function isHeld(snap: Pick<SimStateSnapshot, 'player' | 'activeSystem'>): boolean {
   const p = snap.player;
   return !p.jumpTransit && snap.activeSystem.drones.some((d) => {

@@ -1,5 +1,5 @@
 import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCES } from '../sim-core/catalog';
-import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
+import { DRONE_TYPES, isHeld, wardenOver } from '../sim-core/drones';
 import { coverOf } from './strongholds-ui';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { sellEverything } from './exchange-plan';
@@ -282,6 +282,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
     };
   }
 
+  const noDock = isHeld(snap) ? ['A Snare keeps you from docking. Destroy it, or fly out of its circle.'] : [];
   const st = sys.stations.find((s) => s.id === tid);
   if (st) {
     return {
@@ -293,7 +294,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       line: 'Market, workshop, shipyard and repairs',
       facts: [distance(st), { label: 'Docks within', value: `${st.dockRadius}` }],
       note: st.role,
-      warnings: [],
+      warnings: noDock,
       actions: [{ id: 'dock', label: 'Dock', enabled: true, place: 'main', follow: true, intent: command({ type: 'DOCK', targetId: tid }) }],
     };
   }
@@ -317,7 +318,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
         { label: 'Docks within', value: `${STRUCTURE_DOCK_RADIUS}` },
         ...(shared ? [{ label: 'Open to', value: `${shared.accessMode === 'PUBLIC' ? 'Everyone' : 'Its owner'}${shared.tollCredits > 0 ? `, toll ${shared.tollCredits} cr` : ''}` }] : []),
       ],
-      warnings: [],
+      warnings: noDock,
       actions: [
         { id: 'dock', label: 'Dock', enabled: true, place: 'main', follow: true, intent: command({ type: 'DOCK', targetId: tid }) },
         ...ownerActions(snap, own, confirmRecycle),

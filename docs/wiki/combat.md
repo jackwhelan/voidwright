@@ -73,11 +73,11 @@ Drones attack when you come close enough, and lose interest when you leave. Sele
 | **Warden** | Drones inside its blue circle take 70% less damage | Break its shield, which ends the cover, or draw the others out |
 | **Mender** | Repairs the most damaged drone near it by 9 hull a second | Destroy it early. It cannot repair itself. |
 | **Minelayer** | Runs in a wide circle and drops a mine every 1.6 seconds | Do not follow it. Cut across the circle. |
-| **Snare** | Nobody can jump from inside its violet circle, 420 wide each way. A jump that is charging waits. | Destroy it first, or fly out: every small ship is faster |
+| **Snare** | Nobody can jump or dock inside its violet circle, which reaches 600 in every direction. A jump that is charging waits. It hides behind the strongest drone of its group. | Fly round its guard and destroy it, or run: every small ship is faster |
 | **Sentinel** | Strong gun, armour, and a wide beam | Leave the red band, and shoot while it stands still |
 | **Hive carrier** | The boss of a [Hive nest](#hive-nests). Launches more drones the weaker it gets. | Bring friends |
 
-A Marksman or Mender hides behind a Warden if its group has one.
+A Marksman or Mender hides behind a Warden if its group has one. A Snare hides behind whatever is strongest.
 
 **Mines** arm after 1.5 seconds and turn orange. Coming within the dashed circle sets one off. They vanish after 16 seconds.
 
@@ -89,7 +89,7 @@ A Marksman or Mender hides behind a Warden if its group has one.
 | Warden | 220 | 160 | 30% | 7 | – | 250 | 130 | 360 |
 | Mender | 110 | 60 | – | 4 | – | 320 | 140 | 360 |
 | Minelayer | 140 | 90 | – | 7 | 55 a mine | 280 | 185 | 380 |
-| Snare | 240 | 120 | 15% | 5 | – | 280 | 100 | 480 |
+| Snare | 240 | 120 | 15% | 4 | – | 320 | 90 | 640 |
 | Sentinel | 420 | 240 | 35% | 24 | 120 | 310 (beam 420) | 125 | 380 |
 | Hive carrier | 16,000 or 22,000 | 1,500 or 2,500 | 30% | 30 | 140 | 420 (beam 700) | 55 | 800 |
 
@@ -147,7 +147,7 @@ Inside a [nebula](travel.md#nebulae) the risk rises at half the speed, and all d
 - Working in another system starts again from zero. So does an ambush, or escaping one.
 - Pilots of [capital ships](capital-ships.md#the-hive-comes-looking) are also hunted for the size of their ship.
 - Ambushers leave 45 seconds after they lose you. If you destroy them, they leave wrecks as usual.
-- About one ambush in four brings a **Snare**, and the message says so. You can't [jump away](#drones) until you destroy it or leave its circle.
+- About half of all ambushes bring a **Snare**, and the message says so. You can't [jump away or dock](#drones) until you destroy it or leave its circle. In a small ship, turn and run straight away from it: you are out within 3 to 8 seconds, if you don't wait. Docking or jumping during the 20 second warning still avoids it.
 - Your AI miners and haulers are never ambushed.
 
 ## Distress calls
@@ -259,7 +259,7 @@ Your wreck stays where you died until someone empties it, and **anyone can take 
 
 ## Leaving a fight (multiplayer)
 
-You are in combat for **15 seconds** after a drone last targeted you, hit you, or you fired. If you disconnect during that time, your ship stays in space for up to 15 seconds and can still be destroyed. Docking or jumping ends combat at once. You can still dock inside a Snare's circle.
+You are in combat for **15 seconds** after a drone last targeted you, hit you, or you fired. If you disconnect during that time, your ship stays in space for up to 15 seconds and can still be destroyed. Docking or jumping ends combat at once. Neither works inside a [Snare's](#drones) circle. If you press **Dock** there, your ship waits at the station and docks as soon as it is free.
 
 ## Automatic defences
 

@@ -1676,13 +1676,14 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		}
 		steerOrbit(p, tx, ty, r, dt, stats)
 	case "DOCK":
+		held := w.heldLocked(ps) // it waits there, and docks once it is free
 		if captain := w.captainLocked(p.Order.TargetID); captain != nil {
 			w.approachLocked(ps, captain, dt, stats)
 			return
 		}
 		for _, s := range inst.State.Stations {
 			if s.ID == p.Order.TargetID {
-				if math.Hypot(s.X-p.X, s.Y-p.Y) <= s.DockRadius {
+				if math.Hypot(s.X-p.X, s.Y-p.Y) <= s.DockRadius && !held {
 					id := s.ID
 					p.DockedStationID = &id
 					p.X, p.Y, p.VX, p.VY = s.X, s.Y, 0, 0
@@ -1702,7 +1703,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					w.pushEvent(ps, "warn", "Docking denied: private station.")
 					return
 				}
-				if math.Hypot(st.X-p.X, st.Y-p.Y) <= catalog.Rules.Structure.DockRadius {
+				if math.Hypot(st.X-p.X, st.Y-p.Y) <= catalog.Rules.Structure.DockRadius && !held {
 					id := st.ID
 					p.DockedStationID = &id
 					p.X, p.Y, p.VX, p.VY = st.X, st.Y, 0, 0

@@ -30,7 +30,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
     ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart can take the near one alone, and the Monolith any of them'],
     ['hunter', 'Bring the Hive', 'A Hive carrier comes for you in 10 seconds. Fly a Monolith, a Haven or the Leviathan first'],
-    ['snare', 'Ambush me with a Snare', 'The Hive ship that stops you from jumping, with a few drones. Undock first'],
+    ['snare', 'Ambush me with a Snare', 'The Hive ship that stops you from jumping and docking, with a few drones. Undock first'],
   ]],
   ['Travel', [
     ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],

@@ -121,7 +121,7 @@ func (w *World) approachLocked(ps, captain *PlayerSession, dt float64, stats cat
 		w.pushEvent(ps, "warn", err.Message)
 		return
 	}
-	if hullDistance(c, p.X, p.Y, p.X, p.Y) > catalog.Hulls[c.HullID].HitRadius+30 {
+	if hullDistance(c, p.X, p.Y, p.X, p.Y) > catalog.Hulls[c.HullID].HitRadius+30 || w.heldLocked(ps) {
 		steerTowards(p, c.X, c.Y, 10, dt, stats)
 		return
 	}

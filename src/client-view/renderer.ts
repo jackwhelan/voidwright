@@ -1779,7 +1779,7 @@ export class TacticalRenderer {
       ctx.restore();
     }
     if (hold) {
-      // Nobody can jump inside it.
+      // Nobody can jump or dock inside it.
       ctx.save();
       ctx.strokeStyle = 'rgba(199, 125, 255, 0.75)';
       ctx.fillStyle = 'rgba(199, 125, 255, 0.05)';
