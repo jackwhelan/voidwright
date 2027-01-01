@@ -12,7 +12,7 @@ There are three at a time, each alone in a system of its own:
 | **Middle** (the husk) | H4, 250 to 550 LY | 6 pilots, or 2 cruisers | Very long |
 | **Far** (the crown) | H4, 550 to 950 LY | 8 pilots, or 3 cruisers | Very long |
 
-You need a [Voidglass Ward](ships.md#wards) for H4.
+Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. For a cruiser that means a Voidglass Ward for the near one, and a Neutronium Ward for the other two.
 
 ## Finding one
 
