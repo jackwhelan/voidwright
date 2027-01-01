@@ -88,9 +88,11 @@ type PlayerSession struct {
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
 	BanReason         string
-	MustRename        bool // an operator took their callsign, and they may choose another
-	Guest             bool // has no password
-	ConductVersion    int  // of the rules of conduct they accepted, and when
+	Notices           []catalog.Notice // from the operator, until they have read them
+	MustRename        bool             // an operator took their callsign, and they may choose another
+	Guest             bool             // has no password
+	SignInEpoch       int              // see store.PlayerRecord
+	ConductVersion    int              // of the rules of conduct they accepted, and when
 	ConductAtMs       int64
 	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
@@ -200,7 +202,8 @@ type World struct {
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 	balance          balanceState
-	chatClosed       bool // by the operator, for everyone
+	chatClosed       bool                   // by the operator, for everyone
+	openReports      map[reportKey][]string // who waits for an answer
 	textRule         func(text string, use TextUse) string
 }
 
@@ -219,6 +222,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		starIndex:        uni.Index,
 		clusters:         uni.Clusters,
 		systems:          make(map[string]*SystemInstance),
+		openReports:      map[reportKey][]string{},
 		players:          make(map[string]*PlayerSession),
 		settlers:         make(map[string][]*PlayerSession),
 		markets:          make(map[string]map[catalog.ResourceID]float64),
@@ -371,6 +375,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		return err
 	}
 	w.chatClosed = closed == "true"
+	if err := w.loadOpenReports(ctx); err != nil {
+		return err
+	}
 
 	// Restore players (including IN_TRANSIT jumps surviving restart!)
 	recs, err := w.store.ListPlayers(ctx)
@@ -384,7 +391,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	savedAt := map[string]int64{}
 	for _, r := range recs {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
-		ps.Guest = r.PasswordHash == ""
+		ps.Guest, ps.SignInEpoch = r.PasswordHash == "", r.Epoch
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
 			if err := json.Unmarshal([]byte(r.StateJSON), &saved); err != nil {
@@ -433,6 +440,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
+				ps.Notices = saved.Notices
 				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
@@ -539,6 +547,7 @@ type persistedPlayerState struct {
 	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
 	BanReason         string                                `json:"banReason,omitempty"`
 	MustRename        bool                                  `json:"mustRename,omitempty"`
+	Notices           []catalog.Notice                      `json:"notices,omitempty"`
 	ConductVersion    int                                   `json:"conductVersion,omitempty"`
 	ConductAtMs       int64                                 `json:"conductAtMs,omitempty"`
 }
@@ -787,6 +796,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BannedUntilMs:     ps.BannedUntilMs,
 		BanReason:         ps.BanReason,
 		MustRename:        ps.MustRename,
+		Notices:           ps.Notices,
 		ConductVersion:    ps.ConductVersion,
 		ConductAtMs:       ps.ConductAtMs,
 	}

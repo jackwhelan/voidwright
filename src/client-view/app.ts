@@ -75,6 +75,7 @@ import {
   renderMpSettingsHtml,
   renderOrdersTabHtml,
 } from './mp-ui';
+import { bindAccountEvents, newAccountUiState, renderRecoveryCodeHtml } from './account-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet } from './icons';
@@ -97,6 +98,7 @@ import { bindYardEvents, canGive, listGoods, renderYardHtml, STAGE_NAMES, yardKe
 import { aboardId, bindDeckEvents, captainOf, deckKey, docksOf, isAboard, renderDeckHtml } from './deck-ui';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, vesselSpots, type ViewMode } from './renderer';
 import {
+  accountRequest,
   authenticateServer,
   chooseCallsign,
   deleteAccount,
@@ -217,6 +219,7 @@ export class VoidwrightApp {
   private pinchDist = 0;
   private uiAccumulator = 0;
   private toastTimer = 0;
+  private lastNoticeMs = 0;
   private lastToastEventId = 0;
   private lastFrameTime = performance.now();
   private lastHazardSoundAt = 0;
@@ -597,6 +600,9 @@ export class VoidwrightApp {
     return true;
   }
 
+  /** A new password is on its way, so the server ends the present sign-in. */
+  private changingSignIn = false;
+
   private async connectMultiplayer(
     actionOverride?: 'guest' | 'register' | 'login',
     password?: string,
@@ -626,7 +632,10 @@ export class VoidwrightApp {
       } catch {
         // Ignore storage errors
       }
-      const auth = await authenticateServer(url, action, callsign, password, guestToken, this.start.open && this.start.accepted ? RULES.conductVersion : 0);
+      this.changingSignIn = true;
+      const auth = await authenticateServer(url, action, callsign, password, guestToken, this.start.open && this.start.accepted ? RULES.conductVersion : 0).finally(
+        () => (this.changingSignIn = false),
+      );
       const session = { url, callsign: auth.callsign, token: auth.token, guest: action === 'guest' };
       try {
         if (session.guest) window.localStorage.setItem(guestTokenKey(url, auth.callsign), auth.token);
@@ -636,6 +645,7 @@ export class VoidwrightApp {
       } catch {
         // Ignore storage errors
       }
+      this.mpState.account.recoveryCode = auth.recoveryCode ?? null;
       saveSession(session);
       this.enterShard(session);
     } catch (err) {
@@ -645,6 +655,28 @@ export class VoidwrightApp {
           ? "Can't reach the server. Check your connection, or play offline."
           : explainAuthError(err instanceof Error ? err.message : String(err)),
       );
+    }
+  }
+
+  /** Chooses a new password with a recovery code, and signs in. */
+  private async recoverAccount(code: string, password: string): Promise<void> {
+    const url = this.mpState.serverUrl.trim();
+    this.reportConnection('', true);
+    try {
+      const got = await accountRequest(url, 'recover', { callsign: this.mpState.callsign.trim(), code, newPassword: password });
+      this.mpState.account.recoveryCode = got.recoveryCode ?? null;
+      const session = { url, callsign: got.callsign!, token: got.token!, guest: false };
+      try {
+        window.localStorage.setItem('voidwright_mp_url', url);
+        window.localStorage.setItem('voidwright_mp_callsign', session.callsign);
+      } catch {
+        // Ignore storage errors
+      }
+      this.start.mode = 'login';
+      saveSession(session);
+      this.enterShard(session);
+    } catch (err) {
+      this.reportConnection(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -683,15 +715,28 @@ export class VoidwrightApp {
       this.closeStart();
       const mp = this.transport.getSnapshot().multiplayer;
       if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
-      if (mp?.mustRename) this.openMpModal();
+      if (mp?.mustRename || this.mpState.account.recoveryCode) this.openMpModal();
     };
     ws.onBanned = (notice) => {
       this.showBackdrop();
       this.openMenu(notice);
     };
+    ws.onRenewed = (token) => {
+      if (this.playing) this.playing = renameSession(this.playing, this.playing.callsign, token);
+    };
     ws.onRejected = () => {
-      this.showBackdrop();
-      this.signOut('Your sign-in is no longer valid. Please sign in again.');
+      if (this.changingSignIn) return; // what comes of it signs in again
+      // A new password, chosen in another tab, ends this sign-in a moment before that tab has saved the next one.
+      window.setTimeout(() => {
+        if (this.transport !== ws) return;
+        const now = loadSession();
+        if (now && now.token !== this.playing?.token && now.url === session.url && now.callsign === this.playing?.callsign) {
+          this.enterShard(now);
+          return;
+        }
+        this.showBackdrop();
+        this.signOut('Your sign-in is no longer valid. Please sign in again.');
+      }, 1500);
     };
     this.transport = ws;
     this.playing = session;
@@ -840,7 +885,9 @@ export class VoidwrightApp {
     );
     body.querySelector('#start-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      void this.connectMultiplayer(this.start.mode, body.querySelector<HTMLInputElement>('#start-password')?.value);
+      const password = body.querySelector<HTMLInputElement>('#start-password')?.value;
+      if (this.start.mode === 'recover') void this.recoverAccount(body.querySelector<HTMLInputElement>('#start-code')!.value, password ?? '');
+      else void this.connectMultiplayer(this.start.mode, password);
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
     body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo('aside'));
@@ -1727,6 +1774,7 @@ export class VoidwrightApp {
     this.mpModalOpen = false;
     this.mpState.resetArmed = false;
     this.mpState.deleteOpen = false;
+    Object.assign(this.mpState.account, newAccountUiState());
     document.getElementById('mp-modal')?.classList.add('hidden');
   }
 
@@ -2210,6 +2258,10 @@ export class VoidwrightApp {
       this.lastToastEventId = latestEv.id;
       this.showToast(latestEv.message, latestEv.severity);
     }
+    const notice = snap.multiplayer?.notices?.at(-1)?.atMs ?? 0;
+    document.body.classList.toggle('vw-has-notice', notice > 0);
+    if (notice > this.lastNoticeMs && !this.commsOpen) this.showToast(`You have a message from the server's operator. ${isNarrow ? 'Press Ship, then Comms' : 'Press Comms'} to read it.`, 'warn');
+    this.lastNoticeMs = Math.max(this.lastNoticeMs, notice);
 
     // Milestones (escaped)
     const mKey = snap.milestones.map((m) => (m.done ? '1' : '0')).join('');
@@ -2362,6 +2414,34 @@ export class VoidwrightApp {
     const body = document.getElementById('mp-modal-body');
     if (!body || (!force && !this.mpModalOpen)) return;
 
+    const account = this.mpState.account;
+    const bindAccount = () =>
+      bindAccountEvents(body, account, loadSession(), {
+        redraw: () => {
+          if (!this.mpModalOpen) return;
+          const restoreInputs = keepInputs(body);
+          this.renderMpModal(true);
+          restoreInputs();
+        },
+        done: () => {
+          account.recoveryCode = null;
+          account.message = '';
+          if (this.transport.getSnapshot().multiplayer?.mustRename) this.renderMpModal(true);
+          else this.closeMpModal();
+        },
+        changing: (on) => (this.changingSignIn = on),
+        signedIn: (session) => {
+          saveSession(session);
+          this.enterShard(session);
+        },
+        blocked: () => this.blockLeavingCombat(),
+      });
+    if (account.recoveryCode) {
+      body.innerHTML = renderRecoveryCodeHtml(account.recoveryCode, this.mpState.callsign, account.message);
+      bindAccount();
+      return;
+    }
+
     const snap = this.transport.getSnapshot();
     body.innerHTML = renderMpSettingsHtml(
       this.transport.mode,
@@ -2419,6 +2499,7 @@ export class VoidwrightApp {
       (e.currentTarget as HTMLButtonElement).disabled = true;
       void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
     });
+    bindAccount();
     body.querySelector('#btn-mp-rename')?.addEventListener('click', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
@@ -2458,7 +2539,7 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 

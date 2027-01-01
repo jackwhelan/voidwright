@@ -386,6 +386,8 @@ export class RemoteWsTransport implements SimTransport {
   onRejected: (() => void) | null = null;
   /** Called each time the server has accepted a connection and sent the world. */
   onWelcome: (() => void) | null = null;
+  /** Called when the server replaces this login with a newer one, so that it does not expire. */
+  onRenewed: ((token: string) => void) | null = null;
   /** The pilot is banned. The notice says for how long. */
   onBanned: ((notice: string) => void) | null = null;
   private readonly compress: boolean;
@@ -493,6 +495,10 @@ export class RemoteWsTransport implements SimTransport {
             const snapshot = env.payload.snapshot as Tree;
             this.applyIncomingSnapshot(snapshot);
             if (env.type === 'welcome') this.mirror = new SnapshotMirror(snapshot);
+            if (env.type === 'welcome' && typeof env.payload.token === 'string') {
+              this.token = env.payload.token;
+              this.onRenewed?.(this.token);
+            }
             if (env.type === 'welcome') this.onWelcome?.();
             // A new connection starts with no planet open on the server.
             if (env.type === 'welcome' && this.viewedPlanetId) this.dispatch({ type: 'VIEW_PLANET', planetId: this.viewedPlanetId });
@@ -787,6 +793,50 @@ function httpBaseOf(wsUrl: string): string {
     .replace(/\/ws\/?$/i, '');
 }
 
+const ACCOUNT_ERRORS: Record<string, string> = {
+  'invalid credentials': 'Wrong callsign or password.',
+  'sign in again': 'Your sign-in is no longer valid. Please sign in again.',
+};
+
+export interface AccountReply {
+  callsign?: string;
+  token?: string;
+  recoveryCode?: string;
+  path?: string;
+}
+
+/** Asks the server to change or read the player's account. Errors are ready to show. */
+export async function accountRequest(
+  wsUrl: string,
+  what: 'password' | 'recovery-code' | 'recover' | 'export',
+  body: Record<string, string>,
+  token?: string,
+): Promise<AccountReply> {
+  let resp: Response;
+  try {
+    resp = await fetch(`${httpBaseOf(wsUrl.trim())}/api/auth/${what}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Can't reach the server. Try again in a moment.");
+  }
+  const data = (await resp.json().catch(() => ({}))) as AccountReply & { error?: string };
+  if (resp.ok) return data;
+  if (!data.error && [502, 503, 504].includes(resp.status)) throw new Error('The server is not running right now. Try again in a few minutes.');
+  if (!data.error && resp.status === 404) throw new Error("This server can't do that yet.");
+  const reason = data.error ?? `HTTP ${resp.status}`;
+  if (what === 'recover' && reason === 'invalid credentials') throw new Error('Wrong callsign or recovery code.');
+  throw new Error(ACCOUNT_ERRORS[reason] ?? reason[0].toUpperCase() + reason.slice(1));
+}
+
+/** Where a browser can download what the server keeps about the player. It works for a few minutes. */
+export async function exportAddress(session: SavedSession): Promise<string> {
+  const { path } = await accountRequest(session.url, 'export', {}, session.token);
+  return httpBaseOf(session.url) + path;
+}
+
 const DELETE_ERRORS: Record<string, string> = {
   'server down': 'The server is not running right now. Try again in a few minutes.',
   'invalid credentials': 'Wrong callsign or password.',
@@ -874,7 +924,7 @@ export async function authenticateServer(
   password?: string,
   guestToken?: string | null,
   rulesAccepted = 0,
-): Promise<{ playerId: string; callsign: string; token: string }> {
+): Promise<{ playerId: string; callsign: string; token: string; recoveryCode?: string }> {
   const httpBase = httpBaseOf(wsUrl);
   const endpoint =
     action === 'guest'
@@ -891,10 +941,10 @@ export async function authenticateServer(
     body: JSON.stringify({ callsign, ...(action === 'guest' ? {} : { password }), ...(rulesAccepted ? { rulesAccepted } : {}) }),
   });
   // A proxy answers for a server that is down, and not in JSON.
-  const data = (await resp.json().catch(() => ({}))) as { error?: string; playerId?: string; callsign?: string; token?: string };
+  const data = (await resp.json().catch(() => ({}))) as { error?: string; playerId?: string; callsign?: string; token?: string; recoveryCode?: string };
   if (!data.error && [502, 503, 504].includes(resp.status)) throw new Error('server down');
   if (!resp.ok || !data.token || !data.playerId) {
     throw new Error(data.error || `HTTP ${resp.status}`);
   }
-  return { playerId: data.playerId, callsign: data.callsign ?? callsign, token: data.token };
+  return { playerId: data.playerId, callsign: data.callsign ?? callsign, token: data.token, recoveryCode: data.recoveryCode };
 }

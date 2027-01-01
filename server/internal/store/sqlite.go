@@ -84,6 +84,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_ledger_tx ON ledger_entries(tx_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_ledger_time ON ledger_entries(created_at_ms)`,
+		ledgerAccountIndex,
 		`CREATE TABLE IF NOT EXISTS system_deltas (
 			system_id TEXT PRIMARY KEY,
 			delta_json TEXT NOT NULL,
@@ -205,6 +206,8 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 		{"chat_reports", "target_id", "TEXT NOT NULL DEFAULT ''"},
 		{"chat_reports", "closed_at_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"players", "renamed_from", "TEXT NOT NULL DEFAULT ''"},
+		{"players", "recovery_hash", "TEXT NOT NULL DEFAULT ''"},
+		{"players", "epoch", "INTEGER NOT NULL DEFAULT 0"},
 	} {
 		var has bool
 		if err := s.conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info(?) WHERE name = ?)`, c[0], c[1]).Scan(&has); err != nil {
@@ -224,9 +227,9 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 
 func (s *SQLiteStore) CreatePlayer(ctx context.Context, p PlayerRecord) error {
 	_, err := s.conn.ExecContext(ctx,
-		`INSERT INTO players (id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		p.ID, p.Callsign, p.PasswordHash, p.TokenHash, p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs,
+		`INSERT INTO players (id, callsign, password_hash, recovery_hash, epoch, current_system_id, state_json, in_transit_json, updated_at_ms)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		p.ID, p.Callsign, p.PasswordHash, p.RecoveryHash, p.Epoch, p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs,
 	)
 	if err != nil && strings.Contains(strings.ToLower(err.Error()), "unique") {
 		return ErrAlreadyExists
@@ -236,7 +239,7 @@ func (s *SQLiteStore) CreatePlayer(ctx context.Context, p PlayerRecord) error {
 
 func (s *SQLiteStore) scanPlayer(row *sql.Row) (*PlayerRecord, error) {
 	var p PlayerRecord
-	err := row.Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs)
+	err := row.Scan(p.fields()...)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -248,7 +251,7 @@ func (s *SQLiteStore) scanPlayer(row *sql.Row) (*PlayerRecord, error) {
 
 func (s *SQLiteStore) GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error) {
 	return s.scanPlayer(s.conn.QueryRowContext(ctx,
-		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE id = ?`, id))
+		playersSQL+` WHERE id = ?`, id))
 }
 
 func (s *SQLiteStore) GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error) {
@@ -256,14 +259,20 @@ func (s *SQLiteStore) GetPlayerByCallsign(ctx context.Context, callsign string) 
 		playerByCallsignSQL, callsign))
 }
 
-func (s *SQLiteStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
-	_, err := s.conn.ExecContext(ctx, `UPDATE players SET password_hash = ?, token_hash = ? WHERE id = ?`, passwordHash, tokenHash, id)
-	return err
+func (s *SQLiteStore) ChangeSignIn(ctx context.Context, p *PlayerRecord, to SignIn) error {
+	res, err := s.conn.ExecContext(ctx, changeSignInSQL, changeSignInArgs(p, to)...)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (s *SQLiteStore) ListPlayers(ctx context.Context) ([]PlayerRecord, error) {
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players`)
+		playersSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -271,7 +280,7 @@ func (s *SQLiteStore) ListPlayers(ctx context.Context) ([]PlayerRecord, error) {
 	out := make([]PlayerRecord, 0)
 	for rows.Next() {
 		var p PlayerRecord
-		if err := rows.Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs); err != nil {
+		if err := rows.Scan(p.fields()...); err != nil {
 			return nil, err
 		}
 		out = append(out, p)

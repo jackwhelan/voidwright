@@ -4,11 +4,12 @@ import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
+import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
+import { type AccountUiState, newAccountUiState, renderAccountHtml } from './account-ui';
 import { escapeHtml } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
 import { hasIcon, icon } from './icons';
-import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './native';
+import { DEFAULT_SERVER_URL, LEGAL_LINKS, RULES_LINK } from './native';
 import type { ConnectionState, SavedSession, TransportMode } from './transport';
 
 export interface MpUiState {
@@ -29,6 +30,7 @@ export interface MpUiState {
   deleteOpen: boolean;
   deleteMsg: string;
   renameMsg: string;
+  account: AccountUiState;
 }
 
 export function createInitialMpUiState(): MpUiState {
@@ -56,6 +58,7 @@ export function createInitialMpUiState(): MpUiState {
     deleteOpen: false,
     deleteMsg: '',
     renameMsg: '',
+    account: newAccountUiState(),
   };
 }
 
@@ -173,7 +176,7 @@ export function renderMpSettingsHtml(
           <option value="register" ${st.authMode === 'register' ? 'selected' : ''}>Register Account</option>
           <option value="login" ${st.authMode === 'login' ? 'selected' : ''}>Account Login</option>
         </select>
-        ${st.authMode !== 'guest' ? '<input id="mp-password" class="vw-input" type="password" placeholder="Password (6+ chars)" />' : ''}
+        ${st.authMode !== 'guest' ? `<input id="mp-password" class="vw-input" type="password" placeholder="Password${st.authMode === 'register' ? ' (8+ chars)' : ''}" />` : ''}
       </div>
       ${st.statusMsg ? `<div class="vw-mono-dim text-amber" style="margin:6px 0;">${escapeHtml(st.statusMsg)}</div>` : ''}
       <div class="vw-btn-row" style="margin-top:8px;">
@@ -189,7 +192,7 @@ export function renderMpSettingsHtml(
       <div class="vw-card-title">Keep ${escapeHtml(session.callsign)}</div>
       <p class="vw-muted-note">This pilot only exists on this device. Set a password to play it anywhere, and to chat and name things.</p>
       <div class="vw-form-grid" style="margin-top:8px;">
-        <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password (6+ chars)" />
+        <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password (8+ chars)" />
       </div>
       <div class="vw-btn-row" style="margin-top:8px;">
         <button id="btn-mp-keep" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Create Account</button>
@@ -207,7 +210,7 @@ export function renderMpSettingsHtml(
       </div>
       ${!canInstallPwa && !native ? '<p class="vw-muted-note" style="margin-top:6px;">iOS Safari tip: tap Share → Add to Home Screen for fullscreen mobile play.</p>' : ''}
     </div>
-    ${session ? renderDeleteAccountHtml(st, session) : ''}
+    ${session ? renderAccountHtml(st.account, session) + renderDeleteAccountHtml(st, session) : ''}
     <p class="vw-legal">${LEGAL_LINKS}</p>
   `;
 }
@@ -573,12 +576,23 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 
 
   return `
     <div class="vw-chat-wrap">
+      ${noticesHtml(mp?.notices ?? [])}
       <div class="vw-chat-log">${rows || '<div class="vw-mono-dim">No sector transmissions yet.</div>'}</div>
       ${chatInputHtml(mp, st.chatChannel)}
       ${pilotsHtml}
       ${blockedHtml}
     </div>
   `;
+}
+
+function noticesHtml(notices: Notice[]): string {
+  if (!notices.length) return '';
+  return `<div class="vw-notices" data-testid="notices">
+      <strong>From the server's operator</strong>
+      ${notices.map((n) => `<p>${escapeHtml(n.text)}</p>`).join('')}
+      <p class="vw-muted-note">Think it's wrong? The ${RULES_LINK} say what you can do.</p>
+      <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-notices-read="${notices[notices.length - 1].atMs}">I've read this</button>
+    </div>`;
 }
 
 function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: MpUiState['chatChannel']): string {
@@ -624,6 +638,7 @@ export function bindChatModeration(
     dispatch({ type: 'REPORT', kind: 'pilot', id: b.dataset.chatReportPilot!, reason: 'abuse' });
   });
   onClick('#btn-chat-accept', () => dispatch({ type: 'ACCEPT_RULES', version: RULES.conductVersion }));
+  onClick('[data-notices-read]', (b) => dispatch({ type: 'DISMISS_NOTICES', throughMs: Number(b.dataset.noticesRead) }));
   onClick('#btn-chat-pilots', () => (st.showPilots = !st.showPilots));
   bindNameMenus(body, st, dispatch, redraw);
   onClick('.vw-chat-log [data-chat-block]', (b) => {

@@ -2303,6 +2303,34 @@ body {
 
 
 /* Two short tiles that stay side by side on phones. */
+.vw-notices {
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid var(--accent-amber);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.vw-notices p {
+  margin: 6px 0;
+}
+.vw-has-notice :is(#btn-comms, #sh-open-comms, #nav-ship)::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+.vw-recovery-code {
+  margin: 10px 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+}
 .vw-form-grid.vw-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: 10px;

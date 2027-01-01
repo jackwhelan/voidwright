@@ -37,10 +37,10 @@ func gateway(t *testing.T) (*Server, func(path, body, token string) (int, string
 
 func TestRefusedSignUpLeavesNoPlayer(t *testing.T) {
 	srv, post := gateway(t)
-	if code, _ := post("/api/auth/register", `{"callsign":"Ann","password":"secret1"}`, ""); code != 201 {
+	if code, _ := post("/api/auth/register", `{"callsign":"Ann","password":"secret-1"}`, ""); code != 201 {
 		t.Fatalf("register: %d", code)
 	}
-	if code, _ := post("/api/auth/register", `{"callsign":"ann","password":"secret2"}`, ""); code != 409 {
+	if code, _ := post("/api/auth/register", `{"callsign":"ann","password":"secret-2"}`, ""); code != 409 {
 		t.Fatalf("second register: %d", code)
 	}
 	if n := srv.world.PlayerCount(); n != 1 {
@@ -54,21 +54,21 @@ func TestSignUpRules(t *testing.T) {
 	if code, _ := post("/api/auth/register", `{"callsign":"Bo","password":"`+strings.Repeat("x", 73)+`"}`, guest); code != 400 {
 		t.Errorf("73 byte password: %d", code)
 	}
-	code, tok := post("/api/auth/register", `{"callsign":"Bo","password":"secret1"}`, guest)
+	code, tok := post("/api/auth/register", `{"callsign":"Bo","password":"secret-1"}`, guest)
 	if code != 201 {
 		t.Fatalf("guest sets a password: %d", code)
 	}
-	if code, _ := post("/api/auth/register", `{"callsign":"Bo","password":"stolen1"}`, tok); code != 409 {
+	if code, _ := post("/api/auth/register", `{"callsign":"Bo","password":"stolen-1"}`, tok); code != 409 {
 		t.Errorf("a session replaced the password: %d", code)
 	}
-	if code, _ := post("/api/auth/login", `{"callsign":"Bo","password":"secret1"}`, ""); code != 200 {
+	if code, _ := post("/api/auth/login", `{"callsign":"Bo","password":"secret-1"}`, ""); code != 200 {
 		t.Errorf("the first password stopped working: %d", code)
 	}
 }
 
 func TestSignInAttemptsAreLimited(t *testing.T) {
 	_, post := gateway(t)
-	post("/api/auth/register", `{"callsign":"Cy","password":"secret1"}`, "")
+	post("/api/auth/register", `{"callsign":"Cy","password":"secret-1"}`, "")
 	for range 100 {
 		if code, _ := post("/api/auth/login", `{"callsign":"Cy","password":"guess12"}`, ""); code == http.StatusTooManyRequests {
 			return
@@ -151,8 +151,8 @@ func TestSilentConnectionsAreClosed(t *testing.T) {
 func TestUnreadablePilotKeepsTheirLogin(t *testing.T) {
 	srv, post := gateway(t)
 	_, tok := post("/api/auth/guest", `{"callsign":"Eve"}`, "")
-	pid, _, _ := srv.authSvc.VerifyToken(tok)
-	srv.world.DropNewPlayer(pid)
+	claims, _ := srv.authSvc.VerifyToken(tok)
+	srv.world.DropNewPlayer(claims.PlayerID)
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
 	for token, want := range map[string]int{tok: websocket.CloseTryAgainLater, "nonsense": closeSignInAgain} {

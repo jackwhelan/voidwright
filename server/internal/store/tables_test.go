@@ -32,3 +32,18 @@ func TestClearedTablesNamesEveryTable(t *testing.T) {
 		t.Errorf("%d tables, %d listed", n, len(listed))
 	}
 }
+
+// What a player can ask for must not miss a table that someone adds.
+func TestExportCoversEveryTable(t *testing.T) {
+	// Those without anything about one player, and those that package sim exports.
+	without := strings.Fields("system_deltas market_days world_state factions faction_members faction_diplomacy structure_sieges")
+	all := ""
+	for _, q := range exportQueries {
+		all += q.sql + " "
+	}
+	for _, table := range strings.Fields(clearedTables) {
+		if strings.Contains(all, "FROM "+table+" ") == slices.Contains(without, table) {
+			t.Errorf("%s: add it to exportQueries, or say here why not", table)
+		}
+	}
+}

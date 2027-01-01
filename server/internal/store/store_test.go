@@ -105,10 +105,13 @@ func TestStoreRoundTrip(t *testing.T) {
 		}
 	}
 	const ms = int64(1_798_000_000_000) // wider than 32 bits
-	pl := store.PlayerRecord{ID: "p1", Callsign: "Ace", PasswordHash: "h", TokenHash: "t", CurrentSystemID: "core-0", StateJSON: `{"a":"é"}`, UpdatedAtMs: ms}
+	pl := store.PlayerRecord{ID: "p1", Callsign: "Ace", PasswordHash: "h", CurrentSystemID: "core-0", StateJSON: `{"a":"é"}`, UpdatedAtMs: ms}
 	must(st.CreatePlayer(ctx, pl))
 	must(st.SavePlayerState(ctx, "p1", "core-1", `{"b":2}`, `{"t":1}`, ms+1))
-	must(st.UpdatePlayerAuth(ctx, "p1", "h2", "t2"))
+	must(st.ChangeSignIn(ctx, &pl, store.SignIn{PasswordHash: "h2", RecoveryHash: "r2", Epoch: 1}))
+	if err := st.ChangeSignIn(ctx, &pl, store.SignIn{PasswordHash: "h3"}); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("a change based on an old password: %v", err)
+	}
 	must(st.SaveSystemDelta(ctx, "core-0", "old", ms))
 	must(st.SaveSystemDelta(ctx, "core-0", "new", ms))
 
@@ -142,7 +145,7 @@ func TestStoreRoundTrip(t *testing.T) {
 	defer st.Close()
 	got, err := st.GetPlayerByCallsign(ctx, "aCE")
 	must(err)
-	want := store.PlayerRecord{ID: "p1", Callsign: "Ace", PasswordHash: "h2", TokenHash: "t2", CurrentSystemID: "core-1", StateJSON: `{"b":2}`, InTransitJSON: `{"t":1}`, UpdatedAtMs: ms + 1}
+	want := store.PlayerRecord{ID: "p1", Callsign: "Ace", PasswordHash: "h2", RecoveryHash: "r2", Epoch: 1, CurrentSystemID: "core-1", StateJSON: `{"b":2}`, InTransitJSON: `{"t":1}`, UpdatedAtMs: ms + 1}
 	if *got != want {
 		t.Fatalf("player = %+v, want %+v", *got, want)
 	}
