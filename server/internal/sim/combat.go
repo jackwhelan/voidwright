@@ -103,6 +103,9 @@ func hullDistance(p *catalog.PlayerState, ax, ay, bx, by float64) float64 {
 // damageDrone hurts one of a system's drones. The multipliers are the weapon's against shields
 // and hull, and pierce is the share of armour it ignores. A Warden's cover keeps out part of it.
 func damageDrone(drones []catalog.DroneEntity, dr *catalog.DroneEntity, amt, shieldMult, hullMult, pierce float64) {
+	if dr.Covered {
+		return
+	}
 	dr.HitDelay = catalog.Rules.Combat.HitDelaySec
 	if w := wardenOver(drones, dr); w != nil {
 		amt *= 1 - catalog.DroneTypes[w.Variant].Ward.Share
@@ -117,7 +120,7 @@ func damageDrone(drones []catalog.DroneEntity, dr *catalog.DroneEntity, amt, shi
 
 // wardenOver is a Warden whose shield still holds and covers a drone. It never covers a Warden.
 func wardenOver(drones []catalog.DroneEntity, dr *catalog.DroneEntity) *catalog.DroneEntity {
-	if catalog.DroneTypes[dr.Variant].Ward != nil {
+	if def := catalog.DroneTypes[dr.Variant]; def.Ward != nil || def.Fixed {
 		return nil
 	}
 	for i := range drones {
@@ -221,7 +224,7 @@ func (w *World) returnTargetLocked(ps *PlayerSession, inst *SystemInstance, reac
 	for i := range inst.State.Drones {
 		dr := &inst.State.Drones[i]
 		d := math.Hypot(dr.X-p.X, dr.Y-p.Y)
-		if d > reach {
+		if d > reach || dr.Covered {
 			continue
 		}
 		if p.Order.Type == "ATTACK" && p.Order.TargetID == dr.ID {
@@ -283,7 +286,7 @@ func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, g catalog.G
 	for i := range inst.State.Drones {
 		dr := &inst.State.Drones[i]
 		d := math.Hypot(dr.X-x, dr.Y-y)
-		if d < best && segmentDistance(x, y, ex, ey, dr.X, dr.Y) <= droneHitRadius(dr)+catalog.Rules.Combat.Lance.Width/2 {
+		if d < best && !dr.Covered && segmentDistance(x, y, ex, ey, dr.X, dr.Y) <= droneHitRadius(dr)+catalog.Rules.Combat.Lance.Width/2 {
 			hit, best = i, d
 		}
 	}
@@ -328,7 +331,7 @@ func steerMissile(pr *catalog.ProjectileEntity, drones []catalog.DroneEntity, dt
 	best, want := r.SeekRange, math.NaN()
 	for i := range drones {
 		dx, dy := drones[i].X-pr.X, drones[i].Y-pr.Y
-		if d := math.Hypot(dx, dy); d <= best && dx*pr.VX+dy*pr.VY > 0 {
+		if d := math.Hypot(dx, dy); d <= best && !drones[i].Covered && dx*pr.VX+dy*pr.VY > 0 {
 			best, want = d, math.Atan2(dy, dx)
 		}
 	}
@@ -405,7 +408,7 @@ func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
 	best, bestDist := -1, maxRange
 	for i := range sys.Drones {
-		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist {
+		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist && !sys.Drones[i].Covered {
 			best, bestDist = i, d
 		}
 	}
@@ -503,6 +506,9 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 	sys := &inst.State
 	for i := range sys.Drones {
 		dr := &sys.Drones[i]
+		if dr.Covered {
+			continue // a closed part of a stronghold holds its fire
+		}
 		def := catalog.DroneTypes[dr.Variant]
 		dr.FireCooldown = math.Max(0, dr.FireCooldown-dt)
 		dr.HitDelay = math.Max(0, dr.HitDelay-dt)
@@ -601,7 +607,7 @@ func stepDroneSupport(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, d
 		share := 1.0
 		for i := range sys.Drones {
 			o := &sys.Drones[i]
-			if s := o.Hull / o.MaxHull; o.ID != dr.ID && s < share && math.Hypot(o.X-dr.X, o.Y-dr.Y) <= r.Range {
+			if s := o.Hull / o.MaxHull; o.ID != dr.ID && s < share && !catalog.DroneTypes[o.Variant].Fixed && math.Hypot(o.X-dr.X, o.Y-dr.Y) <= r.Range {
 				worst, share = o, s
 			}
 		}
@@ -694,7 +700,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 		if pr.FromPlayer {
 			for i := range inst.State.Drones {
 				dr := &inst.State.Drones[i]
-				if segmentDistance(ox, oy, pr.X, pr.Y, dr.X, dr.Y) > droneHitRadius(dr) {
+				if dr.Covered || segmentDistance(ox, oy, pr.X, pr.Y, dr.X, dr.Y) > droneHitRadius(dr) {
 					continue
 				}
 				hit = true

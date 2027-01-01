@@ -43,7 +43,15 @@ You can have the game open on up to 5 devices or tabs at once. They all control 
 
 Open the chat with the menu button at the top right and then **Chat** on a phone, or with **Chat** at the top of the screen on a computer. **Everyone** reaches all pilots online, and **This system** reaches those in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
-The game refuses links and bad words in chat, and bad words in the names of pilots, stations and contracts. If it says so about something harmless, change the word.
+**Strangers read what you write.** Never share your real name, address, school, phone number or photos, and do not ask others for theirs.
+
+In chat and in the names of pilots, stations and contracts, the game refuses:
+
+- bad words and links
+- phone numbers and email addresses
+- invitations to another app, such as "add me on Discord"
+
+If it refuses something harmless, write it another way.
 
 ### Reporting and blocking
 
@@ -86,7 +94,7 @@ Use the [exchange](trading.md) for goods. Others see your offer at every market 
 
 [Distress calls](combat.md#distress-calls) reach every pilot within 60 light years. Everyone who helps gets a full reward of their own.
 
-[Hive nests](combat.md#hive-nests) need a group. When someone wakes one, every pilot online is called and has 5 minutes to join.
+[Hive nests](combat.md#hive-nests) need a group. When someone wakes one, every pilot online is called and has 5 minutes to join. [Hive strongholds](strongholds.md) work the same way.
 
 ## Flying together
 

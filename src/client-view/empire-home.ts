@@ -13,7 +13,7 @@ import { daysText, holdsFor, jobText, joinedToCradle, partsAt } from './colony-u
 import { type EmpireUiState, escapeHtml, formatHours } from './empire-ui';
 import { goalsRowHtml } from './guide-ui';
 import { icon } from './icons';
-import { raidSafe, raidStakes, repairPrice } from './raids-ui';
+import { daysOr, raidSafe, raidStakes, repairPrice } from './raids-ui';
 import { canStart, researchPace } from './research-ui';
 import { STATION_FROM } from './stations-ui';
 import { calloutHtml, lockedHtml, rowHtml, type Tone } from './ui-kit';
@@ -230,11 +230,14 @@ function areasHtml(snap: SimStateSnapshot): string {
     rowHtml({ icon: 'ui_monument', title: 'Monuments', sub: own ? count(own, 'monument') : 'Only for show, with your name on it', attrs: go('monuments') }),
     lockedHtml('Monuments', `when you have ${cr(MONUMENT_RULES.credits)}`));
 
-  // Everything that attacks the player's holdings has its page here, so Hive strongholds belong in this row and on that page.
+  // Everything that attacks the player's holdings has its page here, Hive strongholds too.
   const v = snap.raids;
   const unsafe = Object.values(v?.holdings ?? {}).filter((h) => h.points < h.need).length;
-  if (v && (v.nextMin > 0 || v.raids.some((r) => r.mine) || v.reports.length || Object.keys(v.holdings).length)) {
-    rows.push(rowHtml({ icon: 'ui_shield', title: 'Drone raids', sub: unsafe ? `${count(unsafe, 'holding is', 'holdings are')} not safe` : 'All your holdings are safe', tone: unsafe ? 'warn' : 'good', attrs: go('raids') }));
+  if (v && (v.nextMin > 0 || v.raids.some((r) => r.mine) || v.reports.length || Object.keys(v.holdings).length || snap.strongholds?.length)) {
+    const calm = v.peaceHours ?? 0;
+    const clues = snap.strongholds?.length ? 'You have a lead on a stronghold' : '';
+    const safe = Object.keys(v.holdings).length ? 'All your holdings are safe' : 'Nothing to raid yet';
+    rows.push(rowHtml({ icon: 'ui_shield', title: 'Drone raids', sub: (calm > 0 ? `None for ${daysOr(calm * 60)}` : unsafe ? `${count(unsafe, 'holding is', 'holdings are')} not safe` : clues || safe), tone: unsafe && calm <= 0 ? 'warn' : 'good', attrs: go('raids') }));
   }
   rows.push(goalsRowHtml(snap));
   return rows.join('') + (locked.length ? `<h3>Opens later</h3>${locked.join('')}` : '');

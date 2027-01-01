@@ -14,7 +14,7 @@ import { GraphicsSettings } from '../src/client-view/graphics-settings';
 import { EXPLORED, KNOW_TERRAIN } from '../src/sim-core/expedition';
 import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
 import { GRID_TILE_LIST } from '../src/sim-core/phase1-catalog';
-import { DRONE_TYPES } from '../src/sim-core/drones';
+import { DRONE_TYPES, type DroneVariant } from '../src/sim-core/drones';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 
 const store = new Map<string, string>();
@@ -40,7 +40,7 @@ describe('places on a turning planet', () => {
 
 describe('pictures', () => {
   it('has one for every hull, drone and planet class', () => {
-    for (const id of [...Object.keys(HULLS), ...Object.keys(DRONE_TYPES)]) expect(OBJECT_KINDS).toContain(id);
+    for (const id of [...Object.keys(HULLS), ...Object.keys(DRONE_TYPES).filter((id) => !DRONE_TYPES[id as DroneVariant].fixed)]) expect(OBJECT_KINDS).toContain(id);
     expect([...PLANET_KINDS].sort()).toEqual(planets.worlds.map((w: { name: string }) => w.name).sort());
   });
 

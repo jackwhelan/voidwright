@@ -113,6 +113,9 @@ var (
 // Problem says why a text is refused, or returns "".
 func (f *Filter) Problem(text string, kind Kind) string {
 	text = plain(text)
+	if sharesContact(text) {
+		return personal
+	}
 	if link.MatchString(text) {
 		return badLink
 	}

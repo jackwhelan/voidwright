@@ -38,11 +38,14 @@ func (s *scriptedPilot) act(t *testing.T, w *World, inst *SystemInstance, sec fl
 		reach = math.Min(reach, g.Range)
 	}
 	reach *= 0.75
-	order := map[string]int{"warden": 3, "mender": 2, "carrier": 2, "sentinel": 1}
+	order := map[string]int{"warden": 3, "mender": 2, "carrier": 2, "sentinel": 1, catalog.DronePylon: -1, catalog.DroneHangar: -1, catalog.DroneHeart: -1}
 	away := func(d *catalog.DroneEntity) float64 { return math.Hypot(d.X-p.X, d.Y-p.Y) }
 	var target *catalog.DroneEntity
 	for i := range inst.State.Drones {
 		d := &inst.State.Drones[i]
+		if d.Covered {
+			continue
+		}
 		if target == nil || order[d.Variant] > order[target.Variant] || order[d.Variant] == order[target.Variant] && away(d) < away(target) {
 			target = d
 		}

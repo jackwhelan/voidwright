@@ -642,6 +642,7 @@
     {"do": "setCargo", "cargo": {"power_unit": 40, "circuitry": 90, "glass": 120, "fusion_core": 22}},
     {"do": "command", "command": {"type": "BUILD_MONUMENT", "kind": "beacon", "outpostId": "outpost-1", "hex": "$monument"}},
     {"do": "check", "name": "a monument in a colony"},
-    {"do": "raid", "name": "raids lost, weakened and beaten", "systemId": "cluster-vela-1", "seconds": 10}
+    {"do": "raid", "name": "raids lost, weakened and beaten", "systemId": "cluster-vela-1", "seconds": 10},
+    {"do": "stronghold", "name": "a stronghold taken apart", "slot": 2, "seconds": 20}
   ]
 }

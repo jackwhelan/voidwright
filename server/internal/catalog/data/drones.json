@@ -58,6 +58,28 @@
       "beam": { "chargeSec": 2.2, "lockSec": 1.1, "cooldownSec": 6, "damage": 140, "length": 700, "width": 80 },
       "pointDefence": { "range": 200, "everySec": 8 },
       "data": 40, "loot": [{ "id": "aetherite", "min": 8, "max": 14 }]
+    },
+    {
+      "variant": "hive_pylon", "name": "Hive Pylon", "label": "Hive pylon", "tip": "Four of these keep everything else in a stronghold from harm. Destroy them first, and leave the red band before the beam fires.",
+      "fixed": true, "hull": 9000, "shield": 0, "shieldRegen": 0, "armour": 0.4, "radius": 36, "speed": 0, "aggroRange": 900,
+      "move": "circle", "standoff": 300, "dps": 14, "fireInterval": 0.9, "shotSpeed": 520, "weaponRange": 480,
+      "beam": { "chargeSec": 3, "lockSec": 3, "cooldownSec": 15, "damage": 180, "length": 850, "width": 90 },
+      "data": 0, "loot": []
+    },
+    {
+      "variant": "hive_hangar", "name": "Hive Hangar", "label": "Hive hangar", "tip": "Launches drones until it is destroyed. It opens once all pylons are gone.",
+      "fixed": true, "hull": 20000, "shield": 0, "shieldRegen": 0, "armour": 0.4, "radius": 50, "speed": 0, "aggroRange": 900,
+      "move": "circle", "standoff": 300, "dps": 20, "fireInterval": 0.7, "shotSpeed": 520, "weaponRange": 480,
+      "pointDefence": { "range": 220, "everySec": 6 },
+      "data": 0, "loot": []
+    },
+    {
+      "variant": "hive_heart", "name": "Hive Heart", "label": "Hive heart", "tip": "The stronghold dies with it. It opens once both hangars are gone, and marks the path of its beam before it fires.",
+      "fixed": true, "hull": 75000, "shield": 5000, "shieldRegen": 20, "armour": 0.4, "radius": 72, "speed": 0, "aggroRange": 900,
+      "move": "circle", "standoff": 300, "dps": 36, "fireInterval": 0.4, "shotSpeed": 560, "weaponRange": 560,
+      "beam": { "chargeSec": 3, "lockSec": 3, "cooldownSec": 5, "damage": 220, "length": 950, "width": 120 },
+      "pointDefence": { "range": 260, "everySec": 5 },
+      "data": 0, "loot": []
     }
   ],
   "groups": [

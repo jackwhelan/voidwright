@@ -82,7 +82,7 @@ export function nearby(snap: SimStateSnapshot, from: { x: number; y: number } = 
     {
       title: 'Ships and drones',
       lines: single([
-        ...sys.drones.map((d) => item(d.id, d, { icon: 'ui_shield', name: d.name, note: `Hostile, hull ${Math.ceil(d.hull)}`, tone: 'bad' })),
+        ...sys.drones.filter((d) => !d.covered).map((d) => item(d.id, d, { icon: 'ui_shield', name: d.name, note: `Hostile, hull ${Math.ceil(d.hull)}`, tone: 'bad' })),
         ...localFleet(snap).map((s) => item(s.id, s, { icon: 'ui_fleet', name: s.name, note: `Your ${FLEET_NAMES[s.role].toLowerCase()}`, tone: 'good' })),
         ...vesselSpots(sys).map((v) => {
           const sel = selectInSystem(snap, v.id);
@@ -117,7 +117,7 @@ export function nearbyKey(snap: SimStateSnapshot): string {
     snap.player.dockedStationId,
     snap.player.hullId,
     localStructures(snap).map((s) => s.name),
-    sys.drones.length,
+    sys.drones.filter((d) => !d.covered).length,
     sys.wrecks.length,
     sys.derelicts.filter((d) => d.salvaged).length,
     sys.asteroids.length,

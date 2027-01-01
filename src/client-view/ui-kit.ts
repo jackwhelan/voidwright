@@ -48,6 +48,6 @@ export function meterHtml(value: number, max: number, tone: Tone = ''): string {
 }
 
 /** The one thing worth doing now: a sentence, why, and a button. `actions` are buttons. */
-export function calloutHtml(title: string, text: string, actions: string, tone: Tone = ''): string {
-  return `<div class="vw-callout ${tone ? `is-${tone}` : ''}"><strong>${title}</strong>${text ? `<p>${text}</p>` : ''}<div class="vw-callout-actions">${actions}</div></div>`;
+export function calloutHtml(title: string, text: string, actions = '', tone: Tone = ''): string {
+  return `<div class="vw-callout ${tone ? `is-${tone}` : ''}"><strong>${title}</strong>${text ? `<p>${text}</p>` : ''}${actions ? `<div class="vw-callout-actions">${actions}</div>` : ''}</div>`;
 }
