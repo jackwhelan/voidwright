@@ -429,7 +429,10 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 	if now.MaxHull != was.MaxHull {
 		p.Hull *= now.MaxHull / was.MaxHull
 	}
-	p.Shield, p.Fuel = now.MaxShield, math.Min(p.Fuel, now.MaxFuel)
+	if p.DockedStationID != nil || p.ShipID != flown {
+		p.Shield = now.MaxShield
+	}
+	p.Shield, p.Fuel = math.Min(p.Shield, now.MaxShield), math.Min(p.Fuel, now.MaxFuel)
 	return nil
 }
 

@@ -84,6 +84,14 @@ func TestACarriersHangar(t *testing.T) {
 		t.Errorf("its bays have %v", small.Bays)
 	}
 
+	// The carrier's shield does not fill up with it.
+	p.Shield = 5
+	do(t, w, ps.ID, fit(in[1], ""))
+	if p.Shield != 5 {
+		t.Errorf("a new part on a ship inside brought the shield to %.0f", p.Shield)
+	}
+	do(t, w, ps.ID, fit(in[1], "hold_t3"))
+
 	// They are repaired as it flies.
 	for range 29 {
 		w.mendHangarLocked(ps, 1)
