@@ -833,6 +833,7 @@ export class VoidwrightApp {
           return;
         }
         this.showBackdrop();
+        if (!this.playing?.guest) this.start.mode = 'login';
         this.signOut('Your sign-in is no longer valid. Please sign in again.');
       }, 1500);
     };
