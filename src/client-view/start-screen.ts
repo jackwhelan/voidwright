@@ -1,7 +1,7 @@
 import { escapeHtml } from './empire-ui';
 import { APP_DOWNLOAD_URL, LEGAL_LINKS } from './native';
 
-export type StartMode = 'guest' | 'login' | 'register';
+export type StartMode = 'guest' | 'login' | 'register' | 'recover';
 
 export interface StartState {
   open: boolean;
@@ -18,7 +18,8 @@ export interface StartState {
 const COPY: Record<StartMode, { button: string; note: string }> = {
   guest: { button: 'Play now', note: 'No password needed. Your pilot is tied to this device until you create an account.' },
   login: { button: 'Sign in', note: 'Play the same pilot on your phone and in the browser.' },
-  register: { button: 'Create account', note: 'Choose a callsign and a password of at least 6 characters.' },
+  register: { button: 'Create account', note: 'Choose a callsign and a password of at least 8 characters.' },
+  recover: { button: 'Set new password', note: 'You got the code when you made the account. This signs out your other devices.' },
 };
 
 const TABS: [StartMode, string][] = [
@@ -41,6 +42,7 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
   if (st.busy) {
     return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Loading…</div>${message}${offline}`;
   }
+  const tab = st.mode === 'recover' ? 'login' : st.mode;
   const back = signedInAs
     ? `<button id="start-continue" class="vw-btn vw-btn-accent" type="button">Continue as ${escapeHtml(signedInAs)}</button>`
     : '';
@@ -48,7 +50,7 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
     ${update}
     ${back}
     <div class="vw-tabs vw-start-tabs" role="tablist">
-      ${TABS.map(([id, label]) => `<button type="button" role="tab" class="vw-tab ${st.mode === id ? 'active' : ''}" aria-selected="${st.mode === id}" data-start-mode="${id}">${label}</button>`).join('')}
+      ${TABS.map(([id, label]) => `<button type="button" role="tab" class="vw-tab ${tab === id ? 'active' : ''}" aria-selected="${tab === id}" data-start-mode="${id}">${label}</button>`).join('')}
     </div>
     <form id="start-form" class="vw-start-form" autocomplete="on">
       <label>Callsign
@@ -57,18 +59,25 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
       ${
         st.mode === 'guest'
           ? ''
-          : `<label>Password
+          : `${
+              st.mode === 'recover'
+                ? `<label>Recovery code
+        <input id="start-code" class="vw-input" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required />
+      </label>`
+                : ''
+            }<label>${st.mode === 'recover' ? 'New password' : 'Password'}
         <input id="start-password" class="vw-input" type="password" name="password" autocomplete="${st.mode === 'login' ? 'current-password' : 'new-password'}" />
       </label>`
       }
       ${
-        st.mode === 'login'
+        tab === 'login'
           ? ''
           : `<label class="vw-start-accept"><input id="start-accept" type="checkbox" required ${st.accepted ? 'checked' : ''} /><span>I am 13 or older and accept the rules</span></label>`
       }
       ${message}
       <button class="vw-btn ${signedInAs ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="submit">${COPY[st.mode].button}</button>
       <p class="vw-muted-note">${COPY[st.mode].note}</p>
+      ${st.mode === 'login' ? '<button id="start-forgot" class="vw-btn vw-btn-ghost" type="button" data-start-mode="recover">Forgot your password?</button>' : ''}
       <details class="vw-start-server">
         <summary>Server address</summary>
         <input id="start-server" class="vw-input" type="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(serverUrl)}" aria-label="Server address" />

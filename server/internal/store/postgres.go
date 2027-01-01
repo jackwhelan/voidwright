@@ -90,6 +90,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			created_at_ms BIGINT NOT NULL
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_ledger_time ON ledger_entries(created_at_ms)`,
+		ledgerAccountIndex,
 		`CREATE TABLE IF NOT EXISTS system_deltas (
 			system_id TEXT PRIMARY KEY,
 			delta_json TEXT NOT NULL,
@@ -206,6 +207,9 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 		`ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS closed_at_ms BIGINT NOT NULL DEFAULT 0`,
 		`UPDATE chat_reports SET target_id = message_id WHERE target_id = ''`,
 		`ALTER TABLE players ADD COLUMN IF NOT EXISTS renamed_from TEXT NOT NULL DEFAULT ''`,
+		// And before recovery codes, and passwords that could change.
+		`ALTER TABLE players ADD COLUMN IF NOT EXISTS recovery_hash TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE players ADD COLUMN IF NOT EXISTS epoch INTEGER NOT NULL DEFAULT 0`,
 		`CREATE INDEX IF NOT EXISTS players_renamed_from ON players (LOWER(renamed_from)) WHERE renamed_from <> ''`,
 	}
 	for _, stmt := range stmts {
@@ -218,9 +222,9 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 
 func (s *PostgresStore) CreatePlayer(ctx context.Context, p PlayerRecord) error {
 	_, err := s.conn.Exec(ctx,
-		`INSERT INTO players (id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-		p.ID, p.Callsign, p.PasswordHash, p.TokenHash, p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs,
+		`INSERT INTO players (id, callsign, password_hash, recovery_hash, epoch, current_system_id, state_json, in_transit_json, updated_at_ms)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+		p.ID, p.Callsign, p.PasswordHash, p.RecoveryHash, p.Epoch, p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs,
 	)
 	if err != nil && strings.Contains(strings.ToLower(err.Error()), "duplicate") {
 		return ErrAlreadyExists
@@ -231,8 +235,8 @@ func (s *PostgresStore) CreatePlayer(ctx context.Context, p PlayerRecord) error 
 func (s *PostgresStore) GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error) {
 	var p PlayerRecord
 	err := s.conn.QueryRow(ctx,
-		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE id=$1`, id).
-		Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs)
+		playersSQL+` WHERE id = $1`, id).
+		Scan(p.fields()...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -243,21 +247,24 @@ func (s *PostgresStore) GetPlayerByCallsign(ctx context.Context, callsign string
 	var p PlayerRecord
 	err := s.conn.QueryRow(ctx,
 		playerByCallsignSQL, callsign).
-		Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs)
+		Scan(p.fields()...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	return &p, err
 }
 
-func (s *PostgresStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
-	_, err := s.conn.Exec(ctx, `UPDATE players SET password_hash=$1, token_hash=$2 WHERE id=$3`, passwordHash, tokenHash, id)
+func (s *PostgresStore) ChangeSignIn(ctx context.Context, p *PlayerRecord, to SignIn) error {
+	tag, err := s.conn.Exec(ctx, changeSignInSQL, changeSignInArgs(p, to)...)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
 	return err
 }
 
 func (s *PostgresStore) ListPlayers(ctx context.Context) ([]PlayerRecord, error) {
 	rows, err := s.conn.Query(ctx,
-		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players`)
+		playersSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -265,7 +272,7 @@ func (s *PostgresStore) ListPlayers(ctx context.Context) ([]PlayerRecord, error)
 	out := make([]PlayerRecord, 0)
 	for rows.Next() {
 		var p PlayerRecord
-		if err := rows.Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs); err != nil {
+		if err := rows.Scan(p.fields()...); err != nil {
 			return nil, err
 		}
 		out = append(out, p)

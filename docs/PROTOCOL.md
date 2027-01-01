@@ -3,6 +3,7 @@
 ## Transport Overview
 - **HTTP API** (JSON UTF-8, CORS configurable via `CORS_ORIGINS`)
 - **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. `&d=1` asks for `delta` messages instead of whole snapshots, and every current client should use it. `&map=1` says that the client makes version 1 of the galaxy map itself. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
+- **Tokens** of pilots with a password expire after 90 days. A device that connects with one older than a day finds a new one in `welcome.token`, and must use that from then on. A new password ends all older tokens. Those of guests never expire, and end when they set a password.
 - **Frame Limit:** 64 KB max per WS message, counted after unpacking it; server-side token-bucket rate limiter (30/s sustained, burst 60).
 - **Connections:** The server pings every 20 s and closes a connection it has not heard from for 60 s. Browsers answer by themselves. A player can have 5 connections; a sixth closes the oldest. An address can have 100 connections that have not signed in yet; more are closed.
 - **Sign-in limit:** `/api/auth/*` allows 20 requests in a row per network address, then one every 10 s; otherwise `429`. The address comes from `X-Forwarded-For` only when the request arrives from a loopback or private address, such as a reverse proxy.
@@ -13,8 +14,13 @@
 | `GET` | `/healthz` | Health check (`{ ok, tickHz, uptimeSec }`). `503` with `ok: false` and a `problem` while the game is frozen for everyone, or has failed to save for a minute |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
 | `POST` | `/api/auth/guest` | `{ callsign, rulesAccepted? }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
-| `POST` | `/api/auth/register` | `{ callsign, password, rulesAccepted? }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/register` | `{ callsign, password, rulesAccepted? }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords have at least 8 characters and at most 72 bytes → `201 { playerId, callsign, token, recoveryCode }`. A guest's older tokens stop working |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
+| `POST` | `/api/auth/password` | `{ callsign, password, newPassword }` → `200 { playerId, callsign, token, recoveryCode }`. Ends every older token, and closes open connections with code `4001` |
+| `POST` | `/api/auth/recover` | `{ callsign, code, newPassword }` → the same. The code works once |
+| `POST` | `/api/auth/recovery-code` | `{ callsign, password }` → `200 { recoveryCode }`. The old one stops |
+| `POST` | `/api/auth/export` | `{}` with a `Bearer` token → `200 { path }`, where the player's data can be downloaded for 5 minutes, without a token |
+| `GET` | `/api/auth/export` | `?ticket=` from that path → a JSON file |
 | `POST` | `/api/auth/callsign` | `{ callsign }` with a `Bearer` token → `200 { playerId, callsign, token }`. Only once, after the operator took the old callsign away (`snapshot.multiplayer.mustRename`), otherwise `409` |
 | `POST` | `/api/auth/delete` | `{ callsign, password }` → `200 { deleted: true }`. Erases the pilot for good. An account always needs its password; a guest needs their own token as `Bearer`, otherwise `403`. Open connections close with code `4001` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
@@ -29,6 +35,7 @@
 | `POST` | `/api/admin/chat` | `{ open }` → `200 { result }`. Used by `chat`; same token |
 | `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
 | `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
+| `POST` | `/api/admin/export` | `{ callsign }` → `200` with everything kept about a player. Used by `export-player`; same token |
 | `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`, and [how saving goes](DEPLOYMENT.md#when-the-database-fails): `saves_waiting, saves_failing, saves_lost`) |
 

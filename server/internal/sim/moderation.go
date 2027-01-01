@@ -206,14 +206,26 @@ func (w *World) CallsignProblem(callsign string) string {
 	return w.textRule(callsign, TextCallsign)
 }
 
-// SetGuest records whether a player has no password. Guests write and name nothing that others see.
-func (w *World) SetGuest(id string, guest bool) {
+// SetSignIn records whether a player has no password, and how many they have had. Guests write and
+// name nothing that others see.
+func (w *World) SetSignIn(id string, guest bool, epoch int) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if ps := w.players[id]; ps != nil {
-		ps.Guest = guest
+		ps.Guest, ps.SignInEpoch = guest, epoch
 		ps.commands++ // so that they hear at once
 	}
+}
+
+// SignInOf returns what SetSignIn recorded, and whether this world knows the player.
+func (w *World) SignInOf(id string) (guest bool, epoch int, known bool) {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	ps := w.players[id]
+	if ps == nil {
+		return false, 0, false
+	}
+	return ps.Guest, ps.SignInEpoch, true
 }
 
 // plainName is what something is called when its owner may not name it, or named it badly.

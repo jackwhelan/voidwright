@@ -16,18 +16,43 @@ var (
 )
 
 type PlayerRecord struct {
-	ID              string `json:"id"`
-	Callsign        string `json:"callsign"`
-	PasswordHash    string `json:"-"`
-	TokenHash       string `json:"-"`
+	ID           string `json:"id"`
+	Callsign     string `json:"callsign"`
+	PasswordHash string `json:"-"`
+	RecoveryHash string `json:"-"` // of the code that replaces a lost password, or ""
+	// Epoch counts the player's passwords. Only sign-ins from the present one count, so that a new
+	// password ends all older ones.
+	Epoch           int    `json:"-"`
 	CurrentSystemID string `json:"currentSystemId"`
 	StateJSON       string `json:"stateJson"`
 	InTransitJSON   string `json:"inTransitJson"`
 	UpdatedAtMs     int64  `json:"updatedAtMs"`
 }
 
-const playerByCallsignSQL = `SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms
-	FROM players WHERE LOWER(callsign) = LOWER($1) OR renamed_from <> '' AND LOWER(renamed_from) = LOWER($1)
+const ledgerAccountIndex = `CREATE INDEX IF NOT EXISTS idx_ledger_account ON ledger_entries(account)`
+
+const playersSQL = `SELECT id, callsign, password_hash, recovery_hash, epoch, current_system_id, state_json, in_transit_json, updated_at_ms FROM players`
+
+func (p *PlayerRecord) fields() []any {
+	return []any{&p.ID, &p.Callsign, &p.PasswordHash, &p.RecoveryHash, &p.Epoch, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs}
+}
+
+// SignIn is what a player signs in with.
+type SignIn struct {
+	PasswordHash string
+	RecoveryHash string
+	Epoch        int
+}
+
+// The old hashes are in the condition, so that of two changes at once only one counts.
+const changeSignInSQL = `UPDATE players SET password_hash = $1, recovery_hash = $2, epoch = $3
+	WHERE id = $4 AND password_hash = $5 AND recovery_hash = $6`
+
+func changeSignInArgs(p *PlayerRecord, to SignIn) []any {
+	return []any{to.PasswordHash, to.RecoveryHash, to.Epoch, p.ID, p.PasswordHash, p.RecoveryHash}
+}
+
+const playerByCallsignSQL = playersSQL + ` WHERE LOWER(callsign) = LOWER($1) OR renamed_from <> '' AND LOWER(renamed_from) = LOWER($1)
 	ORDER BY CASE WHEN LOWER(callsign) = LOWER($1) THEN 0 ELSE 1 END LIMIT 1`
 
 type LedgerEntry struct {
@@ -127,7 +152,8 @@ type Store interface {
 	GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error)
 	// GetPlayerByCallsign ignores case. It also finds a player whom the operator renamed by their old callsign.
 	GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error)
-	UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error
+	// ChangeSignIn replaces what was read into p. If that has changed since, it returns ErrNotFound.
+	ChangeSignIn(ctx context.Context, p *PlayerRecord, to SignIn) error
 	// SavePlayerState saves the player and the parts that changed, all or nothing.
 	SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64, parts ...PlayerPart) error
 	// LoadPlayerParts returns those of every player.
@@ -136,6 +162,9 @@ type Store interface {
 	RenamePlayer(ctx context.Context, id, from, to, formerly string) error
 	// DeletePlayer erases a player for good. What others still use, such as stations, stays without their name.
 	DeletePlayer(ctx context.Context, id, callsign string) error
+
+	// ExportPlayer returns everything in the database that is about one player, by kind.
+	ExportPlayer(ctx context.Context, id, callsign string) (map[string][]ExportRow, error)
 
 	// Double-entry ACID ledger
 	RecordLedgerTx(ctx context.Context, txID, reason string, entries []LedgerEntry, createdAtMs int64) error

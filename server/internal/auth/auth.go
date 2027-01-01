@@ -10,16 +10,18 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
 var (
 	ErrInvalidCallsign = errors.New("callsign must be 2-24 chars (letters, digits, _, -)")
-	ErrInvalidPassword = errors.New("password must be at least 6 characters")
+	ErrInvalidPassword = errors.New("password must be at least 8 characters")
 	ErrLongPassword    = errors.New("password is too long: use up to 72 characters")
 	ErrInvalidToken    = errors.New("invalid or expired session token")
 	callsignRe         = regexp.MustCompile(`^[A-Za-z0-9_-]{2,24}$`)
@@ -67,7 +69,7 @@ func SanitizeCallsign(raw string) (string, error) {
 }
 
 func HashPassword(pw string) (string, error) {
-	if len(pw) < 6 {
+	if utf8.RuneCountInString(pw) < 8 {
 		return "", ErrInvalidPassword
 	}
 	if len(pw) > 72 { // as much as bcrypt takes
@@ -92,35 +94,52 @@ func HashToken(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (s *Service) IssueToken(playerID, callsign string) string {
-	payload := fmt.Sprintf("%s|%s|%d", playerID, callsign, time.Now().Unix())
-	enc := base64.RawURLEncoding.EncodeToString([]byte(payload))
-	mac := hmac.New(sha256.New, s.secret)
-	mac.Write([]byte(enc))
-	sig := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-	return enc + "." + sig
+// Claims are what a player's sign-in says.
+type Claims struct {
+	PlayerID string
+	Callsign string
+	IssuedAt time.Time
+	Epoch    int // see store.PlayerRecord
 }
 
-func (s *Service) VerifyToken(token string) (playerID, callsign string, err error) {
-	parts := strings.Split(token, ".")
-	if len(parts) != 2 {
-		return "", "", ErrInvalidToken
-	}
+func (s *Service) IssueToken(playerID, callsign string, epoch int, now time.Time) string {
+	return s.sign(fmt.Sprintf("%s|%s|%d|%d", playerID, callsign, now.Unix(), epoch))
+}
+
+func (s *Service) sign(payload string) string {
+	enc := base64.RawURLEncoding.EncodeToString([]byte(payload))
+	return enc + "." + s.signature(enc)
+}
+
+func (s *Service) signature(text string) string {
 	mac := hmac.New(sha256.New, s.secret)
-	mac.Write([]byte(parts[0]))
-	wantSig := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-	if !hmac.Equal([]byte(parts[1]), []byte(wantSig)) {
-		return "", "", ErrInvalidToken
+	mac.Write([]byte(text))
+	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+}
+
+// VerifyToken says whose sign-in this is. Whether it still counts is for the caller to decide.
+func (s *Service) VerifyToken(token string) (Claims, error) {
+	parts := strings.Split(token, ".")
+	if len(parts) != 2 || !hmac.Equal([]byte(parts[1]), []byte(s.signature(parts[0]))) {
+		return Claims{}, ErrInvalidToken
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(parts[0])
 	if err != nil {
-		return "", "", ErrInvalidToken
+		return Claims{}, ErrInvalidToken
 	}
 	fields := strings.Split(string(raw), "|")
-	if len(fields) != 3 {
-		return "", "", ErrInvalidToken
+	if len(fields) == 3 { // from before there were epochs
+		fields = append(fields, "0")
 	}
-	return fields[0], fields[1], nil
+	if len(fields) != 4 {
+		return Claims{}, ErrInvalidToken
+	}
+	issued, err := strconv.ParseInt(fields[2], 10, 64)
+	epoch, err2 := strconv.Atoi(fields[3])
+	if err != nil || err2 != nil {
+		return Claims{}, ErrInvalidToken
+	}
+	return Claims{PlayerID: fields[0], Callsign: fields[1], IssuedAt: time.Unix(issued, 0), Epoch: epoch}, nil
 }
 
 // TokenBucket provides lightweight per-client rate limiting.

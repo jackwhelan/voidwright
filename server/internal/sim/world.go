@@ -90,6 +90,7 @@ type PlayerSession struct {
 	BanReason         string
 	MustRename        bool // an operator took their callsign, and they may choose another
 	Guest             bool // has no password
+	SignInEpoch       int  // see store.PlayerRecord
 	ConductVersion    int  // of the rules of conduct they accepted, and when
 	ConductAtMs       int64
 	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
@@ -382,7 +383,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	savedAt := map[string]int64{}
 	for _, r := range recs {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
-		ps.Guest = r.PasswordHash == ""
+		ps.Guest, ps.SignInEpoch = r.PasswordHash == "", r.Epoch
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
 			if err := json.Unmarshal([]byte(r.StateJSON), &saved); err != nil {

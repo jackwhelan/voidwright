@@ -283,6 +283,17 @@ describe('chat moderation and deleting an account', () => {
     expect(nameMenuButton({ ...mp, guest: undefined }, 'station', 's1', 'nice', null)).toBe('');
   });
 
+  it('offers a guest their data, but no password or code to change', () => {
+    const settings = (guest: boolean, form: 'password' | null = null) =>
+      renderMpSettingsHtml('multiplayer', 'connected', 1, 1, false, false, { ...st, account: { form, message: '', recoveryCode: null } },
+        { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
+    expect(settings(true)).toContain('btn-account-export');
+    expect(settings(true)).not.toContain('btn-account-password');
+    expect(settings(true, 'password')).not.toContain('account-new-password');
+    expect(settings(false)).toContain('btn-account-code');
+    expect(settings(false, 'password')).toContain('account-new-password');
+  });
+
   it('asks an account for its password before deleting, and a guest for nothing', () => {
     const settings = (guest: boolean | null, deleteOpen: boolean) =>
       renderMpSettingsHtml('multiplayer', 'connected', 1, 1, false, false, { ...st, deleteOpen },

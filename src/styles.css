@@ -2303,6 +2303,15 @@ body {
 
 
 /* Two short tiles that stay side by side on phones. */
+.vw-recovery-code {
+  margin: 10px 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+}
 .vw-form-grid.vw-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: 10px;

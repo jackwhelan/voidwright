@@ -44,6 +44,8 @@ const usage = `usage:
                                                       keep a player out of the game, or let them back.
                                                       They see the reason
   voidwright-server chat <on|off>                     open or close chat for everyone
+  voidwright-server export-player <callsign>          print everything kept about a player, when they ask
+                                                      for it. Save it with > data.json
   voidwright-server delete-account <callsign> yes     erase a player for good, when they ask for it
   voidwright-server test-alert                        send a test message to the channel in ALERT_URL
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
@@ -132,6 +134,17 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 		return tellServer(baseURL+"/api/admin/mute", secret, map[string]any{"callsign": args[1], "hours": hours}, out)
 	case args[0] == "remove-chat" && len(args) == 2:
 		return tellServer(baseURL+"/api/admin/remove-chat", secret, map[string]any{"messageId": args[1]}, out)
+	case args[0] == "export-player" && len(args) == 2:
+		var export json.RawMessage
+		if err := callServer(baseURL+"/api/admin/export", secret, map[string]any{"callsign": args[1]}, &export); err != nil {
+			return err
+		}
+		var pretty bytes.Buffer
+		if err := json.Indent(&pretty, export, "", "  "); err != nil {
+			return err
+		}
+		_, err := fmt.Fprintln(out, pretty.String())
+		return err
 	case args[0] == "delete-account" && (len(args) == 2 || len(args) == 3):
 		if len(args) != 3 || args[2] != "yes" {
 			return fmt.Errorf("this erases %s and everything they have, for good. To go on, run: voidwright-server delete-account %s yes", args[1], args[1])

@@ -304,7 +304,7 @@ func TestGuestsNameNothing(t *testing.T) {
 	}
 	t.Cleanup(w.WaitForSaves)
 	ps := join(t, w, st, "p", "Pilot")
-	w.SetGuest("p", true)
+	w.SetSignIn("p", true, 0)
 	w.SetTextRule(func(text string, _ TextUse) string {
 		if strings.Contains(text, "bad") {
 			return "No."
@@ -335,7 +335,7 @@ func TestGuestsNameNothing(t *testing.T) {
 		t.Errorf("a guest's station is called %q", got.Name)
 	}
 
-	w.SetGuest("p", false)
+	w.SetSignIn("p", false, 1)
 	ps.ConductVersion = 0
 	refuse(t, w, "p", fmt.Sprintf(chat, "hello"))
 	if err := station("My base"); err != nil {
