@@ -273,6 +273,7 @@ func TestThePilotsOwnFieldsAreAlwaysSent(t *testing.T) {
 }
 
 func TestFramesRebuildTheSnapshot(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	const n = 8
 	w, rng := crowd(t, n), rand.New(rand.NewSource(1))
 	clients := make([]*frameClient, n)

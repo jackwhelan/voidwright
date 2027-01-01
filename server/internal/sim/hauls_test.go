@@ -191,6 +191,7 @@ func TestDeletedPlayersLeaveNoHauls(t *testing.T) {
 
 // Whatever players do, and wherever the server stops, no credits or goods appear or vanish.
 func TestRandomHaulsBalance(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	open := storetest.New(t)
 	db := open()
 	rng := rand.New(rand.NewSource(7))

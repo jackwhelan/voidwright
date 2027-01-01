@@ -263,6 +263,7 @@ func railguns(ps *PlayerSession) {
 
 // How the biggest ships do against what the Hive sends after them, and in the deepest nest.
 func TestMeasuredHunters(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	for _, tc := range []struct {
 		tool    string
 		escorts int

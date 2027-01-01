@@ -216,6 +216,7 @@ func TestTradersBuyUntilTheirPurseIsEmpty(t *testing.T) {
 
 // Random trading between systems and with colonies must match the ledger to the credit.
 func TestExchangeMatchesTheLedger(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	st := storetest.New(t)()
 	defer st.Close()
 	w, err := NewWorld(42077, 20, st)
