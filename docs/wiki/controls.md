@@ -34,6 +34,7 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 
 While you are docked with the station put away, a card offers **Sell hold** and **Refuel** without opening the station, next to **Open station** and **Undock**.
 
+The card at the top of the flight screen says [what to do next](getting-started.md#the-next-step-and-your-chapters). Press **✕** to fold it into a flag.
 
 ## Ship markers
 
@@ -83,7 +84,7 @@ The colour of a module's icon shows its tier: grey for I, teal for II, amber for
 
 | Tab | What it is for |
 |---|---|
-| **Summary** | Totals, your stations, objectives, and who may use your stations |
+| **Summary** | Totals, your stations, goals, and who may use your stations |
 | **Outposts** | Deploy, upgrade and collect, open a colony to build, and answer colony events |
 | **5×5 Grid** | Design and build stations |
 | **Tech** | Research |

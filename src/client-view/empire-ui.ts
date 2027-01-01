@@ -1,3 +1,4 @@
+import { goalsRowHtml } from './guide-ui';
 import { PROJECTS_BY_ID, projectShare } from '../sim-core/projects';
 import { starById } from '../sim-core/galaxy';
 import { chartedStars } from './starmap';
@@ -679,17 +680,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
               .join('')}</div>`
           : ''
       }
-      <div class="vw-card">
-        <div class="vw-card-title">Objectives</div>
-        <ul class="vw-milestones-list">
-          ${snap.milestones
-            .map(
-              (m) =>
-                `<li class="vw-milestone ${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : '○'}</span><span>${escapeHtml(m.label)}</span></li>`,
-            )
-            .join('')}
-        </ul>
-      </div>
+      ${goalsRowHtml(snap)}
     `;
   } else if (st.tab === 'outposts') {
     const canDeploy = snap.unlockedResearch.includes('outpost_automation');
