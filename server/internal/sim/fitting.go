@@ -487,8 +487,8 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
 			p.DockedStationID = &at.StationID
 		}
-		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	}
+	p.Order = catalog.ShipOrder{Type: "IDLE"} // it may be one that the other ship cannot carry out, like mining
 	standDown(p)
 	if p.JumpSpool != nil { // it was charged for the other ship's drive and tank
 		p.JumpSpool = nil

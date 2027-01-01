@@ -173,7 +173,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		bpcs = append(bpcs, list...)
 	}
 	var est *catalog.MiningEstimate
-	if ps.Player.Order.Type == "MINE" {
+	if ps.Player.Order.Type == "MINE" && stats.MiningYieldPerSec > 0 { // JSON has no number for how long it takes without a laser
 		for _, a := range inst.State.Asteroids {
 			if a.ID == ps.Player.Order.TargetID {
 				res := catalog.Resources[a.ResourceID]

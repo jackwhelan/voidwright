@@ -65,8 +65,9 @@ func Open(seed uint32, save map[string]string) (*Game, error) {
 	}
 	g.world.SetBroadcast(func(ev sim.BroadcastEvent) { g.send(ev.Type, ev.Payload) })
 	var snap json.RawMessage
-	err = g.world.WithSnapshot(pilotID, false, func(s *catalog.SimStateSnapshot) { snap, err = json.Marshal(s) })
-	if err != nil {
+	var bad error
+	err = g.world.WithSnapshot(pilotID, false, func(s *catalog.SimStateSnapshot) { snap, bad = json.Marshal(s) })
+	if err = errors.Join(err, bad); err != nil {
 		return nil, err
 	}
 	g.send("welcome", map[string]any{"protocolVersion": 1, "worldSeed": seed, "playerId": pilotID,
