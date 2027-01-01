@@ -69,7 +69,7 @@ const (
 var idleTimeout = time.Minute
 
 type wsClient struct {
-	number   int64 // counts up, to tell which is oldest
+	number   int64 // counts up from 1, to tell them apart and which is oldest
 	conn     *websocket.Conn
 	playerID string
 	send     chan []byte
@@ -739,10 +739,12 @@ func (s *Server) HandleBroadcast(ev sim.BroadcastEvent) {
 	defer s.mu.RUnlock()
 	raw := s.encodeEnvelope(ev.Type, ev.Payload)
 	for c := range s.clients {
-		if ev.Recipients != nil && !ev.Recipients[c.playerID] {
+		if ev.Recipients != nil && !ev.Recipients[c.playerID] || ev.Conn != 0 && ev.Conn != c.number {
 			continue
 		}
-		c.enqueue(raw)
+		if !c.enqueue(raw) && ev.Missed != nil {
+			ev.Missed()
+		}
 	}
 }
 
@@ -813,6 +815,7 @@ func (c *wsClient) writeLoop() {
 }
 
 func (c *wsClient) readLoop() {
+	defer c.server.world.CloseView(c.playerID, c.number)
 	defer c.server.removeClient(c)
 	heard := func(string) error { return c.conn.SetReadDeadline(time.Now().Add(idleTimeout)) }
 	c.conn.SetPongHandler(heard)
@@ -850,7 +853,7 @@ func (c *wsClient) readLoop() {
 			if json.Unmarshal(env.Payload, &p) != nil {
 				continue
 			}
-			if cerr := c.server.world.Dispatch(c.playerID, p.Command); cerr != nil {
+			if cerr := c.server.world.DispatchFrom(c.playerID, c.number, p.Command); cerr != nil {
 				c.enqueue(c.server.encodeEnvelope("cmd_error", map[string]interface{}{
 					"clientSeq": p.ClientSeq, "code": cerr.Code, "message": cerr.Message,
 				}))

@@ -97,7 +97,7 @@
     }
   },
   "haul": {
-    "load": 135, "credits": 150, "perLY": 6, "perHazard": 0.25, "valueShare": 0.02,
+    "load": 135, "credits": 150, "perLY": 12, "perHazard": 0.25, "valueShare": 0.02,
     "openDays": 7, "hours": 48, "farHours": 168, "farLY": 350,
     "atOnce": 3, "atOnceUnproven": 1, "provenJobs": 5, "provenShare": 0.9,
     "colonies": { "jobs": 3, "withinLY": 100, "barDays": 3, "mostVolume": 120, "mostValue": 2000, "goods": ["ferrite", "silicate", "carbon", "plate", "glass"] }

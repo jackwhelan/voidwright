@@ -2,8 +2,10 @@ package sim
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -57,7 +59,7 @@ func TestSecretHidesTheGround(t *testing.T) {
 	if last.Type != "surface_change" || !last.Recipients["worker"] || len(last.Recipients) != 1 {
 		t.Fatalf("sent %+v", last)
 	}
-	view := w.players["worker"].sentSurface
+	view := w.players["worker"].views[0].sent
 	for _, h := range last.Payload.(*catalog.SurfaceChange).Hexes {
 		if !strings.Contains("LHW", h.Tile) || h.Feature != nil {
 			t.Fatalf("a rough scan gave away %+v", h)
@@ -208,6 +210,65 @@ func TestBadPlanetCommandsAreRefused(t *testing.T) {
 		}
 	}
 	must(t, w, "worker", map[string]any{"type": "VIEW_PLANET", "planetId": "no-such-planet"})
+}
+
+func TestEachConnectionHasItsOwnPlanet(t *testing.T) {
+	w := newContractWorld(t)
+	const a, b = "core-0-p0", "core-0-p1"
+	ps := w.players["worker"]
+	ps.Online = true
+	orbitPlanet(w, ps, a)
+	var got []string // connection, type and planet of each message
+	full := false
+	w.broadcastFn = func(ev BroadcastEvent) {
+		if !strings.HasPrefix(ev.Type, "surface") {
+			return
+		}
+		if full {
+			ev.Missed()
+			return
+		}
+		js, _ := json.Marshal(ev.Payload)
+		var p struct{ PlanetID string }
+		_ = json.Unmarshal(js, &p)
+		got = append(got, fmt.Sprintf("%d %s %s", ev.Conn, ev.Type, p.PlanetID))
+	}
+	send := func(conn int64, cmd string) {
+		t.Helper()
+		if err := w.DispatchFrom("worker", conn, []byte(cmd)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := func(why string, msgs ...string) {
+		t.Helper()
+		if !slices.Equal(got, msgs) {
+			t.Errorf("%s: sent %q, want %q", why, got, msgs)
+		}
+		got = nil
+	}
+	view := func(id string) string { return `{"type":"VIEW_PLANET","planetId":"` + id + `"}` }
+	send(1, view(a))
+	send(2, view(b))
+	want("two planets", "1 surface "+a, "2 surface "+b)
+	w.sendGroundLocked(a)
+	want("a change on the first", "1 surface_change "+a)
+	send(3, view(a))
+	got = nil
+	w.sendGroundLocked(a)
+	want("two devices on one planet", "1 surface_change "+a, "3 surface_change "+a)
+	send(2, `{"type":"VIEW_PLANET","planetId":null}`)
+	w.CloseView("worker", 3)
+	w.sendGroundLocked(b)
+	w.sendGroundLocked(a)
+	want("the others closed", "1 surface_change "+a)
+
+	full = true
+	w.sendGroundLocked(a)
+	full = false
+	w.showLooksLocked(ps)
+	want("one went missing", "1 surface "+a)
+	w.showLooksLocked(ps)
+	want("nothing new")
 }
 
 // The ground of a planet leaves memory when nobody looks at it, and comes back the same.

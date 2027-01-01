@@ -64,7 +64,6 @@ type PlayerSession struct {
 	Expedition        *catalog.Expedition
 	Crew              catalog.CrewState
 	offer             crewOffer
-	ViewedPlanet      string                            // whose map the client has open
 	CombatLeft        float64                           // seconds until the player counts as out of combat
 	LingerLeft        float64                           // seconds a disconnected ship remains in the world
 	defenceWait       float64                           // until point defence can shoot down another mine
@@ -75,16 +74,16 @@ type PlayerSession struct {
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
 	Raids             raidState
-	savedParts        map[partKey]uint64   // hash of each row as last saved
-	touchedGround     map[string]bool      // planets whose record may have changed since
-	triedAwaySec      float64              // how long ToolAway pretends the pilot has been away, until they do something
-	macroAt           float64              // simTime up to which stepPilotMacroLocked has run
-	macroDue          float64              // simTime at which it runs next
-	sentSurface       *catalog.SurfaceView // the planet they have open, as last sent
-	commands          int                  // counts orders, whose results are sent without delay
-	trades            int                  // counts market orders placed or cancelled
-	chatFreeAt        float64              // simTime by which their messages so far are paid for
-	reportFreeAt      float64              // the same for reports of messages
+	savedParts        map[partKey]uint64 // hash of each row as last saved
+	touchedGround     map[string]bool    // planets whose record may have changed since
+	triedAwaySec      float64            // how long ToolAway pretends the pilot has been away, until they do something
+	macroAt           float64            // simTime up to which stepPilotMacroLocked has run
+	macroDue          float64            // simTime at which it runs next
+	views             []*planetView      // the planets they have open, one for each connection at most
+	commands          int                // counts orders, whose results are sent without delay
+	trades            int                // counts market orders placed or cancelled
+	chatFreeAt        float64            // simTime by which their messages so far are paid for
+	reportFreeAt      float64            // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
@@ -117,7 +116,9 @@ func (e *CmdError) Error() string { return e.Message }
 type BroadcastEvent struct {
 	Type       string
 	Recipients map[string]bool // player IDs to deliver to; nil = everyone
+	Conn       int64           // only to this one of their connections; 0 = all
 	Payload    interface{}
+	Missed     func() // called if a connection could not take it, when set
 }
 
 // worldLock guards a World. What the world saves while it is held is saved together or not at all,

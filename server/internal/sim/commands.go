@@ -260,6 +260,11 @@ func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {
 const maxTargetID = 100
 
 func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
+	return w.DispatchFrom(playerID, 0, raw)
+}
+
+// DispatchFrom runs a command that came over one of a player's connections. Each can have another planet open.
+func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *CmdError {
 	var head struct {
 		Type string `json:"type"`
 	}
@@ -315,7 +320,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	inst := w.ensureSystem(ps.CurrentSystemID)
 	stats := w.computeStats(ps)
 
-	if handled, err := w.dispatchPlanetLocked(ps, inst, head.Type, raw); handled {
+	if handled, err := w.dispatchPlanetLocked(ps, inst, conn, head.Type, raw); handled {
 		if head.Type != "VIEW_PLANET" {
 			w.savePlayerLocked(context.Background(), ps)
 		}
