@@ -30,3 +30,16 @@ describe('a grand project', () => {
     expect(html({})).not.toContain('Other pilots');
   });
 });
+
+describe('where to put a colony', () => {
+  it('is on ruins of your own, as they cost half', () => {
+    const width = 16;
+    const view = {
+      planetId: 'p', width, height: 16, tiles: 'd'.repeat(256), known: 'f'.repeat(256), settlements: [], features: { 30: { deposit: { size: 9 } } },
+      ruins: [{ hex: 200, mine: true, claim: 30 }],
+    };
+    const screen = Object.create(PlanetScreen.prototype);
+    expect(screen.bestSpot(view, false)).toBe(200);
+    expect(screen.bestSpot({ ...view, ruins: [{ hex: 200, claim: 0 }] }, false)).not.toBe(200);
+  });
+});

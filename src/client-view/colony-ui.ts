@@ -777,8 +777,9 @@ function outpostHtml(snap: SimStateSnapshot, op: OutpostState): string {
   }).join('');
   const turrets = getOutpostDefenseModifiers(op, star).orbitalTurretDps;
   const found = cr(getSettlementCost(op.buildPercent, buildCost, colonies, star?.distanceLY ?? 0));
+  const ruins = snap.holdings.lost?.some((l) => l.planetId === op.planetId && !l.name);
   const settle = !snap.unlockedResearch.includes('colony_habitats') ? lockedHtml('Found a colony here', `needs ${RESEARCH_TREE.colony_habitats.name} research`)
-    : here ? rowHtml({ icon: 'ui_colony', title: 'Found a colony here', sub: 'A town you build yourself, which digs much more', end: found, attrs: `data-emp-planet="${escapeHtml(op.planetId)}"` })
+    : here ? rowHtml({ icon: 'ui_colony', title: 'Found a colony here', sub: ruins ? 'Half this price on the ruins of your old one' : 'A town you build yourself, which digs much more', end: found, attrs: `data-emp-planet="${escapeHtml(op.planetId)}"` })
     : lockedHtml('Found a colony here', `fly to ${escapeHtml(op.systemName)} first`);
   return `<div class="co-page" data-testid="outpost-page">${pageHeadHtml(escapeHtml(op.planetName), `Outpost in ${escapeHtml(op.systemName)}`, 'data-co-back')}
     ${worst ? calloutHtml(worst.title, worst.text, fixButton(worst.fix), worst.tone) : ''}

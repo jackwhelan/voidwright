@@ -169,7 +169,7 @@ describe('governors and councils', () => {
 });
 
 describe('the next step on a planet', () => {
-  const facts: PlanetFacts = { far: false, scanned: true, explored: true, away: false, outpost: false, noColony: 'No.', spot: false, fits: false, best: false, landing: true, outpostTech: true, deployCost: 1600, credits: 5000 };
+  const facts: PlanetFacts = { far: false, scanned: true, explored: true, away: false, outpost: false, noColony: 'No.', spot: false, fits: false, best: false, ruins: false, landing: true, outpostTech: true, deployCost: 1600, credits: 5000 };
   const act = (over: Partial<PlanetFacts>) => planetStep({ ...facts, ...over }).act;
 
   it('goes from a scan to a colony, one step at a time', () => {
@@ -182,6 +182,14 @@ describe('the next step on a planet', () => {
     expect(act(colony)).toBe('landing');
     expect(act({ ...colony, spot: true })).toBe('spot');
     expect(act({ ...colony, spot: true, fits: true, best: true })).toBeUndefined();
+  });
+
+  it('leads to ruins of your own, which cost half', () => {
+    const ruins = { outpost: true, noColony: '', spot: true, ruins: true };
+    expect(planetStep({ ...facts, ...ruins })).toMatchObject({ title: 'Settle on your ruins', act: 'spot', label: 'Show me my ruins' });
+    expect(planetStep({ ...facts, ...ruins, fits: true })).toMatchObject({ act: 'spot', label: 'Show me my ruins' });
+    expect(planetStep({ ...facts, ...ruins, fits: true }).text).toContain('half the price');
+    expect(act({ ...ruins, fits: true, best: true })).toBeUndefined();
   });
 
   it('says why a step has to wait', () => {

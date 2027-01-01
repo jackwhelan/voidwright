@@ -423,7 +423,7 @@ A colony left alone in good order lasts about 64 days, or about 50 once its part
 At 0 one of two things happens. The colony's card says which, once it is falling apart:
 
 - **It declares itself independent** if it has more than 500 people, or more than 100 and [relays](travel.md#jump-relays) to Cradle Prime or a Tycoon. It takes a new name and runs itself, as [other colonies do](#colonies-that-are-already-there). You can [win it back](#winning-a-colony-back).
-- **It falls into ruin** otherwise. Its people leave. For **30 days** only you can settle on the ruins, and founding a colony there costs you half. You need a new outpost on the planet first. Meanwhile nobody else can build close by. After that anyone can. The buildings are gone after 90 days, but the outline of the Hub stays.
+- **It falls into ruin** otherwise. Its people leave. For **30 days** only you can settle on the ruins, and founding a colony there costs you half. You need a new outpost on the planet first. Then **Show me my ruins** on the planet's page finds the place. Meanwhile nobody else can build close by. After that anyone can. The buildings are gone after 90 days, but the outline of the Hub stays.
 
 What the colony had stored is lost. Your ships, credits, warehouses and other colonies are not touched.
 

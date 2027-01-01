@@ -81,6 +81,8 @@ const ROUGH = {
 const ground = (tile: string) => TERRAIN_BY_CHAR[tile] ?? ROUGH[tile];
 const bitsAt = (v: SurfaceView, hex: number) => v.known.charCodeAt(hex) - 48;
 /** What a place is called, whether a rover or only a crew can deal with it. */
+/** Whether this hex is the middle of ruins that the pilot can settle at half the price. */
+const ownRuin = (v: SurfaceView, hex: number) => !!v.ruins?.some((r) => r.mine && r.hex === hex);
 const placeName = (site: string) =>
   site === 'signal' ? 'unknown signal' : site === 'way' ? 'a way down, for a crew' : site === 'vault' ? 'Precursor vault' : (SITES[site] ?? CREW_PLACES[site])?.name ?? site;
 
@@ -709,6 +711,7 @@ export class PlanetScreen {
       spot: best >= 0,
       fits: this.selected >= 0 && !this.whyNotHere(v, this.selected),
       best: best === this.selected,
+      ruins: ownRuin(v, best),
       landing: this.bestSpot(v, true) >= 0,
       outpostTech: snap.unlockedResearch.includes('outpost_automation'),
       deployCost: getOutpostDeployCost(snap.activeSystem.star.security),
@@ -1164,7 +1167,7 @@ export class PlanetScreen {
   private settleCost(snap: SimStateSnapshot, op: OutpostState, v: SurfaceView | null, hex: number): number {
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
     const cost = getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, snap.activeSystem.star.distanceLY);
-    return v?.ruins?.some((r) => r.mine && r.hex === hex) ? Math.round(cost * CARE.claimShare) : cost;
+    return v && ownRuin(v, hex) ? Math.round(cost * CARE.claimShare) : cost;
   }
 
   private tooClose(v: SurfaceView, hex: number): boolean {
@@ -1189,6 +1192,7 @@ export class PlanetScreen {
       const t = ground(v.tiles[hex]);
       const fits = landing ? !(bitsAt(v, hex) & EXPLORED) && ('rough' in t ? t.rough : v.tiles[hex]) === 'L' && !this.tooClose(v, hex) : !this.whyNotHere(v, hex);
       if (!fits) continue;
+      if (!landing && ownRuin(v, hex)) return hex; // at half the price
       const near = hexesWithin(hex, PLANET_RULES.settlement.borderRadius, v.width, v.height);
       const worth = near.reduce((sum, h) => {
         const n = ground(v.tiles[h]);
