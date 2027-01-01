@@ -256,17 +256,17 @@ func TestReportBlockAndMute(t *testing.T) {
 		t.Errorf("blocked: %+v", snap.Multiplayer.Blocked)
 	}
 
-	if _, err := w.Mute("rude", 24); err != nil {
+	if _, err := w.Mute("rude", 24, ""); err != nil {
 		t.Fatal(err)
 	}
 	refuse(t, w, "rude", `{"type":"SEND_CHAT","channel":"global","text":"let me talk"}`)
-	if _, err := w.Mute("rude", MaxMuteHours+1); !errors.Is(err, ErrInvalidMute) {
+	if _, err := w.Mute("rude", MaxMuteHours+1, ""); !errors.Is(err, ErrInvalidMute) {
 		t.Errorf("a mute of over a year: %v", err)
 	}
-	if _, err := w.RemoveChat(id); err != nil {
+	if _, err := w.RemoveChat(id, ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := w.RemoveChat(id); !errors.Is(err, ErrChatNotFound) {
+	if _, err := w.RemoveChat(id, ""); !errors.Is(err, ErrChatNotFound) {
 		t.Errorf("removing it twice: %v", err)
 	}
 
@@ -286,7 +286,7 @@ func TestReportBlockAndMute(t *testing.T) {
 			t.Error("the removed message is back after a restart")
 		}
 	}
-	if _, err := w2.Mute("Rude", 0); err != nil {
+	if _, err := w2.Mute("Rude", 0, ""); err != nil {
 		t.Fatal(err)
 	}
 	say(t, w2, "rude", "sorry")
@@ -304,7 +304,7 @@ func TestGuestsNameNothing(t *testing.T) {
 	}
 	t.Cleanup(w.WaitForSaves)
 	ps := join(t, w, st, "p", "Pilot")
-	w.SetGuest("p", true)
+	w.SetSignIn("p", true, 0)
 	w.SetTextRule(func(text string, _ TextUse) string {
 		if strings.Contains(text, "bad") {
 			return "No."
@@ -335,7 +335,7 @@ func TestGuestsNameNothing(t *testing.T) {
 		t.Errorf("a guest's station is called %q", got.Name)
 	}
 
-	w.SetGuest("p", false)
+	w.SetSignIn("p", false, 1)
 	ps.ConductVersion = 0
 	refuse(t, w, "p", fmt.Sprintf(chat, "hello"))
 	if err := station("My base"); err != nil {
@@ -415,10 +415,10 @@ func TestReportAndRename(t *testing.T) {
 		t.Fatalf("open reports: %s", got)
 	}
 
-	if _, err := w.RenameStation("base", ""); err != nil {
+	if _, err := w.RenameStation("base", "", ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := w.RenameContract(contract); err != nil {
+	if _, err := w.RenameContract(contract, ""); err != nil {
 		t.Fatal(err)
 	}
 	if got := fmt.Sprint(open()); got != "[pilot Rude]" {
@@ -428,7 +428,7 @@ func TestReportAndRename(t *testing.T) {
 	if err := w.ChooseCallsign("rude", "Early"); err == nil {
 		t.Error("a pilot changed their callsign unasked")
 	}
-	if _, err := w.RenamePilot("rUDE"); err != nil {
+	if _, err := w.RenamePilot("rUDE", ""); err != nil {
 		t.Fatal(err)
 	}
 	plain := rude.Callsign
@@ -518,5 +518,88 @@ func TestBan(t *testing.T) {
 	}
 	if _, _, err := w.Ban("nobody", 1, ""); !errors.Is(err, ErrPlayerNotFound) {
 		t.Errorf("banning nobody: %v", err)
+	}
+}
+
+// Players hear why something of theirs was removed, and what came of a report, even after a restart.
+func TestNotices(t *testing.T) {
+	st := storetest.Open(t)
+	w, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w.WaitForSaves)
+	rude, calm := join(t, w, st, "rude", "Rude"), join(t, w, st, "calm", "Calm")
+	join(t, w, st, "gone", "Gone")
+	bad, fine := say(t, w, "rude", "bad words"), say(t, w, "rude", "fine words")
+	report := func(who, id string) {
+		do(t, w, who, fmt.Sprintf(`{"type":"REPORT_CHAT","messageId":%q,"reason":"abuse"}`, id))
+	}
+	report("calm", bad)
+	report("gone", bad)
+	report("calm", fine)
+	if err := w.DeletePlayer(t.Context(), "gone", "Gone"); err != nil {
+		t.Fatal(err)
+	}
+	w.FlushAll()
+	w.WaitForSaves()
+
+	w, err = NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w.WaitForSaves)
+	rude, calm = w.players["rude"], w.players["calm"]
+	if _, err := w.RemoveChat(bad, strings.Repeat("x", maxWhy+1)); err == nil {
+		t.Error("accepted a very long reason")
+	}
+	if _, err := w.RemoveChat(bad, "insults"); err != nil {
+		t.Fatal(err)
+	}
+	w.WaitForSaves()
+	reports, err := w.OpenReports(t.Context())
+	if err != nil || len(reports) != 1 {
+		t.Fatalf("open reports: %v, %v", reports, err)
+	}
+	if _, err := w.CloseReport(t.Context(), reports[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Mute("rude", 1, ""); err != nil {
+		t.Fatal(err)
+	}
+	texts := func(ps *PlayerSession) (all []string) {
+		for _, n := range ps.Notices {
+			all = append(all, n.Text)
+		}
+		return all
+	}
+	wantRude := []string{`We removed your chat message "bad words". Reason: insults`, "You cannot write in chat for 1 hour because of what you wrote."}
+	wantCalm := []string{"You reported a chat message. " + outcomeTaken, "You reported a chat message. " + outcomeStays}
+	if got := texts(rude); !slices.Equal(got, wantRude) {
+		t.Errorf("Rude reads %q", got)
+	}
+	if got := texts(calm); !slices.Equal(got, wantCalm) {
+		t.Errorf("Calm reads %q", got)
+	}
+
+	// Dismissing keeps what came later, and the rest survives a restart.
+	do(t, w, "rude", fmt.Sprintf(`{"type":"DISMISS_NOTICES","throughMs":%d}`, rude.Notices[0].AtMs))
+	w.FlushAll()
+	w.WaitForSaves()
+	w2, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w2.WaitForSaves)
+	if got := texts(w2.players["rude"]); !slices.Equal(got, wantRude[1:]) {
+		t.Errorf("after a restart Rude reads %q", got)
+	}
+	// They quote what was written, so they are not kept for longer than chat.
+	w2.now = func() time.Time { return time.Now().AddDate(0, 0, chatDays+1) }
+	if err := w2.PruneChat(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got := texts(w2.players["calm"]); len(got) > 0 {
+		t.Errorf("kept %q", got)
 	}
 }

@@ -129,7 +129,7 @@ func TestGiveCredits(t *testing.T) {
 		{"Rude can play again.", []string{"ban", "rude", "off"}},
 		{"Chat is closed for everyone.", []string{"chat", "off"}},
 		{"Chat is open.", []string{"chat", "on"}},
-		{"Removed the message from Rude.", []string{"remove-chat", message}},
+		{"Removed the message from Rude.", []string{"remove-chat", message, "because", "it", "is", "rude"}},
 		{"Deleted Rude and everything they had.", []string{"delete-account", "rude", "yes"}},
 	} {
 		if out, err := other(c.args...); err != nil || !strings.Contains(out, c.want) {

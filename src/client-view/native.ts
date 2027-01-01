@@ -11,7 +11,9 @@ export const DEFAULT_SERVER_URL: string =
 
 /** The rules and the privacy policy. The app shows them in the phone's browser, so that the game stays open. */
 const LEGAL_BASE = isNativeApp ? 'https://voidwright.jackwhelan.dev/' : './';
-export const LEGAL_LINKS = `<a href="${LEGAL_BASE}rules.html" target="_blank" rel="noopener">Game rules</a> · <a href="${LEGAL_BASE}privacy.html" target="_blank" rel="noopener">Privacy policy</a>`;
+const rulesLink = (text: string) => `<a href="${LEGAL_BASE}rules.html" target="_blank" rel="noopener">${text}</a>`;
+export const RULES_LINK = rulesLink('rules');
+export const LEGAL_LINKS = `${rulesLink('Game rules')} · <a href="${LEGAL_BASE}privacy.html" target="_blank" rel="noopener">Privacy policy</a>`;
 
 /** Counts up with every published app. 0 when the app was not built for release. */
 const APP_BUILD = Number(import.meta.env.VITE_APP_BUILD ?? 0) || 0;

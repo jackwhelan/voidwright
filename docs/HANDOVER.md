@@ -41,6 +41,8 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Alerts](DEPLOYMENT.md#alerts)**, from launch step 1 | Built: the server writes to a private Discord channel when it cannot save, freezes, slows down, fills its disk or restarts. | Jack makes the channel and puts its address in the server's `.env`, and sets up an outside check of `/healthz`. |
 | **[Moderation](DEPLOYMENT.md#reports-bans-and-names)**, launch step 3 | Built: a word filter, reports for names as well as chat, renaming, bans, closing chat, and messages on Discord about waiting reports. Guests can read chat, and write or name nothing until they set a password. | Nothing, once the Discord channel exists. |
 | **[Rules and privacy policy](plans/launch.md#step-4-privacy-rules-and-the-law)**, half of launch step 4 | Drafts are on the website, and players accept the rules before they write or name anything. | Jack reads both, and makes a public email address for the game, which goes in `legal.json`. The policy, `DELETION_FACTS` and the wiki must say the same about deleted accounts. |
+| **[Recovery codes, sign-ins that expire, and data export](plans/launch.md#accounts)**, from launch step 4 | Built: a code replaces a lost password, a new password signs out other devices, devices sign out after 90 days without playing, and players can download their data. `export-player` does it for the operator. | Trying **Download my data** in the phone app, where the browser should open. |
+| **[Laws for a game run from Ireland](plans/launch.md#laws-to-check)**, from launch step 4 | Irish, EU and UK rules are checked. Drafts of the UK assessments are with Jack, outside this public repository. | People in the UK can play from the start, so Jack checks and signs the assessments, and gets advice on a UK representative for data protection. Jack also signs the data protection impact assessment, drafted in the same document. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
@@ -58,7 +60,6 @@ Later, Jack wants [the interface of the whole game](plans/README.md#a-friendlier
 These wait for nothing and can be done at any time:
 
 - Backups, from [launch step 1](plans/launch.md). They are out of scope for now, so the public server has none that run by themselves.
-- The rest of [launch step 4](plans/launch.md#step-4-privacy-rules-and-the-law): recovery codes, `export-player` and the UK assessments.
 - Load tests with realistic play: [issue 12](https://github.com/jackwhelan/voidwright/issues/12), planned in [launch step 2](plans/launch.md#step-2-load-tests).
 
 ## What only Jack can do
@@ -113,4 +114,4 @@ Easily mistaken for decisions, but chosen by Claude:
 - **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.
-- Sign-ins never expire, and a new password does not end old ones. The Compose file opens port 8080 to every network. Fixes are in the [launch plan](plans/launch.md).
+- The Compose file opens port 8080 to every network. The fix is in the [launch plan](plans/launch.md).

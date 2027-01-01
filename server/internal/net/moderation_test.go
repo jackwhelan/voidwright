@@ -17,7 +17,7 @@ func TestBannedPilotIsShutOut(t *testing.T) {
 	srv.signIns = auth.NewTokenBucket(1000, 1000)
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
-	_, tok := post("/api/auth/register", `{"callsign":"Rude","password":"secret1"}`, "")
+	_, tok := post("/api/auth/register", `{"callsign":"Rude","password":"secret-1"}`, "")
 	dial := func() *websocket.Conn {
 		t.Helper()
 		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+tok, nil)
@@ -54,7 +54,7 @@ func TestBannedPilotIsShutOut(t *testing.T) {
 			t.Errorf("%s closed with %v", what, err)
 		}
 	}
-	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"secret1"}`, ""); code != 403 {
+	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"secret-1"}`, ""); code != 403 {
 		t.Errorf("login: %d", code)
 	}
 	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"wrong11"}`, ""); code != 401 {
@@ -63,7 +63,7 @@ func TestBannedPilotIsShutOut(t *testing.T) {
 	if code, _ := post("/api/admin/ban", `{"callsign":"rude","hours":0}`, admin); code != 200 {
 		t.Fatalf("letting back in: %d", code)
 	}
-	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"secret1"}`, ""); code != 200 {
+	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"secret-1"}`, ""); code != 200 {
 		t.Errorf("login after the ban: %d", code)
 	}
 }
@@ -78,12 +78,12 @@ func TestRenamedPilotChoosesAgain(t *testing.T) {
 		return ""
 	})
 	for _, path := range []string{"/api/auth/register", "/api/auth/guest"} {
-		if code, _ := post(path, `{"callsign":"Bad","password":"secret1"}`, ""); code != 400 {
+		if code, _ := post(path, `{"callsign":"Bad","password":"secret-1"}`, ""); code != 400 {
 			t.Errorf("a bad callsign at %s: %d", path, code)
 		}
 	}
-	_, tok := post("/api/auth/register", `{"callsign":"Rude","password":"secret1"}`, "")
-	post("/api/auth/register", `{"callsign":"Other","password":"secret1"}`, "")
+	_, tok := post("/api/auth/register", `{"callsign":"Rude","password":"secret-1"}`, "")
+	post("/api/auth/register", `{"callsign":"Other","password":"secret-1"}`, "")
 	choose := func(name string, want int) string {
 		t.Helper()
 		code, tok := post("/api/auth/callsign", `{"callsign":"`+name+`"}`, tok)
@@ -96,10 +96,10 @@ func TestRenamedPilotChoosesAgain(t *testing.T) {
 	if code, _ := post("/api/admin/rename", `{"kind":"pilot","id":"Rude"}`, srv.authSvc.IssueAdminToken(time.Now())); code != 200 {
 		t.Fatalf("rename: %d", code)
 	}
-	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"secret1"}`, ""); code != 200 {
+	if code, _ := post("/api/auth/login", `{"callsign":"Rude","password":"secret-1"}`, ""); code != 200 {
 		t.Errorf("signing in with the old callsign: %d", code)
 	}
-	if code, _ := post("/api/auth/register", `{"callsign":"Rude","password":"secret2"}`, ""); code != 409 {
+	if code, _ := post("/api/auth/register", `{"callsign":"Rude","password":"secret-2"}`, ""); code != 409 {
 		t.Errorf("another took the old callsign: %d", code)
 	}
 	choose("Bad", 400)
@@ -109,7 +109,7 @@ func TestRenamedPilotChoosesAgain(t *testing.T) {
 		t.Error("no new login")
 	}
 	choose("Nicer", 409) // only once
-	if code, _ := post("/api/auth/login", `{"callsign":"Nice","password":"secret1"}`, ""); code != 200 {
+	if code, _ := post("/api/auth/login", `{"callsign":"Nice","password":"secret-1"}`, ""); code != 200 {
 		t.Errorf("signing in with the new callsign: %d", code)
 	}
 }
