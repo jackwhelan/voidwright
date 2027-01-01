@@ -53,6 +53,15 @@ describe('the next step', () => {
     expect(oreValue(game({ cargo: { data_industrial: 40, relic: 2, packed_drive_t2: 1 } }))).toBe(0);
   });
 
+  it('mines the Helion-3 it speaks of, and not another rare ore that is nearer', () => {
+    const boreal = at(start.knownStars.find((x) => x.name === 'Boreal Relay')!.id);
+    const near = boreal.activeSystem!.asteroids.find((a) => a.resourceId === 'cobalt')!;
+    const s = game({ ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), fuel: 100, x: near.x, y: near.y }, { ...mined, ...boreal }, ['m1', 'm3', 'm4']);
+    const step = next(s);
+    expect(step).toMatchObject({ id: 'exotics', button: 'Mine Helion-3 Isotope' });
+    expect(s.activeSystem.asteroids.find((a) => a.id === (step.go as { id: string }).id)!.resourceId).toBe('helion3');
+  });
+
   it('says what an uninsured ship stands to lose across the gulf', () => {
     const near = start.knownStars.filter((x) => x.security === 'FRONTIER' && x.hazardLevel === 1);
     const parts = { mounts: ['mining_t2', ''], core: { drive: 'drive_t2', shield: 'shield_t2', scanner: 'scanner_t2' }, bays: ['tank_t2', ''] };

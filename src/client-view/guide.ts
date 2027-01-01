@@ -263,7 +263,7 @@ function chart(v: View): Step {
 function bringHome(v: View): Step {
   const { s } = v;
   const carried = (Object.keys(s.player.cargo) as ResourceId[]).filter((id) => (s.player.cargo[id] ?? 0) > 0 && (id === 'relic' || isExotic(id)));
-  const ore = canMine(s) ? nearestOre(s, isExotic) : null;
+  const ore = canMine(s) ? (nearestOre(s, (id) => id === 'helion3') ?? nearestOre(s, isExotic)) : null;
   if (carried.length && (!ore || isFull(s) || s.cargoUsed > s.stats.cargoCapacity * 0.6)) return { text: `You carry ${RESOURCES[carried[0]].name}. Cradle pays best for it.`, ...toStation(v, 'market', 'Open Trade', true) };
   const text = 'Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.';
   if (isMining(s) && ore) return { text };
