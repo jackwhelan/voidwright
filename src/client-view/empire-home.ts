@@ -252,6 +252,12 @@ function hereHtml(snap: SimStateSnapshot): string {
   return `<p class="vw-muted-note">You are in ${escapeHtml(star.name)}, danger ${star.hazardLevel} of 5. It has ${has.length ? has.join(', ').replace(/, ([^,]*)$/, ' and $1') : 'no market, shipyard or jump relay'}.</p>`;
 }
 
+/** Asked once there is something to look after, and only in the phone app. */
+const askAlertsHtml = () =>
+  calloutHtml('Shall your phone warn you?', 'It can tell you before a colony falls apart or drones raid you, also while the game is closed.', `
+    <button type="button" class="vw-btn vw-btn-primary" data-alerts="yes">Yes, warn me</button>
+    <button type="button" class="vw-btn vw-btn-ghost" data-alerts="no">No</button>`);
+
 export function renderHomeHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
   const beginner = !snap.outposts.length && !snap.structures.length && !snap.fleetShips.length && !snap.holdings.lost?.length;
   const all = getNeeds(snap).filter((n) => !beginner || n.id !== 'research');
@@ -260,7 +266,7 @@ export function renderHomeHtml(snap: SimStateSnapshot, st: EmpireUiState): strin
   const needsHtml = all.length
     ? `<h3 class="vw-need-head">Needs you <b>${all.length}</b></h3><div class="vw-needs" data-testid="needs">${shown.map(needHtml).join('')}${all.length > NEEDS_SHOWN ? `<button type="button" class="vw-need-more" data-emp-more="1" aria-expanded="${st.moreNeeds}">${st.moreNeeds ? 'Show fewer' : `and ${all.length - NEEDS_SHOWN} more`}</button>` : ''}</div>`
     : beginner ? '' : `<div class="vw-calm">${icon('ui_check')}<span>Nothing needs you now.</span></div>`;
-  return `<div class="vw-rows">${away}${beginner ? beginnerHtml(snap) : ''}${needsHtml}<h3>${beginner ? 'Open to you' : 'Your empire'}</h3>${areasHtml(snap)}${awayHtml(snap, st)}</div>${hereHtml(snap)}`;
+  return `<div class="vw-rows">${away}${st.askAlerts && snap.outposts.length ? askAlertsHtml() : ''}${beginner ? beginnerHtml(snap) : ''}${needsHtml}<h3>${beginner ? 'Open to you' : 'Your empire'}</h3>${areasHtml(snap)}${awayHtml(snap, st)}</div>${hereHtml(snap)}`;
 }
 
 /** What changes on the home without a tap, so it knows when to redraw. Times count in minutes. */

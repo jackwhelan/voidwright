@@ -67,6 +67,13 @@ func siteReady(s *catalog.Site) bool {
 	return true
 }
 
+// siteSped is whether a City of the owner helps to build.
+func siteSped(ps *PlayerSession, s *catalog.Site) bool {
+	return slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+		return o.SystemID == s.SystemID && o.Stage >= catalog.Projects.Stage
+	})
+}
+
 func siteOf(ps *PlayerSession, id int) *catalog.Site {
 	if ps == nil {
 		return nil
@@ -217,9 +224,7 @@ func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
 			continue
 		}
 		left := dt
-		if slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
-			return o.SystemID == s.SystemID && o.Stage >= catalog.Projects.Stage
-		}) {
+		if siteSped(ps, s) {
 			left /= cityHaste
 		}
 		for s.Stage < len(yardStages) && left > 0 && siteReady(s) {

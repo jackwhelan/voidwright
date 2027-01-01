@@ -114,12 +114,16 @@ func (w *World) labsLocked(playerID string) int {
 	return min(n, catalog.Rules.Research.MaxLabs)
 }
 
+func (w *World) researchSpeedLocked(ps *PlayerSession) float64 {
+	return 1 + float64(w.labsLocked(ps.ID))*catalog.Rules.Research.LabSpeed + schooling(ps)
+}
+
 // stepResearchLocked works through the queue. It runs whether or not the player is here.
 func (w *World) stepResearchLocked(ps *PlayerSession, dt float64) {
 	if len(ps.ResearchQueue) == 0 {
 		return
 	}
-	left := dt * (1 + float64(w.labsLocked(ps.ID))*catalog.Rules.Research.LabSpeed + schooling(ps))
+	left := dt * w.researchSpeedLocked(ps)
 	for left > 0 && len(ps.ResearchQueue) > 0 {
 		job := &ps.ResearchQueue[0]
 		if job.SecLeft > left {

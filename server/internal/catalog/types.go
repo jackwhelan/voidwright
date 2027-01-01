@@ -1490,6 +1490,25 @@ type GuestAboard struct {
 	Online   bool   `json:"online"`
 }
 
+// The kinds of AheadNote, which players turn on and off.
+const (
+	AheadColony = "colony" // neglected
+	AheadRaid   = "raid"
+	AheadDone   = "done" // work that is finished
+)
+
+// AheadTime stands in the text of an AheadNote for the time of day at BySec, which only the device knows.
+const AheadTime = "{time}"
+
+// AheadNote is a message for a pilot who is away, if they stop playing now.
+type AheadNote struct {
+	Kind  string  `json:"kind"`
+	InSec float64 `json:"inSec"`           // when to show it
+	BySec float64 `json:"bySec,omitempty"` // when what it warns of happens, if that is soon after
+	Title string  `json:"title"`
+	Text  string  `json:"text"`
+}
+
 type SimStateSnapshot struct {
 	WorldSeed            uint32                               `json:"worldSeed"`
 	SimTime              float64                              `json:"simTime"`
@@ -1536,6 +1555,7 @@ type SimStateSnapshot struct {
 	Nests       []HiveNest            `json:"nests"`
 	Strongholds []Stronghold          `json:"strongholds"`
 	Raids       RaidsView             `json:"raids"`
+	Ahead       []AheadNote           `json:"ahead"`
 	Board       BountyBoard           `json:"board"`
 	// The exchange: the best offers, while docked at a market, the pilot's own orders, and a week of trades.
 	Offers       map[ResourceID]OfferBook  `json:"offers"`
