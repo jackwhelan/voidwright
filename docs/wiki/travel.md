@@ -106,7 +106,7 @@ A red message at the top of the screen says how fast you lose shield or hull.
 
 The map draws a ring where hazard 4 begins, at 350 LY, and one for hazard 5, at 1,000 LY. A ring turns green once your ship can live past it. A few regions are [stormier or calmer](#regions) than the rest. If a system is too dangerous for your ship, its panel says what is missing. It also warns you when the route to a system stops in a place like that on the way.
 
-You are safe from hazards while docked.
+You are safe from hazards while docked. If your ship can't live in the system, **Undock** warns you first, and a second press leaves.
 
 ## The map
 

@@ -1,4 +1,4 @@
-import { readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
+import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
 import { isHeavy } from '../sim-core/ships';
@@ -141,6 +141,8 @@ function explainAuthError(message: string): string {
 
 /** How long the phone app stays online in the background. */
 const BACKGROUND_GRACE_MS = 20_000;
+/** How long a second Undock counts as an answer to the warning before it. */
+const UNDOCK_ASK_MS = 15_000;
 
 /** What a Hive nest is doing, in a line. */
 function nestText(n: HiveNest, here: boolean): string {
@@ -264,6 +266,8 @@ export class VoidwrightApp {
   private lastEmpirePage = '';
   private confirmRecycleStructId: string | null = null;
   private confirmJumpStarId: string | null = null;
+  /** Until when another Undock leaves a dock in a system that wears the ship down. */
+  private undockAskedUntil = 0;
 
   private graphics: GraphicsSettings;
   private icons = new IconSheet();
@@ -588,7 +592,15 @@ export class VoidwrightApp {
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
+  /** Undocks, unless the ship would be worn down outside: then the first request only says so. */
   private undock(): void {
+    const snap = this.transport.getSnapshot();
+    const danger = hazardWarning(snap, snap.activeSystem.star);
+    if (danger && performance.now() > this.undockAskedUntil) {
+      this.undockAskedUntil = performance.now() + UNDOCK_ASK_MS;
+      return this.showToast(`${danger} Undock again to leave anyway.`, 'warn');
+    }
+    this.undockAskedUntil = 0;
     this.dispatch({ type: 'UNDOCK' });
     this.stationModalManuallyClosed = false;
     this.transport.save?.();
