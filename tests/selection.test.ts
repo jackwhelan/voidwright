@@ -148,6 +148,16 @@ describe('what is selected', () => {
   });
 });
 
+it('offers no mining to a ship that is too big for it', () => {
+  const snap = busy();
+  const { id } = snap.activeSystem.asteroids[0];
+  expect(selectInSystem(snap, id)!.actions[0]).toMatchObject({ id: 'mine', enabled: true });
+  snap.player.hullId = 'rampart';
+  const sel = selectInSystem(snap, id)!;
+  expect(sel.line).toContain('too big to mine');
+  expect(sel.actions.map((a) => [a.id, a.place])).toEqual([['orbit', 'main']]);
+});
+
 describe('the list of what is near', () => {
   it('groups things, puts the nearest first and folds many of a kind', () => {
     const snap = busy();

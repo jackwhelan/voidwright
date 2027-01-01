@@ -277,8 +277,8 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       warnings: [],
       actions: [
         // A full hold does not stop the order, as some of it may be used up on the way.
-        { id: 'mine', label: mining ? 'Mining now' : 'Mine', enabled: !heavy && !mining, reason: heavy ? 'This ship is too big to mine.' : undefined, place: 'main', follow: true, intent: command({ type: 'MINE', targetId: tid }) },
-        orbit(Math.round(ast.radius + 36)),
+        ...(heavy ? [] : [{ id: 'mine', label: mining ? 'Mining now' : 'Mine', enabled: !mining, place: 'main' as const, follow: true, intent: command({ type: 'MINE', targetId: tid }) }]),
+        { ...orbit(Math.round(ast.radius + 36)), ...(heavy && { place: 'main' as const }) },
       ],
     };
   }

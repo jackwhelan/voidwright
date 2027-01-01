@@ -1,4 +1,5 @@
 import { HULLS } from '../sim-core/catalog';
+import { isHeavy } from '../sim-core/ships';
 import type { SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { insuranceStatus } from './insurance-ui';
@@ -75,7 +76,7 @@ export function shipSheetHtml(snap: SimStateSnapshot, parts: ShipSheetParts): st
   return `
     <section class="vw-sheet-section">
       <h3 class="vw-sub-head">In your hold <small>${snap.cargoUsed.toFixed(0)} of ${stats.cargoCapacity} m³${room > 0 ? '' : ', full'}</small></h3>
-      ${parts.cargo || '<p class="vw-muted-note">Empty. Mine an asteroid, or buy goods at a station.</p>'}
+      ${parts.cargo || `<p class="vw-muted-note">Empty. ${isHeavy(p.hullId) ? 'Buy' : 'Mine an asteroid, or buy'} goods at a station.</p>`}
     </section>
     <section class="vw-sheet-section">
       <h3 class="vw-sub-head">Your ship <small>tap a line to see what it means</small></h3>
