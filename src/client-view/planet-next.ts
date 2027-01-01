@@ -9,7 +9,7 @@ export interface PlanetFacts {
   /** A rover or crew has seen some of the ground. */
   explored: boolean;
   /** The pilot's rover or crew is out on another planet. */
-  away: boolean;
+  away: false | 'rover' | 'crew';
   outpost: boolean;
   /** Why no colony can be founded here for now, or ''. */
   noColony: string;
@@ -47,7 +47,7 @@ export function planetStep(f: PlanetFacts): PlanetStep {
       ? { title: 'Too far away to scan', text: `${count(1)}Your scanners only reach planets close to your ship. ${RESEARCH_TREE.survey_probes.name} research lets you scan from anywhere in the system.`, act: 'approach', label: 'Fly closer' }
       : { title: 'Scan the planet', text: `${count(1)}It shows where land and liquid lie, so that you can pick a landing place.`, act: 'scan', label: 'Scan the planet' };
   }
-  if (f.away && !(colony && f.spot)) return { title: 'Your rover is on another planet', text: 'Bring it back first. Then you can land it here.' };
+  if (f.away && !(colony && f.spot)) return { title: `Your ${f.away} is on another planet`, text: 'Bring it back first. Then you can land it here.' };
   if (colony) {
     if (f.fits) return { title: 'A colony can stand here', text: 'Found it with the button below, or tap other ground that your rover has seen to compare.', ...(f.best ? {} : { act: 'spot', label: 'Show me a better spot' }) };
     if (f.spot) return { title: 'Choose a place for your colony', text: 'Step 3 of 3 to a colony. Tap ground on the map that your rover has seen.', act: 'spot', label: 'Show me a good spot' };

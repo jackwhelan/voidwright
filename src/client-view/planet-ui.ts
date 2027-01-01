@@ -691,7 +691,7 @@ export class PlanetScreen {
       far: !snap.unlockedResearch.includes('survey_probes') && !this.inRange(snap, planet),
       scanned: v.known[0] !== '0',
       explored: [...v.known].some((_, hex) => bitsAt(v, hex) & EXPLORED),
-      away: Boolean(snap.expedition),
+      away: snap.expedition ? (isCrewTrip(snap.expedition) ? 'crew' : 'rover') : false,
       outpost: Boolean(op),
       noColony: this.whyNoColony(snap, op),
       spot: best >= 0,
@@ -1122,7 +1122,7 @@ export class PlanetScreen {
     } else {
       const canLand = 'rough' in t ? t.rough === 'L' : v.tiles[hex] === 'L';
       const founding = Boolean(op) && op!.hex === undefined && !this.whyNoColony(snap, op) && !this.whyNotHere(v, hex);
-      const buttons = snap.expedition ? '<p class="co-note">Your rover is out. Bring it back to land here.</p>' : v.known[0] === '0' ? '' : !canLand ? '<p class="co-note">Too rough to land here. Tap flatter ground.</p>' : `<div class="co-two">${big('land', 'Land a rover', founding ? 'ghost' : 'primary')}${snap.crew ? big('pack', 'Send a crew', 'ghost') : ''}</div>`;
+      const buttons = snap.expedition ? `<p class="co-note">Your ${isCrewTrip(snap.expedition) ? 'crew' : 'rover'} is out. Bring it back to land here.</p>` : v.known[0] === '0' ? '' : !canLand ? '<p class="co-note">Too rough to land here. Tap flatter ground.</p>' : `<div class="co-two">${big('land', 'Land a rover', founding ? 'ghost' : 'primary')}${snap.crew ? big('pack', 'Send a crew', 'ghost') : ''}</div>`;
       const town = op?.hex !== undefined && op.works ? this.buildHtml(snap, v, op, hex) : '';
       const settle = this.settleHtml(snap, v, op, hex);
       body = town || (founding ? settle + buttons : buttons + settle);

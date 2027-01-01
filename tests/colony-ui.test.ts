@@ -179,7 +179,8 @@ describe('the next step on a planet', () => {
 
   it('says why a step has to wait', () => {
     expect(planetStep({ ...facts, credits: 120 }).why).toBe('You have 120 cr.');
-    expect(planetStep({ ...facts, away: true }).title).toContain('another planet');
+    expect(planetStep({ ...facts, away: 'rover' }).title).toBe('Your rover is on another planet');
+    expect(planetStep({ ...facts, away: 'crew' }).title).toBe('Your crew is on another planet');
     expect(planetStep({ ...facts, outpost: true, noColony: 'Research domes first.' }).text).toContain('Research domes first.');
     expect(planetStep({ ...facts, outpostTech: false }).text).toContain('Automated Extraction Rigs');
   });
