@@ -60,12 +60,14 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
     });
   }
 
-  const falling = towns.filter((o) => (o.noParts || o.noLeader) && !o.standIn);
+  // Caretakers who stand in see to the councils, but not to the parts.
+  const leaderless = (o: OutpostState) => o.noLeader && !o.standIn;
+  const falling = towns.filter((o) => o.noParts || leaderless(o));
   for (const o of falling) {
     out.push({
       id: `fall:${o.id}`, icon: 'ui_colony', tone: 'bad', title: `${o.planetName} is falling apart`,
-      text: [o.noParts && `It has no ${RESOURCES[PART].name}`, o.noLeader && (o.governor ? `${o.governor.name} waits for a council` : 'Nobody is in charge')].filter(Boolean).join('. ') + '.',
-      button: o.noLeader && o.governor?.agenda?.length ? 'Answer' : 'Open', does: openColony(o),
+      text: [o.noParts && `It has no ${RESOURCES[PART].name}`, leaderless(o) && (o.governor ? `${o.governor.name} waits for a council` : 'Nobody is in charge')].filter(Boolean).join('. ') + '.',
+      button: leaderless(o) && o.governor?.agenda?.length ? 'Answer' : 'Open', does: openColony(o),
     });
   }
 
