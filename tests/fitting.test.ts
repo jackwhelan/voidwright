@@ -26,6 +26,20 @@ function flying(chassis: HullId, credits = 10_000): SimStateSnapshot {
 
 const mount = (index: number): PartPlace => ({ slot: 'mount', index });
 
+describe('the list of ships', () => {
+  it('shows a ship in the hangar of a big one that waits elsewhere where it is', () => {
+    const snap = flying('auger');
+    const other = snap.knownStars.find((s) => s.id !== snap.activeSystem.star.id)!;
+    const haven = { ...bare(3, 'haven'), crew: 999, carries: [2], place: { systemId: other.id, x: 0, y: 0, angle: 0 } } as Ship;
+    snap.player.ships = [bare(1, 'auger'), bare(2, 'vesper'), haven];
+    const row = (): string => renderHangarHtml(snap, [snap.player.ships[1]], 'ship:2');
+    expect(row()).toContain(`Aboard your Haven in ${other.name}`);
+    expect(row()).not.toContain('data-board');
+    haven.place = undefined;
+    expect(row()).toContain('data-board');
+  });
+});
+
 describe('the picture of the ship', () => {
   it('has room for a finger on every slot of every ship, on a phone 360 pixels wide', () => {
     for (const hull of HULL_LIST) {

@@ -525,13 +525,17 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: st
     const needs = renderShipNeedsHtml(snap, ship);
     const flying = ship.id === p.shipId;
     const inside = flown.carries?.includes(ship.id) ?? false;
-    const away = !flying && ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId);
-    const where = away ? escapeHtml(starById(snap.knownStars, ship.place!.systemId)?.name ?? 'another system') : '';
+    // One in the hangar of a big ship that waits somewhere is where that ship is.
+    const holder = p.ships.find((s) => s.place && s.carries?.includes(ship.id));
+    const place = ship.place ?? holder?.place;
+    const away = !flying && place && (place.systemId !== snap.activeSystem.star.id || (place.stationId ?? '') !== p.dockedStationId);
+    const where = away ? escapeHtml(starById(snap.knownStars, place.systemId)?.name ?? 'another system') : '';
+    const aboard = holder && `Aboard your ${escapeHtml(HULLS[holder.chassis]?.name ?? 'ship')}`;
     const hull = Math.round((flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0)) * 100);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
     const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
     const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
-    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
+    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : aboard ? `${aboard}${away ? ` in ${where}` : ''}` : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
     return openRowHtml(
       { icon: ship.chassis, title: escapeHtml(shipName(p, ship)), sub, end: `Hull ${hull}%`, tone: flying ? 'good' : needs ? 'warn' : '', attrs: `data-yard-row="${shipRow(ship)}"`, open: open === shipRow(ship) },
       () => `

@@ -48,6 +48,7 @@ Press **Deck**. It lists the small ships inside.
 
 - **Launch** one to fly on by yourself. The big ship waits where it is, and nothing harms it. Fly back to board it, and your small ship goes inside again.
 - To put another ship in, dock at a shipyard, open it under **Change or buy a ship**, and press **Put it in the hangar**. If there is no room, the one that has been inside longest stays at the shipyard.
+- Ships inside go where the big one goes. If it waits somewhere, they wait there too. The **Shipyard** lists them as *Aboard your Haven* with the system.
 - With **Hangar Decks**, ships in the hangar are repaired while you fly: a twentieth of their hull every 10 seconds. This works in a Caravan too.
 
 ## The Haven as a home
