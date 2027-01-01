@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { flyingFactory } from '../src/client-view/deck-ui';
 import { nearby, nearbyHtml } from '../src/client-view/nearby';
 import { inspectorHtml, type MapChoice, type Selection, selectInSystem, selectStar, shortCredits, stillOffered, tapBarHtml } from '../src/client-view/selection';
+import { towCost } from '../src/client-view/yard-ui';
 import { planRoute } from '../src/client-view/starmap';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import { createStarterStationGrid } from '../src/sim-core/phase1-catalog';
@@ -53,6 +54,14 @@ describe("a friend's cruiser", () => {
     snap.multiplayer!.peers = [];
     expect(flyingFactory(snap)).toEqual(shown);
   });
+});
+
+it('shows what a tow costs before it is paid', () => {
+  const snap = fresh();
+  const at = snap.knownStars.find((s) => s.id === 'cluster-vela-0')!;
+  const ship = { id: 9, chassis: 'caravan', crippled: true, place: { systemId: at.id, x: 0, y: 0 } } as never;
+  expect(towCost(snap, ship)).toBe(2210); // what the server took for it
+  expect(towCost(snap, { ...(ship as object), place: { systemId: 'core-0', stationId: 'station-cradle-exchange' } } as never)).toBeNull();
 });
 
 describe('what is selected', () => {

@@ -109,7 +109,7 @@ A **repair** takes about 15% of its parts, from your hold or stores beside the s
 | **Rampart** | 2 Keel Section, 24 Titan Alloy |
 | **Caravan** | 2 Keel Section, 6 Circuitry |
 
-If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**. It is brought to your nearest Dry Dock or Great Slip, or to Cradle, for 1% of its value and 20 cr a light year.
+If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**, which shows the price. It is brought to your nearest Dry Dock or Great Slip, or to Cradle, for 1% of its value and 20 cr a light year.
 
 ## The Caravan
 
