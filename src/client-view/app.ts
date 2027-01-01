@@ -22,6 +22,7 @@ import {
   getInsuranceWarning,
   landmarksIn,
   scanRangeHere,
+  sharedStations,
 } from '../sim-core/queries';
 import type {
   DistressCall,
@@ -2236,7 +2237,7 @@ export class VoidwrightApp {
     if (core) {
       return { id: core.id, name: core.name, hasMarket: true, hasShipyard: true, isCore: true };
     }
-    const shared = snap.multiplayer?.sharedStructures?.find((s) => s.id === id);
+    const shared = sharedStations(snap).find((s) => s.id === id);
     if (shared) {
       return {
         id: shared.id,
@@ -2813,7 +2814,7 @@ export class VoidwrightApp {
     if (this.mobileSheet === 'contacts') {
       if (this.mode === 'archipelago') {
         const { rows, more } = listStars(snap, this.starSearch, this.bookmarks);
-        const tolls = (snap.multiplayer?.sharedStructures ?? []).map((s) => `${s.id}${s.accessMode}${s.tollCredits}`).join();
+        const tolls = sharedStations(snap).map((s) => `${s.id}${s.accessMode}${s.tollCredits}`).join();
         const key = `sh-map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${Math.floor(p.fuel)}:${tolls}:${readingsKey(snap)}`;
         if (!force && key === this.lastSheetKey) return;
         this.lastSheetKey = key;

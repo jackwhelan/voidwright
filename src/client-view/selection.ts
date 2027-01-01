@@ -6,7 +6,7 @@ import { sellEverything } from './exchange-plan';
 import { haulGoods } from '../sim-core/hauls';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
-import { assessJumpFromSnapshot, estimateMiningFromSnapshot, formatEta, getInsuranceWarning } from '../sim-core/queries';
+import { allStations, assessJumpFromSnapshot, estimateMiningFromSnapshot, formatEta, getInsuranceWarning } from '../sim-core/queries';
 import { isHeavy } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
 import type { AutomatedShip, ModularStructure, MultiplayerCommand, RemotePeerState, ResourceId, SharedModularStructure, SimCommand, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
@@ -128,8 +128,7 @@ export const FLEET_NAMES: Record<AutomatedShip['role'], string> = { miner: 'Mini
 const fleetState = (s: AutomatedShip) => (s.state === 'recalled' ? 'flying home' : s.state === 'parked' ? 'waiting at home' : plain(s.state).toLowerCase());
 
 export function localStructures(snap: SimStateSnapshot): (ModularStructure | SharedModularStructure)[] {
-  const all = snap.multiplayer?.sharedStructures?.length ? snap.multiplayer.sharedStructures : snap.structures;
-  return all.filter((s) => s.systemId === snap.currentSystemId);
+  return allStations(snap).filter((s) => s.systemId === snap.currentSystemId);
 }
 
 export const localFleet = (snap: SimStateSnapshot): AutomatedShip[] =>

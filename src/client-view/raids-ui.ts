@@ -1,6 +1,6 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { ENCOUNTERS } from '../sim-core/encounters';
-import { formatEta } from '../sim-core/queries';
+import { formatEta, sharedStations } from '../sim-core/queries';
 import type { Raid, RaidReport, ResourceId, SimStateSnapshot, Stronghold } from '../sim-core/types';
 import { icon } from './icons';
 import { calloutHtml, rowHtml } from './ui-kit';
@@ -42,7 +42,7 @@ export function raidText(r: Raid, here: boolean, away: string, docked = false): 
 export function raidPlace(snap: SimStateSnapshot, r: Raid): { x: number; y: number } | null {
   const pl = snap.activeSystem.planets.find((p) => p.id === r.placeId);
   if (pl) return { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius };
-  return [...snap.structures, ...(snap.multiplayer?.sharedStructures ?? [])].find((s) => s.id === r.placeId && s.systemId === snap.currentSystemId) ?? null;
+  return [...snap.structures, ...sharedStations(snap)].find((s) => s.id === r.placeId && s.systemId === snap.currentSystemId) ?? null;
 }
 
 const raidedOf = (snap: SimStateSnapshot, id: string) => (snap.outposts.find((o) => o.id === id) ?? snap.structures.find((s) => s.id === id))?.raided;

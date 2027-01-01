@@ -9,7 +9,7 @@ import { RULES } from '../sim-core/rules';
 import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
-import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '../sim-core/queries';
+import { allStations, assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere, sharedStations } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { drawBuilding } from './art/buildings';
 import { Effects } from './art/effects';
@@ -712,16 +712,7 @@ export class TacticalRenderer {
     }
 
     // Player & Shared Modular 5x5 Structures
-    const localStructures: Array<ModularStructure & { ownerCallsign?: string; tollCredits?: number }> = [];
-    if (snap.multiplayer?.sharedStructures?.length) {
-      for (const ss of snap.multiplayer.sharedStructures) {
-        if (ss.systemId === sys.star.id) localStructures.push(ss);
-      }
-    } else {
-      for (const st of snap.structures) {
-        if (st.systemId === sys.star.id) localStructures.push(st);
-      }
-    }
+    const localStructures: Array<ModularStructure & { ownerCallsign?: string; tollCredits?: number }> = allStations(snap).filter((s) => s.systemId === sys.star.id);
     for (const ms of localStructures) {
       const selected = p.selectedTargetId === ms.id;
       ctx.save();
@@ -2640,7 +2631,7 @@ export class TacticalRenderer {
       captainOf(snap, id);
     if (base) return base;
     const mod =
-      snap.multiplayer?.sharedStructures?.find((x) => x.id === id && x.systemId === s.star.id) ??
+      sharedStations(snap).find((x) => x.id === id && x.systemId === s.star.id) ??
       snap.structures.find((x) => x.id === id && x.systemId === s.star.id);
     if (mod) return { x: mod.x, y: mod.y };
     const pl = s.planets.find((x) => x.id === id);
@@ -2732,9 +2723,7 @@ export class TacticalRenderer {
     for (const st of s.stations) {
       if (Math.hypot(st.x - wx, st.y - wy) <= 34 + pad) return { id: st.id, kind: 'station' };
     }
-    const localStructs = snap.multiplayer?.sharedStructures?.length
-      ? snap.multiplayer.sharedStructures.filter((x) => x.systemId === s.star.id)
-      : snap.structures.filter((x) => x.systemId === s.star.id);
+    const localStructs = allStations(snap).filter((x) => x.systemId === s.star.id);
     for (const ms of localStructs) {
       if (Math.hypot(ms.x - wx, ms.y - wy) <= 46 + pad) return { id: ms.id, kind: 'structure' };
     }

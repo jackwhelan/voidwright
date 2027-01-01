@@ -1651,6 +1651,8 @@ export interface SimStateSnapshot {
   /** The very rare veins the player knows of. Older servers do not send them. */
   readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
+  /** In solo, the stations that the game runs. Online they are in `multiplayer.sharedStructures`. */
+  gameStations?: SharedModularStructure[];
 }
 
 export type SimCommand =

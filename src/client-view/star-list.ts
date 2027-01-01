@@ -1,4 +1,4 @@
-import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
+import { allStations, assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
 import type { SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { landmarkNote } from './landmark-ui';
@@ -8,7 +8,7 @@ import { planetsLabel } from './starmap';
 export function starHasText(snap: SimStateSnapshot, star: StarSystemDef): string {
   if (!snap.chartedSystemIds.has(star.id)) return 'Not on your map yet. Scan closer to it';
   const mine = snap.outposts.filter((o) => o.systemId === star.id).length;
-  const station = star.hasCoreStation || snap.multiplayer?.sharedStructures?.some((s) => s.systemId === star.id) || snap.structures.some((s) => s.systemId === star.id);
+  const station = star.hasCoreStation || allStations(snap).some((s) => s.systemId === star.id);
   return [
     planetsLabel(star),
     station && 'station',

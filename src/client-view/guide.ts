@@ -5,7 +5,7 @@ import { priceSale } from '../sim-core/exchange';
 import { starById } from '../sim-core/galaxy';
 import { ownMonuments } from '../sim-core/monuments';
 import { FLEET_SHIP_DEFS, getOutpostDeployCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { getInsuranceWarning, scanRangeHere } from '../sim-core/queries';
+import { getInsuranceWarning, scanRangeHere, sharedStations } from '../sim-core/queries';
 import { exchangeBuys } from '../sim-core/rules';
 import { isHeavy } from '../sim-core/ships';
 import type { HullId, OutpostState, ResearchId, ResourceId, SimStateSnapshot, SlotType, StarSystemDef } from '../sim-core/types';
@@ -162,12 +162,12 @@ interface Place {
 }
 /** A station with a market in this system. */
 function marketHere(s: SimStateSnapshot): Place | null {
-  const shared = s.multiplayer?.sharedStructures ?? [];
+  const shared = sharedStations(s);
   return s.activeSystem.stations[0] ?? [...s.structures, ...shared.filter((x) => x.accessMode === 'PUBLIC')].find((x) => x.systemId === s.currentSystemId && x.hasMarket) ?? null;
 }
 const atMarket = (s: SimStateSnapshot): boolean => {
   const id = s.player.dockedStationId;
-  return !!id && (s.activeSystem.stations.some((x) => x.id === id) || [...s.structures, ...(s.multiplayer?.sharedStructures ?? [])].some((x) => x.id === id && x.hasMarket));
+  return !!id && (s.activeSystem.stations.some((x) => x.id === id) || [...s.structures, ...sharedStations(s)].some((x) => x.id === id && x.hasMarket));
 };
 /** The nearest system with a market of the game's or the pilot's own. Cradle Prime at worst. */
 function marketStar(s: SimStateSnapshot): StarSystemDef {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newGameSnapshot } from '../src/sim-core/new-game';
+import { localStructures, selectInSystem } from '../src/client-view/selection';
 import { SoloRulesTransport, type FromSolo, type SoloWorker, type ToSolo } from '../src/client-view/solo-transport';
 
 class FakeWorker implements SoloWorker {
@@ -43,6 +44,25 @@ describe('Solo on the server rules', () => {
     expect(solo.mode).toBe('solo');
     expect(solo.connectionState).toBe('connected');
     expect(solo.getSnapshot().multiplayer).toBeUndefined();
+  });
+
+  it('shows the stations that the game runs, and the pilot’s own once', () => {
+    const { worker, solo } = start();
+    const base = newGameSnapshot(42077);
+    const here = base.currentSystemId;
+    const station = (id: string, ownerId: string) => ({ id, name: id, systemId: here, x: 900, y: 0, grid: {}, ownerId, ownerCallsign: ownerId, hasMarket: true, hasJumpRelay: true, hasShipyard: false, accessMode: 'PUBLIC', tollCredits: 40, shield: 1, maxShield: 1 });
+    const mine = station('mine', 'me');
+    const wire = {
+      ...base, knownStars: undefined, clusters: undefined, chartedSystemIds: [...base.chartedSystemIds], structures: [mine],
+      player: { ...base.player, dockedStationId: 'npc-relay-x' },
+      multiplayer: { playerId: 'me', peers: [], sharedStructures: [mine, station('npc-relay-x', 'npc:relay')] },
+    };
+    worker.say({ type: 'message', text: JSON.stringify({ v: 1, type: 'welcome', payload: { snapshot: wire } }) });
+    const snap = solo.getSnapshot();
+    expect(snap.multiplayer).toBeUndefined();
+    expect(localStructures(snap).map((s) => s.id)).toEqual(['mine', 'npc-relay-x']);
+    expect(selectInSystem(snap, null)).toMatchObject({ kind: 'docked', title: 'Docked at npc-relay-x' });
+    expect(solo.getSnapshot().gameStations).toBe(snap.gameStations);
   });
 
   it('waits for the worker, and plays at most a quarter of a second to catch up', () => {

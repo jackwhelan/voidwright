@@ -1,3 +1,4 @@
+import { sharedStations } from '../sim-core/queries';
 import { NPC_TRADE } from '../sim-core/buildings';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
@@ -97,7 +98,7 @@ const stepLabel = (snap: SimStateSnapshot, s: HaulStep) =>
 /** Names one leg of a job, so that hiding the way to the pick-up leaves the way to the target. */
 export const hintId = (h: Haul, step: HaulStep): string => (step.what === 'go' ? `${h.id}>${step.to}` : h.id);
 
-const openTo = (snap: SimStateSnapshot) => new Set((snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId));
+const openTo = (snap: SimStateSnapshot) => new Set(sharedStations(snap).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId));
 
 /** A supply or escort contract that can be finished right here. Most systems have no station, and so no list of jobs to do it from. */
 function contractBar(snap: SimStateSnapshot): { text: string; action: string; haul: Haul; step: HaulStep } | null {

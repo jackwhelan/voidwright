@@ -26,7 +26,7 @@ Solo runs entirely on your device and needs no connection. It uses the same map,
 | Pause and 2× speed | Yes | No |
 | [Haul jobs](hauling.md) | From colonies | From colonies and pilots |
 | Trading on the [exchange](trading.md) | With colonies, which trade much more | With pilots and colonies |
-| Contracts between players, chat and tolls | No | Yes |
+| Contracts between players, chat, and tolls that others pay you | No | Yes |
 | [Selling allowance](trading.md#your-allowance) | Always the normal amount | Changes with how many credits players hold |
 | Saved | On this device only | On the server |
 | What lies on each planet | Different | Different |
