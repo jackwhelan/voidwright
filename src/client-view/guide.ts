@@ -445,7 +445,7 @@ export const CHAPTERS: Chapter[] = [
         ready: (v) => canResearch(v, 'fleet_ai'),
         step: (v) => {
           const text = 'An AI miner works in a system by itself.';
-          return knows(v, 'fleet_ai') ? buy(v, text, FLEET_SHIP_DEFS.miner.costCredits, 'shipyard') : research(v, 'fleet_ai', text);
+          return knows(v, 'fleet_ai') ? buy(v, `${text} Find it at the end of the shipyard page, under AI ships.`, FLEET_SHIP_DEFS.miner.costCredits, 'shipyard') : research(v, 'fleet_ai', text);
         },
       },
     ],
