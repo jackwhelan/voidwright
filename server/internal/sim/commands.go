@@ -56,7 +56,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	for _, st := range w.sharedStructures {
 		if st.OwnerID == playerID {
 			mp.SharedStructures = append(mp.SharedStructures, st)
-		} else if st.AccessMode == catalog.AccessPublic {
+		} else if seesStation(ps, &st) {
 			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
 		}
 	}

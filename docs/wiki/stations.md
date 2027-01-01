@@ -39,7 +39,7 @@ Later you can open the station in **Empire → Stations**, press **Add or remove
 
 In space you see each part as it is: turning guns on a turret, a glowing reactor, rings of light from a relay. All turrets of a station fire at the drone nearest to the station, up to 400 units away.
 
-Anyone may dock at a public station. **Fuel, repairs, trading and buying modules all need a market.** Hulls and AI ships need a Shipyard. You can fit modules you own at either. Making things needs a Refinery, an Assembly Plant or a Shipyard, but no market.
+Anyone may dock at a public station. If its owner closes it while you are there, you can finish and undock, but not come back. **Fuel, repairs, trading and buying modules all need a market.** Hulls and AI ships need a Shipyard. You can fit modules you own at either. Making things needs a Refinery, an Assembly Plant or a Shipyard, but no market.
 
 ## Useful designs
 
