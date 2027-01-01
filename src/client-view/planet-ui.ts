@@ -4,7 +4,7 @@ import { RULES } from '../sim-core/rules';
 import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type PlanetInfo, type SurfaceSettlement, type SurfaceView } from '../sim-core/expedition';
 import { CAVE, CREW_GOALS, CREW_PLACES, crewMoveCost, isCrewTrip, mostOf, packFor, pickCrew, type CaveView } from '../sim-core/crew';
 import { researchBonus, researchEffect } from '../sim-core/research';
-import { getSettlementCost } from '../sim-core/phase1-catalog';
+import { getOutpostDeployCost, getSettlementCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import {
   buildingAt,
   colonySells,
@@ -19,22 +19,13 @@ import {
   getPower,
   getRefund,
   getRoadCost,
-  getStageCost,
   MAX_LEVEL,
-  careStage,
-  condition,
-  needs,
-  needsHardening,
   NPC_GROWTH,
   NPC_TRADE,
   PART,
-  partsDays,
   priceColonySale,
   monumentSpots,
   projectSpots,
-  shortText,
-  grows,
-  staffed,
   TOWN,
   tryTown,
 } from '../sim-core/buildings';
@@ -53,17 +44,20 @@ import {
   TRAITS,
   type VaultState,
 } from '../sim-core/planets';
-import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare, projectWorks } from '../sim-core/projects';
+import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
 import type { MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
-import { escapeHtml, formatHours, pooledCount } from './empire-ui';
-import { jobText } from './empire-ui';
+import { escapeHtml, pooledCount } from './empire-ui';
+import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, foldHtml, jobText, newColonyState, openHolding, supplyChoice } from './colony-ui';
+import { planetStep } from './planet-next';
+import { icon } from './icons';
+import { calloutHtml, rowHtml } from './ui-kit';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountAction, type AmountChoice } from './goods-move';
 import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
 import { modelPicture, monumentPrice, paintModels } from './monument-ui';
 import { MONUMENTS_BY_ID } from '../sim-core/monuments';
-import { btn, caveHtml, crewSiteHtml, packHtml, tripHtml, type PackDraft } from './crew-ui';
+import { btn, caveHtml, crewSiteHtml, hullText, packHtml, tripHtml, type PackDraft } from './crew-ui';
 import { Ground, isUnexplored } from './art/ground';
 import { darkPlots, TOWN_LOOKS, Towns } from './art/town';
 
@@ -91,24 +85,39 @@ const placeName = (site: string) =>
 
 /** A price in credits and goods. */
 const price = (credits: number, goods?: Partial<Record<ResourceId, number>>) =>
-  [`${credits.toLocaleString()} cr`, ...Object.entries(goods ?? {}).map(([id, n]) => `${n} ${RESOURCES[id as ResourceId].shortName}`)].join(', ');
+  [`${credits.toLocaleString()} cr`, ...Object.entries(goods ?? {}).map(([id, n]) => `${n} ${RESOURCES[id as ResourceId].name}`)].join(', ');
 
-/** Whether the pilot is there, with the credits and with the goods in the hold or in stores. */
-const affordable = (snap: SimStateSnapshot, op: OutpostState, credits: number, goods?: Partial<Record<ResourceId, number>>) =>
-  op.systemId === snap.currentSystemId && snap.player.credits >= credits &&
-  Object.entries(goods ?? {}).every(([id, n]) => pooledCount(snap, id as ResourceId, true) >= n);
+/** What the pilot lacks for a price, or ''. Goods count from the hold and from stores in the system. */
+function lacks(snap: SimStateSnapshot, op: OutpostState, credits: number, goods?: Partial<Record<ResourceId, number>>): string {
+  if (op.systemId !== snap.currentSystemId) return `Fly to ${op.systemName} first.`;
+  const short = (Object.entries(goods ?? {}) as [ResourceId, number][]).filter(([id, n]) => pooledCount(snap, id, true) < n).map(([id, n]) => `${n} ${RESOURCES[id].name}, you have ${pooledCount(snap, id, true)}`);
+  return [snap.player.credits < credits && `You need ${credits.toLocaleString()} cr.`, short.length && `You need ${short.join('; ')}.`].filter(Boolean).join(' ');
+}
+
+/** The one thing to do, or a second thing beside it if `kind` is ghost. The label must be safe already. */
+const big = (act: string, label: string, kind = 'primary', disabled = false) => `<button type="button" class="vw-btn vw-btn-${kind} vw-btn-big" data-pl="${act}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+
+const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+/** The buildings in the order they are offered. */
+const BUILD_GROUPS = [
+  { name: 'Work', kinds: ['mine', 'farm', 'lab', 'warehouse'] },
+  { name: 'People', kinds: ['habitat', 'park', 'clinic'] },
+  { name: 'Power and safety', kinds: ['generator', 'turret', 'storm_shield'] },
+];
+/** Words for a building in a list, where there is room for one. */
+const BUILD_ICONS: Record<string, string> = { mine: 'ui_jobs', farm: 'ui_supplies', lab: 'ui_research', warehouse: 'ui_hold', habitat: 'ui_people', park: 'ui_planet', clinic: 'ui_repair', generator: 'ui_fuel', turret: 'ui_shield', storm_shield: 'ui_shield' };
 
 /** "Cold, thin air" and so on, in the units people know. */
 export function describePlanet(snap: SimStateSnapshot, planetId: string): string {
   const info = snap.planetInfo?.[planetId];
   if (!info) return '';
   const cells: [string, string][] = [
-    ['WORLD', info.world],
-    ['GRAVITY', `${(info.gravity / 100).toFixed(2)} g`],
-    ['TEMPERATURE', `${info.temperature} °C`],
-    ['AIR', info.atmosphere],
-    ['HABITABILITY', `${info.habitability}%`],
-    ['RADIATION', ['none', 'low', 'high', 'severe'][info.radiation]],
+    ['World', info.world],
+    ['Gravity', `${(info.gravity / 100).toFixed(2)} g`],
+    ['Temperature', `${info.temperature} °C`],
+    ['Air', info.atmosphere],
+    ['Habitability', `${info.habitability}%`],
+    ['Radiation', ['none', 'low', 'high', 'severe'][info.radiation]],
   ];
   const traits = info.traits
     .map((id) => `<span class="vw-tag" title="${escapeHtml(TRAITS[id].text)}">${escapeHtml(TRAITS[id].name)}</span>`)
@@ -154,6 +163,9 @@ export class PlanetScreen {
   private confirmTake = false;
   private pictures = false; // whether some of the projects in the panel are still to be drawn
   private readonly amount = newAmountState();
+  /** Which of the colony's pages is open. Its amounts are those of this panel. */
+  private readonly colony = { ...newColonyState(), amount: this.amount };
+  private picked: string | null = null; // the building whose price is open
   private smallest = 9; // the size of a hex with the whole map in view
   private middles: { of: string; at: { x: number; y: number }[] } | null = null;
   private cam = { x: 0, y: 0, size: 18 };
@@ -193,6 +205,8 @@ export class PlanetScreen {
     this.placing = monument ?? null;
     this.placeSoon = Boolean(monument);
     this.confirmTake = false;
+    this.picked = null;
+    openHolding(this.colony, null);
     this.region = 0;
     this.route = [];
     this.pack = null;
@@ -224,7 +238,9 @@ export class PlanetScreen {
     snap = this.getSnapshot();
     const view = this.view(snap);
     const op = snap.outposts.find((o) => o.planetId === planet.id);
+    if (op && this.colony.open !== op.id) openHolding(this.colony, op.id);
     const key = JSON.stringify([
+      colonyKey(snap, this.colony), op?.governor, op?.event?.id, op?.delivery, op?.works, this.picked,
       view, snap.expedition, snap.crew, this.pack, this.letGo, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.project, op?.monument, this.placing, this.confirmTake, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
       snap.holdings.noRoom, snap.holdings.lost, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
@@ -262,6 +278,7 @@ export class PlanetScreen {
     const restoreInputs = keepInputs(panel);
     panel.innerHTML = this.panelHtml(snap, planet, view, op);
     for (const d of panel.querySelectorAll<HTMLDetailsElement>('details[data-keep]')) d.open = folded.includes(d.dataset.keep);
+    bindColonyEvents(panel, snap, this.colony, this.dispatch, () => this.update(this.getSnapshot()), () => undefined);
     bindAmountEvents(panel, this.amount, (k) => this.amountChoice(this.getSnapshot(), k), this.dispatch, () => this.update(this.getSnapshot()));
     refocus();
     restoreInputs();
@@ -370,7 +387,21 @@ export class PlanetScreen {
       return;
     }
     const op = snap.outposts.find((o) => o.planetId === id);
+    if (this.colony.page !== 'main') openHolding(this.colony, this.colony.open);
     switch (act) {
+      case 'unpick':
+        this.selected = this.moving = -1;
+        this.placing = null;
+        this.el('planet-panel').scrollTop = 0;
+        break;
+      case 'pick':
+        this.picked = this.picked === a ? null : a;
+        this.update(this.getSnapshot());
+        this.el('planet-panel').querySelector('.co-open')?.scrollIntoView({ block: 'nearest' });
+        break;
+      case 'deploy':
+        this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: id });
+        break;
       case 'approach':
         this.dispatch(orbitPlanet(snap, id));
         break;
@@ -394,6 +425,7 @@ export class PlanetScreen {
         break;
       case 'build':
         if (op) this.dispatch(a === 'road' ? { type: 'BUILD_ROAD', outpostId: op.id, hex: this.selected } : { type: 'PLACE_BUILDING', outpostId: op.id, kind: a, hex: this.selected });
+        this.picked = null;
         this.el('planet-panel').scrollTop = 0; // the list of buildings gives way to what was built
         break;
       case 'upgrade':
@@ -437,9 +469,6 @@ export class PlanetScreen {
       case 'take-down':
         if (op && this.confirmTake) this.dispatch(a === 'monument' ? { type: 'REMOVE_MONUMENT', outpostId: op.id } : { type: 'CANCEL_PROJECT', outpostId: op.id });
         this.confirmTake = !this.confirmTake;
-        break;
-      case 'grow':
-        if (op) this.dispatch({ type: 'ADVANCE_STAGE', outpostId: op.id });
         break;
       case 'land':
         this.dispatch({ type: 'START_EXPEDITION', planetId: id, hex: this.selected });
@@ -593,6 +622,8 @@ export class PlanetScreen {
       return;
     }
     this.selected = hex;
+    this.picked = null;
+    if (this.colony.page !== 'main') openHolding(this.colony, this.colony.open);
     this.confirmRemove = -1;
     this.confirmTake = false;
     if (v.regionOf) this.region = v.regionOf.charCodeAt(hex) - 97;
@@ -608,15 +639,19 @@ export class PlanetScreen {
 
   private panelHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView | null, op?: OutpostState): string {
     const e = this.rover(snap);
+    // Only what happened on this planet. Everything else has its own place.
+    const named = new RegExp(`${planet.name.replace(/[^\w ]/g, '.')}(?!\\w)`);
     const news = snap.events
-      .slice(0, 2)
+      .slice(0, 6)
+      .filter((x) => named.test(x.message))
+      .slice(0, 1)
       .map((x) => `<div class="vw-planet-news sev-${x.severity}">${escapeHtml(x.message)}</div>`)
       .join('');
     if (!v) return '<p class="vw-muted-note">Contacting the survey array…</p>';
     if (e?.vault) return this.vaultHtml(e, e.vault) + news;
     if (e) this.pack = null;
     if (isCrewTrip(e)) {
-      const others = this.hexHtml(snap, planet, v, op, e);
+      const others = this.hexHtml(snap, v, op, e);
       if (e.site) return crewSiteHtml(v, e) + (e.under ? caveHtml(e, e.under, false) : tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, false, false));
       if (e.under) return caveHtml(e, e.under, this.route.length > 0) + news;
       const trip = tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, this.route.length > 0, this.confirmRecall);
@@ -628,11 +663,44 @@ export class PlanetScreen {
       return (flat ? '' : '<p class="vw-muted-note text-amber">Too rough to land there. Tap flatter ground.</p>') + packHtml(snap, snap.crew, v, this.pack, this.letGo, news);
     }
     const founds = op && op.hex === undefined;
-    if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, planet, v, op, e) + news;
-    const chosen = this.hexHtml(snap, planet, v, op, null);
-    if (op?.hex !== undefined) return chosen + news + this.townHtml(snap, op) + this.projectCard(snap, v, op) + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.trustHtml(snap, planet) + this.tradeHtml(snap, planet) + LEGEND;
-    if (founds) return this.foundingHtml(snap, planet, v, op) + chosen + news + (v.known[0] === '0' && !this.whyNoColony(snap, op) ? '' : this.surveyHtml(snap, planet, v)) + describePlanet(snap, planet.id) + this.trustHtml(snap, planet) + this.tradeHtml(snap, planet) + LEGEND;
-    return describePlanet(snap, planet.id) + this.trustHtml(snap, planet) + this.tradeHtml(snap, planet) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
+    if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, v, op, e) + news;
+    const chosen = this.hexHtml(snap, v, op, null);
+    const info = snap.planetInfo?.[planet.id];
+    const facts = foldHtml('ui_planet', 'About this planet', info ? `${escapeHtml(info.world)}, ${(info.gravity / 100).toFixed(2)} g, ${info.temperature} °C` : '', 'facts', describePlanet(snap, planet.id));
+    const rest = `<div class="vw-rows">${this.surveyHtml(snap, planet, v)}${facts}${this.tradeHtml(snap, planet)}${LEGEND}</div>${this.trustHtml(snap, planet)}`;
+    if (op?.hex !== undefined) {
+      if (!op.works) return `${chosen}<p class="vw-muted-note">This server does not know buildings yet. They arrive when it is updated.</p>${rest}`;
+      // One thing at a time: the hex that was tapped, a page of the colony, or how it is doing.
+      if (chosen) return chosen;
+      if (this.colony.page !== 'main') return colonyPageHtml(snap, op, this.colony, 'planet', this.projectCard(snap, v, op));
+      return `${colonyTopHtml(snap, op)}<p class="co-note">Tap free ground to build, or a building to change it.</p>${colonyRowsHtml(snap, op, 'planet')}${news}${rest}
+        <div class="vw-btn-row">${btn('town', 'Go to the Hub')}${btn('map', 'Whole planet')}</div>`;
+    }
+    return (chosen ? chosen + this.stepHtml(snap, planet, v, op) : this.stepHtml(snap, planet, v, op)) + news + rest;
+  }
+
+  /** The one thing to do next on a planet without a colony. */
+  private stepHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView, op?: OutpostState): string {
+    const best = this.bestSpot(v, false);
+    const step = planetStep({
+      far: !snap.unlockedResearch.includes('survey_probes') && !this.inRange(snap, planet),
+      scanned: v.known[0] !== '0',
+      explored: [...v.known].some((_, hex) => bitsAt(v, hex) & EXPLORED),
+      away: Boolean(snap.expedition),
+      outpost: Boolean(op),
+      noColony: this.whyNoColony(snap, op),
+      spot: best >= 0,
+      fits: this.selected >= 0 && !this.whyNotHere(v, this.selected),
+      best: best === this.selected,
+      landing: this.bestSpot(v, true) >= 0,
+      outpostTech: snap.unlockedResearch.includes('outpost_automation'),
+      deployCost: getOutpostDeployCost(snap.activeSystem.star.security),
+      credits: snap.player.credits,
+    });
+    // With ground picked, what can be done there is the one thing to do.
+    const kind = this.selected >= 0 ? 'ghost' : 'primary';
+    const button = step.act ? `<button type="button" class="vw-btn vw-btn-${kind} vw-btn-big" data-pl="${step.act}" ${step.why ? 'disabled' : ''}>${escapeHtml(step.label!)}</button>` : '';
+    return `<div data-testid="next-step">${calloutHtml(escapeHtml(step.title), escapeHtml(step.text) + (step.why ? ` <span class="text-amber">${escapeHtml(step.why)}</span>` : ''), button)}</div>`;
   }
 
   /** Winning back a colony on this planet that left its owner. */
@@ -680,30 +748,24 @@ export class PlanetScreen {
       const { button, chooser } = this.amountParts(snap, `trade:${res.id}:${town.hex}`, wanted && sale.sold ? (town.sells ? 'Trade' : 'Sell') : 'Buy');
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
     }).join('');
-    return `<div class="vw-card"><div class="vw-card-title">Trade with ${escapeHtml(town.name!)}</div>
+    return foldHtml('ui_market', `Trade with ${escapeHtml(town.name!)}`, `They pay up to ${Math.floor(left).toLocaleString()} cr more today`, `trade${town.hex}`, `
       <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The more you sell, the less they pay.</div>
       <div class="vw-mono-dim">${escapeHtml(growthText(town))}</div>${rows}
-      ${(town.founders ?? []).map((f) => `<div class="vw-mono-dim">${escapeHtml(`Founders of the ${TOWN.stages[f.stage].name}: ${f.names.join(', ')}`)}</div>`).join('')}</div>`;
+      ${(town.founders ?? []).map((f) => `<div class="vw-mono-dim">${escapeHtml(`Founders of the ${TOWN.stages[f.stage].name}: ${f.names.join(', ')}`)}</div>`).join('')}`);
   }
 
   private surveyHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView): string {
-    if (!snap.unlockedResearch.includes('survey_probes') && !this.inRange(snap, planet)) {
-      return `<div class="vw-card"><div class="vw-card-title">Out of scanning range</div><div class="vw-btn-row">${btn('approach', 'Fly closer', 'accent')}</div></div>`;
-    }
-    if (v.known[0] === '0') {
-      return `<div class="vw-card"><div class="vw-card-title">Nothing known yet</div>
-        <p class="vw-muted-note">A rough scan shows where land and liquid lie, so you can pick a landing site.</p>
-        <div class="vw-btn-row">${btn('scan', 'Scan the planet', 'accent')}</div></div>`;
-    }
+    if (v.known[0] === '0') return ''; // the first scan is the next step above
+    const far = !snap.unlockedResearch.includes('survey_probes') && !this.inRange(snap, planet);
     const size = PLANET_RULES.rules.sizes.find((s) => s.width === v.width && s.height === v.height);
     const most = v.regions?.length ? FOCUS.length * v.regions.length : Infinity; // a small planet has only so much to scan
     const left = Math.min(most, (size?.passes ?? 3) + researchBonus(snap.unlockedResearch, 'scanPasses')) - v.passes.length;
     const daysLeft = (v.epoch + 1) * PLANET_RULES.rules.siteDays - Date.now() / 86_400_000;
-    const when = daysLeft >= 1 ? `${Math.floor(daysLeft)} d ${Math.floor((daysLeft % 1) * 24)} h` : `${Math.max(1, Math.ceil(daysLeft * 24))} h`;
+    const when = daysLeft >= 2 ? `${Math.floor(daysLeft)} days` : `${Math.max(1, Math.ceil(daysLeft * 24))} hours`;
     const passes = (f: (typeof FOCUS)[number], names: string[], first: number) =>
       names.map((s, i) => {
         const done = v.passes.includes(`${f.id}:${first + i}`);
-        return btn(`pass:${f.id}:${first + i}`, done ? `${s} ✓` : s, 'ghost', done || left <= 0);
+        return btn(`pass:${f.id}:${first + i}`, done ? `${s} ✓` : s, 'ghost', done || left <= 0 || far);
       }).join('');
     const regions = v.regions ?? [];
     const here = regions[this.region];
@@ -713,46 +775,9 @@ export class PlanetScreen {
         <div class="vw-mono-dim">${escapeHtml(`${here?.name ?? ''}. ${kind?.text ?? ''}`)}</div>` : ''}
         ${FOCUS.map((f) => `<div class="vw-planet-pass vw-pass-line"><div><strong>${f.label}</strong><div class="vw-mono-dim">${f.hint}</div></div>${passes(f, ['Scan'], this.region)}</div>`).join('')}`
       : FOCUS.map((f) => `<div class="vw-planet-pass"><div><strong>${f.label}</strong><div class="vw-mono-dim">${f.hint}</div></div><div class="vw-btn-row">${passes(f, SECTORS, 0)}</div></div>`).join('');
-    return `<div class="vw-card"><div class="vw-card-title">Close scans: ${left} left</div>
-      <div class="vw-mono-dim">Each also gives ${PLANET_RULES.rules.surveyData} Survey Data. Sites move and scans refill in ${when}.</div>${rows}</div>`;
-  }
-
-  /** What the colony has, and what it takes to grow. */
-  private townHtml(snap: SimStateSnapshot, op: OutpostState): string {
-    const w = op.works;
-    if (!w) return '<p class="vw-muted-note">This server does not know buildings yet. They arrive when it is updated.</p>';
-    const stage = TOWN.stages[op.stage ?? 0];
-    const next = TOWN.stages[(op.stage ?? 0) + 1];
-    const most = stage.people + (projectWorks(op).people ?? 0);
-    const cap = Math.min(most, w.homes);
-    const at = Math.round(staffed(op) * 100);
-    const digs = Object.entries(w.mines ?? {}).map(([id, n]) => `${n.toFixed(n < 10 ? 1 : 0)} ${RESOURCES[id as ResourceId].shortName}`);
-    let grow = '';
-    if (next) {
-      const costMult = researchEffect(snap.unlockedResearch, 'buildCost');
-      const cost = getStageCost((op.stage ?? 0) + 1, op.buildPercent, costMult);
-      const full = op.population >= stage.people - 0.5;
-      const text = `It can become a ${next.name} once ${stage.people} people live here: room for ${next.people.toLocaleString()} people, ${next.places} buildings and ${next.mines} mines.${(op.stage ?? 0) + 1 === PROJECT_RULES.stage ? ' It can then build a grand project.' : ''}`;
-      const lacks = 'supplied' in next && next.supplied ? needs(op).filter((n) => !n.met).map((n) => RESOURCES[n.id].name) : [];
-      const hard = (op.stage ?? 0) >= 1 && !snap.unlockedResearch.includes('extreme_habitats') && needsHardening(snap.planetInfo?.[op.planetId]);
-      grow = `<div class="vw-mono-dim">${text}${hard ? ' <span class="text-danger">On a world this harsh it needs Extreme Habitats research.</span>' : ''}${lacks.length ? ` <span class="text-amber">It also needs ${escapeHtml(lacks.join(' and '))}.</span>` : ''}</div><div class="vw-btn-row">${
-        btn('grow', `Become a ${next.name} (${price(cost, next.goods)})`, 'amber', hard || lacks.length > 0 || !full || !affordable(snap, op, cost, next.goods))}</div>`;
-    }
-    const homes = w.homes < most && op.population >= w.homes - 0.5 ? ' Build a Habitat for more.' : '';
-    return `<div class="vw-card" data-testid="town-card"><div class="vw-card-head"><div class="vw-card-title">Your ${stage.name}</div><span class="text-success vw-mono-dim">${Math.floor(op.population).toLocaleString()} / ${cap.toLocaleString()} people</span></div>
-      <div class="vw-kv-grid">
-        <div><div class="vw-kv-label">Buildings</div>${op.buildings?.length ?? 0} / ${stage.places}</div>
-        <div><div class="vw-kv-label">Power</div>${w.powerUsed} / ${w.powerMade}</div>
-        <div><div class="vw-kv-label">Jobs filled</div>${w.jobs ? `${at}% of ${w.jobs}` : 'no jobs yet'}</div>
-        <div><div class="vw-kv-label">Morale</div>${Math.floor(op.morale)}</div>
-        <div><div class="vw-kv-label">Condition</div>${Math.floor(condition(op))}, ${careStage(op).name.toLowerCase()}</div>
-      </div>
-      <div class="vw-mono-dim">${digs.length ? `Mines dig up to ${digs.join(', ')} an hour.` : 'Build a Mine on a deposit to dig ore.'}${homes}${at < 60 ? ' Too few people for all the work.' : ''}</div>
-      ${op.systemId === snap.currentSystemId ? '<div class="vw-mono-dim">Tap free ground to build. Tap a building to upgrade, move or remove it, or a road to remove it.</div>' : '<div class="vw-mono-dim">Fly here to build.</div>'}
-      ${this.needsHtml(snap, op)}
-      <div class="vw-mono-dim">Set up deliveries in Empire, under Outposts.</div>
-      ${grow}
-      <div class="vw-btn-row">${btn('town', 'Go to the Hub')}${btn('map', 'Whole planet')}</div></div>`;
+    return foldHtml('ui_scan', 'Close scans', far ? 'Too far away' : left > 0 ? `${left} left, they find ore and places to visit` : `None left, more in ${when}`, 'scans', `
+      ${far ? `<p class="co-note text-amber">Your scanners only reach planets close to your ship. ${RESEARCH_TREE.survey_probes.name} research lets you scan from anywhere in the system.</p>${btn('approach', 'Fly closer', 'accent')}` : ''}
+      <p class="co-note">Each also gives ${PLANET_RULES.rules.surveyData} Survey Data. Sites move and scans refill in ${when}.</p>${rows}`);
   }
 
   /** What can be done with a supply here: `trade` it with the NPC colony, or `supply` one's own. */
@@ -766,8 +791,7 @@ export class PlanetScreen {
     if (kind === 'supply') {
       const op = snap.outposts.find((o) => o.planetId === planetId);
       if (!op) return null;
-      const note = 'If not all of it fits, the rest stays in your hold.';
-      return { name: res.name, actions: [{ id: 'supply', name: 'Unload', most: hold, start: hold, note, commands: (units) => [{ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId, units }] }] };
+      return supplyChoice(snap, op, resourceId);
     }
     if (kind === 'give') {
       const site = this.view(snap)?.settlements.find((s) => s.hex === Number(key.split(':')[2]));
@@ -873,7 +897,7 @@ export class PlanetScreen {
     const share = Math.floor(projectShare(p) * 100);
     return `${top}<div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${share}%"></div></div>
       <div class="vw-mono-dim">${share}% paid for. ${op ? 'Give as slowly as you like. Other pilots can bring goods too, and their names stay on it.' : 'Goods you give are a gift. Your name stays on it.'}</div>
-      ${some ? `<div class="vw-btn-row">${btn(`give-all:${site.hex}`, 'Give all the goods I have here', 'accent')}</div>` : ''}
+      ${some ? big(`give-all:${site.hex}`, 'Give all the goods I have here') : ''}
       ${op ? line(`give:credits:${site.hex}`, 'Credits', p.credits ?? 0, PROJECT_RULES.credits, `you have ${Math.floor(snap.player.credits).toLocaleString()}`) : ''}
       ${goods.map(([id, n]) => line(`give:${id}:${site.hex}`, RESOURCES[id].name, p.given?.[id] ?? 0, n, own(id) ? `you have ${own(id).toLocaleString()} here` : 'you have none here')).join('')}${by}${down}`;
   }
@@ -892,31 +916,9 @@ export class PlanetScreen {
     if (!projectSpots(op, v).size) return card('Grand project', '<div class="vw-mono-dim">There is no room for one. It needs a hex and all six around it, up to one hex outside your border. Move or remove a building to make room.</div>');
     const others = new Set(snap.outposts.map((o) => o.project?.kind));
     return card('Build a grand project', `<div class="vw-mono-dim">Your City can have one. It takes seven hexes, but none of your ${TOWN.stages[op.stage ?? 0].places} building places, and no power. Each costs ${PROJECT_RULES.credits.toLocaleString()} cr and goods, paid bit by bit. Beginning is free.</div>
-      ${PROJECTS.map((d) => `<div class="vw-project-row">${modelPicture(d.id)}<div><strong>${escapeHtml(d.name)}</strong><div class="vw-mono-dim">${escapeHtml(d.effect)}</div>
+      <div class="vw-rows">${PROJECTS.map((d) => foldHtml('ui_monument', escapeHtml(d.name), escapeHtml(`${d.effect.split('. ')[0].replace(/\.$/, '')}.`), `project-${d.id}`, `<div class="vw-project-head">${modelPicture(d.id)}<div><div class="vw-mono-dim">${escapeHtml(d.effect)}</div>
         <div class="vw-mono-dim">${Object.entries(d.goods).map(([id, n]) => `${n} ${escapeHtml(RESOURCES[id as ResourceId].name)}`).join(', ')}</div>
-        ${others.has(d.id) ? '<div class="vw-mono-dim">You have one in another City.</div>' : `<div class="vw-btn-row">${btn(`plan:${d.id}`, 'Choose a place', 'accent')}</div>`}</div></div>`).join('')}`);
-  }
-
-  /** What people need, what there is of it, and what the ship could unload. */
-  private needsHtml(snap: SimStateSnapshot, op: OutpostState): string {
-    const here = op.systemId === snap.currentSystemId;
-    const farms = grows(op);
-    return needs(op).map((n) => {
-      const res = RESOURCES[n.id];
-      const store = (op.storage[n.id] ?? 0) + (snap.warehouses[op.systemId]?.[n.id] ?? 0);
-      const use = n.perHour - (n.id === 'food' ? farms : 0);
-      const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : `none, ${shortText(op, n.id)}`;
-      const { button, chooser } = here && (snap.player.cargo[n.id] ?? 0) > 0 ? this.amountParts(snap, `supply:${n.id}`, 'Unload') : { button: '', chooser: '' };
-      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
-    }).join('') + this.partsHtml(snap, op, here);
-  }
-
-  /** The maintenance parts a colony has, and what the ship could unload. */
-  private partsHtml(snap: SimStateSnapshot, op: OutpostState, here: boolean): string {
-    const store = (op.storage[PART] ?? 0) + (snap.warehouses[op.systemId]?.[PART] ?? 0);
-    const days = Math.floor(partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0));
-    const { button, chooser } = here && (snap.player.cargo[PART] ?? 0) > 0 ? this.amountParts(snap, `supply:${PART}`, 'Unload') : { button: '', chooser: '' };
-    return `<div class="vw-build-row"><div><strong>${escapeHtml(RESOURCES[PART].name)}</strong> <span class="${op.noParts ? 'text-danger' : 'text-success'} vw-mono-dim">${op.noParts ? 'none, it falls apart' : '✓'}</span><div class="vw-mono-dim">${store} stored${op.noParts ? '' : `, for about ${days} days`}</div></div>${button}</div>${chooser}`;
+        ${others.has(d.id) ? '<div class="vw-mono-dim">You have one in another City.</div>' : ''}</div></div>${others.has(d.id) ? '' : big(`plan:${d.id}`, 'Choose a place')}`)).join('')}</div>`);
   }
 
   /** What can be done with a hex inside one's own colony. Empty for any other hex. */
@@ -929,25 +931,26 @@ export class PlanetScreen {
       const fits = this.places(op, v).has(hex);
       const monument = MONUMENTS_BY_ID[this.placing];
       if (monument) {
-        return `<div class="vw-mono-dim">${fits ? `Your ${escapeHtml(monument.name)} would stand here. It can't be moved later, takes no building place and needs no power.` : this.places(op, v).size ? `Tap a glowing hex for your ${escapeHtml(monument.name)}.` : 'There is no free hex beside your buildings. Remove something, or build a road to more ground first.'}</div><div class="vw-btn-row">${fits ? btn('begin', `Build here (${monumentPrice} and its goods)`, 'accent') : ''}${btn('plan', 'Not now')}</div>`;
+        return `<div class="vw-mono-dim">${fits ? `Your ${escapeHtml(monument.name)} would stand here. It can't be moved later, takes no building place and needs no power.` : this.places(op, v).size ? `Tap a glowing hex for your ${escapeHtml(monument.name)}.` : 'There is no free hex beside your buildings. Remove something, or build a road to more ground first.'}</div>${fits ? big('begin', `Build it here, ${monumentPrice} and its goods`) : ''}${big('plan', 'Not now', 'ghost')}`;
       }
       const { name } = PROJECTS_BY_ID[this.placing];
-      return `<div class="vw-mono-dim">${fits ? `The middle of your ${escapeHtml(name)} would be here. It can't be moved later.` : `Tap a glowing hex for the middle of your ${escapeHtml(name)}. It also takes the six around it.`}</div><div class="vw-btn-row">${fits ? btn('begin', 'Begin here (free)', 'accent') : ''}${btn('plan', 'Not now')}</div>`;
+      return `<div class="vw-mono-dim">${fits ? `The middle of your ${escapeHtml(name)} would be here. It can't be moved later.` : `Tap a glowing hex for the middle of your ${escapeHtml(name)}. It also takes the six around it.`}</div>${fits ? big('begin', 'Begin here, free') : ''}${big('plan', 'Not now', 'ghost')}`;
     }
     const does = (def: BuildingDef, level: number) => {
       const at = (list?: number[]) => list?.[level - 1] ?? 0;
       const power = getPower(def, level, Boolean(v.features[hex]?.vent));
       return [
-        power && (power > 0 ? `makes ${power} power` : `uses ${-power} power`),
+        power > 0 && `makes ${power} power`,
         at(def.homes) && `homes for ${at(def.homes)}`,
-        at(def.jobs) && `${at(def.jobs)} jobs`,
-        at(def.storage) && `${at(def.storage)} m³`,
         at(def.food) && `grows ${Number(getFood(def, level, v, hex).toFixed(1))} Food an hour`,
         at(def.data) && `${at(def.data)} Survey Data an hour`,
+        at(def.storage) && `${at(def.storage)} m³ of storage`,
         at(def.morale) && `+${at(def.morale)} morale`,
         at(def.defence) && `defence ${at(def.defence)}`,
         at(def.hazard) && `cancels ${at(def.hazard)} hazard`,
-      ].filter(Boolean).join(' · ');
+        power < 0 && `uses ${-power} power`,
+        at(def.jobs) && `${at(def.jobs)} jobs`,
+      ].filter(Boolean).join(', ');
     };
     const b = buildingAt(op, hex);
     const buildings = op.buildings ?? [];
@@ -959,9 +962,9 @@ export class PlanetScreen {
         const def = BUILDINGS_BY_ID[moved.kind];
         const cost = getMoveCost(def, moved.level, op.buildPercent, costMult);
         const whyNot = tryTown(op, v, buildings.map((o) => (o === moved ? { ...o, hex } : o)), roads);
-        return `<div class="vw-mono-dim">Where should the ${escapeHtml(def.name)} go?</div><div class="vw-btn-row">${
-          spots.has(hex) ? btn('here', `Move it here (${cost.toLocaleString()} cr)`, 'accent', Boolean(whyNot) || snap.player.credits < cost) : ''}${btn('stay', 'Leave it')}</div>${
-          spots.has(hex) && whyNot ? `<div class="vw-mono-dim text-danger">Not here: ${whyNot}.</div>` : ''}`;
+        return `<div class="vw-mono-dim">Where should the ${escapeHtml(def.name)} go?</div>${hex === this.moving ? '<p class="co-note">Tap free ground inside your borders.</p>' : ''}${
+          spots.has(hex) && whyNot ? `<p class="co-note text-amber">Not here: ${whyNot}.</p>` : spots.has(hex) && snap.player.credits < cost ? `<p class="co-note text-amber">You need ${cost.toLocaleString()} cr.</p>` : ''}${
+          spots.has(hex) ? big('here', `Move it here, ${cost.toLocaleString()} cr`, 'primary', Boolean(whyNot) || snap.player.credits < cost) : ''}${big('stay', 'Leave it where it is', 'ghost')}`;
       }
     }
     if (hex === op.monument?.hex) {
@@ -979,27 +982,37 @@ export class PlanetScreen {
       const up = b.level < MAX_LEVEL ? getBuildingCost(def, b.level + 1, op.buildPercent, costMult) : null;
       const vent = Boolean(v.features[hex]?.vent);
       const power = up ? getPower(def, b.level + 1, vent) - getPower(def, b.level, vent) : 0;
-      return `<div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim">${does(def, b.level)}</div>
-        ${up ? `<div class="vw-mono-dim">Level ${b.level + 1}: ${does(def, b.level + 1)}</div>` : ''}${up && spare + power < 0 ? '<div class="vw-mono-dim text-danger">Not enough power for the next level.</div>' : ''}
-        <div class="vw-btn-row">${up ? btn('upgrade', `Upgrade (${price(up.credits, up.goods)})`, 'accent', spare + power < 0 || !affordable(snap, op, up.credits, up.goods)) : ''}
-        ${btn('move', `Move (${getMoveCost(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}${remove(`Remove (+${getRefund(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}</div>${stays}`;
+      const lack = up ? (spare + power < 0 ? 'Not enough power for the next level. Build a Generator.' : lacks(snap, op, up.credits, up.goods)) : '';
+      const now = does(def, b.level);
+      return `<p class="co-note">${escapeHtml(def.text)}</p>${now ? `<p class="co-note">${sentence(now)}.</p>` : ''}
+        ${up ? `<h3 class="vw-sub-head">Level ${b.level + 1}</h3><p class="co-note">${sentence(does(def, b.level + 1))}.</p>${lack ? `<p class="co-note text-amber">${escapeHtml(lack)}</p>` : ''}
+          <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="upgrade" ${lack ? 'disabled' : ''}>Upgrade, ${price(up.credits, up.goods)}</button>` : '<p class="co-note">It has the highest level.</p>'}
+        <div class="vw-btn-row">${btn('move', `Move, ${getMoveCost(def, b.level, op.buildPercent, costMult).toLocaleString()} cr`)}${remove(`Remove, +${getRefund(def, b.level, op.buildPercent, costMult).toLocaleString()} cr`)}</div>${stays}`;
     }
     if (!spots.has(hex)) return '';
     const stage = TOWN.stages[op.stage ?? 0];
     const road = getRoadCost(op.buildPercent, costMult);
     const touches = hexNeighbors(hex, v.width, v.height).some((h) => h === op.hex || buildingAt(op, h) || op.roads?.includes(h) || h === op.monument?.hex || (op.project && projectHexes(op.project.hex, v.width, v.height).includes(h)));
-    if (!touches) return '<div class="vw-mono-dim">Inside your borders. Build next to the Hub, a building or a road first.</div>';
-    const roadRow = `<div class="vw-build-row"><div><strong>Road</strong><div class="vw-mono-dim">Joins buildings that do not touch.</div></div>${btn('build:road', `${road} cr`, 'ghost', !affordable(snap, op, road))}</div>`;
-    if ((op.buildings?.length ?? 0) >= stage.places) return `<div class="vw-mono-dim">A ${stage.name} has room for ${stage.places} buildings.</div>${roadRow}`;
-    const rows = BUILDINGS.filter((d) => d.id !== 'hub' && (d.id !== 'mine' || v.features[hex]?.deposit)).map((def) => {
+    if (!touches) return '<p class="co-note">This is your land, but it is too far from your buildings. Build next to the Hub, a building or a road first.</p>';
+    // One line for each, with what it does, its price, and why it can't be built. A tap opens the price and the button.
+    const row = (kind: string, name: string, ico: string, what: string, text: string, why: string, credits: number, goods?: Partial<Record<ResourceId, number>>) => {
+      const open = this.picked === kind;
+      const short = why ? `${sentence(why)}.` : lacks(snap, op, credits, goods);
+      return `${rowHtml({ icon: ico, title: escapeHtml(name), sub: why ? `<span class="text-amber">${escapeHtml(short)}</span>` : escapeHtml(sentence(what)), end: short && !why ? `<span class="text-amber">${credits.toLocaleString()} cr</span>` : `${credits.toLocaleString()} cr`, attrs: `data-pl="pick:${kind}"`, open })}${
+        open ? `<div class="co-open"><p class="co-note">${escapeHtml(text)}</p>${what ? `<p class="co-note">${escapeHtml(sentence(what))}.</p>` : ''}
+          ${short ? `<p class="co-note text-amber">${escapeHtml(short)}</p>` : ''}<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="build:${kind}" ${short ? 'disabled' : ''}>Build it, ${price(credits, goods)}</button></div>` : ''}`;
+    };
+    const roadRow = row('road', 'Road', 'ui_next', 'joins buildings that do not touch', 'A road joins buildings to the Hub. It takes no building place.', '', road);
+    if ((op.buildings?.length ?? 0) >= stage.places) return `<p class="co-note text-amber">A ${stage.name} has room for ${stage.places} buildings, and you have them all. ${TOWN.stages[(op.stage ?? 0) + 1] ? 'There is more room once it grows.' : 'Remove one to make room.'}</p><div class="vw-rows">${roadRow}</div>`;
+    const buildRow = (def: BuildingDef) => {
       const cost = getBuildingCost(def, 1, op.buildPercent, costMult);
-      const why = tryTown(op, v, [...buildings, { hex, kind: def.id, level: 1 }], roads);
-      return `<div class="vw-build-row"><div><strong>${escapeHtml(def.name)}</strong><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim">${does(def, 1)}${why ? ` · <span class="text-danger">${why}</span>` : ''}</div></div>
-        ${btn(`build:${def.id}`, price(cost.credits, cost.goods), 'accent', Boolean(why) || !affordable(snap, op, cost.credits, cost.goods))}</div>`;
-    });
-    // What the ground suits best goes first.
-    rows.sort((a, z) => Number(z.includes('build:mine')) - Number(a.includes('build:mine')));
-    return rows.join('') + roadRow;
+      return row(def.id, def.name, BUILD_ICONS[def.id] ?? 'ui_station', does(def, 1), def.text, tryTown(op, v, [...buildings, { hex, kind: def.id, level: 1 }], roads), cost.credits, cost.goods);
+    };
+    const offered = BUILDINGS.filter((d) => d.id !== 'hub' && (d.id !== 'mine' || v.features[hex]?.deposit));
+    const known = new Set(BUILD_GROUPS.flatMap((g) => g.kinds));
+    const groups = [...BUILD_GROUPS.map((g) => ({ name: g.name, defs: g.kinds.flatMap((k) => offered.filter((d) => d.id === k)) })), { name: 'More', defs: offered.filter((d) => !known.has(d.id)) }];
+    return `<p class="co-note">${spare > 0 ? `${spare} power to spare` : 'No power to spare'}, and room for ${stage.places - buildings.length} more.</p>
+      <div class="vw-rows">${groups.filter((g) => g.defs.length).map((g) => `<h3>${g.name}</h3>${g.defs.map(buildRow).join('')}`).join('')}<h3>Roads</h3>${roadRow}</div>`;
   }
 
   private roverHtml(v: SurfaceView, e: Expedition): string {
@@ -1007,48 +1020,39 @@ export class PlanetScreen {
     const volume = haul.reduce((sum, [id, n]) => sum + n * RESOURCES[id].volumePerUnit, 0);
     const back = this.plan(v, e.hex, e.landing)?.cost ?? 0;
     const bar = `<div class="vw-bar-track"><div class="vw-bar-fill ${back > e.power ? 'fill-red' : 'fill-teal'}" style="width:${(100 * e.power) / e.maxPower}%"></div></div>`;
-    const status = `<div class="vw-card"><div class="vw-card-head"><div class="vw-card-title">Rover</div><span class="vw-mono-dim">HULL ${'■'.repeat(Math.max(0, e.hull))}${'□'.repeat(Math.max(0, PLANET_RULES.rover.hull - e.hull))}</span></div>
-      ${bar}<div class="vw-mono-dim ${back > e.power ? 'text-danger' : ''}">Power ${e.power} / ${e.maxPower} · the way back takes ${back}</div>
-      <div class="vw-mono-dim">Haul ${volume.toFixed(1)} / ${PLANET_RULES.rover.capacity} m³${haul.length ? ` · ${haul.map(([id, n]) => `${n} ${RESOURCES[id].shortName}`).join(', ')}` : ''}</div>
+    const main = this.route.length ? big('stop', 'Stop') : e.site ? '' : e.hex === e.landing ? big('end', 'Bring the rover aboard')
+      : `${big('home', 'Drive back')}${big('recall', this.confirmRecall ? 'Lose what it carries?' : 'Emergency recall', this.confirmRecall ? 'danger' : 'ghost')}`;
+    const status = `<div class="vw-card co-trip"><div class="vw-card-head"><div class="vw-card-title">Rover</div>${hullText(e)}</div>
       ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
-      <div class="vw-btn-row">${
-        this.route.length
-          ? btn('stop', 'Stop', 'amber')
-          : e.site
-            ? ''
-            : e.hex === e.landing
-              ? btn('end', 'Bring rover aboard', 'accent')
-              : `${btn('home', 'Drive back', 'accent')}${btn('recall', this.confirmRecall ? 'Lose the haul?' : 'Emergency recall', this.confirmRecall ? 'danger' : 'ghost')}`
-      }</div></div>`;
+      ${bar}<p class="co-note ${back > e.power ? 'text-danger' : ''}">Power ${e.power} of ${e.maxPower}. The way back takes ${back}.</p>
+      ${main}
+      <p class="co-note">Carrying ${volume.toFixed(0)} of ${PLANET_RULES.rover.capacity} m³${haul.length ? `: ${haul.map(([id, n]) => `${n} ${RESOURCES[id].name}`).join(', ')}` : ''}.</p></div>`;
     if (!e.site) return status;
-    if (CREW_PLACES[e.site]) {
-      const p = CREW_PLACES[e.site];
-      return `${status}<div class="vw-card vw-planet-site"><div class="vw-card-title">${escapeHtml(p.name)}</div><p class="vw-muted-note">${escapeHtml(p.text)}</p>
-        <div class="vw-mono-dim">The rover can do nothing here. This needs a crew.</div><div class="vw-btn-row">${btn('site:-1', 'Drive on', 'accent')}</div></div>`;
-    }
+    // What to do here comes first, and how the rover is doing after it.
+    const site = (title: string, text: string, choices: string) => `<div class="vw-card vw-planet-site co-trip"><div class="vw-card-title">${escapeHtml(title)}</div><p class="co-note">${escapeHtml(text)}</p><div class="vw-choices">${choices}</div></div>${status}`;
+    const choice = (at: number, label: string, cost = 0, disabled = false) =>
+      `<button type="button" class="vw-choice" data-pl="site:${at}" ${disabled || e.power < cost ? 'disabled' : ''}><strong>${escapeHtml(label)}</strong>${cost ? `<span>${cost} power</span>` : ''}${e.power < cost ? '<small>Not enough power left.</small>' : ''}</button>`;
+    if (CREW_PLACES[e.site]) return site(CREW_PLACES[e.site].name, `${CREW_PLACES[e.site].text} The rover can do nothing here. This needs a crew.`, choice(-1, 'Drive on'));
     if (e.site === 'vault') {
-      const cost = PLANET_RULES.vault.entryPower;
-      const open = v.features[e.hex]?.used;
-      return `${status}<div class="vw-card vw-planet-site"><div class="vw-card-title">Precursor vault</div>
-        <p class="vw-muted-note">${open ? 'The core is gone. Someone has been here.' : 'Rooms behind dead doors, and something still moving inside. Whoever reaches the core empties the vault for everyone.'}</p>
-        <div class="vw-btn-row">${btn('site:0', `Enter (${cost} power)`, 'amber', open || e.power < cost)}${btn('site:-1', 'Leave it')}</div></div>`;
+      const open = Boolean(v.features[e.hex]?.used);
+      return site('Precursor vault', open ? 'The core is gone. Someone has been here.' : 'Rooms behind dead doors, and something still moving inside. Whoever reaches the core empties the vault for everyone.',
+        (open ? '' : choice(0, 'Go in', PLANET_RULES.vault.entryPower)) + choice(-1, 'Leave it'));
     }
     const s = SITES[e.site];
-    return `${status}<div class="vw-card vw-planet-site"><div class="vw-card-title">${escapeHtml(s.name)}</div><p class="vw-muted-note">${escapeHtml(s.text)}</p>
-      <div class="vw-btn-row">${s.choices.map((c, i) => btn(`site:${i}`, c.power ? `${c.label} (${c.power} power)` : c.label, 'amber', e.power < c.power)).join('')}${btn('site:-1', 'Leave it')}</div></div>`;
+    return site(s.name, s.text, s.choices.map((c, i) => choice(i, c.label, c.power)).join('') + choice(-1, 'Leave it'));
   }
 
   private vaultHtml(e: Expedition, vault: VaultState): string {
     const near = hexNeighbors(vault.hex, vault.width, vault.height, false);
     const actions = near
       .map((h) => {
-        if (vault.guards.some((g) => g.hex === h && !g.disabled)) return btn(`vault:power:${h}`, 'Overload guard (1 cell)', 'danger', vault.cells < 1);
-        if (vault.tiles[h] === 'D') return btn(`vault:power:${h}`, `Power door (${vault.doorCosts[h]})`, 'amber', vault.cells < vault.doorCosts[h]);
-        if (vault.tiles[h] === 'O') return btn(`vault:power:${h}`, `Take ${vault.doorCosts[h]} back from door`, 'ghost');
+        if (vault.guards.some((g) => g.hex === h && !g.disabled)) return btn(`vault:power:${h}`, 'Switch the guard off, 1 cell', 'danger', vault.cells < 1);
+        if (vault.tiles[h] === 'D') return btn(`vault:power:${h}`, `Open the door, ${vault.doorCosts[h]} cells`, 'amber', vault.cells < vault.doorCosts[h]);
+        if (vault.tiles[h] === 'O') return btn(`vault:power:${h}`, `Take ${vault.doorCosts[h]} cells back`, 'ghost');
         return '';
       })
       .join('');
-    return `<div class="vw-card"><div class="vw-card-head"><div class="vw-card-title">Inside the vault</div><span class="vw-mono-dim">HULL ${'■'.repeat(Math.max(0, e.hull))}${'□'.repeat(Math.max(0, PLANET_RULES.rover.hull - e.hull))}</span></div>
+    return `<div class="vw-card"><div class="vw-card-head"><div class="vw-card-title">Inside the vault</div>${hullText(e)}</div>
       <div class="vw-kv-grid"><div><div class="vw-kv-label">Power cells</div>${vault.cells}</div><div><div class="vw-kv-label">Turns left</div>${vault.turnsLeft}</div></div>
       ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
       <div class="vw-btn-row">${actions}${btn('vault:wait', 'Wait a turn')}${btn('vault:leave', 'Leave')}</div></div>
@@ -1057,7 +1061,7 @@ export class PlanetScreen {
       <p>Guards <b class="text-danger">▲</b> move every second turn and ${vault.turnsLeft % 2 ? '<b class="text-danger">will move after your next turn</b>' : 'will rest after your next turn'}. One beside you strikes. They come after you within ${PLANET_RULES.vault.guardSight} hexes.</p></div>`;
   }
 
-  private hexHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView, op: OutpostState | undefined, e: Expedition | null): string {
+  private hexHtml(snap: SimStateSnapshot, v: SurfaceView, op: OutpostState | undefined, e: Expedition | null): string {
     const hex = this.selected;
     if (hex < 0 || hex >= v.tiles.length) {
       return e && !e.site && !this.route.length ? '<p class="vw-muted-note">Tap the map to plan a drive there.</p>' : '';
@@ -1083,7 +1087,7 @@ export class PlanetScreen {
     let body = '';
     const site = e ? undefined : this.projectAt(v, hex);
     if (site) {
-      return `<div class="vw-card vw-planet-chosen" data-testid="project-card"><div class="vw-card-title">${escapeHtml(PROJECTS_BY_ID[site.project!.kind]?.name ?? 'Grand project')}${site.mine ? '' : ` <span class="vw-mono-dim">${escapeHtml(site.name ?? `${site.owner}'s city`)}</span>`}</div>${this.projectHtml(snap, site, site.mine ? op : undefined)}</div>`;
+      return `<div class="vw-card vw-planet-chosen" data-testid="project-card">${this.chosenHead(PROJECTS_BY_ID[site.project!.kind]?.name ?? 'Grand project', site.mine ? '' : (site.name ?? `${site.owner}'s city`))}${this.projectHtml(snap, site, site.mine ? op : undefined)}</div>`;
     }
     if (e) {
       const there = !e.site && !this.route.length && hex !== e.hex ? this.plan(v, e.hex, hex) : null;
@@ -1092,20 +1096,27 @@ export class PlanetScreen {
         const sure = there.path.every((h) => bitsAt(v, h) & KNOW_TERRAIN) ? '' : 'about ';
         const safe = there.cost + back <= e.power;
         body = `<div class="vw-mono-dim ${safe ? '' : 'text-danger'}">Drive there: ${sure}${there.cost} power, then ${back} to get back${safe ? '' : '. You would not make it home.'}</div>
-          <div class="vw-btn-row">${btn('drive', 'Drive here', safe ? 'accent' : 'danger')}</div>`;
+          ${big('drive', 'Drive here', safe ? 'primary' : 'danger')}`;
       }
     } else {
       const canLand = 'rough' in t ? t.rough === 'L' : v.tiles[hex] === 'L';
-      const buttons = snap.expedition ? '' : btn('land', canLand ? 'Land rover' : 'Too rough to land', 'accent', !canLand) + (canLand && snap.crew ? btn('pack', 'Send a crew', 'amber') : '');
+      const founding = Boolean(op) && op!.hex === undefined && !this.whyNoColony(snap, op) && !this.whyNotHere(v, hex);
+      const buttons = snap.expedition ? '<p class="co-note">Your rover is out. Bring it back to land here.</p>' : v.known[0] === '0' ? '' : !canLand ? '<p class="co-note">Too rough to land here. Tap flatter ground.</p>' : `<div class="co-two">${big('land', 'Land a rover', founding ? 'ghost' : 'primary')}${snap.crew ? big('pack', 'Send a crew', 'ghost') : ''}</div>`;
       const town = op?.hex !== undefined && op.works ? this.buildHtml(snap, v, op, hex) : '';
-      body = town || `<div class="vw-btn-row">${buttons}</div>${this.settleHtml(snap, planet, v, op, hex)}`;
+      const settle = this.settleHtml(snap, v, op, hex);
+      body = town || (founding ? settle + buttons : buttons + settle);
     }
     // What stands there matters more than the ground under it.
     const own = !e && op ? buildingAt(op, hex) : undefined;
     const stands = own ? BUILDINGS_BY_ID[own.kind] && `${BUILDINGS_BY_ID[own.kind].name}, level ${own.level}` : !e && op?.monument?.hex === hex ? (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'Monument') : !e && op?.roads?.includes(hex) ? 'Road' : !e && op?.hex === hex ? 'Hub' : '';
     if (stands) notes.unshift(`on ${t.name.toLowerCase()}`);
-    return `<div class="vw-card vw-planet-chosen"><div class="vw-card-title">${stands ? escapeHtml(stands) : escapeHtml(t.name)}${stands ? '' : 'buildable' in t ? ` <span class="vw-mono-dim">${t.cost} power to cross</span>` : ''}</div>
-      ${notes.length ? `<div class="vw-mono-dim">${escapeHtml(notes.join(' · '))}</div>` : ''}${body}</div>`;
+    return `<div class="vw-card vw-planet-chosen">${this.chosenHead(stands || t.name, stands || !e || !('buildable' in t) ? '' : `${t.cost} power to cross`)}
+      ${notes.length ? `<p class="co-note">${escapeHtml(sentence(notes.join(', ')))}.</p>` : ''}${body}</div>`;
+  }
+
+  /** The name of what was tapped, with a way to put it away. */
+  private chosenHead(title: string, sub: string): string {
+    return `<div class="vw-card-head"><div class="vw-card-title">${escapeHtml(title)}${sub ? ` <small>${escapeHtml(sub)}</small>` : ''}</div><button type="button" class="vw-back co-close" data-pl="unpick" aria-label="Close">${icon('ui_close')}</button></div>`;
   }
 
   /** Why no colony can be founded on this planet for now, wherever the pilot looks, or ''. */
@@ -1157,45 +1168,24 @@ export class PlanetScreen {
     return best;
   }
 
-  /** The next step towards a colony on a planet where the pilot has an outpost. */
-  private foundingHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView, op: OutpostState): string {
-    const card = (text: string, buttons = '') =>
-      `<div class="vw-card" data-testid="founding-card"><div class="vw-card-title">Found a colony</div><div class="vw-mono-dim">${escapeHtml(text)}</div>${buttons && `<div class="vw-btn-row">${buttons}</div>`}</div>`;
-    const why = this.whyNoColony(snap, op);
-    if (why) return card(why);
-    const best = this.bestSpot(v, false);
-    if (best >= 0) {
-      const fits = this.selected >= 0 && !this.whyNotHere(v, this.selected);
-      return card(fits ? 'A colony can stand here. Tap other ground that your rover has seen to compare.' : 'Step 3 of 3: tap ground on the map that your rover has seen, then press Found colony.',
-        best === this.selected ? '' : btn('spot', 'Show me a good spot', 'amber'));
-    }
-    if (v.known[0] === '0') {
-      const near = snap.unlockedResearch.includes('survey_probes') || this.inRange(snap, planet);
-      return card('Step 1 of 3: scan the planet. Then land a rover, and choose a spot it has seen.', near ? btn('scan', 'Scan the planet', 'amber') : btn('approach', 'Fly closer', 'amber'));
-    }
-    if (snap.expedition) return card('Your rover is out on another planet. Bring it back, then land it here.');
-    if (this.bestSpot(v, true) < 0) return card(`Step 2 of 3: land a rover, and drive it to ground at least ${PLANET_RULES.settlement.minDistance} hexes from every other colony.`);
-    return card('Step 2 of 3: land a rover. A colony can stand only on ground that a rover has seen.', btn('landing', 'Show me where to land', 'amber'));
-  }
-
-  private settleHtml(snap: SimStateSnapshot, _planet: PlanetBody, v: SurfaceView, op: OutpostState | undefined, hex: number): string {
-    if (op?.hex !== undefined) return '';
+  private settleHtml(snap: SimStateSnapshot, v: SurfaceView, op: OutpostState | undefined, hex: number): string {
+    if (!op || op.hex !== undefined || v.known[0] === '0') return '';
     const near = hexesWithin(hex, PLANET_RULES.settlement.borderRadius, v.width, v.height);
     const growth = groundGrowth(near.map((h) => ({ char: v.tiles[h], features: v.features[h] })));
     const deposits = near.filter((h) => v.features[h]?.deposit).length;
     const unknown = near.filter((h) => (bitsAt(v, h) & (KNOW_TERRAIN | KNOW_DEPOSITS)) !== (KNOW_TERRAIN | KNOW_DEPOSITS)).length;
-    const worth = `Within ${PLANET_RULES.settlement.borderRadius} hexes: ${deposits === 1 ? '1 deposit' : `${deposits || 'no'} deposits`} to mine, people come ${growth}% as fast${unknown ? ` · ${unknown} hexes not scanned` : ''}`;
+    const worth = `Within ${PLANET_RULES.settlement.borderRadius} hexes: ${deposits === 1 ? '1 deposit' : `${deposits || 'no'} deposits`} to mine, people come ${growth}% as fast${unknown ? `, ${unknown} hexes not scanned` : ''}.`;
     const { distanceLY } = snap.activeSystem.star;
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
-    const cost = op ? this.settleCost(snap, op, v, hex) : 0;
+    const cost = this.settleCost(snap, op, v, hex);
     const administration = snap.holdings.nextColony * (1 + distanceLY / RULES.colony.distanceLY);
     const why = this.whyNoColony(snap, op) || this.whyNotHere(v, hex) || (snap.player.credits < cost ? `A colony here costs ${cost.toLocaleString()} cr.` : '');
     const keep = [
       administration > 0 && `Your colony number ${colonies + 1} adds ${Math.round(administration)} cr an hour of administration.`,
       colonies >= RULES.colony.fullOreCount && `It will dig half as much ore, as every colony after your number ${RULES.colony.fullOreCount} does.`,
     ].filter(Boolean).join(' ');
-    return `<div class="vw-mono-dim">${worth}</div>${keep && !why ? `<div class="vw-mono-dim">${keep}</div>` : ''}${
-      why ? `<div class="vw-mono-dim">${escapeHtml(why)}</div>` : `<div class="vw-btn-row">${btn(`found:${op!.id}`, `Found colony (${cost.toLocaleString()} cr)`, 'amber')}</div>`
+    return `<p class="co-note">${worth}</p>${keep && !why ? `<p class="co-note">${keep}</p>` : ''}${
+      why ? `<p class="co-note text-amber">${escapeHtml(why)}</p>` : `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="found:${op.id}">Found a colony, ${cost.toLocaleString()} cr</button>`
     }`;
   }
 
@@ -1638,6 +1628,6 @@ const CAVE_MARKS: Record<string, [string, string]> = {
   f: ['!', '#ffd98a'], a: ['+', '#7fe3dc'], c: ['●', '#4cc9c0'], X: ['◆', '#e5a445'], D: ['▮', '#ff9d92'], E: ['▲', '#8ff0b7'], '>': ['▼', '#e6edf3'],
 };
 
-const LEGEND = `<details class="vw-planet-legend"><summary>Map key</summary>
+const LEGEND = `<details class="co-fold vw-planet-legend" data-keep="key"><summary class="vw-row"><span class="vw-row-ico">${icon('ui_list')}</span><span class="vw-row-text"><strong>Map key</strong></span>${icon('ui_down')}</summary>
   <div>${TERRAIN.map((t) => `<span><i style="background:${t.color}"></i>${escapeHtml(t.name)} (${t.cost})</span>`).join('')}</div>
   <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ▼ a way down for a crew, ◆ a vault. A green ring is your colony's Hub, a violet one somebody else's. Dim buildings are ruins, with a grey ring where the Hub was, or an amber one if they are yours to settle again. Faded ground has been scanned but not explored.</p></details>`;

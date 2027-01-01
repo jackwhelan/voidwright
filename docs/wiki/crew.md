@@ -92,7 +92,7 @@ A goal is a bonus. Nothing is lost if you miss it. If you reach it, it pays howe
 
 ## On the ground
 
-Tap a hex to see what the drive costs, and tap again to go, as with a rover. The card shows your people, the power, the goal and buttons for your equipment.
+Tap a hex to see what the drive costs, and tap again to go, as with a rover. The card shows your people, the power, the goal and buttons for your equipment. At a site, its choices come first and the crew's card is below.
 
 Crews can stop at every place a rover can, with one more choice at each. They also find **about 20 places of their own**, which show as sites to a crew only. Dealing with a site uses it up until the sites move, every 3 days.
 
@@ -158,6 +158,7 @@ You walk on foot over a map of small rooms, one to three levels deep. You see on
 - **If the air runs out**, everyone makes it up, but you lose whatever you had not stored at a camp or the lander. The trip goes on.
 - Finds offer a choice, as sites do, but cost air instead of power. Each level down, they hold a quarter more.
 - Good air gives back 10.
+- **What the marks mean**, under the cave's card, explains every sign on the map.
 - Creatures move after every second step and come after you when you are close. One beside you costs you 5 air. **Tap a creature next to you to drive it off**, for 6 air, or whatever you have left.
 - Damage underground costs 5 air for each point, not hull.
 - Going back up to daylight ends the visit. Each way down can be used once until the sites move.

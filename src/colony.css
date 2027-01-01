@@ -1,0 +1,413 @@
+/* Colonies, outposts and planets. See src/client-view/colony-ui.ts and planet-ui.ts. */
+.co-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vw-planet-panel p.co-note,
+.co-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.co-note:empty {
+  display: none;
+}
+.co-note.text-amber { color: var(--accent-amber); }
+.co-note.text-danger { color: #f08a80; }
+.co-note.text-success { color: #7ad6a2; }
+
+.co-picture {
+  position: relative;
+  height: 170px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.co-picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.co-picture span {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  background: rgba(6, 10, 16, 0.78);
+}
+
+/* A page of one holding has its own way back, and needs the room. */
+#empire-modal-body:has(.co-page) > .vw-subtabs { display: none; }
+
+/* ---------- The four signs ---------- */
+.co-signs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.co-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 84px;
+  padding: 8px 2px;
+  font: inherit;
+  text-align: center;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.co-sign strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.co-sign small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.co-sign.is-good { border-color: rgba(91, 189, 134, 0.4); }
+.co-sign.is-warn { border-color: rgba(229, 164, 69, 0.55); background: rgba(229, 164, 69, 0.08); }
+.co-sign.is-bad { border-color: rgba(224, 90, 79, 0.6); background: rgba(224, 90, 79, 0.1); }
+.co-sign.is-good strong { color: #7ad6a2; }
+.co-sign.is-warn strong { color: var(--accent-amber); }
+.co-sign.is-bad strong { color: #f08a80; }
+.co-sign:focus-visible,
+.co-gov:focus-visible,
+.co-answer:focus-visible,
+.co-toggle:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 1px;
+}
+.co-more {
+  display: flex;
+  gap: 10px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.co-more ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.co-more .is-warn { color: var(--accent-amber); }
+.co-more .is-bad { color: #f08a80; }
+.vw-callout.is-good {
+  background: linear-gradient(160deg, rgba(91, 189, 134, 0.16), rgba(91, 189, 134, 0.04));
+  border-color: rgba(91, 189, 134, 0.4);
+}
+.vw-callout .vw-callout-actions .vw-btn-big {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  white-space: normal;
+}
+
+/* ---------- Pages ---------- */
+.co-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.co-facts > div {
+  padding: 10px 12px;
+  background: #121c28;
+  border-radius: 10px;
+}
+.co-facts small,
+.co-facts strong {
+  display: block;
+}
+.co-facts small { font-size: 13px; color: var(--text-secondary); }
+.co-facts strong { font-size: 15px; font-weight: 600; }
+
+.co-lines {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: #121c28;
+  overflow: hidden;
+}
+.co-lines > .co-note { padding: 12px; }
+.co-lines > .vw-amount { padding: 0 12px 12px; }
+.co-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+}
+.co-lines > * + .co-line,
+.co-lines > * + .co-toggle {
+  border-top: 1px solid var(--border-hairline);
+}
+.co-line > div { min-width: 0; }
+.co-line strong,
+.co-toggle strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.co-line small,
+.co-toggle small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.co-line > span {
+  flex: none;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.co-line .vw-btn {
+  flex: none;
+  min-height: 44px;
+}
+.co-line.is-good strong::after { content: ' ✓'; color: #7ad6a2; }
+.co-line.is-warn strong { color: var(--accent-amber); }
+.co-line.is-bad strong { color: #f08a80; }
+
+.co-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.co-toggle i {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: #2b3847;
+}
+.co-toggle i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #cfd8e3;
+}
+.co-toggle[aria-checked='true'] i { background: var(--accent-teal); }
+.co-toggle[aria-checked='true'] i::after { left: 21px; background: #06110f; }
+
+.co-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.co-goods span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  background: #121c28;
+}
+
+.co-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.co-page .vw-btn-big,
+.vw-planet-panel .vw-btn-big {
+  flex: none;
+  height: auto;
+  white-space: normal;
+}
+.co-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+/* ---------- Governors and the council ---------- */
+.co-govs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.co-gov {
+  --tone: var(--accent-teal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  font: inherit;
+  text-align: center;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.co-gov.is-warn { --tone: var(--accent-amber); }
+.co-gov.is-good { --tone: #7ad6a2; }
+.co-gov.is-on {
+  border-color: var(--accent-teal);
+  background: #16323a;
+}
+.co-gov > .vw-ico { width: 34px; height: 34px; color: var(--tone); }
+.co-gov strong { margin-top: 4px; font-size: 15px; }
+.co-gov small { font-size: 13px; color: var(--text-secondary); }
+.co-gov b { margin-top: 8px; font-size: 20px; line-height: 1.2; color: var(--tone); }
+.co-gov ul {
+  flex: 1;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px 0 0;
+  list-style: none;
+  text-align: left;
+  border-top: 1px solid var(--border-hairline);
+}
+.co-gov li {
+  position: relative;
+  margin-bottom: 7px;
+  padding-left: 13px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.co-gov li::before { position: absolute; left: 0; font-weight: 700; }
+.co-gov .is-pro::before { content: '+'; color: #7ad6a2; }
+.co-gov .is-con::before { content: '−'; color: #f08a80; }
+.co-gov em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-amber);
+}
+
+.co-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.co-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(76, 201, 192, 0.14);
+}
+.co-person strong,
+.co-person small { display: block; }
+.co-person small { font-size: 13px; color: var(--text-secondary); }
+.co-steps { display: flex; gap: 6px; }
+.co-steps i { flex: 1; height: 4px; border-radius: 4px; background: #2b3847; }
+.co-steps .is-on { background: var(--accent-teal); }
+.co-ask { margin: 4px 0; font-size: 20px; }
+.co-ask ~ .vw-rows { margin-top: 12px; }
+.co-answer {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.co-answer.is-on { border-color: var(--accent-teal); background: #16323a; }
+.co-answer:disabled { opacity: 0.65; cursor: default; }
+.co-answer strong { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
+.co-answer small { display: block; font-size: 13px; color: var(--text-secondary); }
+.co-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.co-chip {
+  padding: 4px 9px;
+  font-size: 13px;
+  border-radius: 7px;
+  background: rgba(154, 181, 210, 0.12);
+}
+.co-chip.is-good { color: #7ad6a2; background: rgba(91, 189, 134, 0.16); }
+.co-chip.is-bad { color: #f08a80; background: rgba(224, 90, 79, 0.16); }
+
+/* ---------- The planet's panel ---------- */
+.co-fold > summary { list-style: none; }
+.co-fold > summary::-webkit-details-marker { display: none; }
+.co-fold-body { padding: 12px 4px 4px; }
+.co-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -4px;
+  padding: 4px 12px 12px;
+}
+.co-close { margin: -10px -10px -10px 0; }
+.vw-planet-chosen {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.vw-planet-chosen .vw-rows { gap: 6px; }
+.vw-planet-chosen .vw-row { background: #0f1823; }
+.vw-planet-panel .vw-btn:not(.vw-btn-big) { min-height: 44px; }
+.vw-planet-panel > * { flex: none; }
+
+.co-page > div:not([class]) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.co-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.co-hull { font-size: 14px; color: var(--text-secondary); }
+.co-hull.text-danger { color: #f08a80; }
+.co-marks {
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.vw-planet-legend > div { font-size: 13px; }
+/* The button stays in sight under three long answers, or three governors. */
+[data-testid='colony-council'] .co-foot,
+[data-testid='colony-hire'] .co-foot {
+  position: sticky;
+  bottom: -18px;
+  z-index: 1;
+  margin: 0 -12px;
+  padding: 10px 12px 18px;
+  /* The panel colour lets the text behind it through. */
+  background: #0c131d;
+  border-top: 1px solid var(--border-hairline);
+}

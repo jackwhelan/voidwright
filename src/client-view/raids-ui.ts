@@ -62,7 +62,7 @@ export function renderDefenceHtml(snap: SimStateSnapshot, id: string, kind: 'out
   const { points, light } = ENCOUNTERS.raid;
   const half = d.points * 2 >= d.need;
   const more = d.need - d.points;
-  const adds = kind === 'station' ? `each Turret adds ${points.turret} and each Shield ${points.shield}` : kind === 'colony' ? `each Turrets level adds ${points.defence}, up to ${points.defence * 3}` : `each Def level adds ${points.defence}`;
+  const adds = kind === 'station' ? `each Turret adds ${points.turret} and each Shield ${points.shield}` : kind === 'colony' ? `each Turrets level adds ${points.defence}, up to ${points.defence * 3}` : `each Defence level adds ${points.defence}`;
   const raided = raidedOf(snap, id);
   return `<div data-testid="defence"><div class="vw-mono-dim vw-with-ico">${icon('st_shield')}<span>Against raids: <span class="${more <= 0 ? 'text-success' : half ? 'text-amber' : 'text-danger'}">${d.points} of ${d.need}${more <= 0 ? ', safe' : ''}</span>${
     more > 0 ? `. ${more} more keeps it safe: ${adds}, and an AI escort here ${points.escort}.` : ''}</span></div>

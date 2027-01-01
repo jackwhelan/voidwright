@@ -50,7 +50,7 @@ describe('drone raids', () => {
     expect(html.split('data-emp-mend').length).toBe(2);
     expect(html).toContain('Repair now (500 cr and 3 parts of yours)');
     expect(html).not.toMatch(/data-emp-mend="outpost-1" disabled/);
-    expect(renderEmpireBodyHtml(snap, { ...st, tab: 'outposts' })).toContain('5 more keeps it safe');
+    expect(renderEmpireBodyHtml(snap, { ...st, tab: 'outposts', colony: { ...st.colony, open: 'outpost-1' } })).toContain('5 more keeps it safe');
   });
 
   it('says nothing about raids to a player without anything outside the Core', () => {

@@ -25,6 +25,7 @@ import type { Expedition, SurfaceView } from '../sim-core/expedition';
 import { hexNeighbors, PLANET_RULES, SITES, TERRAIN_BY_CHAR } from '../sim-core/planets';
 import type { ResourceId, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { icon } from './icons';
 
 /** The cards about a crew: who goes, what they pack, how a trip stands, and what is underground. */
 
@@ -83,7 +84,7 @@ const stars = (skill: number) => '★'.repeat(skill) + '☆'.repeat(Math.max(0, 
 const rest = (min: number) => (min >= 48 * 60 ? `${Math.ceil(min / 1440)} days` : min >= 90 ? `${Math.ceil(min / 60)} h` : `${min} min`);
 const firstName = (m: CrewMember) => m.name.split(' ')[0];
 const goodsText = (goods: Partial<Record<ResourceId, number>> | undefined) =>
-  (Object.entries(goods ?? {}) as [ResourceId, number][]).filter(([, n]) => n > 0).map(([id, n]) => `${n} ${RESOURCES[id].shortName}`).join(', ');
+  (Object.entries(goods ?? {}) as [ResourceId, number][]).filter(([, n]) => n > 0).map(([id, n]) => `${n} ${RESOURCES[id].name}`).join(', ');
 const goalText = (g: (typeof CREW_GOALS)[number]) => g.text.replace('{n}', String(g.need));
 
 /** What the player is packing. */
@@ -138,10 +139,16 @@ export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView,
     </div>
     <details class="vw-card" data-keep="hire"><summary class="vw-card-title">Hire (${view.candidates.length} today)</summary>${hire}</details>
     <details class="vw-card" data-keep="about"><summary class="vw-card-title">Your crew</summary>${about}${view.memorial?.length ? `<div class="vw-mono-dim">Remembered: ${view.memorial.map(escapeHtml).join('; ')}.</div>` : ''}</details>
-    <div class="vw-pack-go">${btn('crewland', cost.credits ? `Land here (${cost.credits.toLocaleString()} cr)` : 'Land here', 'accent', Boolean(why))}${why ? `<span class="vw-mono-dim text-amber">${why}</span>` : ''}</div>` : ''}${news}`;
+    <div class="vw-pack-go"><button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="crewland" ${why ? 'disabled' : ''}>${cost.credits ? `Land here, ${cost.credits.toLocaleString()} cr` : 'Land here'}</button>${why ? `<span class="vw-mono-dim text-amber">${why}</span>` : ''}</div>` : ''}${news}`;
 }
 
-const hullText = (e: Expedition) => `<span class="vw-mono-dim">HULL ${'■'.repeat(Math.max(0, e.hull))}${'□'.repeat(Math.max(0, (e.maxHull ?? PLANET_RULES.rover.hull) - e.hull))}</span>`;
+export const hullText = (e: Expedition) => {
+  const most = e.maxHull ?? PLANET_RULES.rover.hull;
+  return `<span class="co-hull ${e.hull <= 1 ? 'text-danger' : ''}">Hull ${Math.max(0, e.hull)} of ${most}</span>`;
+};
+
+/** The one thing to do. */
+const big = (act: string, label: string, kind = 'primary') => `<button type="button" class="vw-btn vw-btn-${kind} vw-btn-big" data-pl="${act}">${escapeHtml(label)}</button>`;
 
 const facesHtml = (e: Expedition) =>
   `<div class="vw-crew-faces">${(e.crew ?? []).map((m) => `<div title="${escapeHtml(CREW_ROLES[m.role]?.text ?? '')}">${faceSvg(m, 34)}<span class="${m.hurt ? 'text-danger' : ''}">${escapeHtml(firstName(m))}<br>${m.hurt ? 'hurt' : roleName(m.role)}</span></div>`).join('')}</div>`;
@@ -164,23 +171,24 @@ export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: b
   const safe = goodsText(e.stored);
   const actions = e.site || driving ? '' : [
     !atLander && !atCamp && ground?.rough !== 'W' && itemBtn(e, 'camp', 'Make camp', 'amber'),
-    deposit && !e.dug?.includes(e.hex) && (e.items?.drill ?? 0) > 0 && btn('use:drill', `Drill ${RESOURCES[deposit.resourceId].shortName} (${CREW.drillPower} power)`, 'amber', e.power < CREW.drillPower),
+    deposit && !e.dug?.includes(e.hex) && (e.items?.drill ?? 0) > 0 && btn('use:drill', `Drill ${RESOURCES[deposit.resourceId].name}, ${CREW.drillPower} power`, 'amber', e.power < CREW.drillPower),
     e.crew?.some((m) => m.hurt) && itemBtn(e, 'medkit', 'Treat the injured', 'amber'),
     itemBtn(e, 'scanner', 'Scan around'),
     fit(e, 'pilot') && !e.flown && !atLander && btn('lander', 'Bring the lander here', 'ghost', ground?.rough !== 'L'),
   ].filter(Boolean).join('');
-  const main = driving ? btn('stop', 'Stop', 'amber') : e.site ? '' : atLander ? btn('end', 'Bring the crew aboard', 'accent')
-    : `${btn('home', 'Drive back', 'accent')}${btn('recall', confirm ? (carried && !atCamp ? 'Lose what they carry?' : 'Really lift off?') : `Emergency lift-off (${PLANET_RULES.rover.repairFee} cr)`, confirm ? 'danger' : 'ghost')}`;
-  return `<div class="vw-card" data-testid="crew-trip"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>
+  const main = driving ? big('stop', 'Stop') : e.site ? '' : atLander ? big('end', 'Bring the crew aboard')
+    : `${big('home', 'Drive back')}${big('recall', confirm ? (carried && !atCamp ? 'Lose what they carry?' : 'Really lift off?') : `Emergency lift-off, ${PLANET_RULES.rover.repairFee} cr`, confirm ? 'danger' : 'ghost')}`;
+  const done = goal && (e.done ?? 0) >= goal.need;
+  return `<div class="vw-card co-trip" data-testid="crew-trip"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>
     ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
     <div class="vw-bar-track"><div class="vw-bar-fill ${back > e.power ? 'fill-red' : 'fill-teal'}" style="width:${(100 * e.power) / e.maxPower}%"></div></div>
-    <div class="vw-mono-dim ${back > e.power ? 'text-danger' : ''}">Power ${e.power} / ${e.maxPower}, the way back takes ${back}</div>
-    ${goal ? `<div class="vw-mono-dim">${escapeHtml(goal.name)}: ${e.done ?? 0} / ${goal.need}${(e.done ?? 0) >= goal.need ? ' <span class="text-success">done</span>' : ''}</div>` : ''}
-    <div class="vw-mono-dim">Carrying ${volume.toFixed(0)} / ${e.capacity} m³${carried ? `: ${carried}` : ''}</div>
-    ${safe ? `<div class="vw-mono-dim text-success">Safe: ${safe}</div>` : ''}
+    <p class="co-note ${back > e.power ? 'text-danger' : ''}">Power ${e.power} of ${e.maxPower}. The way back takes ${back}.</p>
     ${actions ? `<div class="vw-btn-row">${actions}</div>` : ''}
-    <div class="vw-btn-row">${main}</div>
-    ${atCamp && !e.site ? '<div class="vw-mono-dim">They can wait here if you fly off.</div>' : ''}</div>`;
+    ${main}
+    ${goal ? `<p class="co-note ${done ? 'text-success' : ''}">${escapeHtml(goal.name)}: ${e.done ?? 0} of ${goal.need}${done ? ', done' : ''}.</p>` : ''}
+    <p class="co-note">Carrying ${volume.toFixed(0)} of ${e.capacity} m³${carried ? `: ${carried}` : ''}.</p>
+    ${safe ? `<p class="co-note text-success">Safe in the camp: ${safe}.</p>` : ''}
+    ${atCamp && !e.site ? '<p class="co-note">They can wait here if you fly off.</p>' : ''}</div>`;
 }
 
 /** The place a crew stands at. Whoever's skill counts is named, with the odds and what could happen. */
@@ -207,9 +215,9 @@ export function crewSiteHtml(v: SurfaceView, e: Expedition): string {
       const risk = crewRisk(e, c);
       const detail = [
         odds < 100 && `${odds}% it goes well`,
-        c.role && (who ? `<span class="text-success">${escapeHtml(firstName(who))} knows how</span>` : `better with ${/^[aeiou]/i.test(roleName(c.role)) ? 'an' : 'a'} ${roleName(c.role)}`),
-        risk && `<span class="text-danger">⚠ ${risk}% somebody is hurt</span>`,
-      ].filter(Boolean).join(' · ');
+        c.role && (who ? `<span class="text-success">${escapeHtml(firstName(who))} knows how</span>` : `Better with ${/^[aeiou]/i.test(roleName(c.role)) ? 'an' : 'a'} ${roleName(c.role).toLowerCase()}`),
+        risk && `<span class="text-danger">${risk}% somebody is hurt</span>`,
+      ].filter(Boolean).join('<br>');
       return row(plain.length + i, c.label, crewChoiceCost(e, c), detail);
     }).join('');
   }
@@ -227,16 +235,16 @@ export function caveHtml(e: Expedition, u: CaveView, walking: boolean): string {
   const near = hexNeighbors(u.hex, u.width, u.height, false);
   const engineer = fit(e, 'engineer');
   const guard = fit(e, 'guard');
-  const actions = walking ? btn('stop', 'Stop', 'amber') : [
+  const main = walking ? big('stop', 'Stop') : u.level > 0 || u.tiles[u.hex] !== 'E' ? big('wayup', u.level ? 'Walk to the way up' : 'Walk out', short ? 'primary' : 'ghost') : '';
+  const actions = walking ? '' : [
     ...near.filter((h) => u.creatures.includes(h)).map((h) => {
       const cost = guard ? Math.floor(CAVE.driveOff / 2) : CAVE.driveOff;
-      return btn(`cave:${h}`, `Drive it off (${cost} air)`, 'danger');
+      return btn(`cave:${h}`, `Drive it off, ${cost} air`, 'danger');
     }),
-    ...near.filter((h) => u.tiles[h] === 'D').map((h) => (u.cells ? btn(`cave:${h}`, 'Open the door (1 cell)', 'amber') : engineer ? btn(`cave:${h}`, `Force the door (${CAVE.forceDoor} air)`, 'amber', u.air < CAVE.forceDoor) : '')),
+    ...near.filter((h) => u.tiles[h] === 'D').map((h) => (u.cells ? btn(`cave:${h}`, 'Open the door, 1 cell', 'amber') : engineer ? btn(`cave:${h}`, `Force the door, ${CAVE.forceDoor} air`, 'amber', u.air < CAVE.forceDoor) : '')),
     u.creatures.length > 0 && itemBtn(e, 'flares', 'Flare', 'amber'),
     itemBtn(e, 'scanner', 'Scan this level'),
     e.crew?.some((m) => m.hurt) && itemBtn(e, 'medkit', 'Treat the injured'),
-    u.level > 0 || u.tiles[u.hex] !== 'E' ? btn('wayup', u.level ? 'Walk to the way up' : 'Walk out', 'accent') : '',
   ].filter(Boolean).join('');
   const has = (c: string) => u.tiles.includes(c);
   const carried = goodsText(e.haul);
@@ -244,15 +252,16 @@ export function caveHtml(e: Expedition, u: CaveView, walking: boolean): string {
     has('f') && '<b class="text-amber">!</b> something to look at', has('a') && `<b class="text-teal">+</b> ${CAVE.airPocket} air`, has('~') && `striped: ${escapeHtml((kind?.slowName ?? '').toLowerCase())}, ${CAVE.slowCost} air`,
     has('c') && '<b class="text-teal">●</b> power cell', has('D') && '<b class="text-danger">▮</b> door', has('>') && '<b>▼</b> further down', has('E') && '<b class="text-success">▲</b> the way up', has('X') && '<b class="text-amber">◆</b> the core',
     u.creatures.length > 0 && `<b class="text-danger">✱</b> ${escapeHtml((kind?.creature ?? '').toLowerCase())}: takes ${CAVE.strike} air if it is next to you`,
-  ].filter(Boolean).join(' · ');
-  return `<div class="vw-card" data-testid="crew-cave"><div class="vw-card-head"><div class="vw-card-title">${escapeHtml(kind?.name ?? '')}, level ${u.level + 1} of ${u.levels}</div>${u.cells ? `<span class="vw-mono-dim">${u.cells === 1 ? '1 power cell' : `${u.cells} power cells`}</span>` : ''}</div>
+  ].filter(Boolean).map((m) => `<li>${m}</li>`).join('');
+  return `<div class="vw-card co-trip" data-testid="crew-cave"><div class="vw-card-head"><div class="vw-card-title">${escapeHtml(kind?.name ?? '')}, level ${u.level + 1} of ${u.levels}</div>${u.cells ? `<span class="co-hull">${u.cells === 1 ? '1 power cell' : `${u.cells} power cells`}</span>` : ''}</div>
     ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
     <div class="vw-bar-track"><div class="vw-bar-fill ${short ? 'fill-red' : 'fill-teal'}" style="width:${(100 * u.air) / u.maxAir}%"></div></div>
-    <div class="vw-mono-dim ${short ? 'text-danger' : ''}">Air ${u.air} / ${u.maxAir}, the way out takes ${u.wayOut}</div>
-    <div class="vw-mono-dim">${carried ? `Carrying ${carried}. If the air runs out, it stays below.` : 'If the air runs out, everyone gets out, but what they carry stays below.'}</div>
-    <div class="vw-btn-row">${actions}</div>
-    ${u.creatures.length ? `<div class="vw-mono-dim ${u.moving ? 'text-danger' : ''}">They move ${u.moving ? 'after your next step' : 'in two steps'}.</div>` : ''}</div>
-    ${facesHtml(e)}<div class="vw-mono-dim">Tap where to walk. ${marks}</div>`;
+    <p class="co-note ${short ? 'text-danger' : ''}">Air ${u.air} of ${u.maxAir}. The way out takes ${u.wayOut}.</p>
+    ${u.creatures.length ? `<p class="co-note ${u.moving ? 'text-danger' : ''}">Watch out for the ${escapeHtml((kind?.creature ?? 'creature').toLowerCase())}. ${u.creatures.length === 1 ? 'It moves' : 'They move'} ${u.moving ? 'after your next step' : 'in two steps'}, and next to you ${u.creatures.length === 1 ? 'it takes' : 'each takes'} ${CAVE.strike} air.</p>` : ''}
+    ${actions ? `<div class="vw-btn-row">${actions}</div>` : ''}${main}
+    <p class="co-note">${carried ? `Carrying ${carried}. ` : ''}If the air runs out, everyone gets out, but what they carry stays below.</p></div>
+    <details class="co-fold" data-keep="marks"><summary class="vw-row"><span class="vw-row-text"><strong>What the marks mean</strong><small>Tap the map to walk there</small></span>${icon('ui_down')}</summary><ul class="co-marks">${marks}</ul></details>
+    ${facesHtml(e)}`;
 }
 
 /** For a crew whose ship is in another system. */

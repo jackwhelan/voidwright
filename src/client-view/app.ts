@@ -76,7 +76,9 @@ import {
   renderOrdersTabHtml,
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
+import { colonyKey, openHolding } from './colony-ui';
 import { describePlanet, PlanetScreen } from './planet-ui';
+import { paintTownPicture } from './town-picture';
 import { icon, IconSheet } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
@@ -1701,7 +1703,7 @@ export class VoidwrightApp {
     this.empireModalOpen = false;
     this.empireState.scrapShipId = null;
     this.empireState.jobShipId = null;
-    this.empireState.confirmLetGo = null;
+    openHolding(this.empireState.colony, null);
     this.empireState.confirmMonument = null;
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
@@ -2259,7 +2261,7 @@ export class VoidwrightApp {
   /** The pictures in the Empire's list of monuments, until each is drawn. */
   private paintMonuments(): void {
     const body = document.getElementById('empire-modal-body');
-    this.modelsWait = this.empireModalOpen && Boolean(body) && paintModels(body!, this.renderer.art, TOWN_LOOKS['Rocky Barren']);
+    this.modelsWait = this.empireModalOpen && Boolean(body) && [paintModels(body!, this.renderer.art, TOWN_LOOKS['Rocky Barren']), paintTownPicture(body!, this.transport.getSnapshot(), this.renderer.art)].some(Boolean);
   }
 
   private renderEmpireModal(snap: SimStateSnapshot, force: boolean): void {
@@ -2277,10 +2279,8 @@ export class VoidwrightApp {
       monument: this.empireState.tab === 'monuments' ? [this.empireState.confirmMonument, snap.monuments, snap.player.cargo, snap.warehouses[snap.currentSystemId], snap.expedition?.planetId] : null,
       scrap: this.empireState.scrapShipId,
       job: this.empireState.jobShipId,
-      hire: this.empireState.hiringFor,
-      letGo: this.empireState.confirmLetGo,
+      colony: this.empireState.tab === 'outposts' ? colonyKey(snap, this.empireState.colony) : null,
       lost: snap.holdings.lost,
-      council: this.empireState.council,
       hold: this.empireState.scrapShipId ? snap.player.cargo : null,
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
@@ -2774,7 +2774,10 @@ export class VoidwrightApp {
         </div>
       `;
       bar.querySelector('#tap-explore-pl')?.addEventListener('click', () => this.openPlanet(pl.id));
-      bar.querySelector('#tap-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
+      bar.querySelector('#tap-manage-pl')?.addEventListener('click', () => {
+        openHolding(this.empireState.colony, outpostOnPl?.id ?? null);
+        this.openEmpireModal('outposts');
+      });
       bar.querySelector('#tap-collect-pl')?.addEventListener('click', () => {
         if (outpostOnPl) this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: outpostOnPl.id });
       });
@@ -3345,7 +3348,10 @@ export class VoidwrightApp {
         </div>
       `;
       body.querySelector('#act-explore-pl')?.addEventListener('click', () => this.openPlanet(pl.id));
-      body.querySelector('#act-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
+      body.querySelector('#act-manage-pl')?.addEventListener('click', () => {
+        openHolding(this.empireState.colony, opOnPl?.id ?? null);
+        this.openEmpireModal('outposts');
+      });
       body.querySelector('#act-collect-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-refuel-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));

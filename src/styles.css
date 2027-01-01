@@ -2396,12 +2396,7 @@ body {
   font-size: 12px;
   color: var(--text-secondary);
 }
-.vw-planet-legend summary {
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.vw-planet-legend i {
+.vw-planet-legend div i {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -2527,17 +2522,19 @@ body {
   background: var(--accent-amber-dim);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
+  min-height: 48px;
+  align-content: center;
   text-align: left;
   cursor: pointer;
 }
 .vw-choice span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .vw-choice small {
   grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .vw-choice small span {
@@ -2556,22 +2553,6 @@ body {
 .vw-choice:disabled {
   opacity: 0.45;
   cursor: default;
-}
-[data-testid='crew-pack'] ~ .vw-card .vw-btn,
-[data-testid='crew-trip'] .vw-btn,
-[data-testid='crew-cave'] .vw-btn {
-  min-height: 36px;
-}
-.vw-colony-event {
-  margin: 8px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--accent-amber);
-  border-radius: 4px;
-  background: var(--accent-amber-dim);
-}
-.vw-colony-event p {
-  margin: 4px 0 8px;
-  font-size: 12px;
 }
 .vw-has-alert::after {
   content: '';
@@ -2919,15 +2900,3 @@ body {
 .vw-goods-pick em { font-style: normal; font-size: 12px; opacity: 0.7; }
 .vw-goods-pick.locked span, .vw-goods-pick.locked .vw-ico { opacity: 0.55; }
 
-.vw-council-choice {
-  display: block;
-  width: 100%;
-  margin-bottom: 6px;
-  text-align: left;
-  white-space: normal;
-}
-.vw-council-choice small {
-  display: block;
-  font-weight: 400;
-  opacity: 0.8;
-}

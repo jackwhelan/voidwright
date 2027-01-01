@@ -67,7 +67,7 @@ The colour of a module's icon shows its tier: grey for I, teal for II, amber for
 | Tab | What it is for |
 |---|---|
 | **Summary** | Totals, your stations, objectives, and who may use your stations |
-| **Outposts** | Deploy, upgrade and collect, open a colony to build, and answer colony events |
+| **Outposts** | All your colonies and outposts, those that need you first. Tap one for its page. Also planets here that can take an outpost |
 | **5×5 Grid** | Design and build stations |
 | **Tech** | Research |
 | **Fleet** | Your AI ships |
