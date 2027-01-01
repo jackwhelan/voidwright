@@ -80,6 +80,8 @@ export function newGameSnapshot(worldSeed: number): SimStateSnapshot {
     ambushSystemId: '',
     ambushRisk: 0,
     ambushIn: 0,
+    notice: 0,
+    noticeIn: 0,
   };
   const knownStars = starList(galaxy);
   return {

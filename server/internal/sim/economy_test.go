@@ -73,6 +73,7 @@ func TestContractCollateralIsNotTrade(t *testing.T) {
 
 // Every credit in a simulated game must be explained by the ledger.
 func TestSimulationAccountsForEveryCredit(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	for _, run := range []struct {
 		players int
 		stop    bool
@@ -116,7 +117,7 @@ func TestPlannedEconomyAccountsForEveryCredit(t *testing.T) {
 	if r.Unexplained != 0 || colonies == 0 {
 		t.Errorf("%d credits unexplained, %d colonies", r.Unexplained, colonies)
 	}
-	if catalog.Rules.Fleet.UpkeepPerShipHour != upkeep || catalog.ResearchTree["leviathan"].ID != "" {
+	if catalog.Rules.Fleet.UpkeepPerShipHour != upkeep || catalog.ResearchTree["leviathan"].Name == "leviathan" {
 		t.Error("the planned rules stayed in place")
 	}
 }

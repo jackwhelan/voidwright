@@ -161,7 +161,7 @@ func (w *World) defencePointsLocked(ps *PlayerSession) map[string]int {
 		}
 	}
 	for i := range ps.FleetShips {
-		if s := &ps.FleetShips[i]; s.Role == catalog.RoleEscort && !isRecalled(s) {
+		if s := &ps.FleetShips[i]; onPost(s) {
 			out[s.TargetSystemID] += p.Escort
 		}
 	}

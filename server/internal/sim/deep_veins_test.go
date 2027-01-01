@@ -80,6 +80,7 @@ func TestVeryRareOreIsPlacedWithTheSecret(t *testing.T) {
 
 // Nobody may get stuck: a Meridian must reach what each ward is made of with the ward before it.
 func TestVeryRareOreIsInReach(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	w := newContractWorld(t)
 	reach := map[string]map[string]bool{}
 	for i := range 40 {

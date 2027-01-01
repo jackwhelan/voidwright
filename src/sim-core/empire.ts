@@ -123,7 +123,7 @@ export function getOutpostDefenseModifiers(
 
 /** Returns star system ID where an AutomatedShip is physically hydrated, or null during mid-hyperspace transit. */
 export function getAutomatedShipVisibleSystemId(ship: AutomatedShip): string | null {
-  if (ship.state === 'recalled') return null;
+  if (ship.state === 'recalled' || ship.state === 'joining') return null;
   if (ship.state === 'parked') return ship.homeSystemId;
   if (ship.role === 'miner' || ship.role === 'escort') {
     return ship.targetSystemId;

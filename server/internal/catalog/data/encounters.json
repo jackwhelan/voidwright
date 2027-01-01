@@ -1,4 +1,19 @@
 {
+  "notice": {
+    "pilots": 4,
+    "fillSec": 2400,
+    "emptySec": 600,
+    "jumpShare": 0.34,
+    "warnSec": 60,
+    "distance": 720,
+    "hullPerPilot": 6000,
+    "shieldPerPilot": 600,
+    "drones": ["sentinel", "warden", "mender", "scout", "scout"],
+    "extra": ["sentinel", "marksman", "mender", "sentinel"],
+    "launch": ["swarm", "swarm", "swarm", "swarm"],
+    "launchSec": 30,
+    "maxLaunched": 8
+  },
   "ambush": {
     "fillSec": { "FRONTIER": 420, "DEEP_VOID": 300 },
     "warnSec": 20,

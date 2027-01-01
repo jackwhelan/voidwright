@@ -589,6 +589,18 @@ export const CHAPTERS: Chapter[] = [
         },
       },
       {
+        id: 'flagship', title: 'Build the Leviathan', icon: 'leviathan',
+        why: 'There is no larger ship. Your AI escorts can fly with it, and the Hive will come looking for it.',
+        done: (v) => hulls(v).includes('leviathan'),
+        ready: (v) => canResearch(v, 'leviathan'),
+        step: (v) => {
+          const text = 'It is built in a Great Slip, in 10 days, and needs a crew of 600.';
+          if (!knows(v, 'leviathan')) return research(v, 'leviathan', text);
+          if (v.s.player.sites?.some((s) => s.chassis === 'leviathan')) return { text: 'Your flagship is being built. Bring the parts that it still needs.', ...toStation(v, 'shipyard', 'Open the shipyard') };
+          return { text: `${text} Dock at the station that has yours.`, button: 'Show your stations', go: { do: 'empire', tab: 'build' } };
+        },
+      },
+      {
         id: 'monument', title: 'Raise a monument', icon: 'ui_monument',
         why: 'It does nothing but stand there, with your callsign, on the map of everyone.',
         exists: (v) => !!v.s.monuments,

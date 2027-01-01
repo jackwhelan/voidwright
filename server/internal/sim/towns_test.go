@@ -21,6 +21,7 @@ func supplied(w *World, ps *PlayerSession, op *catalog.OutpostState) {
 
 // Every NPC colony can grow into a City that keeps to the rules, and those left alone never change.
 func TestNPCColoniesGrow(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	w, err := NewWorld(42077, 20, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -89,6 +90,7 @@ func TestNPCColoniesGrow(t *testing.T) {
 }
 
 func TestNPCColonyKeepsWhatItGrew(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	st := store.NewLocalStore(nil)
 	open := func(now *time.Time) *World {
 		w, err := NewWorld(42077, 20, st)

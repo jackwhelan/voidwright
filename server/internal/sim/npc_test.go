@@ -128,6 +128,7 @@ func TestUnusedNPCStationsClose(t *testing.T) {
 }
 
 func TestNPCRelays(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	place := func(seed uint32) *World {
 		w, err := NewWorld(seed, 20, nil)
 		if err != nil {

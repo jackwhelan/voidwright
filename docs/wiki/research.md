@@ -60,6 +60,9 @@ See [where to find each kind of data](mining.md#research-data).
 | **Great Slips** | 5 | The [Great Slip tile](capital-ships.md#building-one) | 600 Industrial | Cruiser Keels |
 | **Belt Armour** | 5 | Make [armour belts](crafting.md#components) | 300 Combat, 100 Precursor | Cruiser Keels |
 | **Capital Keels** | 6 | Build the [Monolith and the Haven](capital-ships.md) | 900 Industrial, 60 Precursor, 2 relics, 4 Hive cores | Hangar Decks, Great Slips, Belt Armour |
+| **Grand Reactors** | 6 | Cruisers and larger charge their jumps 40% faster | 600 Industrial, 60 Precursor | Capital Keels |
+| **Fleet Command** | 6 | Up to 4 AI escorts [fly with you](fleet.md#flying-with-you) | 800 Combat | Capital Keels |
+| **The Leviathan** | 7 | Build the [Leviathan](capital-ships.md#the-leviathan) | 1,500 Industrial, 150 Precursor, 2 relics, 12 Hive cores | Grand Reactors, Fleet Command, Precursor Slipstream Matrix |
 
 ### Exploration
 

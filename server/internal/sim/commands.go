@@ -793,6 +793,10 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if err := w.recallFleetShipLocked(ps, c.ShipID); err != nil {
 			return err
 		}
+	case "CALL_ESCORT":
+		if err := w.callEscortLocked(ps, raw); err != nil {
+			return err
+		}
 	case "DECOMMISSION_FLEET_SHIP":
 		var c struct {
 			ShipID string                     `json:"shipId"`
@@ -979,7 +983,7 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 		ps.Player.DockedStationID = nil
 		ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 		ps.Player.JumpSpool = &catalog.JumpSpoolState{
-			TargetSystemID: targetID, Duration: spoolSec(&ps.Player),
+			TargetSystemID: targetID, Duration: spoolSec(ps),
 			TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, false)),
 		}
 		return nil
@@ -1012,8 +1016,8 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	ps.Player.DockedStationID = nil
 	ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 	ps.Player.JumpSpool = &catalog.JumpSpoolState{
-		TargetSystemID: targetID, Remaining: spoolSec(&ps.Player),
-		Duration: spoolSec(&ps.Player), FuelCost: fuelCost,
+		TargetSystemID: targetID, Remaining: spoolSec(ps),
+		Duration: spoolSec(ps), FuelCost: fuelCost,
 		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked || fling)),
 		IsRelayJump:     relayLinked, TollCredits: toll, HullCost: hullCost,
 	}
@@ -1070,6 +1074,13 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	ps.Player.EmergenceFlash = 1.0
 	ps.crossedGulf(jt, target)
 	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
+	loseTrail(&ps.Player)
+	for i := range ps.FleetShips {
+		if s := &ps.FleetShips[i]; s.State == fleetWing {
+			s.TargetSystemID = target.ID
+			s.X, s.Y = ps.Player.X-math.Cos(ps.Player.Angle)*150, ps.Player.Y-math.Sin(ps.Player.Angle)*150
+		}
+	}
 	w.meetCrewLocked(ps)
 	w.collectStrandedGoodsLocked(ps)
 	if w.surveyLocked(ps, target) {

@@ -1,6 +1,6 @@
 # Capital ships
 
-The **Monolith** and the **Haven** are the biggest ships you can fly, nearly twice as long as a [cruiser](cruisers.md). They are built, crewed, steered, left behind and repaired as cruisers are, so read that page first. This one says what is different.
+The **Monolith** and the **Haven** are nearly twice as long as a [cruiser](cruisers.md), and only the flagship, the [**Leviathan**](#the-leviathan), is bigger. They are built, crewed, steered, left behind and repaired as cruisers are, so read that page first. This one says what is different.
 
 |  | **Monolith** | **Haven** |
 |---|---|---|
@@ -37,7 +37,7 @@ You can have 2 capital ships, with those being built. They don't count towards y
 
 The [helm](cruisers.md#flying-one) is the same. These ships take their time: begin a turn early.
 
-- They burn **four times the fuel** of a small ship for each light year, and take 10 seconds to charge a jump.
+- They burn **four times the fuel** of a small ship for each light year, and take 10 seconds to charge a jump, or 6 with [Grand Reactors](research.md#shipwright).
 - The crew wants **400 cr an hour in flight**, and nothing while you are docked.
 - Fights that grow with the number of pilots count a capital ship as 4 of them.
 - Left alone among strong drones, even a Monolith is beaten within minutes.
@@ -56,6 +56,54 @@ Press **Deck**. It lists the small ships inside.
 - **Wake up aboard.** If you lose a small ship in the system where your Haven waits, you wake at its helm instead of in Cradle. What happens to the lost ship and its [insurance](ships.md#insurance) stays the same. This does not work in the Core, where you are towed for free.
 - **Six friends ride along**, as on a [Caravan](cruisers.md#the-caravan). They can change their own ship's parts aboard. If they lose it in the same system, they wake aboard too, as long as they may dock and there is room. The Haven has no workshop.
 
+## The Leviathan
+
+The flagship, and the largest ship there is: 340 units long, three hulls joined by bridges. It does the work of a Monolith and of a Haven at once. You can have only one, beside your two capital ships.
+
+| | **Leviathan** |
+|---|---|
+| Hull points | 16,000 |
+| Shield | 5.8 times the generator's |
+| Hold | 1,200 m³ |
+| Batteries | 5, and they do 70% more damage |
+| Bays | 14 |
+| Speed | 60 |
+| Fuel in the hull | 4,500 |
+| Crew | 600 |
+| Hangar | 2 small ships |
+| Docks for friends | 4 |
+
+**Building it** works like the others, in a Great Slip, and everyone online hears of the launch.
+
+1. Research [**Grand Reactors**, **Fleet Command** and **The Leviathan**](research.md#shipwright). The last one also needs Precursor Slipstream Matrix, 2 relics and 12 Hive cores.
+2. Lay the keel. It takes 120 Keel Section, 36 Main Reactor, 50 Armour Belt and 12 Neutronium, worth 2,029,592 cr, and **10 days**. Friends can bring parts.
+3. Hire the crew of 600.
+
+**Flying it:**
+
+- It burns **six times the fuel** of a small ship for each light year, and its jump takes 12 seconds to charge.
+- The crew wants **900 cr an hour in flight**.
+- Fights that grow with the number of pilots count it as 6 of them.
+- It is slow to turn. Use its five batteries and its point defence, and bring [escorts](#escorts-that-fly-with-you).
+
+**As a home** it does what the [Haven](#the-haven-as-a-home) does: change the parts of small ships aboard, and wake up at its helm. It also has a **Refinery** that goes on while you fly, for you and your guests.
+
+## Escorts that fly with you
+
+With **Fleet Command**, up to **4** of your [AI escorts](fleet.md#escorts) fly beside you, whatever ship you are in. Open the escort in your fleet and press **Fly with me**. See [flying with you](fleet.md#flying-with-you).
+
+## The Hive comes looking
+
+The Hive notices ships as big as its own. While you fly a Monolith, a Haven or a Leviathan outside the Core, it slowly learns where you are. After about **40 minutes** in one go it finds you, and a Hive carrier with its guard comes for you.
+
+- From 50%, the top of the screen says how much it knows.
+- Once it has found you, you get a warning **60 seconds** ahead. Dock or jump away and it loses your trail.
+- Each jump takes away a third of what it knows, and docking all of it within 10 minutes. It learns nothing while you fight, in the Core, or while you are offline.
+- The carrier launches swarm drones every 30 seconds. It is as strong as the ships in the system. It and its guard leave wrecks as usual, but no Hive core: those come from [nests](combat.md#hive-nests) and strongholds.
+- A ship that only waits is beaten in a few minutes. Take the helm, or leave.
+
+Smaller ships, cruisers included, are never hunted.
+
 ## Losing one
 
 A capital ship is [crippled, never lost](cruisers.md#losing-one). You get away in the small ship that came into the hangar last. Any others stay inside until you have repaired the big one. Your guests are launched beside it.
@@ -64,5 +112,6 @@ A capital ship is [crippled, never lost](cruisers.md#losing-one). You get away i
 |---|---|
 | **Monolith** | 5 Keel Section, 2 Main Reactor, 2 Armour Belt |
 | **Haven** | 7 Keel Section, 2 Main Reactor, 1 Armour Belt |
+| **Leviathan** | 18 Keel Section, 5 Main Reactor, 8 Armour Belt |
 
 A repair never takes Neutronium. A **tow** brings it to your nearest Dry Dock or Great Slip, or to Cradle.

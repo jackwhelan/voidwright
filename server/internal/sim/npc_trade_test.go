@@ -9,6 +9,7 @@ import (
 )
 
 func TestTradeWithNPCColonies(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	// tests/buildings.test.ts expects the same.
 	if n, total := colonyPays("life_support", 8, 1000, 1500); n != 7 || total != 1459 {
 		t.Errorf("%d sold for %d", n, total)
