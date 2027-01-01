@@ -11,6 +11,7 @@ import {
   hideBlockedNames,
   renameSession,
   hydrateWireSnapshot,
+  relayLinksOf,
   interpolatePeers,
   lerpAngle,
   loadSession,
@@ -32,6 +33,17 @@ describe('SimTransport & multiplayer helpers', () => {
     tr.dispatch();
     expect(tr.getSnapshot()).toEqual(before);
     expect(before.activeSystem.star.id).toBe('core-0');
+  });
+
+  it('pairs up relays that both reach each other', () => {
+    const stars = [['a', 0], ['b', 6], ['c', 14], ['d', 15]].map(([id, x]) => ({ id, x, y: 0 })) as never;
+    // a reaches any distance, b and c reach 8, and d only 5.
+    const links = relayLinksOf({ a: 0, b: 8, c: 8, d: 5, elsewhere: 0 }, stars);
+    expect(links).toEqual([
+      { fromSystemId: 'a', toSystemId: 'b', distanceLY: 6 },
+      { fromSystemId: 'b', toSystemId: 'c', distanceLY: 8 },
+      { fromSystemId: 'c', toSystemId: 'd', distanceLY: 1 },
+    ]);
   });
 
   it('hydrateWireSnapshot converts chartedSystemIds array into Set and fills omitted static catalogs', () => {

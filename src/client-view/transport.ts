@@ -13,6 +13,7 @@ import type {
   MultiplayerCommand,
   OutpostState,
   ProjectileEntity,
+  RelayLink,
   RemotePeerState,
   SimCommand,
   SimStateSnapshot,
@@ -137,6 +138,27 @@ function chartedSetOf(list: unknown[]): Set<string> {
   return set;
 }
 
+let lastLinks: { relays?: Record<string, number>; links: RelayLink[] } = { links: [] };
+/** Pairs up the relays that reach each other, as the server does. The same list comes back until they change. */
+export function relayLinksOf(relays: Record<string, number>, stars: readonly StarSystemDef[]): RelayLink[] {
+  if (lastLinks.relays === relays) return lastLinks.links;
+  const where = new Map(stars.filter((s) => s.id in relays).map((s) => [s.id, s]));
+  const ends = Object.keys(relays).sort().flatMap((id) => {
+    const s = where.get(id);
+    return s ? [{ id, x: s.x, y: s.y, reach: relays[id] || Infinity }] : [];
+  });
+  const links: RelayLink[] = [];
+  ends.forEach((a, i) => {
+    for (let j = i + 1; j < ends.length; j++) {
+      const b = ends[j];
+      const distanceLY = Math.hypot(a.x - b.x, a.y - b.y);
+      if (distanceLY <= Math.min(a.reach, b.reach)) links.push({ fromSystemId: a.id, toSystemId: b.id, distanceLY });
+    }
+  });
+  lastLinks = { relays, links };
+  return links;
+}
+
 /** Every system, for a player to whom the operator has revealed the map. */
 function everySystem(stars: StarSystemDef[]): Set<string> {
   let set = chartedSets.get(stars);
@@ -171,6 +193,7 @@ export function hydrateWireSnapshot(
         : generateGalaxy(base.worldSeed).clusters;
   return {
     ...base,
+    relayLinks: base.relays ? relayLinksOf(base.relays, knownStars) : base.relayLinks ?? [],
     // A server from before ships had slots does not send ships.
     player: base.player?.equipped && !base.player.ships ? { ...base.player, ...shipsFromModules(base.player) } : base.player,
     // Nor does one from before colonies had rising costs send those.
@@ -269,7 +292,7 @@ type PeerMotion = [number, number, number, number, number, number, number, numbe
 /** What changed since the last frame. docs/PROTOCOL.md describes it. */
 export interface WireDelta {
   simTime: number;
-  /** Replaces everything the client had. */
+  /** Replaces everything the client had of the system. Fields of `own` that it leaves out stay as they were. */
   full: boolean;
   sys: {
     set: Tree;

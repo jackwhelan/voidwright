@@ -1493,7 +1493,7 @@ type SimStateSnapshot struct {
 	Clusters             []ClusterSummary                     `json:"clusters,omitempty"`
 	Outposts             []OutpostState                       `json:"outposts"`
 	Structures           []ModularStructure                   `json:"structures"`
-	RelayLinks           []RelayLink                          `json:"relayLinks"`
+	Relays               map[string]float64                   `json:"relays"` // systems with a relay the player can use, and its reach in ly (0: any distance). Clients work out the links.
 	FleetShips           []AutomatedShip                      `json:"fleetShips"`
 	UnlockedResearch     []ResearchID                         `json:"unlockedResearch"`
 	Jobs                 []ProductionJob                      `json:"jobs"`
