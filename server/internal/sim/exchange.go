@@ -86,15 +86,12 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.marketLocked(ps.CurrentSystemID)[rid] = mult
 		ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(paid))
 		total += paid
-		if catalog.Resources[rid].Tier >= 2 {
-			ps.MilestonesFlags["m5"] = true
-		}
+		ps.soldGoods(rid)
 		entries = append(entries, moveEntries("player:"+ps.ID, "npc:exchange", string(rid), int64(sold))...)
 	}
 	if total > 0 {
 		ps.Player.Credits += total
 		ps.StatsTracker.TotalCreditsEarned += total
-		ps.MilestonesFlags["m1"] = true
 		w.recordLedger(context.Background(), "market_sell", append(entries, moveEntries("npc:exchange", "player:"+ps.ID, "credits", total)...))
 		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
 	}
@@ -108,6 +105,14 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.pushEvent(ps, "warn", fmt.Sprintf("The exchange reached its limit for you: %d units unsold.", left))
 	}
 	return nil
+}
+
+// soldGoods counts a sale towards the pilot's goals, whoever paid for it.
+func (ps *PlayerSession) soldGoods(rid catalog.ResourceID) {
+	ps.MilestonesFlags["m1"] = true
+	if catalog.Resources[rid].Tier >= 2 {
+		ps.MilestonesFlags["m5"] = true
+	}
 }
 
 func (w *World) buyFromExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, units int) *CmdError {

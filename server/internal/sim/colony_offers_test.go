@@ -331,3 +331,14 @@ func TestExchangeMatchesTheLedger(t *testing.T) {
 		t.Errorf("credits changed by %d, the ledger says %d", end-start, r.TotalCreated()-r.TotalDestroyed())
 	}
 }
+
+// "Sell everything" takes the best price, which for Helion-3 is nearly always that of a colony.
+func TestSalesToColoniesCountForGoals(t *testing.T) {
+	w := exchangeWorld(t, true)
+	ps := w.players["worker"]
+	ps.Player.Cargo["helion3"] = 1
+	do(t, w, "worker", tradeCmd("sell", "helion3", 1, 1, true))
+	if !ps.MilestonesFlags["m1"] || !ps.MilestonesFlags["m5"] {
+		t.Errorf("sold Helion-3 to a colony, goals %v", ps.MilestonesFlags)
+	}
+}
