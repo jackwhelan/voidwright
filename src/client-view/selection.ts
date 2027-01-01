@@ -1,5 +1,6 @@
 import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
+import { coverOf } from './strongholds-ui';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { priceSale } from '../sim-core/exchange';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
@@ -378,6 +379,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   const dr = sys.drones.find((x) => x.id === tid);
   if (dr) {
     const def = DRONE_TYPES[dr.variant];
+    const cover = dr.covered ? coverOf(dr) : null;
     return {
       id: tid,
       kind: 'drone',
@@ -387,16 +389,16 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       line: `Shield ${Math.ceil(dr.shield)} · hull ${Math.ceil(dr.hull)}`,
       tone: 'bad',
       facts: [
-        { label: 'Shield', value: `${Math.ceil(dr.shield)} / ${dr.maxShield}` },
-        { label: 'Hull', value: `${Math.ceil(dr.hull)} / ${dr.maxHull}` },
+        { label: 'Shield', value: `${Math.ceil(dr.shield)} / ${Math.round(dr.maxShield)}` },
+        { label: 'Hull', value: `${Math.ceil(dr.hull)} / ${Math.round(dr.maxHull)}` },
         { label: 'Damage', value: [def.dps ? `${def.dps} a second` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ') },
         { label: 'Armour', value: def.armour ? `${Math.round(def.armour * 100)}%` : 'None' },
-        { label: 'Cover', value: wardenOver(sys.drones, dr) ? 'By a Warden' : 'None' },
+        { label: 'Cover', value: cover ?? (wardenOver(sys.drones, dr) ? 'By a Warden' : 'None') },
         distance(dr),
       ],
       note: def.tip,
       warnings: [],
-      actions: [{ id: 'attack', label: 'Attack', enabled: true, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
+      actions: [{ id: 'attack', label: 'Attack', enabled: !cover, reason: cover ? `Covered ${cover.toLowerCase()}. Destroy those first.` : undefined, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
     };
   }
 

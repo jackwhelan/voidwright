@@ -63,7 +63,7 @@ Cruisers take their own parts, made in the [Workshop](crafting.md#heavy-parts) f
 | Heavy Armour | 700 hull, for a little speed and turning |
 | Heavy Booster | 500 shield |
 
-A second battery adds 25% of its damage. When you change between a cruiser and an ordinary ship, each keeps its own parts.
+A second battery adds 25% of its damage. Batteries do **double damage to [Hive strongholds](strongholds.md)**. When you change between a cruiser and an ordinary ship, each keeps its own parts.
 
 ## Flying one
 

@@ -64,9 +64,9 @@ Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a 
 | First doctrine | 45 | 23 | Budget below |
 | First city: 5,000 people, 235,000 cr | 50–65 | 25–33 | Colonies plan: two weeks from founding |
 | Cruiser, Neutronium ward, hazard 5 | 80 | 40 | [Simulated](simulator.md#hours-to-each-big-ship) |
-| First near stronghold beaten | 80–95 | 40–48 | From the fight below |
+| First near stronghold beaten | 80–95 | 40–48 | With the first cruiser. Estimate |
 | Capital ship | 135 | 68 | [Simulated](simulator.md#hours-to-each-big-ship) |
-| First far stronghold beaten | 135–155 | 68–78 | From the fight below |
+| First far stronghold beaten | 135–155 | 68–78 | Estimate |
 | **Flagship** | **225** | **113** | Decided by Jack, 2026-12-30, after the [simulator](simulator.md#hours-to-each-big-ship) measured 224 hours with the mining frigate as the first big ship. |
 | Every open project and 2 doctrines | 245–295 | 123–148 | Budget below |
 
@@ -384,49 +384,38 @@ A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later o
 
 ## Hive strongholds
 
-### What players do, and why it is fun
+**Built on 1 January 2027**, in one piece. The [wiki](../wiki/strongholds.md) has the rules as players meet them, and `encounters.json` and `drones.json` the numbers. This section says why they are so.
 
-Raids come from somewhere. Every raid gives a bearing to the stronghold that sent it, and three bearings show the system. A stronghold is a fortress several times the size of a Hive carrier, taken apart piece by piece over days, alone or together. It is what cruisers and capital ships are built for.
+**Decided by Jack, 2027-01-01**
 
-### The rules
+| Question | Jack's choice |
+|---|---|
+| Near first, or near and far? | Both in the first version |
+| Does damage last between visits? | **No, it must fall in one go.** The plan had proposed 3 days. |
+| Who gets the peace? | **Only those who fought**, not every owner nearby, as the plan had proposed |
+| Which of three looks? | All three, so there is a third stronghold between near and far |
 
-| | Near stronghold | Far stronghold |
-|---|---|---|
-| Where | 150–350 LY from Cradle, hazard 3 | 350–900 LY, hazard 4 |
-| Meant for | A cruiser, or 4 pilots with tier III | A capital ship, or 8 pilots with tier III |
-| 4 pylons, which cover the rest | 12,000 hull each | 40,000 each |
-| 2 hangars, which launch drones | 30,000 hull each | 70,000 each |
-| The heart | 120,000 hull, 10,000 shield | 240,000 hull, 30,000 shield |
-| Armour | 40% | 40% |
-| Returns after | 7 days, elsewhere | 7 days, elsewhere |
+**Chosen by Claude**
 
-- **One of each at a time.** Every holding outside the Core belongs to the closest one.
-- **Order:** pylons first, then hangars, then the heart. Each part has its own drones, at most 14 at once as in nests.
-- **What you destroy stays destroyed** for 3 days after the last visit. Only the part you were shooting recovers when you leave. A lone pilot can therefore finish it over several evenings.
-- **Heavy attacks** are the marked beams that players know, bigger and slower: 3 seconds of warning, so a large ship can turn away.
-- **More pilots** bring 2 more drones in each group, up to 15 pilots. Larger ships count for more: 1.5, 2.5, 4 and 6 pilots for classes 3 to 6, as in the ship plan.
-- **Length, estimated** from the ship plan's damage to things that cannot move. "Real" assumes 60% of shots hit, and leaves out the drones, which add more:
+- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for the capital ships to come, and three Ramparts can take it until then.
+- **Smaller than planned.** With "in one go", a fight must fit in one sitting, so the parts have 156,000 to 343,000 hull and shield in all instead of 238,000 to 570,000. The heart grows by 25% for each pilot beyond the intended number.
+- **Covered parts do not shoot.** All parts shooting at once did several times what a cruiser can take.
+- **Fewer pilots, fewer drones**, down to 35%, and the worst drones of each group stay away first.
+- Solo has the same hull as a server. The plan had 60%, but fewer drones already make it possible alone.
+- A raid's clue is for the stronghold closest to the raided place. Raids themselves don't depend on strongholds: whoever has none nearby is still raided.
 
-| | Near: 238,000 in all | Far: 570,000 in all |
-|---|---|---|
-| Meridian, tier III railgun (86 a second), alone | 46 min perfect, 77 real | 110 min perfect, 3 hours real |
-| Four of them / eight of them | 12 min perfect, 19 real | 14 min perfect, 23 real |
-| Cruiser, Rampart (702) | 6 min perfect, 9 real | 14 min perfect, 23 real |
-| Capital ship, Monolith (936) | 4 min perfect, 7 real | 10 min perfect, 17 real |
-| Flagship, Leviathan (1,238) | 3 min perfect, 5 real | 8 min perfect, 13 real |
+**Measured** with scripted pilots who never die or flee (`TestSieges`). People take about half as long again:
 
-### Rewards
+| | Near | Middle | Far |
+|---|---|---|---|
+| The intended pilots in tier III Aegis | 4: 7 min | 6: 6 min | 8: 7 min |
+| Ramparts | 1: 15 min | 2: 11 min | 3: 11 min |
 
-Everyone who did at least 3,000 damage is paid when the heart falls, once a week for each kind:
+A Rampart alone takes about 2,800 damage a minute at the near one, and its shield brings back up to 2,700. One Aegis alone would need 28 minutes for the near one.
 
-| | Near | Far |
-|---|---|---|
-| Credits | 5,000 | 10,000 |
-| Hive cores | 3 | 6 |
-| Combat Data | 120 | 250 |
-| Relics | 1 | 2 |
+**Where things are:** the rules in `server/internal/sim/strongholds.go`. The pictures are files, because drawing them takes a phone too long: `scripts/strongholds/draw.mjs` makes them. `pylonAt` and `hangarAt` must match the pictures.
 
-**Peace:** holdings that belonged to it are not raided for 7 days. Their owners are told who beat it, whoever they are. This gives a fleet a reason to help people it has never met.
+**Not done:** a load test with 15 large ships, and trying it on a phone or with several people.
 
 ## Salvage choices
 
@@ -476,12 +465,12 @@ A phone notification for a raid warning would help, but only if the player turns
 | | Effect for each active player in a week |
 |---|---|
 | Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets about 2, some 200 cr a day. With help for others, the average must stay near **400 cr a day**, the production plan's figure. If it is higher, rewards are cut. |
-| Strongholds | At most 15,000 cr, for the strongest pilots only |
+| Strongholds | At most 22,500 cr, for the strongest pilots only |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
 | Repairs | A sink of 200 to 3,000 cr a raid, and a steady use for maintenance parts |
 | Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
 
-A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even both strongholds add no more than 6%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
+A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even all three strongholds add no more than 9%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
 
 **Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses at most about 650 cr of ore to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 
@@ -491,7 +480,7 @@ A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even b
 |---|---|---|
 | Raids | As above | The same. Raids that came while the game was closed are worked out when you open it. |
 | Help | Pilots within 60 LY | Nobody, so defence points count 25% more |
-| Strongholds | Shared by everyone | Your own. Pilots are counted as 1, and hull is 60%. |
+| Strongholds | Shared by everyone | Your own, by the same rules |
 | Relay passes | Yes | Not shown, as nobody else uses your relays |
 | Doctrines | As above | Warden and Pathfinder are stronger |
 
@@ -513,7 +502,7 @@ The rules live in `server/internal/sim/`, with numbers in `server/internal/catal
 | Damage and working hours left | On the outpost, colony or station |
 | Doctrines | With the player, as finished projects with a flag |
 | Passes and friends | With the owner's player record |
-| Strongholds: place, parts destroyed, when they return | In the world state, as nests are |
+| Strongholds: place and when they return | In the world state, as nests are. Clues and peace are with the player. |
 
 **Messages.** All new fields are optional, so older apps carry on without them.
 
@@ -551,8 +540,8 @@ Each step can be released by itself. Steps 1 and 2 can come before the rest of t
 | 4 | **Raids that resolve themselves**: clock, warning, loss, repair, report | 3, maintenance parts | Medium |
 | 5 | **Raids you can fight**, with help and rewards | 4 | Medium |
 | 6 | **Tier 3 and 4 defence projects**, raids at hazards 4 and 5 | 5, wards | Small |
-| 7 | **Near stronghold**, bearings and peace | 5, cruisers | Large |
-| 8 | **Far stronghold**, with capital ships | 7, capital ships | Medium |
+| 7 | (Built) **Near stronghold**, clues and peace | 5, cruisers | Large |
+| 8 | (Built, before capital ships) **Middle and far strongholds** | 7, capital ships | Medium |
 | 9 | **Doctrines**, one at a time: Warden, Master Foundry, Trade Magnate, Pathfinder, then the two owned by other plans | 6 | Large |
 | 10 | **Remote Trading and Shielded Holds** | 2 | Small |
 
@@ -580,8 +569,8 @@ The ship line follows the ship plan's own steps.
 | Raids feel like a chore | Good defences end them for good at that hazard. Watch how many warnings are ignored, and slow the clock if it is most. |
 | Raids are too weak to matter | Raise strength before raising losses. The limits while offline stay. |
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
-| Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
-| Nobody online to help | Everything can be done alone, over several visits |
+| Strongholds become a job for the strongest few | Rewards are once a week, and 4 pilots in tier III ships can beat the near one |
+| Nobody online to help | The near stronghold can be beaten alone in a cruiser |
 | The flagship takes much longer than 225 hours | Ore is the slowest part, then research data. Cut those first. The simulator measures each change. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 62 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |

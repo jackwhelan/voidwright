@@ -86,7 +86,7 @@ Use [player orders](trading.md#player-orders-multiplayer) for goods, and **Send 
 
 [Distress calls](combat.md#distress-calls) reach every pilot within 60 light years. Everyone who helps gets a full reward of their own.
 
-[Hive nests](combat.md#hive-nests) need a group. When someone wakes one, every pilot online is called and has 5 minutes to join.
+[Hive nests](combat.md#hive-nests) need a group. When someone wakes one, every pilot online is called and has 5 minutes to join. [Hive strongholds](strongholds.md) work the same way.
 
 ## Flying together
 

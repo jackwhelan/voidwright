@@ -167,7 +167,7 @@ Credits are paid at once. Goods go to your warehouse at Cradle Prime. Press **âœ
 
 ## Raids
 
-Drones also raid outposts, colonies and stations outside the Core. You can fight them off there for a reward: see [Drone raids](raids.md#fighting-a-raid).
+Drones also raid outposts, colonies and stations outside the Core. You can fight them off there for a reward: see [Drone raids](raids.md#fighting-a-raid). They come from [Hive strongholds](strongholds.md), which pilots can destroy.
 
 ## Daily bounties
 
@@ -183,7 +183,7 @@ There is nothing to accept or hand in. A drone counts if you did at least 20% of
 
 ## Hive nests
 
-The hardest fights in the game, and the only source of **Hive cores**. There are three nests at a time, each asleep in a system of its own:
+Hard fights for a group, for **Hive cores**. Only [strongholds](strongholds.md) are harder. There are three nests at a time, each asleep in a system of its own:
 
 | Nest | Where | You need |
 |---|---|---|

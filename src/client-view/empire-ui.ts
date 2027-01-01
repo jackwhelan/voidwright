@@ -137,7 +137,8 @@ export function empireKey(snap: SimStateSnapshot, st: EmpireUiState): string {
     snap.structures.map((s) => [s.id, Math.round(s.shield), s.storageCapacity, getStorageUsed(s.storage), s.raided?.slower, s.grid, s.name]),
     snap.fleetUnpaid, snap.fleetShips.map((f) => [f.id, f.state, Math.round(f.cycleProgress * 10), getStorageUsed(f.cargo)]),
     researchKey(snap), homeKey(snap),
-    snap.raids && [snap.raids.raids.map((r) => [r.id, r.points, r.arrived, r.wave, Math.ceil(r.secLeft / 60)]), snap.raids.reports.length, snap.raids.nextMin, snap.raids.holdings],
+    snap.raids && [snap.raids.raids.map((r) => [r.id, r.points, r.arrived, r.wave, Math.ceil(r.secLeft / 60)]), snap.raids.reports.length, snap.raids.nextMin, snap.raids.peaceHours, snap.raids.holdings],
+    snap.strongholds?.map((s) => s.id + s.clues),
     snap.multiplayer?.sharedStructures.filter((s) => s.ownerId === snap.multiplayer?.playerId).map((s) => [s.id, s.accessMode, s.tollCredits]),
     st.tab === 'outposts' && colonyKey(snap, st.colony),
     st.tab === 'monuments' && [snap.monuments, snap.expedition?.planetId],
@@ -156,7 +157,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     research: () => renderResearchHtml(snap, st),
     fleet: () => renderFleetHtml(snap, st),
     monuments: () => monumentsHtml(snap, st),
-    raids: () => head('Drone raids', 'On what you own outside the Core') + renderRaidsHtml(snap, escapeHtml),
+    raids: () => head('Drone raids', 'Who attacks you, and how safe you are') + renderRaidsHtml(snap, escapeHtml),
   }[st.tab]();
   return `<div class="vw-emp-body">${page}</div>`;
 }

@@ -20,11 +20,14 @@ import { TOWN_LOOKS } from './art/town';
 import { flownShip, isHeavy } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { raidPlace, raidSafe } from './raids-ui';
+import { ENCOUNTERS } from '../sim-core/encounters';
+import { StrongholdArt } from './art/stronghold-art';
+import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './strongholds-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, AsteroidNode, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
+import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -89,8 +92,11 @@ const JUMP_COLORS = { near: '#4cc9c0', gulf: '#e5a445', relay: '#7fa8ff' };
 const ENTER_MS = 500;
 const ARRIVE_MS = 800;
 
+/** The parts of a stronghold are in its own picture instead. */
+type FlyingVariant = Exclude<DroneVariant, `hive_${string}`>;
+
 /** Outlines, nose to the right, for a drone of radius 16. */
-const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
+const DRONE_SHAPES: Record<FlyingVariant, [number, number][]> = {
   scout: [[14, 0], [-9, -10], [-5, 0], [-9, 10]],
   swarm: [[13, 0], [-8, -7], [-8, 7]],
   marksman: [[24, -2], [24, 2], [4, 4], [-6, 9], [-11, 5], [-11, -5], [-6, -9], [4, -4]],
@@ -148,6 +154,7 @@ export class TacticalRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   readonly art = new Art();
+  private readonly strongholds = new StrongholdArt();
   readonly effects = new Effects();
   /** The planned way to the selected system, from the current one. */
   route: readonly StarSystemDef[] = [];
@@ -879,6 +886,8 @@ export class TacticalRenderer {
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
+    const fort = snap.strongholds?.find((s) => s.systemId === sys.star.id);
+    if (fort) this.drawStronghold(fort, sys.drones, snap.simTime, cam.sysZoom);
     for (const raid of snap.raids?.raids ?? []) if (raid.systemId === sys.star.id) this.drawRaid(snap, raid, cam.sysZoom);
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
     for (const m of monumentsBySystem(snap).get(sys.star.id) ?? []) if (!m.planetId) this.drawMonument(m, snap, cam.sysZoom);
@@ -888,6 +897,7 @@ export class TacticalRenderer {
 
     // Rogue Drones
     for (const dr of sys.drones) {
+      if (dr.covered) continue;
       const selected = p.selectedTargetId === dr.id;
       if (selected) {
         ctx.save();
@@ -900,8 +910,10 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      const scale = DRONE_TYPES[dr.variant].radius / 16;
-      if (!this.picture(dr.variant, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
+      const { fixed, radius } = DRONE_TYPES[dr.variant];
+      const scale = radius / 16;
+      const shape = dr.variant as FlyingVariant;
+      if (!fixed && !this.picture(shape, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
         ctx.save();
         ctx.translate(dr.x, dr.y);
         ctx.rotate(dr.angle);
@@ -909,7 +921,7 @@ export class TacticalRenderer {
         ctx.strokeStyle = '#e05a4f';
         ctx.lineWidth = 1.8 / cam.sysZoom;
         ctx.beginPath();
-        DRONE_SHAPES[dr.variant].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
+        DRONE_SHAPES[shape].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -925,13 +937,23 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, '#e05a4f', cam.sysZoom);
+      if (!fixed) this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, '#e05a4f', cam.sysZoom);
 
       // Drone mini HP/Shield bar
       const big = Math.max(1, scale / 1.5);
       const bw = 28 * big;
       const bx = dr.x - bw / 2;
       const by = dr.y - (big > 1 ? DRONE_TYPES[dr.variant].radius + 10 : 24);
+      if (fixed) {
+        // Over the busy picture of a stronghold only a thick bar can be read, and the bar at the top says what to shoot at.
+        const [wide, high] = [radius * 2, 7 / cam.sysZoom];
+        ctx.fillStyle = 'rgba(5, 7, 12, 0.9)';
+        ctx.fillRect(dr.x - wide / 2 - 2, by - 2, wide + 4, high + 4);
+        ctx.fillStyle = dr.shield > 0 ? '#4cc9c0' : '#ff7a6b';
+        ctx.fillRect(dr.x - wide / 2, by, wide * (dr.shield > 0 ? dr.shield / dr.maxShield : dr.hull / dr.maxHull), high);
+        if (selected) this.drawSelectionBrackets(dr.x, dr.y, radius, '#ffffff', cam.sysZoom);
+        continue;
+      }
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       ctx.fillRect(bx, by, bw, 5);
       ctx.fillStyle = '#4cc9c0';
@@ -1496,6 +1518,39 @@ export class TacticalRenderer {
       name(star.x, star.y - 26 / cam.mapZoom, awake ? 'Hive nest, awake' : 'Hive nest', '#f08abb', awake ? LABEL_RANK.danger : LABEL_RANK.place, star.y + 32 / cam.mapZoom);
     }
 
+    // Hive strongholds: a circle they are somewhere in, or one hexagon in another
+    for (const s of snap.strongholds ?? []) {
+      const reach = s.radiusLY || 24 / cam.mapZoom;
+      if (Math.abs(s.mapX - cam.mapX) > halfW + reach || Math.abs(s.mapY - cam.mapY) > halfH + reach) continue;
+      const fought = s.state !== 'quiet';
+      const beat = fought ? (snap.simTime * 0.9) % 1 : 0.35;
+      ctx.save();
+      ctx.strokeStyle = HIVE_COLOR;
+      ctx.fillStyle = HIVE_COLOR;
+      ctx.lineWidth = 2 / cam.mapZoom;
+      ctx.beginPath();
+      if (s.radiusLY) {
+        ctx.setLineDash([6 / cam.mapZoom, 4 / cam.mapZoom]);
+        ctx.arc(s.mapX, s.mapY, s.radiusLY, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.07;
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+      } else {
+        for (const r of [9, 11 + beat * 14]) {
+          for (let i = 0; i <= 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const [x, y] = [s.mapX + (Math.cos(a) * r) / cam.mapZoom, s.mapY + (Math.sin(a) * r) / cam.mapZoom];
+            if (i) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+          }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+      const label = s.radiusLY ? `Hive stronghold, clue ${s.clues} of ${ENCOUNTERS.stronghold.clues}` : fought ? 'Stronghold under attack' : 'Hive stronghold';
+      if (!wide || !s.radiusLY || s.radiusLY * cam.mapZoom > 30) name(s.mapX, s.radiusLY ? s.mapY : s.mapY - 30 / cam.mapZoom, label, HIVE_COLOR, fought ? LABEL_RANK.danger : LABEL_RANK.place, s.radiusLY ? undefined : s.mapY + 36 / cam.mapZoom);
+    }
+
     // Very rare ore: a circle it is somewhere in, or a diamond on its system
     for (const v of snap.readings ?? []) {
       const reach = v.radiusLY || 14 / cam.mapZoom;
@@ -1980,6 +2035,54 @@ export class TacticalRenderer {
     this.drawName(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `Hive nest ${nest.name}`, '#e06fa8', zoom);
   }
 
+  /** A fortress, with lines from the parts that cover others to those they cover. */
+  private drawStronghold(s: Stronghold, drones: readonly DroneEntity[], simTime: number, zoom: number): void {
+    const ctx = this.ctx;
+    const { size } = ENCOUNTERS.stronghold;
+    const stands = partsStanding(s, drones);
+    const parts = partsOf(s).map((p, i) => ({ ...p, stands: stands[i] }));
+    ctx.save();
+    if (!this.strongholds.draw(ctx, strongholdLevel(s).look, parts, s.x, s.y, size)) {
+      // Plain shapes until the picture is there.
+      ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
+      ctx.strokeStyle = HIVE_COLOR;
+      ctx.lineWidth = 2 / zoom;
+      this.drawPolygon(s.x, s.y, size * 0.85, 6);
+      ctx.fill();
+      ctx.stroke();
+      for (const p of parts) {
+        if (!p.stands) continue;
+        this.drawPolygon(p.x, p.y, p.pylon ? 34 : 52, p.pylon ? 4 : 6);
+        ctx.stroke();
+      }
+    }
+    const awake = s.state !== 'quiet';
+    const glow = 0.5 + 0.5 * Math.sin(simTime * (awake ? 4 : 1.1));
+    const r = size * (awake ? 0.5 : 0.36);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (awake ? 0.3 : 0.1) + glow * (awake ? 0.35 : 0.1);
+    ctx.drawImage(this.art.glow('#ff7a4a'), s.x - r, s.y - r, r * 2, r * 2);
+    if (s.state === 'fight' && s.phase < 3) {
+      const open = parts.filter((p) => p.stands && p.pylon === (s.phase === 1));
+      const covered = [{ x: s.x, y: s.y, reach: 82 }, ...(s.phase === 1 ? parts.filter((p) => !p.pylon).map((p) => ({ ...p, reach: 60 })) : [])];
+      ctx.strokeStyle = HIVE_COLOR;
+      ctx.lineWidth = 2.5 / zoom;
+      ctx.globalAlpha = 0.3 + 0.35 * glow;
+      for (const to of covered) {
+        ctx.beginPath();
+        ctx.arc(to.x, to.y, to.reach, 0, Math.PI * 2);
+        for (const from of open) {
+          const away = Math.hypot(from.x - to.x, from.y - to.y);
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x + ((from.x - to.x) / away) * to.reach, to.y + ((from.y - to.y) / away) * to.reach);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    this.drawName(s.x, s.y + size + 12 / Math.min(1, zoom), `Hive stronghold ${s.name}`, HIVE_COLOR, zoom);
+  }
+
   private drawMissile(proj: ProjectileEntity, dx: number, dy: number, zoom: number): void {
     const ctx = this.ctx;
     ctx.save();
@@ -2063,6 +2166,7 @@ export class TacticalRenderer {
     const halfW = this.width / 2 / zoom - 30 / zoom;
     const halfH = this.height / 2 / zoom - 70 / zoom;
     for (const dr of snap.activeSystem.drones) {
+      if (dr.covered) continue;
       const dx = dr.x - p.x;
       const dy = dr.y - p.y;
       const scale = Math.min(halfW / Math.max(1, Math.abs(dx)), halfH / Math.max(1, Math.abs(dy)));
@@ -2584,7 +2688,9 @@ export class TacticalRenderer {
     const pad = (isTouchWidth ? 22 : 12) / cam.sysZoom;
 
     for (const dr of s.drones) {
-      if (Math.hypot(dr.x - wx, dr.y - wy) <= 20 + pad) return { id: dr.id, kind: 'drone' };
+      if (dr.covered) continue;
+      const { fixed, radius } = DRONE_TYPES[dr.variant];
+      if (Math.hypot(dr.x - wx, dr.y - wy) <= (fixed ? radius : 20) + pad) return { id: dr.id, kind: 'drone' };
     }
     for (const ship of snap.fleetShips) {
       if (getAutomatedShipVisibleSystemId(ship) !== s.star.id) continue;

@@ -278,6 +278,7 @@ type GameRules struct {
 			GunAlign     float64 `json:"gunAlign"`     // guns this close to their aim fire
 			SmallRadius  float64 `json:"smallRadius"`  // drones below this get under the guns
 			SmallShare   float64 `json:"smallShare"`   // and take this share of the damage
+			SiegeShare   float64 `json:"siegeShare"`   // things that cannot move take this much of it
 			DefenceRange float64 `json:"defenceRange"` // of point defence, from the hull
 			BraceSec     float64 `json:"braceSec"`
 			BraceWaitSec float64 `json:"braceWaitSec"` // from the end of bracing until the next

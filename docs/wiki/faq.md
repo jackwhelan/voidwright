@@ -21,7 +21,7 @@ You worked in one system for too long. See [Ambushes](combat.md#ambushes).
 The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 
 **How do I get tier IV modules?**
-With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](ships.md#tier-iv-modules).
+With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules).
 
 **How do I earn credits without mining or fighting?**
 [Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.
@@ -103,6 +103,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Outpost** | An unmanned mine on a planet |
 | **Scan** | Charts the systems around you. Also called a ping |
 | **Raid** | An attack of drones on something you own, for its ore |
+| **Stronghold** | A [Hive fortress](strongholds.md) that raids come from |
 | **Relay** | A station tile for cheap, fast jumps of up to 150 LY |
 | **Relic** | A rare Precursor object |
 | **Richness** | How much ore a planet's outpost digs |

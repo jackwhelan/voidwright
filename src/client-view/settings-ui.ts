@@ -25,6 +25,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
+    ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart can take the near one alone'],
   ]],
   ['Travel', [
     ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
@@ -40,7 +41,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
   everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', colony: 'ui_colony', project: 'ui_station',
-  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', jumps: 'ui_fuel', veins: 'ui_scan',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan',
 };
 
 const foldHtml = (id: string, title: string, sub: string, body: string) =>
