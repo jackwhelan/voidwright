@@ -7,7 +7,8 @@ import {
   renderFleetCommissionCardHtml,
   scrapSummary,
 } from '../src/client-view/empire-ui';
-import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { renderSettingsHtml } from '../src/client-view/settings-ui';
 import { raidText, raidToShow } from '../src/client-view/raids-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -285,8 +286,13 @@ describe('chat moderation and deleting an account', () => {
 
   it('asks an account for its password before deleting, and a guest for nothing', () => {
     const settings = (guest: boolean | null, deleteOpen: boolean) =>
-      renderMpSettingsHtml('multiplayer', 'connected', 1, 1, false, false, { ...st, deleteOpen },
-        guest === null ? null : { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
+      renderSettingsHtml(
+        {
+          mode: 'multiplayer', connState: 'connected', rttMs: 1, onlineCount: 1, muted: false, canInstall: false, native: false, mustRename: false, updateUrl: null, graphics: '',
+          session: guest === null ? null : { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest },
+        },
+        { ...st, deleteOpen },
+      );
     expect(settings(null, false)).not.toContain('delete-account');
     expect(settings(false, false)).toContain('btn-mp-delete"');
     expect(settings(false, false)).not.toContain('btn-mp-delete-confirm');

@@ -4,12 +4,11 @@ import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
+import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
 import { hasIcon, icon } from './icons';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './native';
-import type { ConnectionState, SavedSession, TransportMode } from './transport';
 
 export interface MpUiState {
   serverUrl: string;
@@ -18,8 +17,6 @@ export interface MpUiState {
   statusMsg: string;
   chatChannel: 'global' | 'system';
   resetArmed: boolean;
-  /** The list of test tools is unfolded. */
-  toolsOpen: boolean;
   /** The message whose report and block buttons are open. */
   chatMenuId: string | null;
   /** The same for a name, as kind:id. */
@@ -48,7 +45,6 @@ export function createInitialMpUiState(): MpUiState {
     statusMsg: '',
     chatChannel: 'global',
     resetArmed: false,
-    toolsOpen: false,
     chatMenuId: null,
     nameMenuId: null,
     showPilots: false,
@@ -57,159 +53,6 @@ export function createInitialMpUiState(): MpUiState {
     deleteMsg: '',
     renameMsg: '',
   };
-}
-
-/** What deleting an account does, in the same words in the game and on the web page. */
-export const DELETION_FACTS = `
-  <p class="vw-muted-note">This erases your login, pilot, ship, credits, goods, outposts, small colonies, AI ships, research and chat messages from the server at once. Nobody can bring them back.</p>
-  <p class="vw-muted-note">Your orders and contracts are cancelled. Stations you built, and colonies with more than 100 people, stay in the galaxy, with a new name. The Free Settlers, run by the game, look after them.</p>`;
-
-function renderDeleteAccountHtml(st: MpUiState, session: SavedSession): string {
-  const name = escapeHtml(session.callsign);
-  if (!st.deleteOpen) {
-    return `
-    <div class="vw-card" data-testid="delete-account">
-      <div class="vw-card-title">Delete Account</div>
-      <p class="vw-muted-note">Erase ${name} and everything they have on this server.</p>
-      <div class="vw-btn-row" style="margin-top:8px;">
-        <button id="btn-mp-delete" type="button" class="vw-btn vw-btn-xs vw-btn-danger">Delete Account…</button>
-      </div>
-    </div>`;
-  }
-  return `
-    <div class="vw-card" data-testid="delete-account">
-      <div class="vw-card-title">Delete ${name}?</div>
-      ${DELETION_FACTS}
-      ${session.guest ? '' : '<div class="vw-form-grid" style="margin-top:8px;"><input id="mp-delete-password" class="vw-input" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" /></div>'}
-      ${st.deleteMsg ? `<div class="vw-mono-dim text-amber" role="status" style="margin:6px 0;">${escapeHtml(st.deleteMsg)}</div>` : ''}
-      <div class="vw-btn-row" style="margin-top:8px;">
-        <button id="btn-mp-delete-confirm" type="button" class="vw-btn vw-btn-xs vw-btn-danger">Delete For Good</button>
-        <button id="btn-mp-delete-cancel" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Keep Account</button>
-      </div>
-    </div>`;
-}
-
-function renderRenameHtml(st: MpUiState): string {
-  return `
-    <div class="vw-card" data-testid="rename-pilot">
-      <div class="vw-card-title">Choose a new callsign</div>
-      <p class="vw-muted-note">Your old one broke the rules, so you have a plain one for now. You can choose once.</p>
-      <div class="vw-form-grid" style="margin-top:8px;">
-        <input id="mp-new-callsign" class="vw-input" type="text" maxlength="24" autocapitalize="off" spellcheck="false" placeholder="Callsign (2-24 chars)" aria-label="New callsign" />
-      </div>
-      ${st.renameMsg ? `<div class="vw-mono-dim text-amber" role="status" style="margin:6px 0;">${escapeHtml(st.renameMsg)}</div>` : ''}
-      <div class="vw-btn-row" style="margin-top:8px;">
-        <button id="btn-mp-rename" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Use this callsign</button>
-      </div>
-    </div>`;
-}
-
-const TEST_TOOLS: [TestTool, string, string][] = [
-  ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
-  ['cruiser', 'Fly the Rampart', 'Puts you in the first cruiser, with heavy parts, where you are now. Tap Helm to steer it'],
-  ['caravan', 'Fly the Caravan', 'Puts you in the flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
-  ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
-  ['raid', 'Send drones to raid me', 'A raid on a colony, outpost or station of yours outside the Core, in one minute. Tap again to bring the drones at once. Without one, it founds a colony in this system first'],
-  ['project', 'Finish a grand project', 'Builds one in your City here at once, or finishes the one you began. Each further tap shows the next kind'],
-  ['monument', 'Raise a monument here', 'Builds one in this system at once, for free. Each further tap shows the next kind'],
-  ['crew', 'Give me a crew', 'A rested crew with one of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
-  ['veins', 'Find very rare ore', 'Marks the nearest vein of Voidglass, Chronite and Neutronium on your map, as a ping would'],
-  ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
-  ['repair', 'Repair and refuel', 'Works anywhere'],
-  ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
-  ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
-  ['shift', 'Skip 8 hours', 'The same, for longer'],
-  ['day', 'Be away for a day', 'New haul jobs at stations. A colony that left you has a new job, and trusts you for more supplies'],
-  ['away', 'Be away for 30 days', 'Your colonies are left alone, so you can see them wear down'],
-];
-
-function renderTestToolsHtml(open: boolean): string {
-  return `
-    <details id="test-tools" class="vw-card" ${open ? 'open' : ''}>
-      <summary class="vw-card-title">Test tools</summary>
-      <p class="vw-muted-note">For trying things without playing for hours first. They change this offline game for good: only <strong>Reset Local Save</strong> below starts over.</p>
-      <p id="test-tool-result" role="status"></p>
-      ${TEST_TOOLS.map(
-        ([tool, label, note]) => `<div style="margin-top:10px;">
-        <button type="button" class="vw-btn vw-btn-ghost" style="width:100%;" data-test-tool="${tool}">${label}</button>
-        <p class="vw-muted-note" style="margin-top:4px;">${note}.</p>
-      </div>`,
-      ).join('')}
-    </details>`;
-}
-
-export function renderMpSettingsHtml(
-  mode: TransportMode,
-  connState: ConnectionState,
-  rttMs: number | null,
-  onlineCount: number,
-  muted: boolean,
-  canInstallPwa: boolean,
-  st: MpUiState,
-  session: SavedSession | null = null,
-  native = false,
-  mustRename = false,
-): string {
-  const connBadge =
-    mode === 'solo'
-      ? '<span class="vw-badge badge-safe">SOLO OFFLINE</span>'
-      : connState === 'connected'
-        ? `<span class="vw-badge badge-safe">LIVE · ${rttMs ?? '--'}ms · ${onlineCount} online</span>`
-        : `<span class="vw-badge badge-warn">${escapeHtml(connState.toUpperCase())}</span>`;
-
-  return `
-    ${mustRename ? renderRenameHtml(st) : ''}
-    <div class="vw-card">
-      <div class="vw-card-head">
-        <div class="vw-card-title">Universe Mode</div>
-        ${connBadge}
-      </div>
-      <p class="vw-muted-note">Solo mode runs entirely on this device and works offline. Connect to a server to play with others.</p>
-      <div class="vw-form-grid" style="margin-top:8px;">
-        <input id="mp-server-url" class="vw-input" type="text" value="${escapeHtml(st.serverUrl)}" placeholder="wss://your-shard.example/ws" />
-        <input id="mp-callsign" class="vw-input" type="text" maxlength="24" value="${escapeHtml(st.callsign)}" placeholder="Callsign (2-24 chars)" />
-        <select id="mp-auth-mode" class="vw-input">
-          <option value="guest" ${st.authMode === 'guest' ? 'selected' : ''}>Quick Guest</option>
-          <option value="register" ${st.authMode === 'register' ? 'selected' : ''}>Register Account</option>
-          <option value="login" ${st.authMode === 'login' ? 'selected' : ''}>Account Login</option>
-        </select>
-        ${st.authMode !== 'guest' ? '<input id="mp-password" class="vw-input" type="password" placeholder="Password (6+ chars)" />' : ''}
-      </div>
-      ${st.statusMsg ? `<div class="vw-mono-dim text-amber" style="margin:6px 0;">${escapeHtml(st.statusMsg)}</div>` : ''}
-      <div class="vw-btn-row" style="margin-top:8px;">
-        <button id="btn-mp-connect" type="button" class="vw-btn vw-btn-xs vw-btn-accent">${mode === 'multiplayer' ? 'Reconnect' : 'Connect to Shard'}</button>
-        <button id="btn-main-menu" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Main Menu</button>
-        ${session ? '<button id="btn-mp-signout" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Sign Out</button>' : ''}
-        ${mode === 'multiplayer' ? '<button id="btn-mp-solo" type="button" class="vw-btn vw-btn-xs vw-btn-amber">Return to Solo Offline</button>' : ''}
-      </div>
-    </div>
-    ${
-      mode === 'multiplayer' && session?.guest
-        ? `<div class="vw-card" data-testid="keep-pilot">
-      <div class="vw-card-title">Keep ${escapeHtml(session.callsign)}</div>
-      <p class="vw-muted-note">This pilot only exists on this device. Set a password to play it anywhere, and to chat and name things.</p>
-      <div class="vw-form-grid" style="margin-top:8px;">
-        <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password (6+ chars)" />
-      </div>
-      <div class="vw-btn-row" style="margin-top:8px;">
-        <button id="btn-mp-keep" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Create Account</button>
-      </div>
-    </div>`
-        : ''
-    }
-    ${mode === 'solo' ? renderTestToolsHtml(st.toolsOpen) : ''}
-    <div class="vw-card">
-      <div class="vw-card-title">Audio, Mobile App &amp; Local Save</div>
-      <div class="vw-btn-row">
-        <button id="btn-toggle-audio" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">${muted ? 'Unmute Audio SFX' : 'Mute Audio SFX'}</button>
-        ${canInstallPwa ? '<button id="btn-install-pwa" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Install Voidwright App</button>' : ''}
-        <button id="btn-desktop-reset-save" type="button" class="vw-btn vw-btn-xs vw-btn-danger">${st.resetArmed ? 'Confirm Reset Save!' : 'Reset Local Save'}</button>
-      </div>
-      ${!canInstallPwa && !native ? '<p class="vw-muted-note" style="margin-top:6px;">iOS Safari tip: tap Share → Add to Home Screen for fullscreen mobile play.</p>' : ''}
-    </div>
-    ${session ? renderDeleteAccountHtml(st, session) : ''}
-    <p class="vw-legal">${LEGAL_LINKS}</p>
-  `;
 }
 
 /** How much of another player's order you can trade right now: limited by your goods here, or your credits. */
@@ -525,7 +368,7 @@ function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: b
   const id = escapeHtml(m.id);
   const name = escapeHtml(m.fromCallsign);
   return `<div class="vw-chat-line">
-    <div><span class="vw-mono-dim">[${escapeHtml(m.channel.toUpperCase())}]</span> <strong class="text-teal">${name}:</strong> ${escapeHtml(m.text)}</div>
+    <div><strong class="text-teal">${name}</strong>${m.channel === 'system' ? ' <span class="vw-chat-where">in this system</span>' : ''} ${escapeHtml(m.text)}</div>
     ${canModerate ? `<button type="button" class="vw-chat-more" data-chat-menu="${id}" aria-expanded="${open}" aria-label="Report or block ${name}">⋯</button>` : ''}
     ${
       open
@@ -573,7 +416,7 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 
 
   return `
     <div class="vw-chat-wrap">
-      <div class="vw-chat-log">${rows || '<div class="vw-mono-dim">No sector transmissions yet.</div>'}</div>
+      <div class="vw-chat-log">${rows || '<p class="vw-muted-note">No messages yet.</p>'}</div>
       ${chatInputHtml(mp, st.chatChannel)}
       ${pilotsHtml}
       ${blockedHtml}
@@ -585,19 +428,19 @@ function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: MpUiStat
   if (mp?.chatClosed) return '<p class="vw-muted-note">Chat is closed for now. You can still read it.</p>';
   if (mp?.guest) {
     return `<p class="vw-muted-note">Guests can read chat. To write, set a password. You keep your pilot.</p>
-      <button id="btn-chat-password" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Set a password</button>`;
+      <button id="btn-chat-password" type="button" class="vw-btn vw-btn-primary">Set a password</button>`;
   }
   if (mp?.mustAccept) {
     return `<p class="vw-muted-note">Before you write or name anything, please read these: ${LEGAL_LINKS}</p>
-      <button id="btn-chat-accept" type="button" class="vw-btn vw-btn-xs vw-btn-accent">I am 13 or older and accept the rules</button>`;
+      <button id="btn-chat-accept" type="button" class="vw-btn vw-btn-primary">I am 13 or older and accept the rules</button>`;
   }
   return `<div class="vw-chat-input-row">
-        <select id="mp-chat-channel" class="vw-input" style="max-width:86px;">
-          <option value="global" ${channel === 'global' ? 'selected' : ''}>Global</option>
-          <option value="system" ${channel === 'system' ? 'selected' : ''}>System</option>
+        <select id="mp-chat-channel" class="vw-input" aria-label="Who can read it">
+          <option value="global" ${channel === 'global' ? 'selected' : ''}>Everyone</option>
+          <option value="system" ${channel === 'system' ? 'selected' : ''}>This system</option>
         </select>
-        <input id="mp-chat-input" data-testid="chat-input" class="vw-input" type="text" maxlength="280" placeholder="Transmit message..." />
-        <button id="btn-mp-send-chat" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Send</button>
+        <input id="mp-chat-input" data-testid="chat-input" class="vw-input" type="text" maxlength="280" placeholder="Write a message" aria-label="Write a message" />
+        <button id="btn-mp-send-chat" type="button" class="vw-btn vw-btn-primary">Send</button>
       </div>`;
 }
 

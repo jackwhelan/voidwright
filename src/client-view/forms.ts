@@ -68,6 +68,13 @@ export function keepFocus(el: HTMLElement): () => void {
   return () => el.querySelector<HTMLElement>(`button${selector}`)?.focus({ preventScroll: true });
 }
 
+/** Remembers which folded parts are open before a panel is drawn anew. Each needs its own `data-fold`. */
+export function keepFolds(el: HTMLElement): () => void {
+  const folds = () => Array.from(el.querySelectorAll<HTMLDetailsElement>('details[data-fold]'));
+  const was = new Map(folds().map((d) => [d.dataset.fold, d.open]));
+  return () => folds().forEach((d) => (d.open = was.get(d.dataset.fold) ?? d.open));
+}
+
 /** Why a player cannot write to others or name things yet, or null. */
 export function whyNoWriting(mp: MultiplayerSnapshotExt | undefined): 'guest' | 'rules' | null {
   return mp?.guest ? 'guest' : mp?.mustAccept ? 'rules' : null;
@@ -75,5 +82,5 @@ export function whyNoWriting(mp: MultiplayerSnapshotExt | undefined): 'guest' | 
 
 /** Said where a name would be typed. */
 export function plainNameNote(mp: MultiplayerSnapshotExt | undefined, what: string): string {
-  return `${what} ${whyNoWriting(mp) === 'guest' ? 'To choose your own, set a password in settings.' : 'To choose your own, press Comms and accept the rules.'}`;
+  return `${what} ${whyNoWriting(mp) === 'guest' ? 'To choose your own, set a password in settings.' : 'To choose your own, open Chat and accept the rules.'}`;
 }

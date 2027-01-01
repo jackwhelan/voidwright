@@ -1,5 +1,6 @@
 import { escapeHtml } from './empire-ui';
 import { APP_DOWNLOAD_URL, LEGAL_LINKS } from './native';
+import { pageHeadHtml, rowHtml } from './ui-kit';
 
 export type StartMode = 'guest' | 'login' | 'register';
 
@@ -15,43 +16,19 @@ export interface StartState {
   accepted: boolean;
 }
 
-const COPY: Record<StartMode, { button: string; note: string }> = {
-  guest: { button: 'Play now', note: 'No password needed. Your pilot is tied to this device until you create an account.' },
-  login: { button: 'Sign in', note: 'Play the same pilot on your phone and in the browser.' },
-  register: { button: 'Create account', note: 'Choose a callsign and a password of at least 6 characters.' },
+const HEAD: Record<StartMode, string> = { guest: '', login: 'Sign in', register: 'Create an account' };
+const BUTTON: Record<StartMode, string> = { guest: 'Play now', login: 'Sign in', register: 'Create account' };
+const NOTE: Record<StartMode, string> = {
+  guest: 'With other players, in one shared galaxy. No password needed: your pilot stays on this device until you make an account.',
+  login: 'Play the same pilot on your phone and in the browser.',
+  register: 'Your pilot is then yours on any device. Choose a password of at least 6 characters.',
 };
 
-const TABS: [StartMode, string][] = [
-  ['guest', 'New pilot'],
-  ['login', 'Sign in'],
-  ['register', 'New account'],
-];
-
-/** The main menu: pick a pilot for the live server, or play offline. */
-export function renderStartHtml(st: StartState, callsign: string, serverUrl: string, signedInAs: string | null, native: boolean): string {
-  const update = st.updateUrl
-    ? `<a class="vw-start-update" href="${escapeHtml(st.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`
-    : '';
-  const message = st.message ? `<p class="vw-start-msg" role="status">${escapeHtml(st.message)}</p>` : '';
-  const again = st.soloUnreadable
-    ? `<button id="start-solo-again" class="vw-btn vw-btn-danger" type="button">Start a new offline game</button>
-      <p class="vw-muted-note">A copy of the save that can't be opened stays on this device.</p>`
-    : '';
-  const offline = `<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>${st.busy ? '' : again}`;
-  if (st.busy) {
-    return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Loading…</div>${message}${offline}`;
-  }
-  const back = signedInAs
-    ? `<button id="start-continue" class="vw-btn vw-btn-accent" type="button">Continue as ${escapeHtml(signedInAs)}</button>`
-    : '';
+/** The form that makes a new pilot, or opens an old one. */
+function pilotForm(st: StartState, callsign: string, message: string, main: boolean): string {
   return `
-    ${update}
-    ${back}
-    <div class="vw-tabs vw-start-tabs" role="tablist">
-      ${TABS.map(([id, label]) => `<button type="button" role="tab" class="vw-tab ${st.mode === id ? 'active' : ''}" aria-selected="${st.mode === id}" data-start-mode="${id}">${label}</button>`).join('')}
-    </div>
     <form id="start-form" class="vw-start-form" autocomplete="on">
-      <label>Callsign
+      <label>${st.mode === 'login' ? 'Callsign' : 'Your callsign'}
         <input id="start-callsign" class="vw-input" type="text" name="username" maxlength="24" autocapitalize="off" autocomplete="username" spellcheck="false" value="${escapeHtml(callsign)}" />
       </label>
       ${
@@ -67,15 +44,72 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
           : `<label class="vw-start-accept"><input id="start-accept" type="checkbox" required ${st.accepted ? 'checked' : ''} /><span>I am 13 or older and accept the rules</span></label>`
       }
       ${message}
-      <button class="vw-btn ${signedInAs ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="submit">${COPY[st.mode].button}</button>
-      <p class="vw-muted-note">${COPY[st.mode].note}</p>
-      <details class="vw-start-server">
-        <summary>Server address</summary>
-        <input id="start-server" class="vw-input" type="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(serverUrl)}" aria-label="Server address" />
-      </details>
-    </form>
+      <div class="vw-start-choice">
+        <button class="vw-btn vw-btn-big ${main ? 'vw-btn-primary' : 'vw-btn-ghost'}" type="submit">${BUTTON[st.mode]}</button>
+        <p>${NOTE[st.mode]}</p>
+      </div>
+    </form>`;
+}
+
+/** The main menu: one clear way in, the offline game, and accounts behind a row. */
+export function renderStartHtml(st: StartState, callsign: string, serverUrl: string, signedInAs: string | null, native: boolean): string {
+  const update = st.updateUrl
+    ? `<a class="vw-start-update" href="${escapeHtml(st.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`
+    : '';
+  const message = st.message ? `<p class="vw-start-msg" role="status">${escapeHtml(st.message)}</p>` : '';
+  const again = st.soloUnreadable && !st.busy
+    ? `<button id="start-solo-again" class="vw-btn vw-btn-danger" type="button">Start a new offline game</button>
+      <p>A copy of the save that can't be opened stays on this device.</p>`
+    : '';
+  // The words stand below the button, as the test of the phone app looks for a button that says only this.
+  const offline = `<div class="vw-start-choice">
+      <button id="start-offline" class="vw-btn vw-btn-big vw-btn-ghost" type="button">Play offline</button>
+      <p>Alone, in your own galaxy. Works without a connection, and is saved on this device.</p>
+      ${again}
+    </div>`;
+  if (st.busy) {
+    return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Loading…</div>${message}${offline}`;
+  }
+  const row = (mode: StartMode, icon: string, title: string, sub: string) => rowHtml({ icon, title, sub, attrs: `data-start-mode="${mode}"` });
+  const foot = `
+    <p class="vw-start-link vw-start-foot">${LEGAL_LINKS}${native ? '' : ` · <a href="${APP_DOWNLOAD_URL}">Android app</a>`}</p>
+    <details class="vw-start-server" data-fold="start-server">
+      <summary>Server address</summary>
+      <input id="start-server" class="vw-input" type="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(serverUrl)}" aria-label="Server address" />
+    </details>`;
+
+  if (st.mode !== 'guest') {
+    const other = st.mode === 'login'
+      ? row('register', 'ui_people', 'Create an account', 'New here, or without a password so far')
+      : row('login', 'ui_people', 'Sign in', 'You already have an account');
+    return `
+      ${update}
+      ${pageHeadHtml(HEAD[st.mode], '', 'data-start-mode="guest"')}
+      ${pilotForm(st, callsign, message, true)}
+      ${other}
+      ${offline}
+      ${st.mode === 'login' ? '<a class="vw-start-link" href="./delete-account.html">Delete an account</a>' : ''}
+      ${foot}`;
+  }
+  const account = row('login', 'ui_people', 'Sign in or create an account', 'Play the same pilot on every device');
+  if (signedInAs) {
+    return `
+      ${update}
+      <div class="vw-start-choice">
+        <button id="start-continue" class="vw-btn vw-btn-big vw-btn-primary" type="button">Continue as ${escapeHtml(signedInAs)}</button>
+        <p>With other players, in one shared galaxy.</p>
+      </div>
+      ${offline}
+      <details class="vw-fold" data-fold="start-other" ${message ? 'open' : ''}><summary><span><strong>Play another pilot</strong></span></summary><div class="vw-fold-body">
+        ${pilotForm(st, callsign, message, false)}
+        ${account}
+      </div></details>
+      ${foot}`;
+  }
+  return `
+    ${update}
+    ${pilotForm(st, callsign, message, true)}
     ${offline}
-    <p class="vw-start-link">${LEGAL_LINKS}</p>
-    ${st.mode === 'login' ? '<a class="vw-start-link" href="./delete-account.html">Delete an account</a>' : ''}
-    ${native ? '' : `<a class="vw-start-link" href="${APP_DOWNLOAD_URL}">Download the Android app</a>`}`;
+    ${account}
+    ${foot}`;
 }
