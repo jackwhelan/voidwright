@@ -50,7 +50,7 @@ describe('the list of systems', () => {
 });
 
 describe('the main menu', () => {
-  const st: StartState = { open: true, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false };
+  const st: StartState = { open: true, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false, code: '' };
   const html = (over: Partial<StartState> = {}, signedInAs: string | null = null) => renderStartHtml({ ...st, ...over }, 'Me', 'wss://a.example/ws', signedInAs, false);
 
   it('has one main button, and always the offline game', () => {
@@ -65,6 +65,10 @@ describe('the main menu', () => {
     expect(html()).toMatch(/id="start-accept" type="checkbox" required/);
     expect(html({ mode: 'register' })).toMatch(/id="start-accept" type="checkbox" required/);
     expect(html({ mode: 'login' })).not.toContain('start-accept');
+  });
+
+  it('keeps a recovery code that was typed', () => {
+    expect(html({ mode: 'recover', code: 'AB"CD' })).toMatch(/id="start-code"[^>]* value="AB&quot;CD"/);
   });
 });
 

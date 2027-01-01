@@ -164,7 +164,7 @@ export class VoidwrightApp {
   private mpState: MpUiState;
   /** The login of the pilot in this tab. Another tab may have saved another one since. */
   private playing: SavedSession | null = null;
-  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false };
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false, code: '' };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
@@ -750,11 +750,12 @@ export class VoidwrightApp {
   }
 
   /** Chooses a new password with a recovery code, and signs in. */
-  private async recoverAccount(code: string, password: string): Promise<void> {
+  private async recoverAccount(password: string): Promise<void> {
     const url = this.mpState.serverUrl.trim();
     this.reportConnection('', true);
     try {
-      const got = await accountRequest(url, 'recover', { callsign: this.mpState.callsign.trim(), code, newPassword: password });
+      const got = await accountRequest(url, 'recover', { callsign: this.mpState.callsign.trim(), code: this.start.code, newPassword: password });
+      this.start.code = '';
       this.mpState.account.recoveryCode = got.recoveryCode ?? null;
       const session = { url, callsign: got.callsign!, token: got.token!, guest: false };
       try {
@@ -973,7 +974,9 @@ export class VoidwrightApp {
     restoreFolds();
     const callsign = body.querySelector<HTMLInputElement>('#start-callsign');
     const server = body.querySelector<HTMLInputElement>('#start-server');
+    const code = body.querySelector<HTMLInputElement>('#start-code');
     callsign?.addEventListener('input', () => (this.mpState.callsign = callsign.value));
+    code?.addEventListener('input', () => (this.start.code = code.value));
     server?.addEventListener('input', () => (this.mpState.serverUrl = server.value));
     body.querySelectorAll<HTMLButtonElement>('[data-start-mode]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -985,7 +988,7 @@ export class VoidwrightApp {
     body.querySelector('#start-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const password = body.querySelector<HTMLInputElement>('#start-password')?.value;
-      if (this.start.mode === 'recover') void this.recoverAccount(body.querySelector<HTMLInputElement>('#start-code')!.value, password ?? '');
+      if (this.start.mode === 'recover') void this.recoverAccount(password ?? '');
       else void this.connectMultiplayer(this.start.mode, password);
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());

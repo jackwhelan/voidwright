@@ -14,6 +14,8 @@ export interface StartState {
   soloUnreadable: boolean;
   /** Ticked that they are old enough and accept the rules. */
   accepted: boolean;
+  /** The recovery code as typed, so that a refusal does not erase it. */
+  code: string;
 }
 
 const HEAD: Record<StartMode, string> = { guest: '', login: 'Sign in', register: 'Create an account', recover: 'Choose a new password' };
@@ -38,7 +40,7 @@ function pilotForm(st: StartState, callsign: string, message: string, main: bool
           : `${
               st.mode === 'recover'
                 ? `<label>Recovery code
-        <input id="start-code" class="vw-input" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required />
+        <input id="start-code" class="vw-input" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" value="${escapeHtml(st.code)}" required />
       </label>`
                 : ''
             }<label>${st.mode === 'recover' ? 'New password' : 'Password'}
