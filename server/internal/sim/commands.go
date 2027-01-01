@@ -1138,15 +1138,16 @@ func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.Resour
 func (w *World) consumePooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool, counterAccount string) []store.LedgerEntry {
 	sysID := ps.CurrentSystemID
 	entries := make([]store.LedgerEntry, 0)
+	notTheirs := w.haulGoodsLocked(ps)
 	for rid, req := range cost {
 		rem := req
 		if rem <= 0 {
 			continue
 		}
-		fromCargo := rem
-		if ps.Player.Cargo[rid] < fromCargo {
-			fromCargo = ps.Player.Cargo[rid]
-		}
+		// The hold goes first, but the goods of haul jobs last.
+		held := ps.Player.Cargo[rid]
+		stored := w.pooledLocked(ps, rid, allowLocal) - held
+		fromCargo := min(rem, held, max(held-notTheirs[rid], rem-stored))
 		if fromCargo > 0 {
 			ps.Player.Cargo[rid] -= fromCargo
 			if ps.Player.Cargo[rid] <= 0 {

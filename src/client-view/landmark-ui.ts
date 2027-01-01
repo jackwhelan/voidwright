@@ -1,5 +1,6 @@
 import { isMade, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { LANDMARKS } from '../sim-core/landmarks';
+import { haulGoods, ownCargo } from '../sim-core/hauls';
 import { landmarksIn } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import type { LandmarkView, ResourceId, SimStateSnapshot } from '../sim-core/types';
@@ -56,9 +57,10 @@ export function landmarkNote(snap: SimStateSnapshot, systemId: string): { label:
 /** What a trader buys of what you carry, as units and credits. The rules are in `traderBuysLocked` on the server. */
 export function traderSales(snap: SimStateSnapshot, l: LandmarkView): { id: ResourceId; held: number; units: number; credits: number; each: number }[] {
   const left = Math.min(l.purse ?? 0, snap.exchangeAllowance);
-  return RESOURCE_LIST.filter((r) => !isMade(r) && (snap.player.cargo[r.id] ?? 0) > 0).map((r) => {
+  const own = ownCargo(snap); // one tap sells all of it, so the goods of haul jobs are left out
+  return RESOURCE_LIST.filter((r) => !isMade(r) && own(r.id) > 0).map((r) => {
     const each = LANDMARKS.trader.buysAt * r.basePrice;
-    const held = snap.player.cargo[r.id]!;
+    const held = own(r.id);
     const units = Math.min(held, Math.floor(left / each + 1e-9));
     return { id: r.id, held, units, credits: Math.floor(units * each + 1e-9), each };
   });
@@ -73,7 +75,9 @@ export function landmarkHtml(snap: SimStateSnapshot, l: LandmarkView, escape: (s
     const need = l.need ?? {};
     const given = l.given ?? {};
     const ids = goodsIds(need);
-    const useful = ids.some((id) => have(snap, id) > 0 && (given[id] ?? 0) < need[id]!);
+    const own = ownCargo(snap);
+    const jobs = haulGoods(snap);
+    const useful = ids.some((id) => own(id) > 0 && (given[id] ?? 0) < need[id]!);
     const helpers = l.helpers ?? [];
     return `
       <p class="vw-muted-note">${
@@ -86,7 +90,7 @@ export function landmarkHtml(snap: SimStateSnapshot, l: LandmarkView, escape: (s
           const done = given[id] ?? 0;
           return `
         <div class="vw-landmark-item">
-          <div class="vw-give"><span class="vw-with-ico">${icon(id)}${escape(RESOURCES[id].name)}</span><span>${done} of ${need[id]}${l.repaired ? '' : `<small>you carry ${have(snap, id)}</small>`}</span></div>
+          <div class="vw-give"><span class="vw-with-ico">${icon(id)}${escape(RESOURCES[id].name)}</span><span>${done} of ${need[id]}${l.repaired ? '' : `<small>you carry ${have(snap, id)}${jobs[id] ? `, ${Math.min(have(snap, id), jobs[id]!)} for a job` : ''}</small>`}</span></div>
           ${meterHtml(done, need[id]!, done >= need[id]! ? 'good' : '')}
         </div>`;
         })

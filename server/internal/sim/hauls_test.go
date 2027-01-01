@@ -10,6 +10,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 const moveFerrite = `{"type":"CREATE_CONTRACT","kind":"move","fromSystemId":"core-0","targetSystemId":"far","resourceId":"ferrite","quantity":100,"rewardCredits":500}`
@@ -428,4 +429,39 @@ func TestJobsOfNPCColonies(t *testing.T) {
 	if err := send("TAKE_HAUL", w.haulOffersLocked(ps)[0].ID); err != nil {
 		t.Errorf("three days later: %v", err)
 	}
+}
+
+// What takes goods by itself, or all of them at once, leaves those of a job alone for as long as it can.
+func TestGoodsOfJobsGoLast(t *testing.T) {
+	w := newContractWorld(t)
+	ps := w.players["worker"]
+	need := universe.RelayGoods(w.stars[testRelay])[ferrite]
+	ps.Haul.Taken = []catalog.HaulJob{{ID: "job", ResourceID: ferrite, Quantity: 50, Loaded: 50, DueAtMs: 1 << 60}}
+	hold := func(n int) { ps.Player.Cargo = map[catalog.ResourceID]int{ferrite: n} }
+	left := func(hold, stored int) {
+		t.Helper()
+		if ps.Player.Cargo[ferrite] != hold || ps.Warehouses["core-0"][ferrite] != stored {
+			t.Errorf("%d in the hold and %d stored, want %d and %d", ps.Player.Cargo[ferrite], ps.Warehouses["core-0"][ferrite], hold, stored)
+		}
+	}
+
+	dockAt(w, "worker", "core-0", cradleDock)
+	ps.UnlockedResearch = append(ps.UnlockedResearch, "basic_refining")
+	ps.Player.Credits = 1e6
+	ps.addToWarehouse("core-0", ferrite, 30)
+	hold(54)
+	do(t, w, "worker", `{"type":"START_JOB","makes":"plate","count":5}`) // 4 of their own, and 16 stored
+	left(50, 14)
+	do(t, w, "worker", `{"type":"START_JOB","makes":"plate","count":5}`) // there is no other way
+	left(44, 0)
+
+	atSite(w, "worker", testRelay)
+	hold(50)
+	refuse(t, w, "worker", `{"type":"REPAIR_RELAY"}`)
+	hold(60)
+	do(t, w, "worker", `{"type":"REPAIR_RELAY"}`)
+	left(50, 0)
+	hold(50 + need)
+	do(t, w, "worker", `{"type":"REPAIR_RELAY"}`)
+	left(60, 0)
 }

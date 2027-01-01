@@ -14,6 +14,12 @@ export function suggestedPay(resourceId: ResourceId, units: number, ly: number, 
 export const payBetween = (resourceId: ResourceId, units: number, a: StarSystemDef, b: StarSystemDef): number =>
   suggestedPay(resourceId, units, Math.hypot(a.x - b.x, a.y - b.y), Math.max(a.hazardLevel, b.hazardLevel));
 
+/** What is in the hold that is not for a haul job. */
+export function ownCargo(snap: SimStateSnapshot): (id: ResourceId) => number {
+  const notTheirs = haulGoods(snap);
+  return (id) => Math.max(0, (snap.player.cargo[id] ?? 0) - (notTheirs[id] ?? 0));
+}
+
 /** What a pilot has loaded for their jobs and not delivered yet. haulGoodsLocked in server/internal/sim/hauls.go does the same. */
 export function haulGoods(snap: SimStateSnapshot): Partial<Record<ResourceId, number>> {
   const out: Partial<Record<ResourceId, number>> = {};

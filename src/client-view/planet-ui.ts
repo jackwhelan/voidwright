@@ -45,6 +45,7 @@ import {
   TRAITS,
   type VaultState,
 } from '../sim-core/planets';
+import { ownCargo } from '../sim-core/hauls';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
 import type { MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, pooledCount } from './empire-ui';
@@ -938,7 +939,8 @@ export class PlanetScreen {
     };
     const goods = Object.entries(def.goods) as [ResourceId, number][];
     const own = (id: ResourceId) => (snap.player.cargo[id] ?? 0) + (snap.warehouses[snap.currentSystemId]?.[id] ?? 0);
-    const some = goods.some(([id, n]) => (p.given?.[id] ?? 0) < n && own(id) > 0);
+    const spare = ownCargo(snap); // the button leaves the goods of haul jobs aboard
+    const some = goods.some(([id, n]) => (p.given?.[id] ?? 0) < n && spare(id) + (snap.warehouses[snap.currentSystemId]?.[id] ?? 0) > 0);
     const share = Math.floor(projectShare(p) * 100);
     return `${top}<div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${share}%"></div></div>
       <div class="vw-mono-dim">${share}% paid for. ${op ? `Give as slowly as you like.${snap.multiplayer ? ' Other pilots can bring goods too, and their names stay on it.' : ''}` : 'Goods you give are a gift. Your name stays on it.'}</div>
