@@ -67,10 +67,10 @@ try {
   assert((await saved('table.getAllKeys()')).includes('world/mark'));
   console.log('✓ a reload continues the save');
 
-  await page.locator('#nav-ship').tap();
-  await page.locator('#sh-reset').tap();
+  await page.locator('#btn-mode-pill').tap();
+  await page.locator('#btn-desktop-reset-save').tap(); // asks first
   ready = started();
-  await page.locator('#sh-reset').tap();
+  await page.locator('#btn-desktop-reset-save').tap();
   await ready;
   const keys = await saved('table.getAllKeys()');
   assert(!keys.includes('world/mark') && !keys.includes('set-aside'), `left after a reset: ${keys}`);

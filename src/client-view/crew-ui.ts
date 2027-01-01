@@ -258,7 +258,7 @@ export function caveHtml(e: Expedition, u: CaveView, walking: boolean): string {
 /** For a crew whose ship is in another system. */
 export function awayHtml(e: Expedition, planet: string, system: string, confirm: boolean): string {
   const safe = goodsText(e.stored);
-  return `${facesHtml(e)}<p class="vw-muted-note">Your crew waits on ${escapeHtml(planet)} in ${escapeHtml(system)}, for ${waitText(e)} more. Fly back to go on. After that, a rescue ship brings them home for ${CREW.rescueCredits} cr.</p>
-    ${safe ? `<p class="vw-mono-dim">Stored: ${safe}</p>` : ''}
-    <button type="button" class="vw-btn vw-btn-${confirm ? 'danger' : 'amber'}" id="btn-rescue-crew">${confirm ? 'End the trip now?' : `Call a rescue ship (${CREW.rescueCredits} cr)`}</button>`;
+  return `${facesHtml(e)}<p class="vw-muted-note">Your crew waits on ${escapeHtml(planet)} in ${escapeHtml(system)}. Fly back to go on with the trip. They can wait ${waitText(e)} more, and then a rescue ship brings them home for ${CREW.rescueCredits} cr.</p>
+    ${safe ? `<p>In their camp: ${safe}</p>` : ''}
+    <button type="button" class="vw-btn vw-btn-big vw-btn-${confirm ? 'danger' : 'ghost'}" id="btn-rescue-crew">${confirm ? 'End the trip now' : `Call a rescue ship (${CREW.rescueCredits} cr)`}</button>`;
 }

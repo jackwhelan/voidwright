@@ -1,0 +1,332 @@
+/* The main menu, settings, the Ship sheet, the star map's list and legend, chat, and the messages over the view. */
+
+/* One line that folds open. */
+.vw-fold {
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: #121c28;
+}
+.vw-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.vw-fold > summary::-webkit-details-marker { display: none; }
+.vw-fold > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.vw-fold[open] > summary::after { transform: rotate(45deg); }
+.vw-fold summary > span { min-width: 0; }
+.vw-fold summary strong,
+.vw-fold summary small { display: block; }
+.vw-fold summary strong { font-size: 15px; font-weight: 600; }
+.vw-fold summary small { font-size: 13px; color: var(--text-secondary); }
+.vw-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 12px 12px;
+}
+.vw-fold .vw-fold { background: rgba(255, 255, 255, 0.03); }
+.vw-fold .vw-fold .vw-fold-body { padding: 0 8px 8px; }
+
+/* Settings */
+.vw-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vw-settings .vw-muted-note { margin: 0; font-size: 13px; }
+.vw-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: #121c28;
+  cursor: pointer;
+}
+.vw-switch strong,
+.vw-switch small { display: block; }
+.vw-switch strong { font-size: 15px; font-weight: 600; }
+.vw-switch small { font-size: 13px; color: var(--text-secondary); }
+.vw-switch select.vw-input { width: auto; max-width: 55%; }
+.vw-switch input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  background: rgba(154, 181, 210, 0.28);
+  cursor: pointer;
+  transition: background 120ms;
+}
+.vw-switch input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e6edf3;
+  transition: transform 120ms;
+}
+.vw-switch input[type='checkbox']:checked { background: var(--accent-teal); }
+.vw-switch input[type='checkbox']:checked::after { transform: translateX(20px); }
+.vw-switch input:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 2px; }
+.vw-settings .vw-input,
+.vw-star-search.vw-input,
+.vw-comms-drawer .vw-input {
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 16px; /* smaller text makes iPhones zoom in */
+  border-radius: 8px;
+}
+.vw-settings .vw-callout .vw-muted-note { margin-top: 8px; }
+.vw-settings .vw-callout .vw-input { margin-top: 10px; }
+.vw-settings .vw-callout .vw-callout-actions { flex-wrap: wrap; }
+.vw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vw-stack label { font-size: 13px; color: var(--text-secondary); }
+.vw-stack .vw-input { margin-top: 4px; }
+.vw-stack .vw-btn { min-height: 44px; justify-content: center; }
+.vw-form-note { margin: 0; font-size: 14px; color: var(--accent-amber); }
+.vw-settings .vw-start-update { display: block; }
+/* What a tool did stays in sight while the list scrolls. */
+#test-tool-result {
+  position: sticky;
+  top: -2px;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+  background: #1a3340;
+}
+#test-tool-result:empty { display: none; }
+.vw-danger-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-strong);
+}
+.vw-danger-zone .vw-row strong { color: #f08a80; }
+
+/* Main menu */
+.vw-start-choice { display: flex; flex-direction: column; gap: 6px; }
+.vw-start-choice p {
+  margin: 0 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.vw-start-server summary { cursor: pointer; text-align: center; padding: 12px 0; margin: -10px 0; }
+.vw-start-foot { margin: 0; font-size: 13px; }
+#start-body .vw-fold .vw-row { background: none; }
+@media (max-height: 760px) {
+  .vw-start-title { margin-bottom: 16px; }
+  #start-body { gap: 12px; }
+  .vw-start-form { gap: 10px; }
+}
+
+/* Ship sheet */
+.vw-sub-head small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+.vw-sheet-section > .vw-sub-head { margin-top: 2px; }
+.vw-facts {
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: #121c28;
+}
+.vw-fact + .vw-fact { border-top: 1px solid var(--border-hairline); }
+.vw-fact summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 14px 4px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.vw-fact summary::-webkit-details-marker { display: none; }
+.vw-fact summary span { flex: 1; color: #c3d0dd; }
+.vw-fact summary b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.vw-fact.is-warn summary b { color: var(--accent-amber); }
+.vw-fact p { margin: 0; padding: 0 14px 12px 42px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.vw-news { margin: 0; padding: 0 14px 12px; list-style: none; font-size: 13px; line-height: 1.4; }
+.vw-news li { padding: 7px 0 7px 10px; border-left: 3px solid var(--border-strong); margin-top: 4px; }
+.vw-news .sev-success { border-color: var(--accent-success); }
+.vw-news .sev-warn { border-color: var(--accent-amber); }
+.vw-news .sev-danger { border-color: var(--accent-danger); }
+#mobile-sheet .vw-fold summary small { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.vw-cargo-line { font-family: var(--font-sans); font-size: 13px; }
+
+/* Systems on the map, as a list */
+#mobile-sheet-body .vw-star-search { top: -12px; box-shadow: 0 -12px 0 var(--bg-panel-solid); }
+.vw-star-list .vw-fold { margin-bottom: 4px; }
+.vw-star-list .vw-fold .vw-star-main { width: 100%; }
+.vw-star-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.vw-star-row:hover { background: rgba(255, 255, 255, 0.04); }
+.vw-star-row.selected { background: var(--bg-elevated); border-color: rgba(76, 201, 192, 0.55); }
+.vw-star-main {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  text-align: left;
+  font: inherit;
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.vw-star-main strong,
+.vw-star-main small { display: block; line-height: 1.35; }
+.vw-star-main strong { font-size: 14px; font-weight: 600; }
+.vw-star-main small { font-size: 13px; color: var(--text-secondary); }
+.vw-star-main small + small { color: var(--text-muted); }
+
+/* What the map's signs mean */
+.vw-legend-btn { display: none; }
+.on-map .vw-legend-btn {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 10px;
+  right: 306px;
+  z-index: 13;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(15, 22, 32, 0.88);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-teal);
+  font: 700 18px var(--font-sans);
+  cursor: pointer;
+}
+.vw-legend {
+  position: absolute;
+  top: 10px;
+  right: 306px;
+  z-index: 20;
+  width: 340px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 80px);
+  overflow-y: auto;
+  padding: 10px 14px;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+.vw-legend .vw-btn { min-height: 40px; }
+.vw-legend ul { margin: 4px 0 8px; padding: 0; list-style: none; }
+.vw-legend li { display: flex; align-items: center; gap: 12px; min-height: 36px; font-size: 14px; }
+.vw-legend svg { flex: none; }
+.combat-mode .vw-legend-btn { display: none; }
+
+/* Chat */
+.vw-comms-drawer { border-radius: 12px; max-height: min(440px, 70%); }
+.vw-comms-drawer .vw-panel-head .vw-btn { min-height: 36px; }
+.vw-chat-wrap { flex: 1; }
+.vw-chat-log { flex: 1 1 auto; max-height: none; min-height: 90px; font-size: 14px; }
+.vw-chat-log > p { margin: auto; }
+.vw-chat-where { font-size: 13px; color: var(--text-muted); }
+.vw-chat-input-row .vw-btn { min-height: 44px; }
+.vw-chat-input-row select.vw-input { flex: 0 0 auto; width: auto; max-width: 120px; }
+.vw-comms-drawer .vw-link-btn { min-height: 36px; text-align: left; font-size: 13px; }
+.vw-comms-body > .vw-btn { margin-top: 10px; min-height: 44px; }
+
+/* A landmark, or a crew that waits */
+#landmark-body,
+#crew-body { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+#landmark-body p,
+#crew-body p { margin: 0; }
+#landmark-body .vw-btn,
+#crew-body .vw-btn { min-height: 44px; }
+.vw-swap { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-hairline); border-radius: 12px; background: #121c28; }
+.vw-swap small { display: block; margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
+.vw-give { display: flex; align-items: center; gap: 10px; }
+.vw-give > span:nth-child(2) { margin-left: auto; text-align: right; }
+.vw-give small { display: block; font-size: 13px; color: var(--text-secondary); }
+
+/* Messages over the view stand below each other, so that none covers another. */
+.vw-notices {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(620px, calc(100% - 20px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.vw-notices > * {
+  position: static;
+  transform: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+}
+.vw-jump-banner,
+.vw-encounter-bar { pointer-events: auto; }
+.combat-mode .vw-notices { top: 60px; }
+.vw-alert-banner { font-family: var(--font-sans); font-size: 13px; line-height: 1.35; border-radius: 10px; }
+.vw-jump-banner { border-radius: 12px; }
+.vw-jump-row { gap: 10px; font-family: var(--font-sans); font-size: 14px; }
+.vw-jump-row .vw-btn { min-height: 40px; }
+.vw-transit-overlay { border-radius: 12px; }
+.vw-transit-overlay .vw-section-label { font-size: 13px; }
+.vw-transit-overlay .vw-mono-dim { font-family: var(--font-sans); font-size: 13px; }
+.vw-transit-eta { font-family: var(--font-sans); }
+.vw-transit-footer { flex-wrap: wrap; }
+.vw-encounter-bar { font-size: 13px; border-radius: 10px; }
+.vw-encounter-bar > span { flex: 1; }
+@media (max-width: 900px) {
+  .on-map .vw-legend-btn,
+  .vw-legend { right: 10px; }
+  .vw-comms-drawer { bottom: 54px; }
+  .vw-notices > * { width: 100%; }
+  .vw-mobile-toast { font-family: var(--font-sans); font-size: 14px; line-height: 1.35; padding: 9px 12px; border-radius: 10px; }
+  .vw-alert-banner { font-size: 14px; }
+  .vw-encounter-bar { font-size: 14px; }
+  .vw-encounter-bar .vw-btn,
+  .vw-transit-footer .vw-btn { min-height: 44px; }
+}

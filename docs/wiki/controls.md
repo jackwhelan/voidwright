@@ -14,9 +14,12 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 | **Combat** button (when drones are in the system) | Steer, aim and fire with two thumbsticks |
 | **Ping** button | Scan for new systems |
 | Round target button (map only) | Center the map on your ship |
+| **?** button (map only) | See what the signs on the map mean |
 | **Contacts**, with the map open | [Search](travel.md#the-map) for systems and see your bookmarks |
 
-The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
+The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship**.
+
+The **Ship** tab shows your hold first, with a way to dump goods, refuel from Deuterium or patch the hull. Below it is one line for each number of your ship: tap a line to see what it means. Then come your goals, the latest news, **Chat**, **Settings** and, in solo, **Pause the game**.
 
 ## Ship markers
 
@@ -74,11 +77,11 @@ The colour of a module's icon shows its tier: grey for I, teal for II, amber for
 
 ## Settings
 
-Press the **SOLO** or online label at the top to return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.
+Press the **SOLO** or online label at the top, or **Settings** on the Ship tab. From top to bottom you find the sound, the graphics, the way to the main menu and out of your account, [another server](multiplayer.md), the [test tools](solo-and-app.md#test-tools) in solo, and at the very bottom what erases things: your offline game or your account.
 
-Under **Graphics** you can choose:
+For the graphics you can choose:
 
-- **Quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot.
+- **Picture quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot.
 - **Less shaking and flashing**: no camera shake, and softer explosions and jumps. It starts switched on if your device asks for reduced motion.
 
 The detailed pictures need your device's graphics card. If the browser is not using it, the game shows plain shapes and says so on the main menu. Everything else works the same. To fix it on a computer:

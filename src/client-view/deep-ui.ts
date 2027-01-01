@@ -27,12 +27,12 @@ export function readingsHtml(snap: SimStateSnapshot): string {
   const rows = list.map((r) => {
     const where = r.systemId ? (starById(snap.knownStars, r.systemId)?.name ?? '') : `in a circle ${Math.round(r.radiusLY * 2)} LY wide`;
     return `
-      <button class="vw-contact-row" data-reading="${escapeHtml(r.id)}" type="button">
-        <span class="vw-contact-left"><span class="vw-dot" style="background:${readingColor(r)}"></span><span class="vw-contact-name">${escapeHtml(readingText(r))}</span></span>
-        <span class="vw-contact-meta">${escapeHtml(where)} · ${far(r).toFixed(0)} LY</span>
+      <button class="vw-star-main" data-reading="${escapeHtml(r.id)}" type="button">
+        <span class="vw-dot" style="background:${readingColor(r)}"></span>
+        <span><strong>${escapeHtml(readingText(r))}</strong><small>${escapeHtml(where)} · ${far(r).toFixed(0)} LY</small></span>
       </button>`;
   });
-  return `<div class="vw-section-label">Very rare ore</div>${rows.join('')}<div class="vw-section-label">Systems</div>`;
+  return `<details class="vw-fold" data-fold="readings"><summary><span><strong>Very rare ore</strong><small>${list.length === 1 ? 'The place' : `The ${list.length} nearest places`} you know of</small></span></summary>${rows.join('')}</details>`;
 }
 
 export const readingsKey = (snap: SimStateSnapshot): string => (snap.readings ?? []).map((r) => `${r.id}${r.radiusLY}${r.left}`).join();

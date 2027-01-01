@@ -1,0 +1,168 @@
+import type { TestTool } from '../sim-core/types';
+import { escapeHtml } from './empire-ui';
+import type { MpUiState } from './mp-ui';
+import { LEGAL_LINKS } from './native';
+import type { ConnectionState, SavedSession, TransportMode } from './transport';
+import { calloutHtml, rowHtml } from './ui-kit';
+
+/** What deleting an account does, in the same words in the game and on the web page. */
+export const DELETION_FACTS = `
+  <p class="vw-muted-note">This erases your login, pilot, ship, credits, goods, outposts, small colonies, AI ships, research and chat messages from the server at once. Nobody can bring them back.</p>
+  <p class="vw-muted-note">Your orders and contracts are cancelled. Stations you built, and colonies with more than 100 people, stay in the galaxy, with a new name. The Free Settlers, run by the game, look after them.</p>`;
+
+const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
+  ['Ships and goods', [
+    ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
+    ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
+    ['repair', 'Repair and refuel', 'Works anywhere'],
+    ['cruiser', 'Fly the Rampart', 'The first cruiser, with heavy parts, where you are now. Tap Helm to steer it'],
+    ['caravan', 'Fly the Caravan', 'The flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
+  ]],
+  ['Colonies and planets', [
+    ['colony', 'Found or grow a colony', 'Founds one in this system. Each further tap moves your colonies here up a stage, with people and supplies'],
+    ['project', 'Finish a grand project', 'Builds one in your City here, or finishes the one you began. Each further tap shows the next kind'],
+    ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
+    ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
+    ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
+  ]],
+  ['Travel', [
+    ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
+    ['veins', 'Find very rare ore', 'Marks the nearest Voidglass, Chronite and Neutronium on your map, as a scan would'],
+  ]],
+  ['Time', [
+    ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
+    ['shift', 'Skip 8 hours', 'The same, for longer'],
+    ['day', 'Be away for a day', 'New haul jobs at stations. A colony that left you has a new job, and trusts you for more supplies'],
+    ['away', 'Be away for 30 days', 'Your colonies are left alone, so you can see them wear down'],
+  ]],
+];
+
+export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
+  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', colony: 'ui_colony', project: 'ui_station',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', jumps: 'ui_fuel', veins: 'ui_scan',
+};
+
+const foldHtml = (id: string, title: string, sub: string, body: string) =>
+  `<details id="${id}" class="vw-fold" data-fold="${id}"><summary><span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="vw-fold-body">${body}</div></details>`;
+
+const noteHtml = (text: string) => (text ? `<p class="vw-form-note" role="status">${escapeHtml(text)}</p>` : '');
+
+/** Something that is on or off. */
+export const switchHtml = (id: string, title: string, sub: string, on: boolean): string =>
+  `<label class="vw-switch"><span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span><input id="${id}" type="checkbox" role="switch" ${on ? 'checked' : ''}></label>`;
+
+function renameHtml(st: MpUiState): string {
+  return `
+    <form id="rename-form" class="vw-callout is-warn" data-testid="rename-pilot">
+      <strong>Choose a new callsign</strong>
+      <p>Your old one broke the rules, so you have a plain one for now. You can choose once.</p>
+      <input id="mp-new-callsign" class="vw-input" type="text" maxlength="24" autocapitalize="off" spellcheck="false" placeholder="2 to 24 letters or digits" aria-label="New callsign">
+      ${noteHtml(st.renameMsg)}
+      <div class="vw-callout-actions"><button id="btn-mp-rename" type="submit" class="vw-btn vw-btn-primary">Use this callsign</button></div>
+    </form>`;
+}
+
+function keepPilotHtml(session: SavedSession): string {
+  return `
+    <form id="keep-form" class="vw-callout" data-testid="keep-pilot">
+      <strong>Keep ${escapeHtml(session.callsign)}</strong>
+      <p>This pilot only exists on this device. Set a password to play it anywhere, and to chat and name things.</p>
+      <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password, 6 characters or more" aria-label="New password">
+      <div class="vw-callout-actions"><button id="btn-mp-keep" type="submit" class="vw-btn vw-btn-primary">Create account</button></div>
+    </form>`;
+}
+
+/** Another server than the one the game comes with, for who runs their own. */
+function serverHtml(st: MpUiState, online: boolean): string {
+  const modes: [MpUiState['authMode'], string][] = [['guest', 'As a guest, without a password'], ['login', 'Sign in to my account'], ['register', 'Create an account']];
+  return foldHtml('server-box', 'Use another server', 'Only if someone gave you an address', `
+      <form id="server-form" class="vw-stack">
+        <label>Server address <input id="mp-server-url" class="vw-input" type="text" inputmode="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(st.serverUrl)}"></label>
+        <label>Callsign <input id="mp-callsign" class="vw-input" type="text" maxlength="24" autocapitalize="off" spellcheck="false" value="${escapeHtml(st.callsign)}"></label>
+        <label>How to join <select id="mp-auth-mode" class="vw-input">${modes.map(([id, label]) => `<option value="${id}" ${st.authMode === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+        ${st.authMode === 'guest' ? '' : '<label>Password <input id="mp-password" class="vw-input" type="password" placeholder="6 characters or more"></label>'}
+        <button id="btn-mp-connect" type="submit" class="vw-btn vw-btn-ghost">${online ? 'Connect again' : 'Connect'}</button>
+      </form>`);
+}
+
+function testToolsHtml(): string {
+  const groups = TEST_TOOLS.map(([title, tools], i) =>
+    foldHtml(`tools-${i}`, title, '', `<div class="vw-rows">${tools.map(([tool, label, note]) => rowHtml({ icon: TOOL_ICONS[tool] ?? 'ui_next', title: label, sub: note, attrs: `data-test-tool="${tool}"` })).join('')}</div>`)).join('');
+  return foldHtml('test-tools', 'Test tools', 'Try things without playing for hours first', `
+      <p class="vw-muted-note">They change this offline game for good. Only “Erase the offline game” below starts over.</p>
+      <p id="test-tool-result" role="status"></p>
+      ${groups}`);
+}
+
+function deleteHtml(st: MpUiState, session: SavedSession): string {
+  const name = escapeHtml(session.callsign);
+  if (!st.deleteOpen) {
+    return `<div data-testid="delete-account">${rowHtml({ icon: 'ui_close', title: 'Delete account', sub: `Erase ${name} and everything they have on the server`, attrs: 'id="btn-mp-delete"' })}</div>`;
+  }
+  return `
+    <form id="delete-pilot-form" class="vw-callout is-bad" data-testid="delete-account">
+      <strong>Delete ${name}?</strong>
+      ${DELETION_FACTS}
+      ${session.guest ? '' : '<input id="mp-delete-password" class="vw-input" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password">'}
+      ${noteHtml(st.deleteMsg)}
+      <div class="vw-callout-actions">
+        <button id="btn-mp-delete-confirm" type="submit" class="vw-btn vw-btn-danger">Delete for good</button>
+        <button id="btn-mp-delete-cancel" type="button" class="vw-btn vw-btn-ghost">Keep account</button>
+      </div>
+    </form>`;
+}
+
+const resetHtml = (armed: boolean) =>
+  armed
+    ? calloutHtml('Erase your offline game?', 'Your ship, credits, colonies and map are gone for good, and a new game begins.', `
+        <button id="btn-desktop-reset-save" type="button" class="vw-btn vw-btn-danger">Erase for good</button>
+        <button id="btn-reset-cancel" type="button" class="vw-btn vw-btn-ghost">Keep my game</button>`, 'bad')
+    : rowHtml({ icon: 'ui_close', title: 'Erase the offline game', sub: 'Start over from nothing', attrs: 'id="btn-desktop-reset-save"' });
+
+export interface SettingsView {
+  mode: TransportMode;
+  connState: ConnectionState;
+  rttMs: number | null;
+  onlineCount: number;
+  muted: boolean;
+  /** The browser offers to install the game. */
+  canInstall: boolean;
+  native: boolean;
+  session: SavedSession | null;
+  mustRename: boolean;
+  updateUrl: string | null;
+  /** The part about pictures, from graphics-settings.ts. */
+  graphics: string;
+}
+
+/** What people look for first comes first, and what erases things comes last. */
+export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
+  const online = v.mode === 'multiplayer';
+  const how = !online
+    ? 'You play offline. Your game is saved on this device.'
+    : v.connState === 'connected'
+      ? `You are online${v.session ? ` as ${escapeHtml(v.session.callsign)}` : ''}. ${v.onlineCount <= 1 ? 'Nobody else is online now.' : `${v.onlineCount - 1} ${v.onlineCount === 2 ? 'other is' : 'others are'} online too.`}${v.rttMs === null ? '' : ` The server answers in ${v.rttMs} ms.`}`
+      : v.connState === 'connecting' ? 'Connecting…' : 'The connection was lost. Trying again…';
+  return `
+    ${v.mustRename ? renameHtml(st) : ''}
+    ${v.updateUrl ? `<a class="vw-start-update" href="${escapeHtml(v.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>` : ''}
+    <div class="vw-settings">
+      ${switchHtml('btn-toggle-audio', 'Sound', '', !v.muted)}
+      ${v.graphics}
+      <h3 class="vw-sub-head">${online ? 'Online' : 'Offline'}</h3>
+      <p class="vw-muted-note">${how}</p>
+      ${noteHtml(st.statusMsg)}
+      ${online && v.session?.guest ? keepPilotHtml(v.session) : ''}
+      <div class="vw-rows">
+        ${rowHtml({ icon: 'ui_people', title: 'Main menu', sub: online ? 'Leave this game, or change pilot' : 'Play online, sign in or make an account', attrs: 'id="btn-main-menu"' })}
+        ${online ? rowHtml({ icon: 'ui_ship', title: 'Play offline', sub: 'Your own galaxy, saved on this device', attrs: 'id="btn-mp-solo"' }) : ''}
+        ${v.session ? rowHtml({ icon: 'ui_undock', title: 'Sign out', sub: v.session.guest ? `${escapeHtml(v.session.callsign)} has no password yet, so only this device can get back in` : escapeHtml(v.session.callsign), attrs: 'id="btn-mp-signout"' }) : ''}
+        ${v.canInstall ? rowHtml({ icon: 'ui_down', title: 'Install the game', sub: 'Opens like an app, and works without a connection', attrs: 'id="btn-install-pwa"' }) : ''}
+      </div>
+      ${!v.canInstall && !v.native ? '<p class="vw-muted-note">On an iPhone, tap Share and then “Add to Home Screen” to play full screen.</p>' : ''}
+      ${serverHtml(st, online)}
+      ${online ? '' : testToolsHtml()}
+      <p class="vw-legal">${LEGAL_LINKS}</p>
+      ${!online || v.session ? `<div class="vw-danger-zone"><h3 class="vw-sub-head">Erase</h3>${online ? '' : resetHtml(st.resetArmed)}${v.session ? deleteHtml(st, v.session) : ''}</div>` : ''}
+    </div>`;
+}

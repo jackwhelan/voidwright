@@ -90,28 +90,33 @@
       <main class="vw-stage">
         <canvas id="tactical-canvas" aria-label="Voidwright tactical space viewport"></canvas>
 
-        <!-- Hazard / Jump Alerts Banner -->
-        <div id="hazard-banner" class="vw-alert-banner hidden" role="status"></div>
-        <div id="jump-banner" class="vw-jump-banner hidden" role="status">
-          <div class="vw-jump-row">
-            <span id="jump-banner-text">Spooling Jump Drive...</span>
-            <button id="btn-cancel-jump" class="vw-btn vw-btn-xs vw-btn-danger" type="button">Abort</button>
+        <!-- Messages over the view, one below the other -->
+        <div class="vw-notices">
+          <!-- The latest news, on phones -->
+          <div id="mobile-toast" class="vw-mobile-toast hidden" role="status"></div>
+          <!-- Hazard and jump -->
+          <div id="hazard-banner" class="vw-alert-banner hidden" role="status"></div>
+          <div id="jump-banner" class="vw-jump-banner hidden" role="status">
+            <div class="vw-jump-row">
+              <span id="jump-banner-text">Getting ready to jump</span>
+              <button id="btn-cancel-jump" class="vw-btn vw-btn-xs vw-btn-danger" type="button">Cancel</button>
+            </div>
+            <div class="vw-bar-track"><div id="jump-progress-fill" class="vw-bar-fill fill-teal"></div></div>
           </div>
-          <div class="vw-bar-track"><div id="jump-progress-fill" class="vw-bar-fill fill-teal"></div></div>
+
+          <!-- Ambush risk and distress calls -->
+          <div id="encounter-bar" class="vw-encounter-bar hidden" role="status">
+            <span id="encounter-text"></span>
+            <button id="btn-encounter" class="vw-btn vw-btn-xs vw-btn-amber" type="button"></button>
+            <button id="btn-encounter-hide" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" aria-label="Hide this">✕</button>
+          </div>
         </div>
 
-        <!-- Ambush risk and distress calls -->
-        <div id="encounter-bar" class="vw-encounter-bar hidden" role="status">
-          <span id="encounter-text"></span>
-          <button id="btn-encounter" class="vw-btn vw-btn-xs vw-btn-amber" type="button"></button>
-          <button id="btn-encounter-hide" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" aria-label="Hide this">✕</button>
-        </div>
-
-        <!-- Lightspeed / Hyperspace Transit Telemetry Overlay -->
-        <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Lightspeed transit telemetry">
+        <!-- How the jump goes -->
+        <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Your jump">
           <div class="vw-transit-top">
-            <span id="transit-mode-label" class="vw-section-label text-teal">Lightspeed transit</span>
-            <span id="transit-eta-val" class="vw-transit-eta">ETA 0s</span>
+            <span id="transit-mode-label" class="vw-section-label text-teal">Travelling</span>
+            <span id="transit-eta-val" class="vw-transit-eta">0s</span>
           </div>
           <div id="transit-route-line" class="vw-transit-route">Cradle Prime → Anvil Belt</div>
           <div class="vw-bar-track vw-transit-track">
@@ -121,12 +126,9 @@
             <span id="transit-dist-meta" class="vw-mono-dim">0.0 / 6.4 LY</span>
             <span id="transit-vel-meta" class="vw-mono-dim">1.2 LY/s</span>
             <button id="btn-transit-stop" class="vw-btn vw-btn-xs vw-btn-ghost hidden" type="button">Stop at next relay</button>
-            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Track on Map</button>
+            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Show on the map</button>
           </div>
         </section>
-
-        <!-- Mobile Toast (shows latest telemetry alert concisely at top-left on phones) -->
-        <div id="mobile-toast" class="vw-mobile-toast hidden" role="status"></div>
 
         <!-- Mobile Floating Action Buttons (Ping above Re-center) -->
         <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Deep-Space Scanner Ping" aria-label="Deep-Space Scanner Ping">
@@ -139,6 +141,10 @@
         <button id="btn-recenter" class="vw-recenter-btn" type="button" title="Center map on your ship" aria-label="Center map on your ship">
           ⌖
         </button>
+
+        <!-- What the signs on the star map mean -->
+        <button id="btn-map-legend" class="vw-legend-btn" type="button" aria-label="What the signs on the map mean" aria-expanded="false" aria-controls="map-legend">?</button>
+        <section id="map-legend" class="vw-legend hidden" aria-label="What the signs on the map mean"></section>
 
         <!-- Combat mode: takes all pointer input over the view -->
         <div id="combat-layer" class="vw-combat-layer hidden">
@@ -301,8 +307,7 @@
             <div class="vw-modal-header">
               <div>
                 <h2 id="mp-modal-title" class="vw-modal-title">Settings</h2>
-                <p class="vw-modal-sub">Solo Offline Default · Persistent Go Shard · Audio · App Install</p>
-              </div>
+                              </div>
               <button id="btn-close-mp" class="vw-btn vw-btn-ghost" type="button">Close</button>
             </div>
             <div class="vw-modal-body" id="mp-modal-body"></div>
