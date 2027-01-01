@@ -16,6 +16,10 @@ const (
 	ResourceDataCombat     ResourceID = "data_combat"
 	ResourceDataPrecursor  ResourceID = "data_precursor"
 
+	ResourceKeelSection ResourceID = "keel_section"
+	ResourceMainReactor ResourceID = "main_reactor"
+	ResourceCircuitry   ResourceID = "circuitry"
+
 	ResourceHiveCore  ResourceID = "hive_core"
 	ResourceBiosample ResourceID = "biosample"
 	ResourceCarbon    ResourceID = "carbon"
@@ -52,6 +56,7 @@ const (
 	HullMeridian  HullID = "meridian"
 	HullFreighter HullID = "freighter"
 	HullRampart   HullID = "rampart"
+	HullCaravan   HullID = "caravan"
 	HullHalberd   HullID = "halberd"
 	HullAuger     HullID = "auger"
 )
@@ -110,6 +115,7 @@ const (
 	TileShield   GridTileType = "shield"
 	TileTurret   GridTileType = "turret"
 	TileShipyard GridTileType = "shipyard"
+	TileDryDock  GridTileType = "dry_dock"
 	TileLab      GridTileType = "lab"
 	TileRefinery GridTileType = "refinery"
 	TileAssembly GridTileType = "assembly"
@@ -190,36 +196,48 @@ type ResourceDef struct {
 }
 
 type HullDef struct {
-	ID                 HullID  `json:"id"`
-	Name               string  `json:"name"`
-	Role               string  `json:"role"`
-	Length             float64 `json:"length"`                 // from bow to stern, as drawn
-	HitLine            float64 `json:"hitLine,omitempty"`      // how far from the centre the line reaches, fore and aft, that hits are measured to
-	HitRadius          float64 `json:"hitRadius"`              // a shot this close to that line hits
-	Heavy              bool    `json:"heavy,omitempty"`        // takes heavy parts, holds its course and turns its guns by themselves
-	Planned            bool    `json:"planned,omitempty"`      // nobody can get one yet, except with the test tools
-	GunAt              float64 `json:"gunAt,omitempty"`        // how far ahead of the centre those guns stand
-	PointDefence       float64 `json:"pointDefence,omitempty"` // damage a second to whatever comes close
-	SpoolSec           float64 `json:"spoolSec,omitempty"`     // to charge a jump, if not the usual time
-	Pilots             float64 `json:"pilots"`                 // Hive attacks count the ship as this many pilots
-	Cost               int64   `json:"cost"`
-	BuiltOnly          bool    `json:"builtOnly,omitempty"` // no shop sells it
-	MaxHull            float64 `json:"maxHull"`
-	BaseSpeed          float64 `json:"baseSpeed"`
-	TurnRate           float64 `json:"turnRate"`
-	CargoCapacity      float64 `json:"cargoCapacity"`
-	Mounts             int     `json:"mounts"` // slots for a weapon or mining lasers
-	Bays               int     `json:"bays"`   // slots for fuel tanks
-	MiningSpeedMult    float64 `json:"miningSpeedMult"`
-	WeaponDamageMult   float64 `json:"weaponDamageMult"`
-	ShieldMult         float64 `json:"shieldMult"` // of the shield generator, not of boosters
-	ShieldRegenMult    float64 `json:"shieldRegenMult"`
-	BuiltInFuel        float64 `json:"builtInFuel,omitempty"` // tanks add to it
-	JumpRangeMult      float64 `json:"jumpRangeMult"`
-	ScanRangeMult      float64 `json:"scanRangeMult"`
-	FuelEfficiencyMult float64 `json:"fuelEfficiencyMult"`
-	InnateHazardRating int     `json:"innateHazardRating"`
-	Description        string  `json:"description"`
+	ID                 HullID   `json:"id"`
+	Name               string   `json:"name"`
+	Role               string   `json:"role"`
+	Length             float64  `json:"length"`                 // from bow to stern, as drawn
+	HitLine            float64  `json:"hitLine,omitempty"`      // how far from the centre the line reaches, fore and aft, that hits are measured to
+	HitRadius          float64  `json:"hitRadius"`              // a shot this close to that line hits
+	Heavy              bool     `json:"heavy,omitempty"`        // takes heavy parts, holds its course and turns its guns by themselves
+	Yard               *YardDef `json:"yard,omitempty"`         // how a Dry Dock builds it, if no workshop does
+	GunAt              float64  `json:"gunAt,omitempty"`        // how far ahead of the centre those guns stand
+	PointDefence       float64  `json:"pointDefence,omitempty"` // damage a second to whatever comes close
+	SpoolSec           float64  `json:"spoolSec,omitempty"`     // to charge a jump, if not the usual time
+	Crew               int      `json:"crew,omitempty"`
+	WagePerHour        float64  `json:"wagePerHour,omitempty"` // for the crew, in flight
+	Hangar             int      `json:"hangar,omitempty"`      // ordinary ships it carries
+	Docks              int      `json:"docks,omitempty"`       // friends who can dock with it
+	Makes              []string `json:"makes,omitempty"`       // station tiles whose recipes it can make
+	Pilots             float64  `json:"pilots"`                // Hive attacks count the ship as this many pilots
+	Cost               int64    `json:"cost"`
+	BuiltOnly          bool     `json:"builtOnly,omitempty"` // no shop sells it
+	MaxHull            float64  `json:"maxHull"`
+	BaseSpeed          float64  `json:"baseSpeed"`
+	TurnRate           float64  `json:"turnRate"`
+	CargoCapacity      float64  `json:"cargoCapacity"`
+	Mounts             int      `json:"mounts"` // slots for a weapon or mining lasers
+	Bays               int      `json:"bays"`   // slots for fuel tanks
+	MiningSpeedMult    float64  `json:"miningSpeedMult"`
+	WeaponDamageMult   float64  `json:"weaponDamageMult"`
+	ShieldMult         float64  `json:"shieldMult"` // of the shield generator, not of boosters
+	ShieldRegenMult    float64  `json:"shieldRegenMult"`
+	BuiltInFuel        float64  `json:"builtInFuel,omitempty"` // tanks add to it
+	JumpRangeMult      float64  `json:"jumpRangeMult"`
+	ScanRangeMult      float64  `json:"scanRangeMult"`
+	FuelEfficiencyMult float64  `json:"fuelEfficiencyMult"`
+	InnateHazardRating int      `json:"innateHazardRating"`
+	Description        string   `json:"description"`
+}
+
+// YardDef is what a ship too big for a workshop takes to build, in stages.
+type YardDef struct {
+	Requires ResearchID         `json:"requires"`
+	Seconds  float64            `json:"seconds"` // once the goods are there
+	Goods    map[ResourceID]int `json:"goods"`
 }
 
 type ModuleDef struct {
@@ -230,7 +248,6 @@ type ModuleDef struct {
 	Cost               int64      `json:"cost"`
 	BuiltOnly          bool       `json:"builtOnly,omitempty"` // no shop sells it
 	Heavy              bool       `json:"heavy,omitempty"`     // only for heavy ships
-	Planned            bool       `json:"planned,omitempty"`   // nobody can get one yet, except with the test tools
 	Description        string     `json:"description"`
 	JumpRangeLY        float64    `json:"jumpRangeLY,omitempty"`
 	FuelCapacity       float64    `json:"fuelCapacity,omitempty"`
@@ -585,6 +602,7 @@ type ActiveSystemState struct {
 	Wrecks      []WreckEntity      `json:"wrecks"`
 	Projectiles []ProjectileEntity `json:"projectiles"`
 	Beams       []BeamEffect       `json:"beams"`
+	Vessels     []Vessel           `json:"vessels"`
 }
 
 type ShipOrder struct {
@@ -722,28 +740,34 @@ type PlayerState struct {
 	SelectedTargetID *string            `json:"selectedTargetId"`
 	WeaponCooldown   float64            `json:"weaponCooldown"` // of the gun that fires quickest and has shots left
 	Aim              *AimState          `json:"aim"`
-	Helm             *Helm              `json:"helm"`       // the course a heavy ship holds
-	GunAngle         float64            `json:"gunAngle"`   // where the guns of a heavy ship point
-	Brace            float64            `json:"brace"`      // seconds left of bracing
-	BraceWait        float64            `json:"braceWait"`  // seconds until it can brace again
-	Spin             float64            `json:"-"`          // radians a second a heavy ship turns now
-	WeaponHeat       float64            `json:"weaponHeat"` // 0 to 1
-	Overheated       bool               `json:"overheated"`
-	CoolDelay        float64            `json:"coolDelay"`
-	LanceFocus       float64            `json:"lanceFocus"` // 0 to 1
-	Missiles         float64            `json:"missiles"`   // left in the rack, in part while one is rebuilt
-	HitDelay         float64            `json:"hitDelay"`   // shields recharge slowly until it runs out
-	MiningRemainder  float64            `json:"miningRemainder"`
-	InsuranceTier    InsuranceTierID    `json:"insuranceTier"` // of the ship being flown
-	InsuredFor       int64              `json:"insuredFor"`    // ship value when it was insured; 0 for a policy from before payouts in credits
-	ClaimWaitSec     float64            `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown
-	JumpSpool        *JumpSpoolState    `json:"jumpSpool"`
-	JumpTransit      *JumpTransitState  `json:"jumpTransit"`
-	EmergenceFlash   float64            `json:"emergenceFlash"`
-	HazardDamageRate float64            `json:"hazardDamageRate"`
-	AmbushSystemID   string             `json:"ambushSystemId"` // where the risk was built up
-	AmbushRisk       float64            `json:"ambushRisk"`     // 0 to 1
-	AmbushIn         float64            `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
+	Helm             *Helm              `json:"helm"`      // the course a heavy ship holds
+	GunAngle         float64            `json:"gunAngle"`  // where the guns of a heavy ship point
+	Brace            float64            `json:"brace"`     // seconds left of bracing
+	BraceWait        float64            `json:"braceWait"` // seconds until it can brace again
+	WageDue          float64            `json:"-"`         // credits, paid in small rounds
+	Unpaid           bool               `json:"unpaid"`    // the crew of a heavy ship is waiting for its wages
+	// Who may dock with a ship that takes guests: everyone, or those invited, by player ID.
+	OpenDocks        bool              `json:"openDocks"`
+	Invited          []string          `json:"invited"`
+	Sites            []Site            `json:"sites"`      // ships being built
+	Spin             float64           `json:"-"`          // radians a second a heavy ship turns now
+	WeaponHeat       float64           `json:"weaponHeat"` // 0 to 1
+	Overheated       bool              `json:"overheated"`
+	CoolDelay        float64           `json:"coolDelay"`
+	LanceFocus       float64           `json:"lanceFocus"` // 0 to 1
+	Missiles         float64           `json:"missiles"`   // left in the rack, in part while one is rebuilt
+	HitDelay         float64           `json:"hitDelay"`   // shields recharge slowly until it runs out
+	MiningRemainder  float64           `json:"miningRemainder"`
+	InsuranceTier    InsuranceTierID   `json:"insuranceTier"` // of the ship being flown
+	InsuredFor       int64             `json:"insuredFor"`    // ship value when it was insured; 0 for a policy from before payouts in credits
+	ClaimWaitSec     float64           `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown
+	JumpSpool        *JumpSpoolState   `json:"jumpSpool"`
+	JumpTransit      *JumpTransitState `json:"jumpTransit"`
+	EmergenceFlash   float64           `json:"emergenceFlash"`
+	HazardDamageRate float64           `json:"hazardDamageRate"`
+	AmbushSystemID   string            `json:"ambushSystemId"` // where the risk was built up
+	AmbushRisk       float64           `json:"ambushRisk"`     // 0 to 1
+	AmbushIn         float64           `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
 
 	Builds []Build `json:"builds"` // layouts the pilot saved
 
@@ -771,6 +795,60 @@ type Ship struct {
 	// Its policy, empty if it has none.
 	InsuranceTier InsuranceTierID `json:"insuranceTier,omitempty"`
 	InsuredFor    int64           `json:"insuredFor,omitempty"`
+	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
+	Place   *ShipPlace `json:"place,omitempty"`
+	Carries int        `json:"carries,omitempty"` // the ship in its hangar
+	Crew    int        `json:"crew,omitempty"`    // of a heavy ship, once hired
+	// A heavy ship that was beaten stays where it was, and nobody can fly it until it is repaired.
+	Crippled bool          `json:"crippled,omitempty"`
+	Helpers  []RelayHelper `json:"helpers,omitempty"` // who brought parts when it was built
+}
+
+// Site is a ship being built. It stays by itself, even if the station is taken down.
+type Site struct {
+	ID        int                `json:"id"`
+	Chassis   HullID             `json:"chassis"`
+	SystemID  string             `json:"systemId"`
+	StationID string             `json:"stationId"`
+	X         float64            `json:"x"`
+	Y         float64            `json:"y"`
+	Given     map[ResourceID]int `json:"given"`
+	Stage     int                `json:"stage"`   // being built, or waiting for parts, from 0
+	SecLeft   float64            `json:"secLeft"` // of that stage
+	Open      bool               `json:"open"`    // anyone may bring parts
+	Helpers   []RelayHelper      `json:"helpers,omitempty"`
+}
+
+// ShipPlace is where a heavy ship was left, with what is aboard.
+type ShipPlace struct {
+	SystemID  string             `json:"systemId"`
+	StationID string             `json:"stationId,omitempty"` // where it is moored
+	X         float64            `json:"x"`
+	Y         float64            `json:"y"`
+	Angle     float64            `json:"angle"`
+	Fuel      float64            `json:"fuel"`
+	Cargo     map[ResourceID]int `json:"cargo"`
+}
+
+// Vessel is a heavy ship without its pilot, as everyone in the system sees it.
+type Vessel struct {
+	ID        string   `json:"id"`
+	OwnerID   string   `json:"ownerId"`
+	Callsign  string   `json:"callsign"`
+	ShipID    int      `json:"shipId"`
+	HullID    HullID   `json:"hullId"`
+	X         float64  `json:"x"`
+	Y         float64  `json:"y"`
+	Angle     float64  `json:"angle"`
+	StationID string   `json:"stationId,omitempty"`
+	Mounts    []string `json:"mounts"`
+	Bays      []string `json:"bays"`
+	Crippled  bool     `json:"crippled,omitempty"`
+	// Only of a ship being built.
+	SiteID  int                `json:"siteId,omitempty"`
+	Stage   int                `json:"stage,omitempty"`
+	Open    bool               `json:"open,omitempty"`
+	Missing map[ResourceID]int `json:"missing,omitempty"`
 }
 
 // Build is a layout for a chassis under a name, unique for that chassis. It holds no parts, only which ones go where.

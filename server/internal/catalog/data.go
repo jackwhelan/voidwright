@@ -282,6 +282,7 @@ type GameRules struct {
 			BraceSec     float64 `json:"braceSec"`
 			BraceWaitSec float64 `json:"braceWaitSec"` // from the end of bracing until the next
 			BraceShare   float64 `json:"braceShare"`   // of the damage that still counts
+			UnpaidShare  float64 `json:"unpaidShare"`  // of speed, damage and recharge that a crew without wages gives
 		} `json:"heavy"`
 	} `json:"combat"`
 	Structure struct {
@@ -359,6 +360,13 @@ var (
 		for _, r := range Resources {
 			if r.Unpacks != "" {
 				out[r.Unpacks] = r.BasePrice
+			}
+		}
+		for id, h := range Hulls {
+			if h.Yard != nil {
+				for rid, n := range h.Yard.Goods {
+					out[string(id)] += Resources[rid].BasePrice * int64(n)
+				}
 			}
 		}
 		return out
@@ -521,17 +529,17 @@ func validate() error {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
-	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart} {
+	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart, HullCaravan} {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
 		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.HitLine+h.HitRadius < h.Length/2-4 || h.BuiltInFuel < 0 || h.Pilots < 1 || h.ShieldMult <= 0 {
 			return fmt.Errorf("hull %q has a bad length, outline, pilot count or shield", id)
 		}
-		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy {
+		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy || (h.Crew > 0) != h.Heavy || (h.WagePerHour > 0) != h.Heavy {
 			return fmt.Errorf("hull %q needs guns ahead of its centre, point defence and a time to charge jumps if it is heavy, and only then", id)
 		}
-		if Hulls[id].Mounts < 2 || Hulls[id].Bays < 1 { // what every ship had before there were slots
+		if h := Hulls[id]; !h.Heavy && h.Mounts < 2 || h.Mounts < 1 || h.Bays < 1 { // what every ship had before there were slots
 			return fmt.Errorf("hull %q needs at least 2 mounts and a bay", id)
 		}
 	}
@@ -601,7 +609,7 @@ func validate() error {
 			return fmt.Errorf("fleet ship %q is missing or incomplete", role)
 		}
 	}
-	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly} {
+	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly, TileDryDock} {
 		tile, ok := GridTiles[id]
 		if !ok {
 			return fmt.Errorf("station tile %q is missing", id)

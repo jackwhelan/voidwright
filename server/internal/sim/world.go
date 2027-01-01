@@ -168,11 +168,13 @@ type World struct {
 	bpcs             map[string][]catalog.BlueprintCopy
 	chat             []catalog.ChatMessage
 	nextID           int64
-	frameNo          int64                  // counts BeginFrame
-	sysFeeds         map[string]*systemFeed // systems someone is watching
-	shared           map[string][]byte      // what several players get in this frame, by system or station
-	list             []byte                 // room to write a list
-	item             []byte                 // room to write one item of a list
+	frameNo          int64                       // counts BeginFrame
+	sysFeeds         map[string]*systemFeed      // systems someone is watching
+	vessels          map[string][]catalog.Vessel // heavy ships left behind, by system, as of the frame below
+	vesselsAt        int64
+	shared           map[string][]byte // what several players get in this frame, by system or station
+	list             []byte            // room to write a list
+	item             []byte            // room to write one item of a list
 	enc              encoder
 	nextProjID       int64
 	nextVisitID      int64
@@ -938,12 +940,19 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	}
 	miningYield, miningRange := ship.Mining()
 	bays := ship.BayEffects()
+	work := 1.0
+	if p.Unpaid {
+		work = catalog.Rules.Combat.Heavy.UnpaidShare
+	}
+	for i := range guns {
+		guns[i].DPS *= work
+	}
 
 	return catalog.ComputedShipStats{
 		MaxHull:            math.Round((hull.MaxHull + bays.Hull) * tune(p, "maxHull")),
 		MaxShield:          (shield.ShieldMax*hull.ShieldMult + bays.Shield) * tune(p, "maxShield"),
-		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
-		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed"),
+		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen") * work,
+		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed") * work,
 		TurnRate:           hull.TurnRate * bays.Turn,
 		CargoCapacity:      math.Round((hull.CargoCapacity + bays.Cargo) * tune(p, "cargo")),
 		MaxFuel:            ship.FuelCapacity(),
@@ -954,7 +963,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		MiningRange:        miningRange * tune(p, "miningRange"),
 		Guns:               guns,
 		WeaponType:         main.Type,
-		WeaponDPS:          dps,
+		WeaponDPS:          dps * work,
 		WeaponRange:        reach,
 		WeaponFireInterval: main.FireInterval,
 		Magazine:           magazine,
@@ -1159,9 +1168,11 @@ func (w *World) Step(dt float64) {
 	activeMiningBySys := make(map[string]map[string]bool)
 	for _, ps := range w.players {
 		w.stepCombatTimersLocked(ps, dt)
-		if !ps.Online && ps.Player.JumpTransit == nil {
+		if !ps.Online && (isAboard(&ps.Player) || ps.Player.JumpTransit == nil) {
+			w.rideLocked(ps, dt)
 			continue
 		}
+		w.payCrewLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if ps.Player.EmergenceFlash > 0 {
 			ps.Player.EmergenceFlash = math.Max(0, ps.Player.EmergenceFlash-dt*1.6)
@@ -1171,6 +1182,11 @@ func (w *World) Step(dt float64) {
 			if ps.ScanPulse.Age >= ps.ScanPulse.Duration {
 				ps.ScanPulse = nil
 			}
+		}
+		if w.rideLocked(ps, dt) {
+			w.escapeAmbushLocked(ps)
+			activeSystems[ps.CurrentSystemID] = true
+			continue
 		}
 		if ps.Player.JumpTransit != nil {
 			w.escapeAmbushLocked(ps)
@@ -1421,6 +1437,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	}
 	w.stepResearchLocked(ps, dt)
 	w.stepJobsLocked(ps, dt)
+	w.stepSitesLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
 	w.stepCareLocked(ps, dt)
 	w.stepRaidClockLocked(ps, dt)
@@ -1597,6 +1614,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		}
 		steerOrbit(p, tx, ty, r, dt, stats)
 	case "DOCK":
+		if captain := w.captainLocked(p.Order.TargetID); captain != nil {
+			w.approachLocked(ps, captain, dt, stats)
+			return
+		}
 		for _, s := range inst.State.Stations {
 			if s.ID == p.Order.TargetID {
 				if math.Hypot(s.X-p.X, s.Y-p.Y) <= s.DockRadius {

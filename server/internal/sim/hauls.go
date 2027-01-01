@@ -350,7 +350,7 @@ func (w *World) atStopLocked(ps *PlayerSession, h *haul, sysID string) *CmdError
 	if ps.CurrentSystemID != sysID || ps.Player.JumpTransit != nil {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Fly to " + w.stars[sysID].Name + " first."}
 	}
-	if h.ct != nil && ps.Player.DockedStationID == nil && w.hasPublicDockLocked(sysID) {
+	if h.ct != nil && (ps.Player.DockedStationID == nil || isAboard(&ps.Player)) && w.hasPublicDockLocked(sysID) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock in " + w.stars[sysID].Name + " first."}
 	}
 	return nil

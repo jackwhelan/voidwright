@@ -66,6 +66,10 @@ Use [player orders](trading.md#player-orders-multiplayer) for goods, and **Send 
 
 [Hive nests](combat.md#hive-nests) need a group. When someone wakes one, every pilot online is called and has 5 minutes to join.
 
+## Flying together
+
+A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, jumps included. You can also bring parts to a cruiser that [someone is building](cruisers.md#building-one).
+
 ## Contracts
 
 Post and accept jobs in the **Contracts** tab, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.

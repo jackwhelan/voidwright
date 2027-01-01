@@ -82,7 +82,7 @@ func (w *World) EnterSolo(id, callsign string) error {
 }
 
 // catchUpSoloLocked plays the hours the game was closed. Production counts the pilot as away, so it stops
-// at its usual limit. Research and workshops were caught up in full when the save was opened.
+// at its usual limit. Research, workshops and building sites were caught up in full when the save was opened.
 func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	if sec <= 0 {
 		return
@@ -90,8 +90,8 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	if ps.Player.JumpTransit != nil {
 		ps.Player.JumpTransit.Elapsed += sec
 	}
-	queue, jobs, credits := ps.ResearchQueue, ps.Jobs, ps.Player.Credits
-	ps.ResearchQueue, ps.Jobs = nil, nil
+	queue, jobs, sites, credits := ps.ResearchQueue, ps.Jobs, ps.Player.Sites, ps.Player.Credits
+	ps.ResearchQueue, ps.Jobs, ps.Player.Sites = nil, nil, nil
 	if ps.OfflineSec == 0 {
 		ps.Raids.Away = 0
 	}
@@ -107,7 +107,7 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 		w.stepCareLocked(ps, dt)
 		w.stepRaidClockLocked(ps, dt)
 	}
-	ps.ResearchQueue, ps.Jobs = queue, jobs
+	ps.ResearchQueue, ps.Jobs, ps.Player.Sites = queue, jobs, sites
 	if sec >= 60 && len(ps.Outposts)+len(ps.FleetShips) > 0 {
 		msg := fmt.Sprintf("While you were away (%s), your outposts and AI ships kept working", awayText(sec))
 		if d := ps.Player.Credits - credits; d != 0 {
@@ -125,6 +125,7 @@ func (w *World) ResumeSolo(id string, sec float64) {
 		sec = min(sec, soloMostAwaySec)
 		w.stepResearchLocked(ps, sec)
 		w.stepJobsLocked(ps, sec)
+		w.stepSitesLocked(ps, sec)
 		w.leaveSoloLocked(ps, 0, sec)
 	}
 }

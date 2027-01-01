@@ -107,6 +107,7 @@ function renderRenameHtml(st: MpUiState): string {
 const TEST_TOOLS: [TestTool, string, string][] = [
   ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
   ['cruiser', 'Fly the Rampart', 'Puts you in the first cruiser, with heavy parts, where you are now. Tap Helm to steer it'],
+  ['caravan', 'Fly the Caravan', 'Puts you in the flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
   ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
   ['raid', 'Send drones to raid me', 'A raid on a colony, outpost or station of yours outside the Core, in one minute. Tap again to bring the drones at once. Without one, it founds a colony in this system first'],
   ['project', 'Finish a grand project', 'Builds one in your City here at once, or finishes the one you began. Each further tap shows the next kind'],

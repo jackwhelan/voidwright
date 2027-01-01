@@ -236,7 +236,7 @@ func (w *World) completeContractLocked(ctx context.Context, ps *PlayerSession, r
 		if ct.ResourceID == "" || ct.Quantity <= 0 {
 			return &CmdError{Code: "FORBIDDEN", Message: "This contract has no delivery terms; cancel it instead."}
 		}
-		if ps.CurrentSystemID != ct.TargetSystemID || ps.Player.DockedStationID == nil {
+		if ps.CurrentSystemID != ct.TargetSystemID || ps.Player.DockedStationID == nil || isAboard(&ps.Player) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock in " + targetName + " to deliver."}
 		}
 		if ps.Player.Cargo[ct.ResourceID] < ct.Quantity {

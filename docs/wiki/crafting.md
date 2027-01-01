@@ -152,9 +152,26 @@ A [frigate](ships.md#what-is-different-about-a-frigate) is a long project: about
 
 The ore is the same as for tier III. A Halberd takes 32 Thorium, 6 Aetherite and 2 Iridium.
 
+## Heavy parts
+
+For [cruisers](cruisers.md), which are built in a Dry Dock and not here. Each takes tier III crates that you have not unpacked.
+
+| Item | Made from | Value | Time | Research |
+|---|---|---|---|---|
+| **Heavy Fold Drive** | 3 Void-Fold Capacitor III, 1 Main Reactor | 40,614 cr | 4 h | Heavy Drives |
+| **Heavy Grav Shield** | 3 Grav-Null Matrix III, 1 Main Reactor | 37,272 cr | 4 h | Heavy Batteries |
+| **Storm Battery** | 3 Storm Autocannon III, 1 Main Reactor | 40,494 cr | 4 h | Heavy Batteries |
+| **Siege Battery** | 3 Mass Driver III, 1 Main Reactor | 40,128 cr | 4 h | Heavy Batteries |
+| **Lance Battery** | 3 Particle Lance III, 1 Main Reactor | 39,495 cr | 4 h | Heavy Batteries |
+| **Seeker Battery** | 3 Swarm Rack III, 1 Main Reactor | 45,282 cr | 4 h | Heavy Batteries |
+| **Heavy Hold** | 4 Folded Hold III, 4 Circuitry | 16,348 cr | 4 h | Heavy Drives |
+| **Heavy Tank** | 4 Zero-Boil Deep Reservoir III, 4 Circuitry | 16,548 cr | 4 h | Heavy Drives |
+| **Heavy Armour** | 4 Bulwark Armour III, 4 Circuitry | 17,356 cr | 4 h | Heavy Batteries |
+| **Heavy Booster** | 4 Lattice Booster III, 4 Circuitry | 19,544 cr | 4 h | Heavy Batteries |
+
 ## Crates
 
-A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³ and a frigate's 160 m³.
+A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³, a frigate's 160 m³ and a heavy part's 40 m³.
 
 - Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
 - You can own several of the same module, and up to 12 ships.

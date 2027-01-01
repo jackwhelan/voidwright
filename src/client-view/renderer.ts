@@ -14,6 +14,7 @@ import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { drawBuilding } from './art/buildings';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
+import { aboardId, captainOf, docksOf } from './deck-ui';
 import { apart, BATTERY_SIZES, lookOf, PART_SPOTS, sizeOf, traceShip } from './art/ship-hulls';
 import { TOWN_LOOKS } from './art/town';
 import { flownShip, isHeavy } from '../sim-core/ships';
@@ -22,7 +23,7 @@ import { raidPlace, raidSafe } from './raids-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -124,6 +125,21 @@ const MONUMENT_HALF = 120;
 export function orbitPlanet(snap: SimStateSnapshot, id: string): { type: 'ORBIT'; targetId: string; radius?: number } {
   const pl = snap.activeSystem.planets.find((x) => x.id === id);
   return { type: 'ORBIT', targetId: id, ...(pl ? { radius: planetOrbit(pl) } : {}) };
+}
+
+/** How many big ships are drawn beside one station. The rest are a number. */
+const MOORED_SHOWN = 3;
+
+/** Heavy ships without a pilot, with those that are moored drawn beside their station instead of on it. */
+export function vesselSpots(sys: SimStateSnapshot['activeSystem']): Vessel[] {
+  const moored: Record<string, number> = {};
+  return (sys.vessels ?? []).flatMap((v) => {
+    if (!v.stationId) return [v];
+    const n = (moored[v.stationId] = (moored[v.stationId] ?? 0) + 1);
+    if (n > MOORED_SHOWN) return [];
+    const at = Math.PI * (0.1 + 0.55 * n);
+    return [{ ...v, x: v.x + Math.cos(at) * 95, y: v.y + Math.sin(at) * 95, angle: at + Math.PI / 2 }];
+  });
 }
 
 export class TacticalRenderer {
@@ -751,6 +767,8 @@ export class TacticalRenderer {
       ctx.restore();
     }
 
+    this.drawVessels(snap, cam.sysZoom);
+
     // Remote Multiplayer Peers
     if (snap.multiplayer?.peers?.length) {
       for (const peer of snap.multiplayer.peers) {
@@ -1358,6 +1376,20 @@ export class TacticalRenderer {
         ctx.lineTo(star.x - r - 6 * m, star.y - r - 2.5 * m);
         ctx.lineTo(star.x - r - 9 * m, star.y - r);
         ctx.fill();
+      }
+
+      // A heavy ship of yours waits here.
+      const waits = snap.player.ships.find((s) => s.place?.systemId === star.id);
+      if (waits) {
+        const m = 1 / cam.mapZoom;
+        ctx.save();
+        ctx.translate(star.x + r + 9 * m, star.y + r + 7 * m);
+        ctx.rotate(-Math.PI / 5);
+        ctx.fillStyle = '#4cc9c0';
+        ctx.beginPath();
+        traceShip(ctx, HULLS[waits.chassis] ? waits.chassis : 'vesper', 7 * m);
+        ctx.fill();
+        ctx.restore();
       }
 
       if (isSelected || isHovered) {
@@ -2419,7 +2451,9 @@ export class TacticalRenderer {
       s.stations.find((x) => x.id === id) ??
       s.drones.find((x) => x.id === id) ??
       s.derelicts.find((x) => x.id === id) ??
-      s.wrecks.find((x) => x.id === id);
+      s.wrecks.find((x) => x.id === id) ??
+      vesselSpots(s).find((x) => x.id === id) ??
+      captainOf(snap, id);
     if (base) return base;
     const mod =
       snap.multiplayer?.sharedStructures?.find((x) => x.id === id && x.systemId === s.star.id) ??
@@ -2439,6 +2473,50 @@ export class TacticalRenderer {
     return null;
   }
 
+  /** Heavy ships that wait for their pilots. */
+  private drawVessels(snap: SimStateSnapshot, zoom: number): void {
+    const own = snap.player.ships;
+    for (const v of vesselSpots(snap.activeSystem)) {
+      const mine = (v.siteId || own.some((s) => s.place && s.id === v.shipId)) && v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
+      const color = mine ? '#4cc9c0' : '#8a9bb0';
+      // A ship being built grows from bow to stern, inside its outline.
+      if (v.siteId) this.drawSite(v, zoom);
+      else this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, color, v.crippled ? 2 : 0, lookOf({ mounts: v.mounts, bays: v.bays }), undefined, v.angle);
+      const reach = SHIP_UNIT * sizeOf(v.hullId);
+      if (snap.player.selectedTargetId === v.id) this.drawSelectionBrackets(v.x, v.y, reach, color, zoom);
+      this.drawLabel(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
+    }
+    const more = new Map<string, number>();
+    for (const v of snap.activeSystem.vessels ?? []) if (v.stationId) more.set(v.stationId, (more.get(v.stationId) ?? 0) + 1);
+    for (const [id, n] of more) {
+      const at = n > MOORED_SHOWN && this.findEntityPos(snap, id);
+      if (at) this.drawLabel(at.x, at.y - 80 - 12 / zoom, `${n - MOORED_SHOWN} more big ships moored`, '#8a9bb0', zoom);
+    }
+  }
+
+  private drawSite(v: Vessel, zoom: number): void {
+    const { ctx } = this;
+    const reach = SHIP_UNIT * sizeOf(v.hullId);
+    const done = [0.2, 0.45, 0.7, 0.9, 1][v.stage ?? 0] ?? 1;
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    ctx.rotate(v.angle);
+    ctx.beginPath();
+    traceShip(ctx, v.hullId, reach);
+    ctx.setLineDash([6 / zoom, 5 / zoom]);
+    ctx.strokeStyle = '#c9b27f';
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.rect(reach * (1 - 2 * done), -reach, reach * 2 * done, reach * 2);
+    ctx.clip();
+    ctx.rotate(-v.angle);
+    ctx.translate(-v.x, -v.y);
+    this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, '#c9b27f', 0, lookOf({ mounts: v.mounts, bays: v.bays }));
+    ctx.restore();
+  }
+
   /** Hit-tests entities in local System View. */
   hitTestSystem(wx: number, wy: number, snap: SimStateSnapshot, cam: CameraState): { id: string; kind: string } | null {
     const s = snap.activeSystem;
@@ -2452,6 +2530,12 @@ export class TacticalRenderer {
       if (getAutomatedShipVisibleSystemId(ship) !== s.star.id) continue;
       if (ship.x === 0 && ship.y === 0) continue;
       if (Math.hypot(ship.x - wx, ship.y - wy) <= 18 + pad) return { id: ship.id, kind: 'fleet' };
+    }
+    for (const v of vesselSpots(s)) {
+      if (Math.hypot(v.x - wx, v.y - wy) <= SHIP_UNIT * sizeOf(v.hullId) * 0.8 + pad) return { id: v.id, kind: 'vessel' };
+    }
+    for (const peer of snap.multiplayer?.peers ?? []) {
+      if (docksOf(peer.hullId) && !peer.dockedStationId && Math.hypot(peer.x - wx, peer.y - wy) <= SHIP_UNIT * sizeOf(peer.hullId) * 0.8 + pad) return { id: aboardId(peer.playerId), kind: 'host' };
     }
     for (const wr of s.wrecks) {
       if (Math.hypot(wr.x - wx, wr.y - wy) <= 16 + pad) return { id: wr.id, kind: 'wreck' };
