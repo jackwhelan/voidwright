@@ -406,6 +406,9 @@ export function bindChatModeration(
   onClick('#btn-chat-blocked', () => (st.showBlocked = !st.showBlocked));
 }
 
+/** The job posted last. The same one again within a moment is a double tap, and would be paid for twice. */
+let lastJob = { terms: '', atMs: 0 };
+
 export function bindMpStationEvents(
   container: HTMLElement,
   snap: SimStateSnapshot,
@@ -438,15 +441,19 @@ export function bindMpStationEvents(
     const targetSystemId = (container.querySelector('#mp-ctr-target') as HTMLSelectElement)?.value ?? '';
     const resourceId = (container.querySelector('#mp-ctr-res') as HTMLSelectElement)?.value as ResourceId;
     const quantity = Number((container.querySelector('#mp-ctr-qty') as HTMLInputElement)?.value || 0);
-    dispatch({
-      type: 'CREATE_CONTRACT',
+    const job = {
+      type: 'CREATE_CONTRACT' as const,
       kind,
       targetSystemId,
       rewardCredits,
       collateralCredits: Number(container.querySelector<HTMLInputElement>('#mp-ctr-collateral')?.value || 0),
       title,
       ...(kind === 'haul' ? { resourceId, quantity } : kind === 'bounty' ? { quantity } : {}),
-    });
+    };
+    const terms = JSON.stringify(job);
+    if (terms === lastJob.terms && Date.now() - lastJob.atMs < 2000) return;
+    lastJob = { terms, atMs: Date.now() };
+    dispatch(job);
   });
   container.querySelectorAll<HTMLButtonElement>('[data-mp-accept-ctr]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'ACCEPT_CONTRACT', contractId: b.dataset.mpAcceptCtr! })),
