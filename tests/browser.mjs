@@ -42,7 +42,12 @@ try {
     console.log('✓ the first solo game starts without a connection');
 
     await saved(`table.put('"mark"', 'world/mark')`);
+    const goals = ['voidwright_guide:solo:42077', JSON.stringify({ landed: true, skipped: ['governor'] })];
+    await page.evaluate((kept) => localStorage.setItem(...kept), goals);
     await page.reload();
+    await page.getByRole('button', { name: /play offline/i }).waitFor();
+    assert.equal(await page.evaluate((key) => localStorage.getItem(key), goals[0]), goals[1]);
+    console.log('✓ the menu leaves the goals that a pilot left out alone');
     ready = started();
     await page.getByRole('button', { name: /play offline/i }).tap();
     await ready;

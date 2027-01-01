@@ -2470,7 +2470,9 @@ export class VoidwrightApp {
     }
     this.renderStationModal(snap, forceLists);
     const busy = this.combat.active || p.jumpSpool || transit || this.mobileSheet || this.empireModalOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen;
-    this.guide.update(snap, this.mode === 'system' && !busy && !this.start.open && !this.planetScreen.isOpen && !this.isStationOpen(), forceLists);
+    // The empty game behind the menu is not the pilot's, and would pass for a new one.
+    const playing = !this.start.open && !(this.transport instanceof MenuTransport);
+    this.guide.update(snap, playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen(), forceLists);
   }
 
   /** The page with the goals lies over the flight screen alone. */
