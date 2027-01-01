@@ -341,6 +341,10 @@ export class PlanetScreen {
     }
     if (e.hex !== this.expected) return;
     this.expected = this.route.shift()!;
+    const v = this.view(this.getSnapshot());
+    const next = v && ground(v.tiles[this.expected]);
+    // It stays where it is for want of power, and the game says so.
+    if (next && (isCrewTrip(e) ? crewMoveCost(e, next) : next.cost) > e.power) this.route = [];
     this.dispatch({ type: 'MOVE_ROVER', hex: this.expected });
   }
 
