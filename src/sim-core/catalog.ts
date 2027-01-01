@@ -42,7 +42,9 @@ export function gearValue(id: string): number {
   if (made !== undefined) return made;
   const mod = MODULES[id];
   if (mod) return mod.cost + (mod.from ? gearValue(mod.from) : 0);
-  return HULLS[id as HullId].cost;
+  const hull = HULLS[id as HullId];
+  if (hull.yard) return (Object.entries(hull.yard.goods) as [ResourceId, number][]).reduce((sum, [rid, n]) => sum + RESOURCES[rid].basePrice * n, 0);
+  return hull.cost;
 }
 
 export const SLOT_LABELS: Record<SlotType, string> = {

@@ -506,7 +506,7 @@ func parityTables(seed uint32) object {
 		if h.Bays < 5 {
 			bays = bays[2:]
 		}
-		ps.Player.Ships[0].Bays = bays[:h.Bays]
+		ps.Player.Ships[0].Bays = bays[:min(h.Bays, len(bays))]
 		ps.Player.Tuning = map[string]string{"auxiliary": "aux_plating"}
 		stats[fmt.Sprintf("%s armed", id)] = w.computeStats(ps)
 		ps.Player.Ships[0].Bays = []string{"ward_t2", "ward_t3"} // only the best one counts

@@ -43,6 +43,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	snap := w.ownSnapshotLocked(ps)
 	sysID, mp := ps.CurrentSystemID, snap.Multiplayer
 	snap.ActiveSystem = w.ensureSystem(sysID).State
+	snap.ActiveSystem.Vessels = w.vesselsLocked(sysID)
 	snap.ActiveMarketPrices = w.getMarketQuotesLocked(sysID)
 	if includeStatic {
 		snap.KnownStars, snap.Clusters = w.mapForLocked(ps)
@@ -331,6 +332,14 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		return err
 	}
 
+	if handled, err := w.dispatchYardLocked(ps, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
+		return err
+	}
+	if handled, err := w.dispatchAboardLocked(ps, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
+		return err
+	}
 	if handled, err := w.dispatchProductionLocked(ps, inst, head.Type, raw); handled {
 		w.savePlayerLocked(context.Background(), ps)
 		return err
@@ -571,6 +580,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		}
 		if !w.hasDockedMarket(ps, inst) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy insurance."}
+		}
+		if isHeavy(&ps.Player) {
+			return &CmdError{Code: "FORBIDDEN", Message: "Nobody insures a ship this big. If it is beaten, you can repair it where it is."}
 		}
 		if pol.PremiumRate > 0 && stats.TotalAssetValue == 0 {
 			return &CmdError{Code: "FORBIDDEN", Message: "There is nothing to insure. Your starter ship is replaced for free."}

@@ -61,6 +61,8 @@ What each one is for:
 - **The Hive takes it more seriously.** A frigate counts as one and a half pilots in a [nest](combat.md#hive-nests) or at a [convoy](combat.md#distress-calls). Your reward stays the same.
 - You can lose it like any other ship, so think about [insurance](#insurance).
 
+**Cruisers** are bigger still, and work differently. They have [a page of their own](cruisers.md).
+
 ## Slots
 
 Open the **Fitting** tab to see your ship from above, with a button on every slot. A plus marks an empty one. Tap a slot to list what fits: your own parts first, then those sold, then those only pilots make. Each part shows what it would change on your ship, better in green and worse in red. If something suits an empty slot, one part is marked as **suggested**.

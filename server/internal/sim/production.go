@@ -7,8 +7,10 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
@@ -41,6 +43,14 @@ func (w *World) startJobLocked(ps *PlayerSession, inst *SystemInstance, makes ca
 		return &CmdError{Code: "INVALID_INPUT", Message: "Nobody knows how to make that."}
 	}
 	place, st, docked := w.workshopLocked(ps, inst)
+	// A flying factory works at the speed of a station's tiles, so it goes before Cradle.
+	if ship, makes := w.factoryLocked(ps); slices.Contains(makes, string(recipe.At)) && (st == nil || !st.HasTile(recipe.At)) {
+		place, st, docked = ship, &catalog.SharedModularStructure{}, true
+		st.OwnerID, st.Grid = ps.ID, map[string]catalog.GridTileType{} // no tax
+		for _, tile := range makes {
+			st.Grid[tile] = catalog.GridTileType(tile)
+		}
+	}
 	if !docked {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at Cradle, or at a station with the right tile, to make things."}
 	}
@@ -133,6 +143,10 @@ func (w *World) stepJobsLocked(ps *PlayerSession, dt float64) {
 	if len(ps.Jobs) == 0 {
 		return
 	}
+	hold := 0.0 // free in the ship flown
+	if _, makes := w.factoryLocked(ps); len(makes) > 0 && !isAboard(&ps.Player) {
+		hold = w.computeStats(ps).CargoCapacity - modular.ComputeStorageVolume(ps.Player.Cargo)
+	}
 	spent, speed := map[string]float64{}, map[string]float64{}
 	kept := ps.Jobs[:0]
 	for _, job := range ps.Jobs {
@@ -145,10 +159,35 @@ func (w *World) stepJobsLocked(ps *PlayerSession, dt float64) {
 			kept = append(kept, job)
 			continue
 		}
+		inHold := false
+		if strings.HasPrefix(job.Place, aboardPrefix) {
+			at, there := w.factoryAtLocked(job.Place)
+			if !there { // it hands over what it made when it arrives
+				spent[job.Place] += job.SecLeft
+				job.SecLeft = 0
+				kept = append(kept, job)
+				continue
+			}
+			if at != "" {
+				job.SystemID = at
+			}
+			size := catalog.Resources[job.Makes].VolumePerUnit * float64(job.Count)
+			if inHold = job.Place == aboardPrefix+ps.ID && size <= hold; inHold {
+				hold -= size
+			}
+		}
 		spent[job.Place] += job.SecLeft
-		ps.addToWarehouse(job.SystemID, job.Makes, job.Count)
+		if inHold {
+			ps.Player.Cargo[job.Makes] += job.Count
+		} else {
+			ps.addToWarehouse(job.SystemID, job.Makes, job.Count)
+		}
 		w.recordLedger(context.Background(), "production", moveEntries("npc:workshop", "player:"+ps.ID, string(job.Makes), int64(job.Count)))
-		w.pushEvent(ps, "success", fmt.Sprintf("Finished %d %s. In your warehouse in %s.", job.Count, catalog.Resources[job.Makes].Name, w.stars[job.SystemID].Name))
+		where := "your warehouse in " + w.stars[job.SystemID].Name
+		if inHold {
+			where = "your hold"
+		}
+		w.pushEvent(ps, "success", fmt.Sprintf("Finished %d %s. In %s.", job.Count, catalog.Resources[job.Makes].Name, where))
 	}
 	ps.Jobs = kept
 }

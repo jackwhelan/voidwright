@@ -91,7 +91,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
@@ -141,14 +141,23 @@ export interface HullDef {
   hitRadius: number;
   /** Takes heavy parts, holds its course and turns its guns by themselves. */
   heavy?: boolean;
+  crew?: number;
+  /** Credits an hour for the crew, in flight. */
+  wagePerHour?: number;
+  /** How a Dry Dock builds it, if no workshop does. Seconds count once the goods are there. */
+  yard?: { requires: ResearchId; seconds: number; goods: Partial<Record<ResourceId, number>> };
+  /** Ordinary ships it carries. */
+  hangar?: number;
+  /** Friends who can dock with it. */
+  docks?: number;
+  /** Station tiles whose recipes it can make. */
+  makes?: string[];
   /** How far ahead of the centre those guns stand. */
   gunAt?: number;
   /** Damage a second to whatever comes close. */
   pointDefence?: number;
   /** To charge a jump, if not the usual time. */
   spoolSec?: number;
-  /** Nobody can get one yet, except with the test tools. */
-  planned?: boolean;
   /** Hive attacks count the ship as this many pilots. */
   pilots: number;
   cost: number;
@@ -186,8 +195,6 @@ export interface ModuleDef {
   builtOnly?: boolean;
   /** Only for heavy ships. */
   heavy?: boolean;
-  /** Nobody can get one yet, except with the test tools. */
-  planned?: boolean;
   /** Module it is made from, which is used up. */
   from?: string;
   /** Hive cores it takes. */
@@ -710,6 +717,62 @@ export interface Ship {
   /** Its policy, only while parked and if it has one. */
   insuranceTier?: InsuranceTierId;
   insuredFor?: number;
+  /** Where a heavy ship waits while its pilot flies another. */
+  place?: ShipPlace;
+  /** The ship in its hangar. */
+  carries?: number;
+  /** Hired for a heavy ship. */
+  crew?: number;
+  /** Beaten, and of no use until it is repaired. */
+  crippled?: boolean;
+  /** Who brought parts when it was built. */
+  helpers?: Array<{ id: string; name: string; units: number }>;
+}
+
+/** Where a heavy ship was left, with what is aboard. */
+export interface ShipPlace {
+  systemId: string;
+  /** Where it is moored. */
+  stationId?: string;
+  x: number;
+  y: number;
+  angle: number;
+  fuel: number;
+  cargo: Partial<Record<ResourceId, number>>;
+}
+
+/** A heavy ship without its pilot, as everyone in the system sees it. */
+/** A ship being built, in stages from 0. */
+export interface ShipSite {
+  id: number;
+  chassis: HullId;
+  systemId: string;
+  stationId: string;
+  given: Partial<Record<ResourceId, number>>;
+  stage: number;
+  secLeft: number;
+  open: boolean;
+  helpers?: Array<{ id: string; name: string; units: number }>;
+}
+
+export interface Vessel {
+  id: string;
+  ownerId: string;
+  callsign: string;
+  shipId: number;
+  hullId: HullId;
+  x: number;
+  y: number;
+  angle: number;
+  stationId?: string;
+  mounts: string[];
+  bays: string[];
+  crippled?: boolean;
+  /** Only of a ship being built. */
+  siteId?: number;
+  stage?: number;
+  open?: boolean;
+  missing?: Partial<Record<ResourceId, number>>;
 }
 
 /** What is in every place of a ship. */
@@ -763,6 +826,13 @@ export interface PlayerState {
   /** Seconds left of bracing, and until a heavy ship can brace again. */
   brace?: number;
   braceWait?: number;
+  /** The crew of a heavy ship is waiting for its wages, and works less. */
+  unpaid?: boolean;
+  openDocks?: boolean;
+  /** Big ships being built. */
+  sites?: ShipSite[];
+  /** Player IDs of those who may dock with this pilot's ship. */
+  invited?: string[];
   /** 0 to 1. */
   weaponHeat: number;
   overheated: boolean;
@@ -932,7 +1002,8 @@ export type GridTileType =
   | 'shipyard'
   | 'lab'
   | 'refinery'
-  | 'assembly';
+  | 'assembly'
+  | 'dry_dock';
 
 export interface GridTileDef {
   type: GridTileType;
@@ -1358,6 +1429,8 @@ export interface ActiveSystemState {
   wrecks: WreckEntity[];
   projectiles: ProjectileEntity[];
   beams: BeamEffect[];
+  /** Missing from an older server. */
+  vessels?: Vessel[];
 }
 
 export interface TelemetryEvent {
@@ -1499,6 +1572,19 @@ export type SimCommand =
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean; /** Heavy ships: the drone to follow instead. */ targetId?: string }
   | { type: 'BRACE' }
+  /** Big ships: building, crewing and repairing them. Without an owner, the site is your own. */
+  | { type: 'LAY_KEEL'; chassis: HullId }
+  | { type: 'GIVE_PARTS'; siteId: number; ownerId?: string }
+  | { type: 'OPEN_SITE'; siteId: number; open: boolean }
+  | { type: 'SCRAP_SITE'; siteId: number }
+  | { type: 'CREW_SHIP'; shipId: number; colony?: boolean }
+  | { type: 'REPAIR_SHIP'; shipId: number }
+  | { type: 'TOW_SHIP'; shipId: number }
+  /** Whether anyone may dock with your ship, or only those invited. */
+  | { type: 'OPEN_DOCKS'; open: boolean }
+  | { type: 'INVITE_ABOARD'; playerId: string; invite: boolean }
+  /** Fills your tank from that of the ship you are aboard. */
+  | { type: 'FUEL_ABOARD' }
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[]; /** Travel by relay even if the tank runs short, and use this for the rest. */ fuelFrom?: RelayFuelSource }
   | { type: 'CANCEL_JUMP' }
@@ -1581,7 +1667,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

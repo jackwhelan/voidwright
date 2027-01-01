@@ -1,0 +1,447 @@
+package sim
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+)
+
+// Ships too big for a workshop are built beside a station with a Dry Dock, in stages. Each stage waits for its
+// share of the parts, which anyone may bring if the owner allows it, and then takes its share of the time.
+// Such a ship is never lost either: beaten, it stays where it was until it is repaired.
+
+const (
+	yardAccount  = "npc:yard"
+	yardReason   = "yard"
+	maxHeavy     = 4    // ships a pilot can have, those being built included
+	crewPrice    = 50   // credits a head
+	cityHaste    = 0.75 // of the time, with a City of the owner in the system
+	repairShare  = 0.15 // of the parts, for a crippled ship
+	repairedHull = 0.25
+	towShare     = 0.01 // of the ship's value
+	towPerLY     = 20
+)
+
+// yardStages are the shares of the time. siteNeeds has the parts.
+var yardStages = []float64{0.25, 0.35, 0.2, 0.15, 0.05}
+
+var yardStageNames = []string{"keel", "frames", "power", "armour", "launch"}
+
+// siteNeeds is what a site must have been given to start a stage: a quarter of the keel, then the rest of it and
+// the circuitry, then the reactors, then everything.
+func siteNeeds(chassis catalog.HullID, stage int) map[catalog.ResourceID]int {
+	out := map[catalog.ResourceID]int{}
+	for rid, n := range catalog.Hulls[chassis].Yard.Goods {
+		switch {
+		case rid == catalog.ResourceKeelSection && stage == 0:
+			out[rid] = (n + 3) / 4
+		case rid == catalog.ResourceKeelSection || stage >= 3 || stage >= 1 && rid == catalog.ResourceCircuitry || stage >= 2 && rid == catalog.ResourceMainReactor:
+			out[rid] = n
+		}
+	}
+	return out
+}
+
+// siteMissing is everything a site still has to be given.
+func siteMissing(s *catalog.Site) map[catalog.ResourceID]int {
+	out := map[catalog.ResourceID]int{}
+	for rid, n := range catalog.Hulls[s.Chassis].Yard.Goods {
+		if n > s.Given[rid] {
+			out[rid] = n - s.Given[rid]
+		}
+	}
+	return out
+}
+
+func siteReady(s *catalog.Site) bool {
+	for rid, n := range siteNeeds(s.Chassis, s.Stage) {
+		if s.Given[rid] < n {
+			return false
+		}
+	}
+	return true
+}
+
+func siteOf(ps *PlayerSession, id int) *catalog.Site {
+	if ps == nil {
+		return nil
+	}
+	if i := slices.IndexFunc(ps.Player.Sites, func(s catalog.Site) bool { return s.ID == id && catalog.Hulls[s.Chassis].Yard != nil }); i >= 0 {
+		return &ps.Player.Sites[i]
+	}
+	return nil
+}
+
+// layKeelLocked starts a ship at the pilot's own station.
+func (w *World) layKeelLocked(ps *PlayerSession, inst *SystemInstance, chassis catalog.HullID) *CmdError {
+	h := catalog.Hulls[chassis]
+	if h.Yard == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "No Dry Dock builds that."}
+	}
+	_, st, _ := w.workshopLocked(ps, inst)
+	if st == nil || !st.HasTile(catalog.TileDryDock) || st.OwnerID != ps.ID {
+		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a station of yours with a Dry Dock."}
+	}
+	if !hasResearch(ps, h.Yard.Requires) {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Research %s first.", catalog.ResearchTree[h.Yard.Requires].Name)}
+	}
+	p := &ps.Player
+	if slices.ContainsFunc(p.Sites, func(s catalog.Site) bool { return s.StationID == st.ID }) {
+		return &CmdError{Code: "LIMIT", Message: "This Dry Dock is busy. It builds one ship at a time."}
+	}
+	heavy, id := len(p.Sites), 0
+	for _, s := range p.Ships {
+		if catalog.Hulls[s.Chassis].Heavy {
+			heavy++
+		}
+	}
+	if heavy >= maxHeavy {
+		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can have %d cruisers, with those being built.", maxHeavy)}
+	}
+	if len(p.Ships)+len(p.Sites) >= catalog.Rules.Fitting.MaxShips {
+		return hangarFull()
+	}
+	for _, s := range p.Sites {
+		id = max(id, s.ID)
+	}
+	p.Sites = append(slices.Clone(p.Sites), catalog.Site{
+		ID: id + 1, Chassis: chassis, SystemID: ps.CurrentSystemID, StationID: st.ID, X: st.X, Y: st.Y,
+		Given: map[catalog.ResourceID]int{}, SecLeft: h.Yard.Seconds * yardStages[0],
+	})
+	w.pushEvent(ps, "success", fmt.Sprintf("The keel of your %s is laid. Bring its parts, as slowly as you like.", h.Name))
+	return nil
+}
+
+// givePartsLocked moves everything a pilot has here that a site still needs into it.
+func (w *World) givePartsLocked(ps, owner *PlayerSession, id int) *CmdError {
+	s := siteOf(owner, id)
+	if s == nil || owner != ps && !s.Open {
+		return &CmdError{Code: "INVALID_INPUT", Message: "You can't bring parts to that ship."}
+	}
+	if s.SystemID != ps.CurrentSystemID || ps.Player.JumpTransit != nil {
+		return &CmdError{Code: "TOO_FAR", Message: "Fly to " + w.stars[s.SystemID].Name + " to bring parts."}
+	}
+	take, worth := map[catalog.ResourceID]int{}, 0
+	for rid, n := range siteMissing(s) {
+		if n = min(n, w.pooledLocked(ps, rid, true)); n > 0 {
+			take[rid] = n
+			worth += n * int(catalog.Resources[rid].BasePrice)
+		}
+	}
+	name := catalog.Hulls[s.Chassis].Name
+	if worth == 0 {
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("You have nothing here that the %s still needs.", name)}
+	}
+	w.recordLedger(context.Background(), yardReason, w.consumePooledLocked(ps, take, true, yardAccount))
+	s.Given = maps.Clone(s.Given)
+	if s.Given == nil {
+		s.Given = map[catalog.ResourceID]int{}
+	}
+	for rid, n := range take {
+		s.Given[rid] += n
+	}
+	if owner != ps {
+		s.Helpers = slices.Clone(s.Helpers)
+		at := slices.IndexFunc(s.Helpers, func(h catalog.RelayHelper) bool { return h.ID == ps.ID })
+		if at < 0 {
+			s.Helpers, at = append(s.Helpers, catalog.RelayHelper{ID: ps.ID, Name: ps.Callsign}), len(s.Helpers)
+		}
+		s.Helpers[at].Units += worth
+		w.pushEvent(owner, "success", fmt.Sprintf("%s brought parts for your %s in %s.", ps.Callsign, name, w.stars[s.SystemID].Name))
+	}
+	w.pushEvent(ps, "success", fmt.Sprintf("Your parts are with the %s.", name))
+	// The giver first, so that parts are never both given and still in their hold.
+	w.savePlayerLocked(context.Background(), ps)
+	if owner != ps {
+		w.savePlayerLocked(context.Background(), owner)
+	}
+	return nil
+}
+
+// scrapSiteLocked takes a site down. Every part goes to the owner, whoever brought it.
+func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
+	s := siteOf(ps, id)
+	if s == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Nothing is being built there."}
+	}
+	var entries []store.LedgerEntry
+	for _, rid := range catalog.ResourceOrder {
+		if n := s.Given[rid]; n > 0 {
+			ps.addToWarehouse(s.SystemID, rid, n)
+			entries = append(entries, moveEntries(yardAccount, "player:"+ps.ID, string(rid), int64(n))...)
+		}
+	}
+	if len(entries) > 0 {
+		w.recordLedger(context.Background(), yardReason, entries)
+	}
+	w.pushEvent(ps, "info", fmt.Sprintf("Your %s is taken down. Its parts are in your warehouse in %s.", catalog.Hulls[s.Chassis].Name, w.stars[s.SystemID].Name))
+	ps.Player.Sites = slices.DeleteFunc(slices.Clone(ps.Player.Sites), func(s catalog.Site) bool { return s.ID == id })
+	return nil
+}
+
+// stepSitesLocked builds on, whether or not the owner is here.
+func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
+	done := false
+	for i := range ps.Player.Sites {
+		s := &ps.Player.Sites[i]
+		h := catalog.Hulls[s.Chassis]
+		if h.Yard == nil {
+			continue
+		}
+		left := dt
+		if slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+			return o.SystemID == s.SystemID && o.Stage >= catalog.Projects.Stage
+		}) {
+			left /= cityHaste
+		}
+		for s.Stage < len(yardStages) && left > 0 && siteReady(s) {
+			if s.SecLeft > left {
+				s.SecLeft -= left
+				break
+			}
+			left -= s.SecLeft
+			if s.Stage++; s.Stage < len(yardStages) {
+				s.SecLeft = h.Yard.Seconds * yardStages[s.Stage]
+				if !siteReady(s) {
+					w.pushEvent(ps, "info", fmt.Sprintf("Your %s in %s waits for parts: %s.", h.Name, w.stars[s.SystemID].Name, yardStageNames[s.Stage]))
+				}
+			}
+		}
+		if s.Stage < len(yardStages) {
+			continue
+		}
+		done = true
+		addShip(&ps.Player, s.Chassis)
+		ship := &ps.Player.Ships[len(ps.Player.Ships)-1]
+		ship.Helpers = s.Helpers
+		ship.Place = &catalog.ShipPlace{SystemID: s.SystemID, StationID: s.StationID, X: s.X, Y: s.Y, Fuel: ship.FuelCapacity(), Cargo: map[catalog.ResourceID]int{}}
+		for _, other := range w.players {
+			if other == ps {
+				w.pushEvent(ps, "success", fmt.Sprintf("Your %s is finished! It waits in %s for its crew and its parts.", h.Name, w.stars[s.SystemID].Name))
+			} else if other.Online && other.CurrentSystemID == s.SystemID {
+				w.pushEvent(other, "success", fmt.Sprintf("%s's %s is finished, beside you in %s.", ps.Callsign, h.Name, w.stars[s.SystemID].Name))
+			}
+		}
+	}
+	if done {
+		ps.Player.Sites = slices.DeleteFunc(slices.Clone(ps.Player.Sites), func(s catalog.Site) bool { return s.Stage >= len(yardStages) })
+		w.savePlayerLocked(context.Background(), ps)
+	}
+}
+
+// crewShipLocked fills a ship's bunks, for credits or with people from the pilot's own colony in the system.
+func (w *World) crewShipLocked(ps *PlayerSession, s *catalog.Ship, colony bool) *CmdError {
+	h := catalog.Hulls[s.Chassis]
+	need := h.Crew - s.Crew
+	if need <= 0 {
+		return &CmdError{Code: "INVALID_STATE", Message: "Its crew is complete."}
+	}
+	if err := w.reachLocked(ps, s); err != nil {
+		return err
+	}
+	if colony {
+		var from *catalog.OutpostState
+		for i := range ps.Outposts {
+			if o := &ps.Outposts[i]; o.SystemID == ps.CurrentSystemID && o.Population >= float64(2*need) && (from == nil || o.Population > from.Population) {
+				from = o
+			}
+		}
+		if from == nil {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You need a colony in this system with at least %d people.", 2*need)}
+		}
+		from.Population -= float64(need)
+		w.pushEvent(ps, "success", fmt.Sprintf("%d people from %s are the crew of your %s.", need, from.PlanetName, h.Name))
+	} else {
+		cost := int64(need * crewPrice)
+		if ps.Player.Credits < cost {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Its crew of %d costs %d cr.", need, cost)}
+		}
+		ps.Player.Credits -= cost
+		w.recordLedger(context.Background(), "hire_crew", moveEntries("player:"+ps.ID, "npc:crew", "credits", cost))
+		w.pushEvent(ps, "success", fmt.Sprintf("Hired %d for your %s.", need, h.Name))
+	}
+	s.Crew = h.Crew
+	return nil
+}
+
+// crippleLocked is what losing a heavy ship means. The ship stays, and its pilot gets away in the ship from its hangar,
+// or wakes at Cradle in their Vesper.
+func (w *World) crippleLocked(ps *PlayerSession, source string) {
+	p := &ps.Player
+	from, name := p.Flown(), catalog.Hulls[p.HullID].Name
+	from.Place = &catalog.ShipPlace{SystemID: ps.CurrentSystemID, X: p.X, Y: p.Y, Angle: p.Angle, Cargo: map[catalog.ResourceID]int{}}
+	from.Crippled, from.Damage, from.Tuning = true, 1-repairedHull, p.Tuning
+	stowPolicy(p, from)
+	to, fuel := p.ShipOf(catalog.HullVesper), p.Fuel
+	boat := p.ShipByID(from.Carries)
+	if boat != nil {
+		to = boat
+	}
+	from.Carries = 0
+	if c := carrierOf(p, to.ID); c != nil {
+		c.Carries = 0
+	}
+	left := 1 - to.Damage
+	p.ShipID, p.Tuning, to.Tuning, to.Damage = to.ID, to.Tuning, nil, 0
+	if p.Tuning == nil {
+		p.Tuning = map[string]string{}
+	}
+	takePolicy(p, to)
+	syncOwned(p)
+	p.Unpaid, p.WageDue = false, 0
+	where := w.stars[ps.CurrentSystemID].Name
+	if boat != nil {
+		outOfFight(ps)
+		stats := w.computeStats(ps)
+		p.Hull, p.Shield, p.Fuel = left*stats.MaxHull, stats.MaxShield, min(fuel, stats.MaxFuel)
+		w.pushEvent(ps, "danger", fmt.Sprintf("Your %s is crippled (%s). You got away in your %s. It waits here until you repair it.", name, source, catalog.Hulls[to.Chassis].Name))
+		return
+	}
+	w.wakeAtHomeLocked(ps)
+	w.pushEvent(ps, "danger", fmt.Sprintf("Your %s is crippled in %s (%s). It waits there until you repair it. You are in your %s at Cradle.", name, where, source, catalog.Hulls[to.Chassis].Name))
+}
+
+// repairGoods is what it takes to get a crippled ship going.
+func repairGoods(chassis catalog.HullID) map[catalog.ResourceID]int {
+	out := map[catalog.ResourceID]int{}
+	for rid, n := range catalog.Hulls[chassis].Yard.Goods {
+		if k := int(math.Round(float64(n) * repairShare)); k > 0 {
+			out[rid] = k
+		}
+	}
+	return out
+}
+
+func (w *World) repairShipLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
+	if err := w.reachLocked(ps, s); err != nil {
+		return err
+	}
+	goods, name := repairGoods(s.Chassis), catalog.Hulls[s.Chassis].Name
+	for _, rid := range catalog.ResourceOrder {
+		if n := goods[rid] - w.pooledLocked(ps, rid, true); n > 0 {
+			return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("Your %s needs %d more %s from your hold or stores here.", name, n, catalog.Resources[rid].Name)}
+		}
+	}
+	w.recordLedger(context.Background(), yardReason, w.consumePooledLocked(ps, goods, true, yardAccount))
+	s.Crippled = false
+	if s.Place != nil {
+		s.Place.Fuel = max(s.Place.Fuel, s.FuelCapacity()/4)
+	}
+	w.pushEvent(ps, "success", fmt.Sprintf("Your %s works again, with a quarter of its hull.", name))
+	return nil
+}
+
+func starsApart(a, b catalog.StarSystemDef) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
+
+// towShipLocked brings a crippled ship to the pilot's nearest Dry Dock, or to Cradle.
+func (w *World) towShipLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
+	from := w.stars[s.Place.SystemID]
+	home := w.stars[catalog.CoreHomeSystemID]
+	cradle := w.ensureSystem(home.ID).State.Stations[0]
+	to := catalog.ShipPlace{SystemID: home.ID, StationID: cradle.ID, X: cradle.X, Y: cradle.Y, Fuel: s.Place.Fuel, Cargo: s.Place.Cargo}
+	dist := math.Inf(1)
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if d := starsApart(from, w.stars[st.SystemID]); st.OwnerID == ps.ID && st.HasTile(catalog.TileDryDock) && d < dist {
+			dist, to.SystemID, to.StationID, to.X, to.Y = d, st.SystemID, st.ID, st.X, st.Y
+		}
+	}
+	if math.IsInf(dist, 1) {
+		dist = starsApart(from, home)
+	}
+	if to.StationID == s.Place.StationID {
+		return &CmdError{Code: "INVALID_STATE", Message: "It is there already."}
+	}
+	cost := int64(math.Ceil(float64(catalog.GearValue(string(s.Chassis)))*towShare + dist*towPerLY))
+	if ps.Player.Credits < cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("The tow costs %d cr.", cost)}
+	}
+	ps.Player.Credits -= cost
+	w.recordLedger(context.Background(), "tow", moveEntries("player:"+ps.ID, "npc:tow", "credits", cost))
+	s.Place = &to
+	w.pushEvent(ps, "success", fmt.Sprintf("Your %s was towed to %s for %d cr.", catalog.Hulls[s.Chassis].Name, w.stars[to.SystemID].Name, cost))
+	return nil
+}
+
+// renameYardHelperLocked changes a pilot's name on the ships they helped to build.
+func (w *World) renameYardHelperLocked(id, newID, name string) {
+	for _, ps := range w.players {
+		changed := false
+		rename := func(list []catalog.RelayHelper) []catalog.RelayHelper {
+			at := slices.IndexFunc(list, func(h catalog.RelayHelper) bool { return h.ID == id })
+			if at >= 0 {
+				list = slices.Clone(list)
+				list[at].ID, list[at].Name, changed = newID, name, true
+			}
+			return list
+		}
+		for i := range ps.Player.Sites {
+			ps.Player.Sites[i].Helpers = rename(ps.Player.Sites[i].Helpers)
+		}
+		for i := range ps.Player.Ships {
+			ps.Player.Ships[i].Helpers = rename(ps.Player.Ships[i].Helpers)
+		}
+		if changed && ps.ID != id {
+			w.savePlayerLocked(context.Background(), ps)
+		}
+	}
+}
+
+// dispatchYardLocked handles building, crewing and repairing big ships, and reports whether head was one of those commands.
+func (w *World) dispatchYardLocked(ps *PlayerSession, head string, raw json.RawMessage) (bool, *CmdError) {
+	switch head {
+	case "LAY_KEEL", "GIVE_PARTS", "OPEN_SITE", "SCRAP_SITE", "CREW_SHIP", "REPAIR_SHIP", "TOW_SHIP":
+	default:
+		return false, nil
+	}
+	var c struct {
+		Chassis catalog.HullID `json:"chassis"`
+		OwnerID string         `json:"ownerId"`
+		SiteID  int            `json:"siteId"`
+		ShipID  int            `json:"shipId"`
+		Open    bool           `json:"open"`
+		Colony  bool           `json:"colony"`
+	}
+	if json.Unmarshal(raw, &c) != nil || len(c.OwnerID) > maxTargetID {
+		return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid command."}
+	}
+	switch head {
+	case "LAY_KEEL":
+		return true, w.layKeelLocked(ps, w.ensureSystem(ps.CurrentSystemID), c.Chassis)
+	case "GIVE_PARTS":
+		owner := ps
+		if c.OwnerID != "" {
+			owner = w.players[c.OwnerID]
+		}
+		return true, w.givePartsLocked(ps, owner, c.SiteID)
+	case "SCRAP_SITE":
+		return true, w.scrapSiteLocked(ps, c.SiteID)
+	case "OPEN_SITE":
+		s := siteOf(ps, c.SiteID)
+		if s == nil {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: "Nothing is being built there."}
+		}
+		s.Open = c.Open
+		return true, nil
+	}
+	s := ps.Player.ShipByID(c.ShipID)
+	if s == nil || !catalog.Hulls[s.Chassis].Heavy {
+		return true, &CmdError{Code: "INVALID_INPUT", Message: "Ship not owned."}
+	}
+	if head == "CREW_SHIP" {
+		return true, w.crewShipLocked(ps, s, c.Colony)
+	}
+	if !s.Crippled || s.Place == nil || ps.Player.JumpTransit != nil {
+		return true, &CmdError{Code: "INVALID_STATE", Message: "That ship can't be repaired now."}
+	}
+	if head == "TOW_SHIP" {
+		return true, w.towShipLocked(ps, s)
+	}
+	return true, w.repairShipLocked(ps, s)
+}

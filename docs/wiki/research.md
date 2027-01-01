@@ -19,7 +19,8 @@ See [where to find each kind of data](mining.md#research-data).
 | 1 | 1,000 | 5 min |
 | 2 | 4,000 | 30 min |
 | 3 | 14,000 | 2 h |
-| 4 | 45,000 and 1 relic. Sectional Hulls 30,000 and Frigate Keels 40,000, without a relic | 8 h |
+| 4 | 45,000 and 1 relic. Without a relic: Sectional Hulls and Dry Docks 30,000, Heavy Drives and Heavy Batteries 35,000, Frigate Keels 40,000 | 8 h |
+| 5 | 70,000 and 1 relic | 16 h |
 
 ## Projects
 
@@ -48,6 +49,10 @@ See [where to find each kind of data](mining.md#research-data).
 | **Freight Hull Yards** | 3 | Build the Freighter | 60 Industrial | Heavy Hull Yards |
 | **Sectional Hulls** | 4 | Make keel sections and main reactors | 300 Industrial | Freight Hull Yards, Explorer Hull Yards, Grav-Forging |
 | **Frigate Keels** | 4 | Build the [Halberd and the Auger](crafting.md#frigates) | 200 Industrial, 200 Combat | Sectional Hulls |
+| **Dry Docks** | 4 | The [Dry Dock tile](cruisers.md#building-one) | 400 Industrial | Frigate Keels |
+| **Heavy Drives** | 4 | Make the [heavy drive, tank and hold](crafting.md#heavy-parts) | 100 Industrial, 300 Survey | Frigate Keels |
+| **Heavy Batteries** | 4 | Make batteries, and the heavy shield, armour and booster | 400 Combat | Frigate Keels |
+| **Cruiser Keels** | 5 | Build the [Rampart and the Caravan](cruisers.md) | 500 Industrial, 200 Combat, 1 relic | Dry Docks, Heavy Drives, Heavy Batteries, Deep Wards |
 
 ### Exploration
 

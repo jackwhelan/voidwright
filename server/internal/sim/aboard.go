@@ -1,0 +1,219 @@
+package sim
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// Some heavy ships take friends aboard. To be aboard is to be docked: DockedStationID names the ship by its captain.
+// Whoever is aboard goes where the captain goes, jumps included, and can leave whenever the ship is not in a jump.
+
+const aboardPrefix = "aboard-"
+
+const (
+	maxInvites    = 50
+	aboardRepair  = 0.02 // of a guest's hull, each second
+	captainsShare = 0.25 // of the tank that stays the captain's own
+)
+
+// captainLocked is the pilot whose ship an ID names, or nil if nobody flies one that takes guests.
+func (w *World) captainLocked(id string) *PlayerSession {
+	who, ok := strings.CutPrefix(id, aboardPrefix)
+	if !ok {
+		return nil
+	}
+	if c := w.players[who]; c != nil && catalog.Hulls[c.Player.HullID].Docks > 0 {
+		return c
+	}
+	return nil
+}
+
+func isAboard(p *catalog.PlayerState) bool {
+	return p.DockedStationID != nil && strings.HasPrefix(*p.DockedStationID, aboardPrefix)
+}
+
+func (w *World) guestsLocked(captain *PlayerSession) int {
+	n := 0
+	for _, ps := range w.players {
+		if at := ps.Player.DockedStationID; at != nil && *at == aboardPrefix+captain.ID {
+			n++
+		}
+	}
+	return n
+}
+
+// welcomeLocked refuses a pilot who may not dock with a captain's ship, or for whom there is no room.
+func (w *World) welcomeLocked(ps, captain *PlayerSession) *CmdError {
+	h := catalog.Hulls[captain.Player.HullID]
+	switch {
+	case captain == ps || !captain.Online || captain.CurrentSystemID != ps.CurrentSystemID || captain.Player.JumpTransit != nil:
+		return &CmdError{Code: "TOO_FAR", Message: "That ship is not here."}
+	case isHeavy(&ps.Player):
+		return &CmdError{Code: "FORBIDDEN", Message: "Your ship is too big to dock with another."}
+	case captain.blocks(ps.ID), !captain.Player.OpenDocks && !slices.Contains(captain.Player.Invited, ps.ID):
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("%s has not invited you aboard.", captain.Callsign)}
+	case w.guestsLocked(captain) >= h.Docks:
+		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("The %s has no free dock.", h.Name)}
+	}
+	return nil
+}
+
+// approachLocked flies a pilot to a captain's ship and docks there.
+func (w *World) approachLocked(ps, captain *PlayerSession, dt float64, stats catalog.ComputedShipStats) {
+	p, c := &ps.Player, &captain.Player
+	if err := w.welcomeLocked(ps, captain); err != nil {
+		p.Order = catalog.ShipOrder{Type: "IDLE"}
+		w.pushEvent(ps, "warn", err.Message)
+		return
+	}
+	if hullDistance(c, p.X, p.Y, p.X, p.Y) > catalog.Hulls[c.HullID].HitRadius+30 {
+		steerTowards(p, c.X, c.Y, 10, dt, stats)
+		return
+	}
+	id := aboardPrefix + captain.ID
+	p.DockedStationID, p.Order = &id, catalog.ShipOrder{Type: "IDLE"}
+	name := catalog.Hulls[c.HullID].Name
+	w.pushEvent(ps, "success", fmt.Sprintf("Aboard %s's %s.", captain.Callsign, name))
+	w.pushEvent(captain, "info", fmt.Sprintf("%s docked with your %s.", ps.Callsign, name))
+}
+
+// rideLocked moves a guest along with the ship they are aboard, and reports whether they are aboard one.
+// When the ship is gone they are launched where they are.
+func (w *World) rideLocked(ps *PlayerSession, dt float64) bool {
+	p := &ps.Player
+	if !isAboard(p) {
+		return false
+	}
+	captain := w.captainLocked(*p.DockedStationID)
+	launch := func() {
+		p.DockedStationID, p.JumpTransit, p.VX, p.VY = nil, nil, 0, 0
+		w.pushEvent(ps, "warn", "You were launched, as the ship that carried you is gone.")
+	}
+	if captain == nil {
+		launch()
+		return false
+	}
+	c := &captain.Player
+	if c.JumpTransit != nil {
+		if p.JumpTransit == nil && w.groundHoldsShipLocked(ps) != nil {
+			launch() // to their crew or rover on the ground
+			return false
+		}
+		if p.JumpTransit == nil {
+			w.leaveCrewLocked(ps)
+		}
+		jt := *c.JumpTransit
+		p.JumpTransit = &jt
+	} else if captain.CurrentSystemID != ps.CurrentSystemID {
+		at := p.DockedStationID
+		if p.JumpTransit == nil { // towed off without a jump
+			if w.groundHoldsShipLocked(ps) != nil {
+				launch()
+				return false
+			}
+			w.leaveCrewLocked(ps)
+		}
+		if p.JumpTransit == nil || p.JumpTransit.TargetSystemID != captain.CurrentSystemID {
+			p.JumpTransit = newTransit(w.stars[ps.CurrentSystemID], w.stars[captain.CurrentSystemID], 1, false, nil)
+		}
+		w.completeTransitArrivalLocked(ps)
+		p.DockedStationID = at
+	} else {
+		p.JumpTransit = nil
+	}
+	stats := w.computeStats(ps)
+	p.X, p.Y, p.VX, p.VY, p.Angle = c.X, c.Y, 0, 0, c.Angle
+	p.Shield = math.Min(stats.MaxShield, p.Shield+stats.ShieldRegen*4*dt)
+	p.Hull = math.Min(stats.MaxHull, p.Hull+stats.MaxHull*aboardRepair*dt)
+	p.Missiles, p.HazardDamageRate = stats.Magazine, 0
+	return true
+}
+
+// factoryLocked is the flying factory that a pilot can use: that of the ship they fly, or are aboard.
+func (w *World) factoryLocked(ps *PlayerSession) (place string, makes []string) {
+	captain := ps
+	if isAboard(&ps.Player) {
+		captain = w.captainLocked(*ps.Player.DockedStationID)
+	}
+	if captain == nil || len(catalog.Hulls[captain.Player.HullID].Makes) == 0 {
+		return "", nil
+	}
+	return aboardPrefix + captain.ID, catalog.Hulls[captain.Player.HullID].Makes
+}
+
+// factoryAtLocked says in which system the flying factory of a job is now, and whether it can hand over goods there.
+func (w *World) factoryAtLocked(place string) (sysID string, there bool) {
+	captain := w.players[strings.TrimPrefix(place, aboardPrefix)]
+	if captain == nil {
+		return "", true
+	}
+	if len(catalog.Hulls[captain.Player.HullID].Makes) > 0 {
+		return captain.CurrentSystemID, captain.Player.JumpTransit == nil
+	}
+	for _, s := range captain.Player.Ships {
+		if s.Place != nil && len(catalog.Hulls[s.Chassis].Makes) > 0 {
+			return s.Place.SystemID, true
+		}
+	}
+	return "", true
+}
+
+// dispatchAboardLocked handles what captains and their guests ask for, and reports whether head was one of those commands.
+func (w *World) dispatchAboardLocked(ps *PlayerSession, head string, raw json.RawMessage) (bool, *CmdError) {
+	switch head {
+	case "OPEN_DOCKS", "INVITE_ABOARD", "FUEL_ABOARD":
+	default:
+		return false, nil
+	}
+	var c struct {
+		Open     bool   `json:"open"`
+		Invite   bool   `json:"invite"`
+		PlayerID string `json:"playerId"`
+	}
+	if json.Unmarshal(raw, &c) != nil || len(c.PlayerID) > maxTargetID {
+		return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid command."}
+	}
+	p := &ps.Player
+	switch head {
+	case "OPEN_DOCKS":
+		p.OpenDocks = c.Open
+	case "INVITE_ABOARD":
+		p.Invited = slices.DeleteFunc(slices.Clone(p.Invited), func(id string) bool { return id == c.PlayerID || w.players[id] == nil })
+		if !c.Invite {
+			return true, nil
+		}
+		other := w.players[c.PlayerID]
+		if other == nil || other == ps {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: "No such pilot."}
+		}
+		if len(p.Invited) >= maxInvites {
+			return true, &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can invite %d pilots. Take one off your list first.", maxInvites)}
+		}
+		p.Invited = append(p.Invited, other.ID)
+		if h := catalog.Hulls[p.HullID]; h.Docks > 0 && !other.blocks(ps.ID) && other.CurrentSystemID == ps.CurrentSystemID {
+			w.pushEvent(other, "info", fmt.Sprintf("%s invites you aboard their %s. Tap it to dock.", ps.Callsign, h.Name))
+		}
+	case "FUEL_ABOARD":
+		captain := (*PlayerSession)(nil)
+		if isAboard(p) {
+			captain = w.captainLocked(*p.DockedStationID)
+		}
+		if captain == nil {
+			return true, &CmdError{Code: "NOT_DOCKED", Message: "Dock with a friend's ship first."}
+		}
+		give := math.Min(w.computeStats(ps).MaxFuel-p.Fuel, captain.Player.Fuel-captainsShare*w.computeStats(captain).MaxFuel)
+		if give < 1 {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "Your tank is full, or the ship has no fuel to spare."}
+		}
+		captain.Player.Fuel -= give
+		p.Fuel += give
+		w.savePlayerLocked(context.Background(), captain)
+	}
+	return true, nil
+}
