@@ -6,6 +6,8 @@ import { RULES } from '../sim-core/rules';
 import type { ResearchBranch, ResearchId, ResourceId, SimCommand, SimStateSnapshot, TuningSlot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { icon } from './icons';
+import { foldHtml } from './open-row';
+import { lockedHtml } from './ui-kit';
 
 const BRANCHES: Array<[ResearchBranch, string]> = [
   ['industry', 'Industry'],
@@ -162,6 +164,8 @@ export function canFieldRepair(snap: SimStateSnapshot): boolean {
 /** The part of the fitting tab where modules are set up. */
 export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
   const cost = RULES.research.tuneCredits;
+  const needed = TUNING_SLOTS.map((slot) => TUNING_LIST.find((t) => t.slot === slot)!.requires);
+  if (!needed.some((id) => snap.unlockedResearch.includes(id))) return `<div data-testid="tuning">${lockedHtml('Tuning', `Research ${escapeHtml(RESEARCH_TREE[needed[0]].name)} first`)}</div>`;
   const groups = TUNING_SLOTS.map((slot) => {
     const options = TUNING_LIST.filter((t) => t.slot === slot);
     const need = options[0].requires;
@@ -169,7 +173,7 @@ export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): st
       return `<div class="vw-list-row"><strong>${SLOT_NAMES[slot]}</strong><span class="vw-mono-dim">Needs ${escapeHtml(RESEARCH_TREE[need].name)}</span></div>`;
     }
     return `
-      <div class="vw-mono-dim">${SLOT_NAMES[slot]}</div>
+      <h3 class="vw-sub-head">${SLOT_NAMES[slot]}</h3>
       <div class="vw-slot-row">${options
         .map((t) => {
           const on = snap.player.tuning?.[slot] === t.id;
@@ -181,7 +185,8 @@ export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): st
         })
         .join('')}</div>`;
   }).join('');
-  return `<div class="vw-slot-group" data-testid="tuning"><div class="vw-section-label">Tuning</div>${hasMarket ? '' : '<p class="vw-muted-note">Changing it needs a market.</p>'}${groups}</div>`;
+  const set = TUNING_SLOTS.filter((slot) => snap.player.tuning?.[slot]).length;
+  return `<div data-testid="tuning">${foldHtml('tuning', 'Tuning', `<p class="vw-muted-note">Small changes that trade one strength for another.${hasMarket ? '' : ' Changing it needs a market.'}</p>${groups}`, { end: set > 0 ? `${set} set up` : 'None yet' })}</div>`;
 }
 
 export function bindTuningEvents(container: HTMLElement, dispatch: (cmd: SimCommand) => void): void {

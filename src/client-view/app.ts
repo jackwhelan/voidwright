@@ -4,12 +4,9 @@ import type { StarSystemDef } from '../sim-core/types';
 import { isHeavy } from '../sim-core/ships';
 import { CombatControls } from './combat-controls';
 import {
-  FUEL_PRICE_PER_UNIT,
   HULLS,
   CRATES,
-  INSURANCE_LIST,
   INSURANCE_POLICIES,
-  REPAIR_PRICE_PER_HP,
   isMade,
   RESOURCE_IDS,
   RESOURCES,
@@ -30,8 +27,6 @@ import {
   getInsuranceWarning,
   landmarksIn,
   scanRangeHere,
-  insurancePayout,
-  quoteInsuranceFromSnapshot,
 } from '../sim-core/queries';
 import type {
   DistressCall,
@@ -52,17 +47,14 @@ import { weaponPower } from './weapon-text';
 import { TacticalAudio } from './audio';
 import {
   bindEmpireEvents,
-  bindFleetCommissionEvents,
   createInitialEmpireState,
   type EmpireUiState,
   escapeHtml,
   renderEmpireBodyHtml,
-  renderFleetCommissionCardHtml,
   fleetStateLabel,
 } from './empire-ui';
-import { isPicking, keepFocus, keepInputs } from './forms';
+import { isPicking, keepInputs } from './forms';
 import {
-  bindMpStationEvents,
   bindNameMenus,
   createInitialMpUiState,
   type MpUiState,
@@ -71,21 +63,18 @@ import {
   renderChatPanelHtml,
   nameMenuActions,
   nameMenuButton,
-  renderContractsTabHtml,
   renderMpSettingsHtml,
-  renderOrdersTabHtml,
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
-import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
-import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
-import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
-import { bindHaulEvents, doStep, type Haul, haulBar, haulKey, hintId, type HaulStep, newHaulUiState, renderHaulsHtml } from './haul-ui';
-import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move';
-import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
+import { canFieldRepair, researchKey } from './research-ui';
+import { goodsRank, newWorkshopState } from './workshop-ui';
+import { newFittingState, paintYard } from './fitting-ui';
+import { doStep, type Haul, haulBar, hintId, type HaulStep, newHaulUiState } from './haul-ui';
+import { newAmountState } from './goods-move';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { paintModels } from './monument-ui';
@@ -93,8 +82,10 @@ import { TOWN_LOOKS } from './art/town';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
-import { bindYardEvents, canGive, listGoods, renderYardHtml, STAGE_NAMES, yardKey } from './yard-ui';
-import { aboardId, bindDeckEvents, captainOf, deckKey, docksOf, isAboard, renderDeckHtml } from './deck-ui';
+import { canGive, listGoods, STAGE_NAMES } from './yard-ui';
+import { aboardId, captainOf, docksOf, isAboard } from './deck-ui';
+import { marketSub } from './market-ui';
+import { drawHome, drawPage, newStationState, pageToShow, type StationActs, stationKey, stationPages, type StationPlace, stationSub, type StationTab, type StationUi } from './station-ui';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, vesselSpots, type ViewMode } from './renderer';
 import {
   authenticateServer,
@@ -111,7 +102,9 @@ import {
 } from './transport';
 import { SoloRulesTransport, type StartAgain, whyNoSolo } from './solo-transport';
 
-type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts' | 'deck';
+/** Room for the station's home and one of its pages side by side. */
+const wideStation = (): boolean => window.matchMedia('(min-width: 901px)').matches;
+
 type MobileSheetMode = 'contacts' | 'ship' | null;
 
 interface BeforeInstallPromptEvent extends Event {
@@ -179,7 +172,8 @@ export class VoidwrightApp {
   private combatCue = { cooldown: 0, health: 0, heat: 0, hum: 0 };
 
   private mode: ViewMode = 'system';
-  private stationTab: StationTab = 'market';
+  private stationTab: StationTab = 'home';
+  private station = newStationState();
   /** The player looks at the deck of their own flying factory, without being docked. */
   private deckOpen = false;
   private workshopState = newWorkshopState();
@@ -856,7 +850,10 @@ export class VoidwrightApp {
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) this.closeEmpireModal();
     else if (this.planetScreen.isOpen) this.planetScreen.close();
-    else if (this.isStationOpen()) this.closeStationModal();
+    else if (this.isStationOpen()) {
+      if (this.stationTab !== 'home' && !wideStation()) this.openStationPage('home');
+      else this.closeStationModal();
+    }
     else if (this.mode === 'archipelago') this.setMode('system');
     else return false;
     return true;
@@ -882,10 +879,8 @@ export class VoidwrightApp {
     this.transport.disconnect?.();
     this.transport = new MenuTransport(this.worldSeed);
     this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
-    if (this.stationTab === 'orders') {
-      this.stationTab = 'market';
-      this.syncStationTabActive();
-    }
+    this.stationTab = 'home';
+    this.station = newStationState();
     this.mpState.statusMsg = '';
     this.showFreshGame();
   }
@@ -1091,18 +1086,7 @@ export class VoidwrightApp {
       btn.textContent = hidden ? 'Show' : 'Hide';
     });
 
-    // Station tabs
-    document.querySelectorAll<HTMLButtonElement>('.vw-tab').forEach((tabBtn) => {
-      tabBtn.addEventListener('click', () => {
-        const t = tabBtn.dataset.tab as StationTab | undefined;
-        if (!t) return;
-        this.stationTab = t;
-        this.syncStationTabActive();
-        this.lastModalKey = '';
-        this.renderStationModal(this.transport.getSnapshot(), true);
-        document.getElementById('modal-tab-content')!.scrollTop = 0;
-      });
-    });
+    document.getElementById('btn-station-back')?.addEventListener('click', () => this.openStationPage('home'));
 
     // Click backdrop to inspect space while staying docked
     document.getElementById('station-modal')?.addEventListener('click', (e) => {
@@ -1357,10 +1341,15 @@ export class VoidwrightApp {
     });
   }
 
-  private syncStationTabActive(): void {
-    document.querySelectorAll<HTMLButtonElement>('.vw-tab').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tab === this.stationTab);
-    });
+  /** Shows a page of the station the ship is docked at, or its home. */
+  private openStationPage(tab: StationTab): void {
+    this.stationTab = tab;
+    this.stationModalManuallyClosed = false;
+    Object.assign(this.station, newStationState());
+    Object.assign(this.moveState, newAmountState());
+    this.lastModalKey = '';
+    this.renderStationModal(this.transport.getSnapshot(), true);
+    document.getElementById('modal-tab-content')!.scrollTop = 0;
   }
 
   /** Attacks a drone, with the pilot at the controls. */
@@ -1621,6 +1610,7 @@ export class VoidwrightApp {
   /** Shows the station, or the deck of a flying factory that is not docked. */
   private openDeck(): void {
     this.deckOpen = !this.transport.getSnapshot().player.dockedStationId;
+    if (this.deckOpen) this.stationTab = 'home';
     this.stationModalManuallyClosed = false;
     this.closeMobileSheet();
     this.lastModalKey = '';
@@ -1907,6 +1897,9 @@ export class VoidwrightApp {
     const isDocked = Boolean(snap.player.dockedStationId);
     if (isDocked && !this.wasDocked) {
       this.stationModalManuallyClosed = false;
+      this.stationTab = 'home';
+      this.station = newStationState();
+      this.workshopState = newWorkshopState();
       this.closeMobileSheet();
       this.closeEmpireModal();
       this.lastModalKey = '';
@@ -1975,17 +1968,7 @@ export class VoidwrightApp {
     requestAnimationFrame(this.loop);
   };
 
-  private getDockedInfo(snap: SimStateSnapshot): {
-    id: string;
-    name: string;
-    hasMarket: boolean;
-    hasShipyard: boolean;
-    isCore: boolean;
-    ownerCallsign?: string;
-    hasJumpRelay?: boolean;
-    /** A ship that takes guests, instead of a station. */
-    deck?: boolean;
-  } | null {
+  private getDockedInfo(snap: SimStateSnapshot): StationPlace | null {
     const id = snap.player.dockedStationId;
     const none = { hasMarket: false, hasShipyard: false, isCore: false, deck: true };
     if (!id) {
@@ -3648,293 +3631,59 @@ export class VoidwrightApp {
 
   private renderStationModal(snap: SimStateSnapshot, force: boolean): void {
     const modal = document.getElementById('station-modal');
-    if (!modal) return;
-    const docked = this.getDockedInfo(snap);
-    if (!docked || this.stationModalManuallyClosed) {
-      modal.classList.add('hidden');
-      return;
-    }
-    modal.classList.remove('hidden');
-
-    const isMp = this.transport.mode === 'multiplayer';
-    // A ship has a deck and a workshop, and a station has everything else.
-    const own = HULLS[snap.player.hullId];
-    for (const b of document.querySelectorAll<HTMLElement>('#station-modal .vw-tab')) {
-      if (b.dataset.tab === 'deck') b.classList.toggle('hidden', !docked.deck && !own?.hangar);
-      else if (b.dataset.tab !== 'workshop' && b.dataset.tab !== 'orders') b.classList.toggle('hidden', Boolean(docked.deck));
-      else if (b.dataset.tab === 'orders') b.classList.toggle('hidden', !isMp || Boolean(docked.deck));
-    }
-    document.getElementById('btn-undock')?.classList.toggle('hidden', !snap.player.dockedStationId);
-    if (docked.deck ? this.stationTab !== 'workshop' && this.stationTab !== 'deck' : (!isMp && this.stationTab === 'orders') || (this.stationTab === 'deck' && !own?.hangar)) {
-      this.stationTab = docked.deck ? 'deck' : 'market';
-      this.syncStationTabActive();
-    }
-
-    const modalKey = JSON.stringify({
-      id: docked.id,
-      tab: this.stationTab,
-      mode: this.transport.mode,
-      hasMarket: docked.hasMarket,
-      hasShipyard: docked.hasShipyard,
-      hasJumpRelay: docked.hasJumpRelay,
-      credits: Math.floor(snap.player.credits),
-      cargo: snap.player.cargo,
-      ship: [snap.player.shipId, snap.player.ships, snap.player.parts, snap.player.builds, this.fitting],
-      tuning: snap.player.tuning,
-      fuel: Math.floor(snap.player.fuel),
-      hull: Math.floor(snap.player.hull),
-      ins: [snap.player.insuranceTier, snap.player.insuredFor, Math.ceil(snap.player.claimWaitSec / 3600)],
-      res: snap.unlockedResearch,
-      fleetCount: snap.fleetShips.length,
-      charted: snap.chartedSystemIds.size,
-      fRole: this.empireState.fleetRole,
-      fHome: this.empireState.fleetHomeId,
-      fTgt: this.empireState.fleetTargetId,
-      fRes: this.empireState.fleetResource,
-      mkt: snap.activeMarketPrices,
-      work: this.stationTab === 'workshop' ? workshopKey(snap, this.workshopState) : null,
-      wh: snap.warehouses,
-      deck: this.stationTab === 'deck' ? deckKey(snap) : null,
-      yard: this.stationTab === 'shipyard' ? yardKey(snap) : null,
-      allow: Math.floor(snap.exchangeAllowance / 50),
-      allowMax: snap.allowanceMax,
-      ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
-      board: snap.board?.jobs.map((j) => `${j.title}:${j.kills}`) ?? [],
-      hauls: this.stationTab === 'contracts' ? haulKey(snap, this.haulState) : null,
-      ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}:${c.title}`) ?? [],
-      names: [this.mpState.nameMenuId, snap.multiplayer?.guest, snap.multiplayer?.mustAccept],
-      bpcs: snap.multiplayer?.bpcs?.map((b) => `${b.id}:${b.runsRemaining}`),
-    });
+    const home = document.getElementById('station-home');
     const content = document.getElementById('modal-tab-content');
-    if (!content || (!force && (modalKey === this.lastModalKey || isPicking(content)))) return;
-    this.lastModalKey = modalKey;
+    if (!modal || !home || !content) return;
+    const place = this.getDockedInfo(snap);
+    modal.classList.toggle('hidden', !place || this.stationModalManuallyClosed);
+    if (!place || this.stationModalManuallyClosed) return;
 
-    const p = snap.player;
-    const stats = snap.stats;
-    this.setText('station-modal-title', docked.name);
-    const capsLabel = docked.deck
-      ? 'Flying factory · Refinery · Assembly Plant'
-      : docked.isCore
-      ? 'Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting'
-      : [
-          docked.ownerCallsign ? `Owner: ${docked.ownerCallsign}` : 'Player Station',
-          docked.hasMarket ? 'Trade Market' : 'No Market',
-          docked.hasShipyard ? 'Shipyard' : 'No Shipyard',
-          docked.hasJumpRelay ? 'Jump Relay' : '',
-        ]
-          .filter(Boolean)
-          .join(' · ');
-    this.setText('station-modal-sub', capsLabel);
-    this.setText('modal-credits', `${Math.floor(p.credits).toLocaleString()} cr`);
+    const ui: StationUi = {
+      tab: this.stationTab, wide: wideStation(), state: this.station, move: this.moveState, workshop: this.workshopState,
+      fitting: this.fitting, haul: this.haulState, mp: this.mpState, empire: this.empireState,
+    };
+    const key = stationKey(snap, place, ui);
+    if (!force && (key === this.lastModalKey || isPicking(modal))) return;
+    this.lastModalKey = key;
 
-    const summary = document.getElementById('modal-ship-summary');
-    // The Fitting tab lists the same numbers itself.
-    summary?.classList.toggle('hidden', this.stationTab === 'fitting');
-    if (summary) {
-      summary.innerHTML = `
-        <span>HULL: <strong>${escapeHtml(HULLS[p.hullId].name)}</strong></span>
-        <span>JUMP: <strong class="text-teal">${stats.jumpRangeLY.toFixed(1)} LY</strong></span>
-        <span>SCAN: <strong>${stats.scanRangeLY.toFixed(0)} LY</strong></span>
-        <span>HAZARD: <strong class="text-amber">H${stats.hazardRating}</strong></span>
-        <span>FUEL: <strong>${Math.floor(p.fuel)}/${stats.maxFuel}</strong></span>
-        <span>WEAPON: <strong>${weaponPower(stats)}</strong></span>
-        <span>CARGO: <strong>${snap.cargoUsed.toFixed(0)}/${stats.cargoCapacity} m³</strong></span>
-      `;
-    }
+    const pages = stationPages(snap, place, ui);
+    const page = pageToShow(pages, this.stationTab, ui.wide);
+    if (!page) this.stationTab = 'home'; // this station lacks the page that was open
+    const alone = page && !ui.wide;
+    modal.classList.toggle('is-page', Boolean(alone));
+    document.getElementById('btn-station-back')!.classList.toggle('hidden', !alone);
+    document.getElementById('btn-undock')!.classList.toggle('hidden', !snap.player.dockedStationId);
+    const sub = page?.tab === 'market' ? marketSub(snap) : '';
+    this.setText('station-modal-title', alone ? page.title : place.name);
+    this.setText('station-modal-sub', alone ? sub || place.name : stationSub(snap, place));
+    this.setText('station-page-title', page?.title ?? '');
+    this.setText('station-page-sub', sub);
+    this.setText('modal-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);
 
-    const getSnap = () => this.transport.getSnapshot();
-    const redraw = () => this.renderHud(getSnap(), true);
-    const refocus = keepFocus(content);
-    const restoreInputs = keepInputs(content);
-    if (this.stationTab === 'deck') {
-      content.innerHTML = renderDeckHtml(snap);
-      bindDeckEvents(content, (cmd) => this.dispatch(cmd));
-      refocus();
-    } else if (this.stationTab === 'market') {
-      if (!docked.hasMarket) {
-        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">This station does not have a Trade Exchange Core installed. Add an <strong>MKT</strong> tile in the 5×5 Grid Builder to trade here.</p></div>`;
-        return;
-      }
-      content.innerHTML = renderMarketTabHtml(snap, this.moveState);
-      bindMarketTabEvents(content, this.moveState, getSnap, (cmd) => this.dispatch(cmd), redraw);
-      refocus();
-      restoreInputs();
-    } else if (this.stationTab === 'workshop') {
-      content.innerHTML = renderWorkshopHtml(snap, this.workshopState, docked.hasMarket, this.moveState);
-      bindWorkshopEvents(content, this.workshopState, (cmd) => this.dispatch(cmd), redraw);
-      bindAmountEvents(content, this.moveState, (id) => getStationChoice(getSnap(), id as ResourceId, docked.hasMarket), (cmd) => this.dispatch(cmd), redraw);
-      refocus();
-      restoreInputs();
-    } else if (this.stationTab === 'fitting') {
-      if (!docked.hasMarket && !docked.hasShipyard) {
-        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Fitting parts requires a Trade Exchange Core (MKT) or an Automated Shipyard Bay (SYD) at this station.</p></div>`;
-        return;
-      }
-      const scrolled = content.querySelector('.vw-yard-sheet-body')?.scrollTop ?? 0;
-      settleTrial(p, this.fitting);
-      content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
-      const sheet = content.querySelector('.vw-yard-sheet-body');
-      if (sheet) sheet.scrollTop = scrolled;
-      refocus();
-      restoreInputs();
-      const act = (cmd: SimCommand) => {
-        this.dispatch(cmd);
-        redraw();
-      };
-      bindTuningEvents(content, act);
-      bindFittingEvents(content, snap, this.fitting, {
-        dispatch: (cmd) => this.dispatch(cmd),
-        make: (id) => this.openWorkshopFor(id),
-        change: (what) => {
-          const small = window.matchMedia('(max-width: 900px) and (min-height: 501px)').matches;
-          // On a phone the parts cover the ship, so they make way once one is chosen.
-          if (small && what === 'parts') this.fitting.picked = null;
-          redraw();
-          const body = document.getElementById('modal-tab-content')!;
-          if (what === 'picked') {
-            const parts = body.querySelector('.vw-yard-sheet-body');
-            if (parts) parts.scrollTop = 0;
-            const slot = body.querySelector<HTMLElement>('.vw-yard-slot.active');
-            if (!small) body.querySelector('.vw-yard-sheet')?.scrollIntoView({ block: 'nearest' });
-            else if (slot) body.scrollTop += slot.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
-          } else if (small && what === 'parts') body.querySelector(this.fitting.trial ? '[data-testid="trial"]' : '[data-testid="ship-slots"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        },
-      });
-    } else if (this.stationTab === 'shipyard') {
-      const yard = renderYardHtml(snap);
-      const act = (cmd: SimCommand) => {
-        this.dispatch(cmd);
+    const on: StationActs = {
+      getSnap: () => this.transport.getSnapshot(),
+      dispatch: (cmd) => this.dispatch(cmd),
+      redraw: () => {
         this.renderHud(this.transport.getSnapshot(), true);
-      };
-      if (!docked.hasShipyard) {
-        const moored = p.ships.filter((s) => s.place?.stationId === p.dockedStationId);
-        content.innerHTML = yard || moored.length ? `${yard}${renderHangarHtml(snap, moored)}` : `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
-        bindHangarEvents(content, p, act, (id) => this.openWorkshopFor(id));
-        bindYardEvents(content, act);
-        return;
-      }
-      content.innerHTML = `
-        <div class="vw-section-label">AI ships</div>
-        ${renderFleetCommissionCardHtml(snap, this.empireState, { showEmpireShortcuts: true })}
-        ${yard}
-        ${renderHangarHtml(snap)}`;
-      bindYardEvents(content, act);
-      bindFleetCommissionEvents(
-        content,
-        snap,
-        this.empireState,
-        (cmd) => {
-          this.dispatch(cmd);
-          this.buzz(8);
-          this.lastModalKey = '';
-        },
-        () => {
-          this.lastModalKey = '';
-          this.renderStationModal(this.transport.getSnapshot(), true);
-          this.renderHud(this.transport.getSnapshot(), true);
-        },
-        (tab) => {
-          this.openEmpireModal(tab);
-        },
-      );
-      bindHangarEvents(
-        content,
-        p,
-        act,
-        (id) => this.openWorkshopFor(id),
-      );
-    } else if (this.stationTab === 'orders') {
-      content.innerHTML = renderOrdersTabHtml(snap);
-      bindMpStationEvents(content, snap, (cmd) => {
-        this.dispatch(cmd);
-        this.lastModalKey = '';
-      });
-      restoreInputs();
-    } else if (this.stationTab === 'contracts') {
-      content.innerHTML = renderHaulsHtml(snap, this.haulState, this.mpState.nameMenuId) + renderContractsTabHtml(snap, this.mpState);
-      this.bindNames(content);
-      const act = (cmd: SimCommand | MultiplayerCommand) => {
-        this.dispatch(cmd);
-        this.lastModalKey = '';
-      };
-      bindHaulEvents(content, this.haulState, getSnap, act, redraw, (id) => this.showOnMap(id));
-      bindMpStationEvents(content, snap, act);
-      refocus();
-      restoreInputs();
-    } else {
-      const fuelMissing = Math.max(0, stats.maxFuel - p.fuel);
-      const fuelCost = Math.ceil(fuelMissing * FUEL_PRICE_PER_UNIT);
-      const hullMissing = Math.max(0, stats.maxHull - p.hull);
-      const repairCost = Math.ceil(hullMissing * Math.min(1, HULLS[p.hullId].maxHull / stats.maxHull) * REPAIR_PRICE_PER_HP - 1e-9);
-      content.innerHTML = `
-        <div class="vw-grid-2">
-          <div class="vw-item-card">
-            <div><div class="vw-item-top"><span class="vw-item-name">Station Fuel Depot</span><span class="vw-mono-dim">${Math.floor(p.fuel)} / ${stats.maxFuel}</span></div><p class="vw-item-desc">Top off jump fuel tanks before a Void Gulf crossing.</p></div>
-            <button id="btn-refuel" class="vw-btn vw-btn-accent" ${!docked.hasMarket || fuelMissing < 1 || p.credits < 2 ? 'disabled' : ''}>${fuelMissing < 1 ? 'Tanks Full' : `Refuel All · ${fuelCost} cr`}</button>
-          </div>
-          <div class="vw-item-card">
-            <div><div class="vw-item-top"><span class="vw-item-name">Drydock Hull Repair</span><span class="vw-mono-dim">${Math.ceil(p.hull)} / ${stats.maxHull} HP</span></div><p class="vw-item-desc">Restore hull plating damaged by Frontier hazards or drones.</p></div>
-            <button id="btn-repair" class="vw-btn vw-btn-amber" ${!docked.hasMarket || hullMissing < 1 || p.credits < repairCost ? 'disabled' : ''}>${hullMissing < 1 ? 'Hull 100%' : `Repair Hull · ${repairCost} cr`}</button>
-          </div>
-        </div>
-        <div class="vw-section-label" style="margin-top:6px">Insurance (this ship is worth ${stats.totalAssetValue.toLocaleString()} cr)</div>
-        <p class="vw-muted-note">${this.insuranceNote(snap)}</p>
-        <div class="vw-grid-2">
-          ${INSURANCE_LIST.map((pol) => {
-            const held = p.insuranceTier === pol.id;
-            // A policy can be raised after the ship gained value, but not one that still gives back the ship.
-            const topUp = held && p.insuredFor > 0 && stats.totalAssetValue > p.insuredFor;
-            const active = held && !topUp;
-            const nothing = pol.premiumRate > 0 && stats.totalAssetValue === 0;
-            const quote = quoteInsuranceFromSnapshot(snap, pol.id);
-            const canAfford = p.credits >= quote;
-            return `
-              <div class="vw-item-card ${active ? 'equipped' : ''}">
-                <div><div class="vw-item-top"><span class="vw-item-name">${escapeHtml(pol.name)}</span><span class="vw-mono-dim">${pol.maxDistanceLY === Infinity ? '∞ LY' : `≤ ${pol.maxDistanceLY} LY`}</span></div><p class="vw-item-desc">${escapeHtml(pol.description)}</p></div>
-                <button class="vw-btn vw-btn-xs ${active ? 'vw-btn-ghost' : 'vw-btn-amber'}" data-ins-id="${escapeHtml(pol.id)}" ${!docked.hasMarket || active || nothing || !canAfford ? 'disabled' : ''}>
-                  ${active ? 'Active Coverage' : nothing ? 'Nothing to insure' : topUp ? `Raise Cover · ${quote.toLocaleString()} cr` : pol.premiumRate === 0 ? 'Select Free Core Tow' : `Bind Policy · ${quote.toLocaleString()} cr`}
-                </button>
-              </div>`;
-          }).join('')}
-        </div>`;
-      content.querySelector('#btn-refuel')?.addEventListener('click', () => {
-        this.dispatch({ type: 'REFUEL' });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      content.querySelector('#btn-repair')?.addEventListener('click', () => {
-        this.dispatch({ type: 'REPAIR_HULL' });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      content.querySelectorAll<HTMLButtonElement>('[data-ins-id]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          this.dispatch({ type: 'BUY_INSURANCE', tierId: btn.dataset.insId as keyof typeof INSURANCE_POLICIES });
-          this.renderHud(this.transport.getSnapshot(), true);
-        }),
-      );
-    }
-  }
-
-  /** What the pilot's insurance would pay now. */
-  private insuranceNote(snap: SimStateSnapshot): string {
-    const { insuranceTier, insuredFor, claimWaitSec } = snap.player;
-    const share = Math.round(RULES.insurance.payShare * 100);
-    const { name } = HULLS[snap.player.hullId];
-    const insured = INSURANCE_POLICIES[insuranceTier].premiumRate > 0;
-    let now = '';
-    if (insured && insuredFor === 0) now = ' Yours is from before the change, and gives back the whole ship once.';
-    else if (claimWaitSec > 0) now = ` <span class="text-danger">Insurance already paid for a ${name}. For the next ${Math.ceil(claimWaitSec / 3600)} h, losing another only gives back what its policy cost.</span>`;
-    else if (insured) now = ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong>.`;
-    return `Each ship has its own policy. This one is for the ${name} you fly. If you lose it, the policy pays ${share}% of its value in credits. Ship value is that of the goods it is made of.${now}`;
+      },
+      stale: () => (this.lastModalKey = ''),
+      openPage: (tab) => this.openStationPage(tab),
+      openEmpire: (tab) => this.openEmpireModal(tab),
+      make: (gear) => this.openWorkshopFor(gear),
+      showOnMap: (id) => this.showOnMap(id),
+      bindNames: (root) => this.bindNames(root),
+      buzz: () => this.buzz(8),
+    };
+    drawHome(home, snap, place, pages, ui.wide ? page!.tab : null, on);
+    if (page) drawPage(content, page.tab, snap, place, ui, on);
+    else content.innerHTML = '';
   }
 
   /** Shows how to make a module or hull that no shop sells. */
   private openWorkshopFor(gear: string): void {
     this.workshopState = { item: CRATES.get(gear)!, count: 1 };
-    this.stationTab = 'workshop';
-    this.syncStationTabActive();
-    this.lastModalKey = '';
-    this.renderStationModal(this.transport.getSnapshot(), true);
-    document.querySelector('[data-testid="workshop-item"]')?.scrollIntoView({ block: 'start' });
+    this.openStationPage('workshop');
+    document.querySelector('.vw-open:has([data-testid="workshop-item"])')?.scrollIntoView({ block: 'start' });
   }
 
   private setText(id: string, text: string): void {

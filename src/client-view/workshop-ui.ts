@@ -1,4 +1,4 @@
-import { isMade, MODULES, RESOURCE_IDS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import { MODULES, RESOURCE_IDS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { GRID_TILES, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
@@ -6,8 +6,13 @@ import { RULES } from '../sim-core/rules';
 import type { RecipeDef, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { captainOf, flyingFactory, isAboard } from './deck-ui';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
-import { amountChooserHtml, amountOpener, getStationChoice, type AmountState } from './goods-move';
+import { amountChooserHtml, getStationChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
+import { foldHtml, openRowHtml } from './open-row';
+import { meterHtml } from './ui-kit';
+
+/** A time in words, as a lone "m" reads like metres. */
+const timeText = (sec: number): string => formatHours(sec).replace(/m$/, 'min');
 
 export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
   ['ore', 'Ore'],
@@ -32,10 +37,11 @@ export function goodsOptions(name: (r: ResourceDef) => string = (r) => r.name): 
 }
 
 export interface WorkshopState {
-  item: ResourceId;
+  /** The good that is open. */
+  item: ResourceId | null;
   count: number;
 }
-export const newWorkshopState = (): WorkshopState => ({ item: 'plate', count: 1 });
+export const newWorkshopState = (): WorkshopState => ({ item: null, count: 1 });
 
 /** The station the player is docked at, and the tiles it has. Cradle can make everything. */
 function workshop(snap: SimStateSnapshot) {
@@ -71,6 +77,8 @@ export interface JobOffer {
   cost: number;
   /** Why it cannot start, if it cannot. */
   problem: string | null;
+  /** The kind of problem. */
+  blocker: 'research' | 'place' | 'goods' | 'line' | 'credits' | null;
 }
 
 /** What a job would take, and whether it can start here. */
@@ -87,13 +95,39 @@ export function offerJob(snap: SimStateSnapshot, item: ResourceId, count: number
     deep = true;
   }
   const cost = best.fee + Math.floor((RESOURCES[item].basePrice * count * at.tax) / 100);
-  let problem: string | null = null;
-  if (!known(recipe)) problem = `Research ${RESEARCH_TREE[recipe.requires].name} first`;
-  else if (!at.can(recipe)) problem = `Needs a station with ${/^[AEIOU]/.test(GRID_TILES[recipe.at].name) ? 'an' : 'a'} ${GRID_TILES[recipe.at].name}, or Cradle`;
-  else if (Object.keys(best.missing).length > 0) problem = 'You need more goods';
-  else if ((snap.jobs ?? []).filter((j) => j.place === at.placeOf(recipe)).length >= RULES.production.lineSize) problem = 'Your line here is full';
-  else if (snap.player.credits < cost) problem = 'Not enough credits';
-  return { plan: best, deep, seconds: best.seconds * at.slowOf(recipe), cost, problem };
+  let why: [JobOffer['blocker'], string | null] = [null, null];
+  if (!known(recipe)) why = ['research', `Research ${RESEARCH_TREE[recipe.requires].name} first`];
+  else if (!at.can(recipe)) why = ['place', `Needs a station with ${/^[AEIOU]/.test(GRID_TILES[recipe.at].name) ? 'an' : 'a'} ${GRID_TILES[recipe.at].name}, or Cradle`];
+  else if (Object.keys(best.missing).length > 0) why = ['goods', 'You need more goods'];
+  else if ((snap.jobs ?? []).filter((j) => j.place === at.placeOf(recipe)).length >= RULES.production.lineSize) why = ['line', 'Your line here is full'];
+  else if (snap.player.credits < cost) why = ['credits', `Costs ${cost.toLocaleString()} cr, and you have ${Math.floor(snap.player.credits).toLocaleString()}`];
+  const [blocker, problem] = why;
+  return { plan: best, deep, seconds: best.seconds * at.slowOf(recipe), cost, problem, blocker };
+}
+
+export interface Shelf {
+  /** What can be made now, or could but for credits or a place in the line. */
+  ready: ResourceId[];
+  /** What is known, but short of goods. */
+  short: ResourceId[];
+  /** What another station can make. */
+  elsewhere: ResourceId[];
+  /** What needs research. */
+  locked: ResourceId[];
+}
+
+/** Everything that can be made, sorted by what stands in the way here. */
+export function shelfOf(snap: SimStateSnapshot): Shelf {
+  const shelf: Shelf = { ready: [], short: [], elsewhere: [], locked: [] };
+  for (const [group] of GOODS_GROUPS) {
+    for (const r of RESOURCE_LIST) {
+      const offer = r.group === group && RECIPES[r.id] ? offerJob(snap, r.id, 1) : null;
+      if (!offer) continue;
+      const { blocker } = offer;
+      shelf[blocker === 'research' ? 'locked' : blocker === 'place' ? 'elsewhere' : blocker === 'goods' ? 'short' : 'ready'].push(r.id);
+    }
+  }
+  return shelf;
 }
 
 /** What changes on the tab without a click, so it knows when to redraw. */
@@ -104,9 +138,6 @@ export function workshopKey(snap: SimStateSnapshot, state: WorkshopState): unkno
     RESOURCE_IDS.map((id) => pooledCount(snap, id, true)),
   ];
 }
-
-const goodsName = (id: ResourceId, n?: number) =>
-  `<strong class="vw-with-ico" style="color:${RESOURCES[id].color}">${icon(id)}${escapeHtml(RESOURCES[id].name)}${n === undefined ? '' : ` ×${n}`}</strong>`;
 
 function lineHtml(snap: SimStateSnapshot): string {
   const jobs = snap.jobs ?? [];
@@ -125,17 +156,20 @@ function lineHtml(snap: SimStateSnapshot): string {
       const wait = (waits.get(j.place) ?? 0) + j.secLeft / (1 - slower / 100);
       waits.set(j.place, wait);
       return `
-        <div class="vw-list-row">
-          <div>${goodsName(j.makes, j.count)}<div class="vw-mono-dim">${first ? `${formatHours(wait)} left` : `done in ${formatHours(wait)}`}${j.place === here ? '' : ` · ${escapeHtml(placeName(j.place, j.systemId))}`}${slower ? `, ${slower}% slower after a raid` : ''}</div></div>
-          <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-job-cancel="${j.id}" title="You get back what went in, but not the fee">Cancel</button>
-        </div>
-        ${first ? `<div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${100 - (100 * j.secLeft) / j.seconds}%"></div></div>` : ''}`;
+        <div class="vw-line">
+          ${icon(j.makes, 'md')}
+          <div><strong>${j.count} ${escapeHtml(RESOURCES[j.makes].name)}</strong>
+            <small>${first ? `${timeText(wait)} left` : `Next, done in ${timeText(wait)}`}${j.place === here ? '' : `, at ${escapeHtml(placeName(j.place, j.systemId))}`}${slower ? `, ${slower}% slower after a raid` : ''}</small>
+            ${first ? meterHtml(j.seconds - j.secLeft, j.seconds) : ''}</div>
+          <button type="button" class="vw-btn vw-btn-ghost" data-job-cancel="${j.id}" title="You get back what went in, but not the fee">Cancel</button>
+        </div>`;
     })
     .join('');
+  if (!rows) return '';
   return `
-    <div class="vw-card" data-testid="workshop-jobs">
-      <div class="vw-card-title">Your line here: ${jobs.filter((j) => j.place === here).length} of ${RULES.production.lineSize}</div>
-      ${rows || `<p class="vw-muted-note">Nothing is being made. Jobs keep going while you are away, and finished goods wait in your warehouse in that system${flyingFactory(snap) ? ' or in that ship’s hold' : ''}.</p>`}
+    <div class="vw-group" data-testid="workshop-jobs">
+      <div class="vw-group-head"><h3>Being made</h3><small>${jobs.filter((j) => j.place === here).length} of ${RULES.production.lineSize} places used here</small></div>
+      ${rows}
     </div>`;
 }
 
@@ -147,89 +181,129 @@ function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
   const note = (id: string) =>
     isShip(id) ? (full ? 'Your hangar is full' : 'It will wait in your hangar') : snap.player.ownedModules.includes(id) ? 'You own one. This will be a spare' : '';
   return `
-    <div class="vw-card" data-testid="workshop-crates">
-      <div class="vw-card-title">Crates here</div>
+    <div class="vw-group" data-testid="workshop-crates">
+      <div class="vw-group-head"><h3>Crates to unpack</h3></div>
       ${crates
-        .map(
-          (r) => `
-        <div class="vw-list-row">
-          <div>${goodsName(r.id, pooledCount(snap, r.id, true))}${note(r.unpacks!) ? `<div class="vw-mono-dim">${note(r.unpacks!)}</div>` : ''}</div>
-          <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-unpack="${r.id}" ${hasMarket && !(full && isShip(r.unpacks!)) ? '' : 'disabled'}>Unpack</button>
-        </div>`,
-        )
+        .map((r) => {
+          const n = pooledCount(snap, r.id, true);
+          return `
+        <div class="vw-line">${icon(r.id, 'md')}
+          <div><strong>${n > 1 ? `${n} × ` : ''}${escapeHtml(r.name)}</strong>${note(r.unpacks!) ? `<small>${note(r.unpacks!)}</small>` : ''}</div>
+          <button type="button" class="vw-btn vw-btn-accent" data-unpack="${r.id}" ${hasMarket && !(full && isShip(r.unpacks!)) ? '' : 'disabled'}>Unpack</button>
+        </div>`;
+        })
         .join('')}
       ${hasMarket ? '' : '<p class="vw-muted-note">Take crates to a station with a market to unpack them.</p>'}
     </div>`;
 }
 
-/** Finished goods, at a station without a market tab to load them from. */
+/** Finished goods, at a station without a market to load them from. */
 function storedHtml(snap: SimStateSnapshot, move: AmountState): string {
   const stored = snap.warehouses[snap.currentSystemId] ?? {};
   const rows = RESOURCE_IDS.filter((id) => (stored[id] ?? 0) > 0)
-    .map(
-      (id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<button type="button" class="vw-btn vw-btn-xs ${move.open === id ? 'vw-btn-ghost' : 'vw-btn-accent'}" ${amountOpener(id, move)}>${move.open === id ? 'Close' : 'Load'}</button></div>${amountChooserHtml(id, getStationChoice(snap, id, false), move)}`,
+    .map((id) =>
+      openRowHtml({ icon: id, title: escapeHtml(RESOURCES[id].name), sub: `${stored[id]!.toLocaleString()} stored`, end: 'Load', attrs: `data-amount-open="${id}"`, open: move.open === id }, () =>
+        amountChooserHtml(id, getStationChoice(snap, id, false), move),
+      ),
     )
     .join('');
-  return rows && `<div class="vw-card" data-testid="workshop-stored"><div class="vw-card-title">Your warehouse here</div>${rows}</div>`;
+  return rows && `<div class="vw-group" data-testid="workshop-stored"><div class="vw-group-head"><h3>In your warehouse here</h3></div>${rows}</div>`;
 }
 
-export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState, hasMarket: boolean, move: AmountState): string {
-  const offer = offerJob(snap, state.item, state.count);
-  if (!offer) return '<p class="vw-muted-note">Dock at a station to make things.</p>';
-  const res = RESOURCES[state.item];
-  const recipe = RECIPES[state.item]!;
+/** What a good needs, how many to make, and the button. */
+function itemHtml(snap: SimStateSnapshot, id: ResourceId, count: number): string {
+  const offer = offerJob(snap, id, count)!;
+  const res = RESOURCES[id];
   const { plan } = offer;
-
-  const picker = GOODS_GROUPS.filter(([group]) => RESOURCE_LIST.some((r) => r.group === group && isMade(r)))
-    .map(
-      ([group, label]) => `
-      <div class="vw-section-label">${label}</div>
-      <div class="vw-goods-picker">${RESOURCE_LIST.filter((r) => r.group === group && RECIPES[r.id])
-        .map((r) => {
-          const locked = !snap.unlockedResearch.includes(RECIPES[r.id]!.requires);
-          const have = pooledCount(snap, r.id, true);
-          return `<button type="button" class="vw-goods-pick ${r.id === state.item ? 'active' : ''} ${locked ? 'locked' : ''}" data-make-item="${r.id}" aria-pressed="${r.id === state.item}">${icon(r.id)}<span>${escapeHtml(r.name)}</span>${locked ? '<em>Locked</em>' : have > 0 ? `<em>${have}</em>` : ''}</button>`;
-        })
-        .join('')}</div>`,
-    )
-    .join('');
-
-  const needs = (Object.entries(recipe.needs) as Array<[ResourceId, number]>)
-    .map(([id, n]) => {
-      const have = pooledCount(snap, id, true);
-      const want = n * state.count;
-      return `<div class="vw-list-row">${goodsName(id)}<span class="${have >= want ? 'text-success' : 'text-danger'}">needs ${want} · have ${have}</span></div>`;
+  const needs = (Object.entries(RECIPES[id]!.needs) as Array<[ResourceId, number]>)
+    .map(([need, n]) => {
+      const have = pooledCount(snap, need, true);
+      const want = n * count;
+      return `<div class="vw-list-row"><span class="vw-with-ico">${icon(need)}${want.toLocaleString()} ${escapeHtml(RESOURCES[need].name)}</span><span class="${have >= want ? 'text-success' : 'text-amber'}">you have ${have.toLocaleString()}</span></div>`;
     })
     .join('');
   const list = (goods: Partial<Record<ResourceId, number>>) =>
-    RESOURCE_IDS.filter((id) => goods[id])
-      .map((id) => `${goods[id]} ${escapeHtml(RESOURCES[id].name)}`)
+    RESOURCE_IDS.filter((x) => goods[x])
+      .map((x) => `${goods[x]!.toLocaleString()} ${escapeHtml(RESOURCES[x].name)}`)
       .join(', ');
   const short = Object.keys(plan.missing).length > 0;
   const steps = !offer.deep ? '' : short
-    ? `<p class="vw-muted-note">Still missing here: <strong class="text-danger">${list(plan.missing)}</strong></p>`
+    ? `<p class="vw-muted-note">Still missing here: <strong class="text-amber">${list(plan.missing)}</strong></p>`
     : `<p class="vw-muted-note">The parts you are short of are made first, from ${list(plan.take)}.</p>`;
-  const counts = [...new Set([1, 5, 10, 25, state.count])].sort((a, b) => a - b);
+  const counts = [...new Set([1, 5, 10, 25, count])].sort((a, b) => a - b);
+  return `
+    <div data-testid="workshop-item" class="vw-make">
+      <p class="vw-muted-note">${escapeHtml(res.description)}</p>
+      <div>${needs}</div>
+      ${steps}
+      <div class="vw-amount-tabs" role="group" aria-label="How many to make">${counts
+        .map((n) => `<button type="button" class="vw-btn ${n === count ? 'vw-btn-accent' : 'vw-btn-ghost'}" data-make-count="${n}" aria-pressed="${n === count}">${n}</button>`)
+        .join('')}</div>
+      <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-make-start="${offer.deep}" ${offer.problem ? 'disabled' : ''}>${offer.problem ?? `Make ${count}${offer.deep ? ' and the parts' : ''} for ${offer.cost.toLocaleString()} cr`}</button>
+      <div class="vw-mono-dim">${offer.problem ? `Costs ${offer.cost.toLocaleString()} cr and takes ${timeText(offer.seconds)}.` : `Takes ${timeText(offer.seconds)}, also while you are away.`}</div>
+    </div>`;
+}
 
+/** More than this many things are folded by kind. */
+const LONG_SHELF = 10;
+
+export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState, hasMarket: boolean, move: AmountState): string {
+  if (!workshop(snap)) return '<p class="vw-muted-note">Dock at a station to make things.</p>';
+  const shelf = shelfOf(snap);
+  const row = (id: ResourceId, sub: string) => {
+    const open = id === state.item;
+    const have = pooledCount(snap, id, true);
+    return openRowHtml({ icon: id, title: escapeHtml(RESOURCES[id].name), sub, end: have > 0 ? `you have ${have.toLocaleString()}` : '', attrs: `data-make-item="${id}"`, open }, () => itemHtml(snap, id, state.count));
+  };
+  const readySub = (id: ResourceId) => {
+    const offer = offerJob(snap, id, 1)!;
+    return offer.problem ?? `${offer.cost.toLocaleString()} cr, ${timeText(offer.seconds)}${offer.deep ? ', makes its parts too' : ''}`;
+  };
+  const missing = (id: ResourceId) => {
+    const ids = Object.keys(offerJob(snap, id, 1)!.plan.missing) as ResourceId[];
+    return `Short of ${ids.slice(0, 2).map((x) => escapeHtml(RESOURCES[x].name)).join(', ')}${ids.length > 2 ? ` and ${ids.length - 2} more` : ''}`;
+  };
+  /** One fold for each kind of good. */
+  const folds = (key: string, title: string, ids: ResourceId[], sub: (id: ResourceId) => string, end: (n: number) => string) => {
+    if (ids.length === 0) return '';
+    return `<div class="vw-group"><div class="vw-group-head"><h3>${title}</h3></div>${GOODS_GROUPS.map(([group, label]) => {
+      const of = ids.filter((id) => RESOURCES[id].group === group);
+      return of.length === 0 ? '' : foldHtml(`make-${key}-${group}`, label, of.map((id) => row(id, sub(id))).join(''), { end: end(of.length), open: of.includes(state.item!) });
+    }).join('')}</div>`;
+  };
+  const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`;
+  const nothing = shelf.short.length > 0 ? 'Nothing yet. Bring more goods for the things below.' : shelf.elsewhere.length > 0 ? 'Nothing here. This station lacks the tiles for it.' : 'Nothing yet. Research Basic Refining first, on the Empire screen.';
   return `
     ${lineHtml(snap)}
     ${hasMarket || !snap.player.dockedStationId || isAboard(snap.player) ? '' : storedHtml(snap, move)}
     ${cratesHtml(snap, hasMarket)}
-    <div class="vw-card" data-testid="workshop-item">
-      <div class="vw-card-title">${icon(res.id, 'md')} ${escapeHtml(res.name)}</div>
-      <p class="vw-muted-note">${escapeHtml(res.description)}</p>
-      ${needs}
-      ${steps}
-      <div class="vw-btn-row" role="group" aria-label="How many to make">${counts
-        .map((n) => `<button type="button" class="vw-btn vw-btn-xs ${n === state.count ? 'vw-btn-accent' : 'vw-btn-ghost'}" data-make-count="${n}" aria-pressed="${n === state.count}">×${n}</button>`)
-        .join('')}</div>
-      <div class="vw-list-row">
-        <span class="vw-mono-dim">${offer.cost.toLocaleString()} cr · ${formatHours(offer.seconds)}</span>
-        <button type="button" class="vw-btn vw-btn-amber" data-make-start="${offer.deep}" ${offer.problem ? 'disabled' : ''}>${offer.problem ?? (offer.deep ? 'Make it and its parts' : `Make ${state.count}`)}</button>
-      </div>
-    </div>
-    ${picker}
-    <p class="vw-muted-note">Goods come from your hold and everything you store in this system. Cradle makes anything you have researched. Stations with a Refinery, Assembly Plant or Shipyard tile are twice as fast.</p>`;
+    ${
+      shelf.ready.length > LONG_SHELF
+        ? folds('ready', 'You can make now', shelf.ready, readySub, things)
+        : `<div class="vw-group"><div class="vw-group-head"><h3>You can make now</h3></div>${shelf.ready.map((id) => row(id, readySub(id))).join('') || `<p class="vw-muted-note">${nothing}</p>`}</div>`
+    }
+    ${folds('short', 'Needs more goods', shelf.short, missing, things)}
+    ${folds('place', 'Needs another station', shelf.elsewhere, (id) => offerJob(snap, id, 1)!.problem!, things)}
+    ${folds('locked', 'Needs research', shelf.locked, (id) => offerJob(snap, id, 1)!.problem!, (n) => `${n} to research`)}
+    ${foldHtml(
+      'how-making',
+      'How making things works',
+      `<ul>
+        <li>Goods come from your hold and everything you store in this system.</li>
+        <li>Work goes on while you are away. Finished goods wait in your warehouse in that system${flyingFactory(snap) ? ', or in that ship’s hold' : ''}.</li>
+        <li>Cradle makes anything you have researched. Stations with a Refinery, Assembly Plant or Shipyard are twice as fast.</li>
+        <li>You can have ${RULES.production.lineSize} jobs at each station.</li>
+      </ul>`,
+    )}`;
+}
+
+/** What is going on here, in one line. */
+export function workshopStatus(snap: SimStateSnapshot): string {
+  const [job, ...more] = snap.jobs ?? [];
+  if (job) return `Making ${job.count} ${escapeHtml(RESOURCES[job.makes].name)}, ${timeText(job.secLeft)} left${more.length > 0 ? `, and ${more.length} more` : ''}`;
+  const { ready, short, elsewhere } = shelfOf(snap);
+  if (ready.length > 0) return `You can make ${ready.length} ${ready.length === 1 ? 'thing' : 'things'} now`;
+  return short.length > 0 ? 'Bring more goods to make things' : elsewhere.length > 0 ? 'Nothing can be made at this station' : 'Opens with Basic Refining';
 }
 
 export function bindWorkshopEvents(container: HTMLElement, state: WorkshopState, dispatch: (cmd: SimCommand) => void, rerender: () => void): void {
@@ -241,12 +315,12 @@ export function bindWorkshopEvents(container: HTMLElement, state: WorkshopState,
       }),
     );
   on('[data-make-item]', (d) => {
-    state.item = d.makeItem as ResourceId;
-    if (RESOURCES[state.item].unpacks) state.count = 1;
-    container.scrollTop = 0;
+    const item = d.makeItem as ResourceId;
+    state.item = state.item === item ? null : item;
+    state.count = 1;
   });
   on('[data-make-count]', (d) => (state.count = Number(d.makeCount)));
-  on('[data-make-start]', (d) => dispatch({ type: 'START_JOB', makes: state.item, count: state.count, deep: d.makeStart === 'true' }));
+  on('[data-make-start]', (d) => dispatch({ type: 'START_JOB', makes: state.item!, count: state.count, deep: d.makeStart === 'true' }));
   on('[data-job-cancel]', (d) => dispatch({ type: 'CANCEL_JOB', jobId: Number(d.jobCancel) }));
   on('[data-unpack]', (d) => dispatch({ type: 'UNPACK_GEAR', resourceId: d.unpack as ResourceId }));
 }

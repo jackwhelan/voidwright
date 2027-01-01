@@ -1,6 +1,6 @@
 # AI fleet
 
-AI ships work without you. Buy them in the **Shipyard** tab, and manage them in **Empire → Fleet**.
+AI ships work without you. Buy them in the **Shipyard**, under **AI ships**, and manage them in **Empire → Fleet**.
 
 | Ship | Job | Price | Hold | Research |
 |---|---|---|---|---|

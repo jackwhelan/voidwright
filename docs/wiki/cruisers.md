@@ -23,8 +23,8 @@ Neither can mine. Both can salvage wrecks.
 You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Deep Wards.
 
 1. Add a **Dry Dock** tile to a [station](stations.md#tiles) of yours. It costs 25,000 cr and 60 Titan Alloy, and draws 4 power.
-2. Dock there, open the **Shipyard** tab and press **Lay the Keel**. It is free. A Dry Dock builds one ship at a time.
-3. Bring the parts and press **Give What I Have**, as often as you like. It takes them from your hold and from everything you store in that system.
+2. Dock there, open **Dry dock** and press **Lay the keel**. It is free. A Dry Dock builds one ship at a time.
+3. Bring the parts and press **Give what I have**, as often as you like. It takes them from your hold and from everything you store in that system.
 4. Wait. Each stage starts once its parts are there, and goes on while you are away or offline.
 5. **Hire its crew** for 50 cr each. If you have a colony in the system with at least twice as many people as the crew, they can come from there for free.
 6. Press **Board**, and fit it with [heavy parts](#heavy-parts).
@@ -94,7 +94,7 @@ Leave the station, then press **Helm** (`F` on a computer).
 Small ships can be boarded at any shipyard. A cruiser is somewhere. When you change to another ship, it waits there with its fuel and hold, and nothing harms it.
 
 - To board it, dock at the station where it is moored, or fly up to it in open space. Tap it for the button.
-- The [map](travel.md) marks the system, and **Your Ships** in the Shipyard tab names it.
+- The [map](travel.md) marks the system, and **Your ships** in the Shipyard names it.
 - You cannot leave or board one in the middle of a fight. Changing ships calls off a jump that is charging.
 - You cannot take a Heavy Hold out of a waiting cruiser while its goods need the room.
 
@@ -109,7 +109,7 @@ A **repair** takes about 15% of its parts, from your hold or stores beside the s
 | **Rampart** | 2 Keel Section, 24 Titan Alloy |
 | **Caravan** | 2 Keel Section, 6 Circuitry |
 
-If it lies somewhere too dangerous, press **Tow** in the Shipyard tab. It is brought to your nearest Dry Dock, or to Cradle, for 1% of its value and 20 cr a light year.
+If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**. It is brought to your nearest Dry Dock, or to Cradle, for 1% of its value and 20 cr a light year.
 
 ## The Caravan
 

@@ -1,12 +1,12 @@
 # Making things
 
-You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules and the bigger ships, from the Aegis up, are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
+You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules and the bigger ships, from the Aegis up, are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** at a station.
 
 ## Your first job
 
 1. Research **Basic Refining** in **Empire → Tech**.
 2. Bring 4 Ferrite Ore to Cradle Exchange, in your hold or your warehouse there.
-3. Open **Workshop**, choose **Ferrite Plate** and press **Make 1**.
+3. Open **Workshop**, tap **Ferrite Plate** and press **Make 1**.
 4. The finished plate waits in your warehouse in that system.
 
 ## How jobs work
@@ -32,7 +32,7 @@ You can turn ore into parts, and parts into modules and ships. Tier II modules a
 
 You can use any public station. If its owner has set a market tax, you also pay them that share of the item's value.
 
-If a station has no market, finished goods are listed in its Workshop tab. Press **Load** and choose how many to take.
+If a station has no market, finished goods are listed in its Workshop. Tap one and choose how many to take.
 
 ## Refined goods
 
@@ -173,7 +173,7 @@ For [cruisers](cruisers.md), which are built in a Dry Dock and not here. Each ta
 
 A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³, a frigate's 160 m³ and a heavy part's 40 m³.
 
-- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
+- Press **Unpack** in the Workshop of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them under **Your ship**. Board a ship in the **Shipyard**.
 - You can own several of the same module, and up to 12 ships.
 - On a server you can sell crates to other pilots with [player orders](trading.md#player-orders-multiplayer).
 

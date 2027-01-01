@@ -320,32 +320,28 @@
 
         <!-- Docked Station Services Modal / Mobile Sheet -->
         <div id="station-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="station-modal-title">
-          <div class="vw-modal">
+          <div class="vw-modal vw-station">
             <div class="vw-modal-header">
-              <div>
+              <button id="btn-station-back" class="vw-back hidden" type="button" aria-label="Back to the station"><i class="vw-ico vw-ico-md vw-ico-ui_back" aria-hidden="true"></i></button>
+              <div class="vw-station-name">
                 <h2 id="station-modal-title" class="vw-modal-title">Cradle Exchange</h2>
-                <p id="station-modal-sub" class="vw-modal-sub">Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting</p>
+                <p id="station-modal-sub" class="vw-modal-sub"></p>
               </div>
               <div class="vw-modal-header-right">
-                <div class="vw-modal-credits" id="modal-credits">120 cr</div>
-                <button id="btn-close-station" class="vw-btn vw-btn-ghost" type="button">Close</button>
-                <button id="btn-undock" class="vw-btn vw-btn-amber" type="button">Undock</button>
+                <div class="vw-modal-credits" id="modal-credits"></div>
+                <button id="btn-close-station" class="vw-btn vw-btn-ghost" type="button" title="You stay docked">Close</button>
               </div>
             </div>
-
-            <nav class="vw-tabs" role="tablist">
-              <button class="vw-tab active" data-tab="market" type="button" role="tab">Market</button>
-              <button class="vw-tab" data-tab="workshop" data-testid="workshop-tab" type="button" role="tab">Workshop</button>
-              <button class="vw-tab hidden" data-tab="deck" type="button" role="tab">Deck</button>
-              <button class="vw-tab" data-tab="fitting" type="button" role="tab">Fitting</button>
-              <button class="vw-tab" data-tab="shipyard" type="button" role="tab">Shipyard</button>
-              <button class="vw-tab" data-tab="service" type="button" role="tab">Service</button>
-              <button class="vw-tab hidden" data-tab="orders" data-testid="orders-tab" type="button" role="tab">Orders</button>
-              <button class="vw-tab" data-tab="contracts" data-testid="contracts-tab" type="button" role="tab">Contracts</button>
-            </nav>
-
-            <div class="vw-modal-stats" id="modal-ship-summary"></div>
-            <div class="vw-modal-body" id="modal-tab-content"></div>
+            <div class="vw-station-cols">
+              <div class="vw-station-home">
+                <div id="station-home" class="vw-modal-body"></div>
+                <div class="vw-station-foot"><button id="btn-undock" class="vw-btn vw-btn-big vw-undock" type="button"><i class="vw-ico vw-ico-sm vw-ico-ui_undock" aria-hidden="true"></i>Undock</button></div>
+              </div>
+              <section class="vw-station-page" aria-labelledby="station-page-title">
+                <div class="vw-station-page-head"><h3 id="station-page-title"></h3><small id="station-page-sub"></small></div>
+                <div id="modal-tab-content" class="vw-modal-body"></div>
+              </section>
+            </div>
           </div>
         </div>
       </main>

@@ -62,7 +62,7 @@ New stations are **public** and free. In **Empire → Summary** you can:
 - Set a station to **private**. Others can no longer dock there or use its relay.
 - Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount and press **Set Toll**.
 
-If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline. Pilots who [make things](crafting.md) at that station pay the same share of the item's value.
+If the station has a market, dock there and open **Orders**, **The tax of your station**, to set a **tax** of up to 10% on player trades. You receive it even while offline. Pilots who [make things](crafting.md) at that station pay the same share of the item's value.
 
 ### Free Settlers
 
