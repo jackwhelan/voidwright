@@ -51,8 +51,6 @@ export interface ColonyUiState {
   page: ColonyPage;
   /** The kind of governor that is picked, but not appointed yet. */
   kind: string | null;
-  /** The question of the council on screen. One past the last is the last look. */
-  step: number;
   /** The choices made so far in each council, by colony, and the questions they belong to. */
   council: Record<string, { asked: string; choices: number[] }>;
   /** The colony whose owner has pressed Let go once. */
@@ -60,11 +58,11 @@ export interface ColonyUiState {
   amount: AmountState;
 }
 
-export const newColonyState = (): ColonyUiState => ({ open: null, page: 'main', kind: null, step: 0, council: {}, confirmLetGo: null, amount: newAmountState() });
+export const newColonyState = (): ColonyUiState => ({ open: null, page: 'main', kind: null, council: {}, confirmLetGo: null, amount: newAmountState() });
 
 /** Back to the list, or to one holding. Answers given in a council stay. */
 export function openHolding(st: ColonyUiState, id: string | null, page: ColonyPage = 'main'): void {
-  Object.assign(st, { open: id, page, kind: null, step: 0, confirmLetGo: null });
+  Object.assign(st, { open: id, page, kind: null, confirmLetGo: null });
   Object.assign(st.amount, newAmountState());
 }
 
@@ -145,108 +143,148 @@ function suppliesOf(snap: SimStateSnapshot, op: OutpostState) {
 
 // ---- What a colony needs
 
+/** A button that puts something right. */
+export interface Fix {
+  label: string;
+  /** The same in two or three words, for when something else is more urgent. */
+  short: string;
+  attrs: string;
+  disabled?: boolean;
+}
+
 export interface Problem {
-  /** What to call it in a list, such as "Food runs out in 9 hours". Escaped already. */
+  /** The line of the colony's page that it belongs to. */
+  about: 'people' | 'supplies' | 'repairs' | 'governor' | 'buildings' | 'storage' | 'raid';
+  /** What to call it in a list, such as "Food runs out in 9 hours". Escaped already, as all of these are. */
   title: string;
   text: string;
+  /** The same as its governor or its people say it. What matters most is in `<b>`. */
+  say: string;
   /** Bad costs something now or soon, warn can wait. Without a tone it is only a next step. */
   tone: Tone;
   /** The worst is highest. */
   rank: number;
-  /** One button, or nothing where the player has to fly first. */
-  action: string;
+  /** Nothing where the player has to fly first. */
+  fix: Fix | null;
 }
 
 /** How a supply that is missing or nearly gone can be had, in one button. */
-function supplyFix(snap: SimStateSnapshot, op: OutpostState, id: ResourceId): { text: string; action: string } {
+function supplyFix(snap: SimStateSnapshot, op: OutpostState, id: ResourceId): { text: string; fix: Fix } {
   const plan = deliveryPlan(op);
   const name = RESOURCES[id].name;
   const hold = snap.player.cargo[id] ?? 0;
-  if (op.systemId === snap.currentSystemId && hold > 0) return { text: '', action: button(`Unload ${hold.toLocaleString()} ${name}`, `data-co-unload="${id}"`) };
-  if (!joinedToCradle(snap, op)) return { text: ' No relays join this system, so nothing can be sent. Bring some in your hold.', action: button('See supplies', toPage('supplies')) };
-  if (!plan.buy) return { text: '', action: button(`Buy it automatically, up to ${cr(getDeliveryCost(op, distanceOf(snap, op)))} an hour`, `data-emp-delivery="${escapeHtml(op.id)}" data-what="buy"`) };
-  if (snap.player.credits <= plan.keep) return { text: ` Buying waits until you have more than ${cr(plan.keep)}.`, action: button('Change deliveries', toPage('supplies')) };
-  return { text: ' Deliveries are on, and bring it as soon as they can.', action: button('See supplies', toPage('supplies')) };
+  const see: Fix = { label: 'See supplies', short: 'See supplies', attrs: toPage('supplies') };
+  if (op.systemId === snap.currentSystemId && hold > 0) return { text: '', fix: { label: `Unload ${hold.toLocaleString()} ${name}`, short: `Unload ${name}`, attrs: `data-co-unload="${id}"` } };
+  if (!joinedToCradle(snap, op)) return { text: ' No relays join this system, so nothing can be sent. Bring some in your hold.', fix: see };
+  if (!plan.buy) return { text: '', fix: { label: `Buy what is missing, up to ${cr(getDeliveryCost(op, distanceOf(snap, op)))} an hour`, short: 'Buy supplies', attrs: `data-emp-delivery="${escapeHtml(op.id)}" data-what="buy"` } };
+  if (snap.player.credits <= plan.keep) return { text: ` Buying waits until you have more than ${cr(plan.keep)}.`, fix: { ...see, label: 'Change deliveries' } };
+  return { text: ' Deliveries are on, and bring it as soon as they can.', fix: see };
 }
 
 /** Everything a colony or outpost needs, the worst first. */
 export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] {
   const out: Problem[] = [];
-  const add = (rank: number, tone: Tone, title: string, text: string, action = '') => out.push({ rank, tone, title, text, action });
+  const add = (about: Problem['about'], rank: number, tone: Tone, title: string, text: string, say: string, fix: Fix | null = null) => out.push({ about, rank, tone, title, text, say, fix });
   const id = escapeHtml(op.id);
   const here = op.systemId === snap.currentSystemId;
 
   const raid = snap.raids?.raids.find((r) => r.mine && r.holdingId === op.id && !raidSafe(r) && !r.free);
   if (raid) {
-    add(90, 'bad', raid.arrived ? 'Drones are raiding it' : `Drones arrive in ${Math.max(1, Math.ceil(raid.secLeft / 60))} min`, escapeHtml(raidStakes(raid)) + (here ? '' : ' Fly there to fight them off.'),
-      here && raid.oreAtRisk ? button('Collect the ore first', `data-emp-collect="${id}"`) : '');
+    const text = escapeHtml(raidStakes(raid)) + (here ? '' : ' Fly there to fight them off.');
+    const min = `${Math.max(1, Math.ceil(raid.secLeft / 60))} min`;
+    const lose = raid.oreAtRisk ? ` We could lose ${raid.oreAtRisk.toLocaleString()} ore, and would work ${raid.slower}% slower.` : ` We would work ${raid.slower}% slower.`;
+    add('raid', 90, 'bad', raid.arrived ? 'Drones are raiding it' : `Drones arrive in ${min}`, text, `<b>${raid.arrived ? 'Drones are raiding us!' : `Drones arrive in ${min}.`}</b>${lose} ${here ? 'Please fight them off.' : 'Please come and fight them off.'}`,
+      here && raid.oreAtRisk ? { label: 'Collect the ore first', short: 'Collect the ore', attrs: `data-emp-collect="${id}"` } : null);
   }
   const mend = snap.raids?.holdings[op.id];
   if (op.raided && mend) {
     const credits = mend.credits ?? 0;
     const parts = (mend.parts ?? 0) - (mend.boughtParts ?? 0);
-    add(55, 'warn', 'Damaged by a raid', `It works ${op.raided.slower}% slower. It repairs itself in ${hoursText(op.raided.repairSec / 3600)}, or you can pay.${snap.player.credits < credits ? ` You need ${cr(credits)}.` : ''}`,
-      mend.parts ? button(`Repair now, ${cr(credits)}${parts ? ` and ${parts} of your parts` : ''}`, `data-emp-mend="${id}"`, 'primary', snap.player.credits < credits) : '');
+    const poor = snap.player.credits < credits ? ` You need ${cr(credits)}.` : '';
+    const time = hoursText(op.raided.repairSec / 3600);
+    add('repairs', 55, 'warn', 'Damaged by a raid', `It works ${op.raided.slower}% slower. It repairs itself in ${time}, or you can pay.${poor}`, `<b>A raid damaged us</b>, and we work ${op.raided.slower}% slower. We can mend it in ${time}, or at once if you pay.${poor}`,
+      mend.parts ? { label: `Repair now, ${cr(credits)}${parts ? ` and ${parts} of your parts` : ''}`, short: 'Repair damage', attrs: `data-emp-mend="${id}"`, disabled: snap.player.credits < credits } : null);
   }
   const used = getStorageUsed(op.storage);
   if (used >= op.storageCapacity * 0.98 && op.storageCapacity > 0) {
-    add(45, 'warn', 'Storage is full', `Digging stops for an ore that has no room.${here ? '' : ` Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`}`,
-      here ? button('Collect the ore', `data-emp-collect="${id}"`) : '');
+    const go = here ? '' : ` Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`;
+    add('storage', 45, 'warn', 'Storage is full', `Digging stops for an ore that has no room.${go}`, `<b>Our storage is full</b>, and digging stops for ore that has no room.${go}`,
+      here ? { label: 'Collect the ore', short: 'Collect the ore', attrs: `data-emp-collect="${id}"` } : null);
   }
   if (!isTown(op)) return out.sort((a, b) => b.rank - a.rank);
 
   const g = op.governor;
   const def = g && GOVERNORS.types.find((t) => t.id === g.type);
   const name = g ? escapeHtml(g.name) : '';
-  const fate = collapses(op, joinedToCradle(snap, op)) ? 'fall into ruin' : 'declare itself independent';
-  const falls = `Condition is ${Math.floor(condition(op))} and falls each day. At 0 it will ${fate}.`;
+  const ruin = collapses(op, joinedToCradle(snap, op));
+  const now = Math.floor(condition(op));
+  const falls = `Condition is ${now} and falls each day. At 0 it will ${ruin ? 'fall into ruin' : 'declare itself independent'}.`;
+  const weFall = `Our condition is ${now} of 100. At 0 we ${ruin ? 'fall into ruin' : 'declare ourselves independent'}.`;
+  const partName = RESOURCES[PART].name;
   if (op.noParts) {
-    const fix = supplyFix(snap, op, PART);
-    add(100, 'bad', `It is falling apart: no ${RESOURCES[PART].name}`, falls + fix.text, fix.action);
+    const { text, fix } = supplyFix(snap, op, PART);
+    add('repairs', 100, 'bad', `It is falling apart: no ${partName}`, falls + text, `<b>We have no ${partName}</b>, and everything is falling apart. ${weFall}${text}`, fix);
   } else {
     const days = partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0);
     if (days < CARE.warnDays) {
-      const fix = supplyFix(snap, op, PART);
-      add(65, 'warn', `${RESOURCES[PART].name} run out in ${days < 1 ? 'less than a day' : daysText(days)}`, `Without them the colony slowly falls apart.${fix.text}`, fix.action);
+      const { text, fix } = supplyFix(snap, op, PART);
+      const left = days < 1 ? 'less than a day' : daysText(days);
+      add('repairs', 65, 'warn', `${partName} run out in ${left}`, `Without them the colony slowly falls apart.${text}`, `<b>Our ${partName} run out in ${left}.</b> Without them we slowly fall apart.${text}`, fix);
     }
   }
+  const asked = g?.agenda?.length ?? 0;
+  const ask: Fix = { label: `Answer ${asked} questions`, short: `Answer ${asked} questions`, attrs: toPage('council') };
   if (op.noLeader) {
-    add(99, 'bad', g ? `It is falling apart: ${name} waits for you` : 'It is falling apart: nobody is in charge', falls, g?.agenda?.length ? button('Hold the council', toPage('council')) : button('Choose a governor', toPage('hire')));
+    add('governor', 99, 'bad', g ? `It is falling apart: ${name} waits for you` : 'It is falling apart: nobody is in charge', falls,
+      g ? `<b>I can't keep this up without you</b>, and the colony is falling apart. ${weFall}` : `<b>Nobody is in charge here</b>, and everything is falling apart. ${weFall}`,
+      asked ? ask : { label: 'Choose a governor', short: 'Choose a governor', attrs: toPage('hire') });
   }
-  if (g && def) {
-    const ask = button(`Answer ${g.agenda?.length ?? 0} questions`, toPage('council'));
-    if (!g.agenda?.length) { /* nothing to ask yet */ } else if (def.unrestDays !== undefined && g.since > def.unrestDays) add(95, 'bad', 'Unrest: the mines have stopped', `They start again once you hold a council with ${name}.`, ask);
-    else if (def.sleepDays !== undefined && g.since > def.sleepDays) add(62, 'warn', 'Nobody moves here any more', `People come again once you hold a council with ${name}.`, ask);
-    else if (g.since > def.everyDays) add(62, 'warn', `${name} has waited too long`, 'The council is late, and the colony earns less for it.', ask);
-    else add(30, 'warn', `${name} has ${g.agenda.length} questions`, `The council is due in ${hoursText((def.everyDays - g.since) * 24)}.`, ask);
+  if (def && g && asked) {
+    if (def.unrestDays !== undefined && g.since > def.unrestDays) add('governor', 95, 'bad', 'Unrest: the mines have stopped', `They start again once you hold a council with ${name}.`, '<b>The mines have stopped.</b> People want to hear from you. Answer my questions, and they go back to work.', ask);
+    else if (def.sleepDays !== undefined && g.since > def.sleepDays) add('governor', 62, 'warn', 'Nobody moves here any more', `People come again once you hold a council with ${name}.`, '<b>Nobody moves here any more.</b> People come again once you answer my questions.', ask);
+    else if (g.since > def.everyDays) add('governor', 62, 'warn', `${name} has waited too long`, 'The council is late, and the colony earns less for it.', '<b>My questions have waited too long</b>, and the colony earns less for it.', ask);
+    else {
+      const due = hoursText((def.everyDays - g.since) * 24);
+      add('governor', 30, 'warn', `${name} has ${asked} questions`, `The council is due in ${due}.`, `<b>I have ${asked} questions for you.</b> There are ${due} left to answer them.`, ask);
+    }
   }
   for (const s of suppliesOf(snap, op)) {
-    const fix = supplyFix(snap, op, s.id);
+    const { text, fix } = supplyFix(snap, op, s.id);
     if (!s.met && s.costly) {
-      add(s.leaveIn > 0 ? 80 : 85, 'bad', s.leaveIn > 0 ? `There is no ${s.name}` : `People are leaving: no ${s.name}`,
-        (s.leaveIn > 0 ? `People start to leave in ${hoursText(s.leaveIn)}.` : `They leave until ${s.without} are left.`) + fix.text, fix.action);
-    } else if (!s.met) add(25, 'warn', `It wants ${s.name}`, `It can't grow past ${s.without} people without it.${fix.text}`, fix.action);
+      const leaving = s.leaveIn <= 0;
+      add('supplies', leaving ? 85 : 80, 'bad', leaving ? `People are leaving: no ${s.name}` : `There is no ${s.name}`,
+        (leaving ? `They leave until ${s.without} are left.` : `People start to leave in ${hoursText(s.leaveIn)}.`) + text,
+        (leaving ? `<b>We have no ${s.name}</b>, and people are leaving. In the end only ${s.without} will stay.` : `<b>We have no ${s.name}.</b> People start to leave in ${hoursText(s.leaveIn)}.`) + text, fix);
+    } else if (!s.met) add('supplies', 25, 'warn', `It wants ${s.name}`, `It can't grow past ${s.without} people without it.${text}`, `<b>We would like ${s.name}.</b> Without it we can't grow past ${s.without} people.${text}`, fix);
     else if (s.left < TOWN.warnHours) {
-      add(70, s.costly ? 'bad' : 'warn', `${s.name} runs out in ${hoursText(s.left)}`, `${s.costly ? 'Without it, people leave after half a day.' : 'Without it, the colony stops growing.'}${fix.text}`, fix.action);
+      const without = s.costly ? 'Without it, people leave after half a day.' : 'Without it, the colony stops growing.';
+      add('supplies', 70, s.costly ? 'bad' : 'warn', `${s.name} runs out in ${hoursText(s.left)}`, `${without}${text}`, `We have <b>${s.name} for ${s.left < 1 ? '' : 'only '}${hoursText(s.left)}</b>. ${without}${text}`, fix);
     }
   }
   if (op.event) {
     const e = COLONY_EVENTS[op.event.id];
-    add(60, 'warn', escapeHtml(e?.name ?? 'Your people ask something'), `${escapeHtml(e?.text ?? '')} ${hoursText(op.event.secLeft / 3600)} left to answer.`, button('Choose what to do', toPage('event')));
+    const left = hoursText(op.event.secLeft / 3600);
+    const what = escapeHtml(e?.text ?? '');
+    add('governor', 60, 'warn', escapeHtml(e?.name ?? 'Your people ask something'), `${what} ${left} left to answer.`, `${what} <b>What shall we do?</b> You have ${left} to answer.`, { label: 'Choose what to do', short: 'Answer them', attrs: toPage('event') });
   }
   const cost = repairCost(op);
   if (condition(op) < CARE.stages[0].least && !op.noParts && !op.noLeader) {
     const have = partsAt(snap, op);
     const less = Math.round((1 - careStage(op).output) * 100);
-    add(50, 'warn', `It is run-down: condition ${Math.floor(condition(op))}`, `It makes ${less}% less. It gets better by itself, by ${CARE.risePerDay} a day.${have ? '' : ` Repairing it now takes ${cost} ${RESOURCES[PART].name}.`}`,
-      have ? button(have >= cost ? `Repair it now, ${cost} parts` : `Repair part of it, ${have} of ${cost} parts`, `data-emp-repair="${id}"`) : '');
+    const rest = ` by ${CARE.risePerDay} a day.${have ? '' : ` Repairing it now takes ${cost} ${partName}.`}`;
+    add('repairs', 50, 'warn', `It is run-down: condition ${now}`, `It makes ${less}% less. It gets better by itself,${rest}`, `<b>We are run-down</b>, at ${now} of 100, and make ${less}% less. It gets better,${rest}`,
+      have ? { label: have >= cost ? `Repair it now, ${cost} parts` : `Repair part of it, ${have} of ${cost} parts`, short: 'Repair it', attrs: `data-emp-repair="${id}"` } : null);
   }
-  if (op.morale < 45) add(40, 'warn', 'People are unhappy', `They work at ${Math.round(moraleMult(op) * 100)}%. Supplies, Parks and Clinics make them happier.`, button('See why', toPage('details')));
+  if (op.morale < 45) {
+    const at = Math.round(moraleMult(op) * 100);
+    add('people', 40, 'warn', 'People are unhappy', `They work at ${at}%. Supplies, Parks and Clinics make them happier.`, `<b>People are unhappy</b>, and work at ${at}%. Supplies, Parks and Clinics would help.`, { label: 'See why', short: 'See why', attrs: toPage('details') });
+  }
 
   const grow = growth(snap, op);
-  if (grow?.full && !grow.why) add(15, '', `It can become ${aOr(grow.next.name)}`, `Room for ${grow.next.people.toLocaleString()} people, ${grow.next.places} buildings and ${grow.next.mines} mines.`, button(`Become ${aOr(grow.next.name)}, ${grow.price}`, `data-co-grow="${id}"`));
-  else if (grow?.full) add(14, '', `It is ready to become ${aOr(grow.next.name)}`, grow.why, '');
-  else if (op.works && op.population >= op.works.homes - 0.5 && op.population < TOWN.stages[op.stage ?? 0].people) add(12, '', 'Every home is taken', `Build ${aOr('Habitat')} so that more people can come.`, '');
+  const more = grow && `Room for ${grow.next.people.toLocaleString()} people, ${grow.next.places} buildings and ${grow.next.mines} mines.`;
+  if (grow?.full && !grow.why) add('buildings', 15, '', `It can become ${aOr(grow.next.name)}`, more!, `<b>We can become ${aOr(grow.next.name)}!</b> ${more}`, { label: `Become ${aOr(grow.next.name)}, ${grow.price}`, short: `Become ${aOr(grow.next.name)}`, attrs: `data-co-grow="${id}"` });
+  else if (grow?.full) add('buildings', 14, '', `It is ready to become ${aOr(grow.next.name)}`, grow.why, `<b>We are ready to become ${aOr(grow.next.name)}.</b> ${grow.why}`);
+  else if (op.works && op.population >= op.works.homes - 0.5 && op.population < TOWN.stages[op.stage ?? 0].people) add('buildings', 12, '', 'Every home is taken', `Build ${aOr('Habitat')} so that more people can come.`, `<b>Every home is taken.</b> Build ${aOr('Habitat')} so that more people can come.`);
   return out.sort((a, b) => b.rank - a.rank);
 }
 
@@ -277,21 +315,19 @@ function growth(snap: SimStateSnapshot, op: OutpostState) {
   return { next, at, full: op.population >= at.people - 0.5, why, price: [cr(cost), ...goods.map(([id, n]) => `${n} ${RESOURCES[id].name}`)].join(' and ') };
 }
 
-// ---- The four signs
+// ---- The colony's first page
 
 export interface Sign {
   word: string;
   tone: Tone;
 }
 
-/** How a colony is doing, in four words: its people, supplies, repairs and who runs it. */
-export function signsOf(snap: SimStateSnapshot, op: OutpostState): Record<'people' | 'supplies' | 'repairs' | 'governor', Sign> {
+/** How a colony is doing, in three words: its people, supplies and repairs. */
+export function signsOf(snap: SimStateSnapshot, op: OutpostState): Record<'people' | 'supplies' | 'repairs', Sign> {
   const supplies = suppliesOf(snap, op);
   const gone = supplies.filter((s) => !s.met);
   const stage = careStage(op);
   const parts = partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0);
-  const g = op.governor;
-  const def = g && GOVERNORS.types.find((t) => t.id === g.type);
   const leaving = gone.some((s) => s.costly && s.leaveIn <= 0);
   return {
     people: leaving ? { word: 'Leaving', tone: 'bad' } : op.morale >= 71 ? { word: 'Happy', tone: 'good' } : op.morale >= 55 ? { word: 'Content', tone: 'good' } : op.morale >= 45 ? { word: 'Restless', tone: 'warn' } : { word: 'Unhappy', tone: 'bad' },
@@ -299,30 +335,38 @@ export function signsOf(snap: SimStateSnapshot, op: OutpostState): Record<'peopl
       : supplies.some((s) => s.left < TOWN.warnHours) ? { word: 'Running low', tone: supplies.some((s) => s.left < TOWN.warnHours && s.costly) ? 'bad' : 'warn' } : { word: 'Stocked', tone: 'good' },
     repairs: op.noParts ? { word: 'No parts', tone: 'bad' } : condition(op) < 50 ? { word: stage.name === 'Disarray' ? 'Falling apart' : stage.name, tone: 'bad' }
       : op.raided ? { word: 'Damaged', tone: 'warn' } : stage !== CARE.stages[0] ? { word: stage.name, tone: 'warn' } : parts < CARE.warnDays ? { word: 'Parts low', tone: 'warn' } : { word: 'In order', tone: 'good' },
-    governor: !g || !def ? (op.noLeader ? { word: 'Nobody', tone: 'bad' } : op.event ? { word: 'Asks you', tone: 'warn' } : { word: 'You run it', tone: '' })
-      : def.unrestDays !== undefined && g.since > def.unrestDays ? { word: 'Unrest', tone: 'bad' } : g.since > def.everyDays ? { word: 'Late', tone: op.noLeader ? 'bad' : 'warn' } : g.agenda?.length ? { word: 'Waiting', tone: 'warn' } : { word: 'In charge', tone: 'good' },
   };
 }
 
-function signsHtml(snap: SimStateSnapshot, op: OutpostState): string {
-  const s = signsOf(snap, op);
-  const tile = (page: ColonyPage, ico: string, name: string, sign: Sign) =>
-    `<button type="button" class="co-sign ${sign.tone ? `is-${sign.tone}` : ''}" ${toPage(page)}>${icon(ico, 'md')}<strong>${sign.word}</strong><small>${name}</small></button>`;
-  return `<div class="co-signs" data-testid="colony-signs">${tile('details', 'ui_people', 'People', s.people)}${tile('supplies', 'ui_supplies', 'Supplies', s.supplies)}${tile('repairs', 'ui_repair', 'Repairs', s.repairs)}${tile('governor', 'ui_crew', 'Governor', s.governor)}</div>`;
+const fixButton = (f: Fix | null, kind = 'primary') => (f ? button(f.label, f.attrs, kind, f.disabled) : '');
+
+/** Somebody who says something. `html` is escaped already. */
+const saysHtml = (ico: string, who: string, html: string, tone: Tone = '') =>
+  `<div class="co-says ${tone ? `is-${tone}` : ''}"><span class="co-face">${icon(ico, 'md')}</span><div><small>${who}</small><p>${html}</p></div></div>`;
+
+/** Who speaks for a colony: its governor, or its people while the player runs it. */
+function speaker(op: OutpostState): { ico: string; who: string } {
+  const g = op.governor;
+  const def = g && GOVERNORS.types.find((t) => t.id === g.type);
+  return g && def ? { ico: 'ui_crew', who: `${escapeHtml(g.name)}, ${def.name}` } : { ico: 'ui_people', who: `The people of ${escapeHtml(op.planetName)}` };
 }
 
-const problemHtml = (p: Problem) => calloutHtml(p.title, p.text, p.action, p.tone);
-
-/** The four signs, and under them the one thing to do. */
+/** What the governor or the people say matters most, the button for it, and up to two for what comes next. */
 export function colonyTopHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const [worst, ...rest] = problemsOf(snap, op);
-  const { days, first } = holdsFor(snap, op);
-  const more = rest.filter((p) => p.tone === 'bad' || p.tone === 'warn').map((p) => `<li class="is-${p.tone}">${p.title}</li>`).join('');
-  return `${signsHtml(snap, op)}${worst ? problemHtml(worst) : calloutHtml('All is well', `It can run ${daysText(days)} without you${first === 'parts' ? ', then its parts run out' : op.governor ? `, then ${escapeHtml(op.governor.name)} needs you` : ''}.`, '', 'good')}
-    ${more ? `<div class="co-more"><span>Also</span><ul>${more}</ul></div>` : ''}`;
+  const { ico, who } = speaker(op);
+  const { days } = holdsFor(snap, op);
+  const signs = signsOf(snap, op);
+  const well = signs.people.word === 'Happy' && signs.repairs.tone === 'good' ? 'People are happy and the buildings are sound.' : '';
+  const say = worst ? `${worst.tone && worst.rank <= 70 && well ? `${well} ` : ''}${worst.say}` : `${well || 'All is well here.'} We can run <b>${daysText(days)}</b> without you.`;
+  const next: Fix[] = [];
+  if (worst?.fix?.attrs.includes('data-what="buy"')) next.push({ label: '', short: "I'll bring it", attrs: toPage('supplies') });
+  for (const { fix, tone } of rest) if (fix && tone && !fix.disabled && fix.attrs !== toPage('details') && ![worst.fix, ...next].some((f) => f?.attrs === fix.attrs)) next.push(fix);
+  return `<div data-testid="colony-says">${saysHtml(ico, who, say, worst ? worst.tone : 'good')}</div>
+    ${worst ? fixButton(worst.fix) : ''}${next.length ? `<div class="co-two">${next.slice(0, 2).map((f) => button(f.short, f.attrs, 'ghost')).join('')}</div>` : ''}`;
 }
 
-/** The lines under it that open. */
+/** A line for each part of the colony. What is wrong with it stands in its line, so that nothing is lost when something else is worse. */
 export function colonyRowsHtml(snap: SimStateSnapshot, op: OutpostState, place: Place): string {
   const g = op.governor;
   const def = g && GOVERNORS.types.find((t) => t.id === g.type);
@@ -332,19 +376,30 @@ export function colonyRowsHtml(snap: SimStateSnapshot, op: OutpostState, place: 
   const here = op.systemId === snap.currentSystemId;
   const plan = deliveryPlan(op);
   const used = getStorageUsed(op.storage);
+  const signs = signsOf(snap, op);
+  const all = problemsOf(snap, op);
+  const line = (about: Problem['about'], ico: string, title: string, sub: string, attrs: string, tone: Tone = '') => {
+    const [worst, ...rest] = all.filter((p) => p.about === about);
+    return rowHtml({ icon: ico, title, sub: worst && worst.title !== title ? `${worst.title}${rest.length ? `, and ${rest.length} more` : ''}` : sub, tone: worst?.tone || tone, attrs });
+  };
+  const supplies = { Stocked: 'Supplies are in stock', 'Running low': 'Supplies are low', Missing: 'Supplies are missing' }[signs.supplies.word]!;
+  const sent = !joinedToCradle(snap, op) ? 'You bring them yourself' : plan.buy ? 'What is missing is bought' : plan.own ? 'Sent from your other warehouses' : 'Deliveries are off';
   const rows = [
+    all.some((p) => p.about === 'raid') ? line('raid', 'ui_shield', 'Drone raid', '', toPage('details')) : '',
+    line('people', 'ui_people', `People are ${signs.people.word.toLowerCase()}`, `Morale ${Math.floor(op.morale)}, work at ${Math.round(moraleMult(op) * 100)}%`, toPage('details'), signs.people.tone),
+    line('supplies', 'ui_supplies', supplies, sent, toPage('supplies'), signs.supplies.tone),
+    signs.repairs.tone !== 'good' || all.some((p) => p.about === 'repairs') ? line('repairs', 'ui_repair', signs.repairs.tone === 'good' ? 'Repairs' : `Repairs: ${signs.repairs.word.toLowerCase()}`, `Condition ${Math.floor(condition(op))} of 100`, toPage('repairs'), signs.repairs.tone) : '',
+    line('buildings', 'ui_station', 'Buildings', `${built} of ${stage.places}, ${room > 0 ? `room for ${room} more` : 'no room for more'}`, place === 'empire' && here ? `data-emp-planet="${escapeHtml(op.planetId)}"` : toPage('buildings')),
+    line('storage', 'ui_hold', 'Storage', `${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full${here ? ', ready to collect' : ''}`, toPage('storage')),
     g && def
-      ? rowHtml({ icon: 'ui_crew', title: escapeHtml(g.name), sub: `${def.name}${op.standIn ? ' while you are away' : ''}, ${g.agenda?.length ? `has ${g.agenda.length} questions` : `council ${def.everyDays >= g.since ? `due in ${hoursText((def.everyDays - g.since) * 24)}` : 'is late'}`}`, tone: g.agenda?.length ? 'warn' : '', attrs: toPage('governor') })
-      : rowHtml({ icon: 'ui_crew', title: 'You run it yourself', sub: op.event ? 'Your people ask you something' : 'A governor can do it for you', tone: op.event ? 'warn' : '', attrs: toPage(op.event ? 'event' : 'hire') }),
-    rowHtml({ icon: 'ui_supplies', title: 'Supplies and deliveries', sub: !joinedToCradle(snap, op) ? 'You bring them yourself' : plan.buy ? 'What is missing is bought' : plan.own ? 'Sent from your other warehouses' : 'Deliveries are off', attrs: toPage('supplies') }),
-    rowHtml({ icon: 'ui_station', title: 'Buildings', sub: `${built} of ${stage.places}, ${room > 0 ? `room for ${room} more` : 'no room for more'}`, attrs: place === 'empire' && here ? `data-emp-planet="${escapeHtml(op.planetId)}"` : toPage('buildings') }),
-    rowHtml({ icon: 'ui_hold', title: 'Storage', sub: `${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full${here ? ', ready to collect' : ''}`, attrs: toPage('storage') }),
+      ? line('governor', 'ui_crew', `${def.name}: ${escapeHtml(g.name)}`, def.everyDays >= g.since ? `Council due in ${hoursText((def.everyDays - g.since) * 24)}` : 'The council is late', toPage('governor'))
+      : line('governor', 'ui_crew', 'Choose a governor', 'You run it yourself now', toPage(op.event ? 'event' : 'hire')),
     (op.stage ?? 0) >= PROJECT_RULES.stage
       ? rowHtml({ icon: 'ui_monument', title: op.project ? escapeHtml(PROJECTS_BY_ID[op.project.kind]?.name ?? 'Grand project') : 'Build a grand project', sub: op.project ? (op.project.done ? 'Finished' : `${Math.floor(projectShare(op.project) * 100)}% paid for`) : 'One great work for your City', attrs: toPage('project') })
       : lockedHtml('Grand project', `once it is a ${TOWN.stages[PROJECT_RULES.stage].name}`),
-    rowHtml({ icon: 'ui_list', title: 'All details', sub: 'Morale, wages, defence, letting it go', attrs: toPage('details') }),
+    rowHtml({ icon: 'ui_list', title: 'All details', sub: 'Repairs, morale, wages, defence, letting it go', attrs: toPage('details') }),
   ];
-  return `<div class="vw-rows">${rows.join('')}</div>`;
+  return `<h3 class="vw-sub-head">The colony</h3><div class="vw-rows" data-testid="colony-rows">${rows.join('')}</div>`;
 }
 
 // ---- Who runs it
@@ -362,38 +417,43 @@ export function whyNoGovernor(snap: SimStateSnapshot, op: OutpostState, t: Gover
   return snap.player.credits < t.credits ? `You need ${cr(t.credits)}.` : '';
 }
 
-/** What speaks for a kind of governor and what against, from the rules. */
-function prosAndCons(t: GovernorDef): [string, string][] {
-  const every = `every ${t.everyDays} days`;
-  if (t.trustStep) {
-    return [['+', `Earns the most`], ['−', `Wants you ${every}`], ['−', `Mines stop after ${t.unrestDays} days without you`], ['−', `Declines after ${t.leadDays} days, ${t.fallPerDay! / CARE.fallPerDay} times as fast`], ...(t.parts ? [['−', `Uses ${t.parts} times the parts`] as [string, string]] : [])];
-  }
-  if (t.lateStep) return [['+', `Wants you only ${every}`], ['+', `Holds ${t.leadDays} days alone`], ['−', `Earns up to ${t.lateMost}% less if you are late`]];
-  return [['+', `Asks only ${every}`], ['+', `Holds ${t.leadDays} days alone`], ['−', 'Earns a quarter less'], ['−', `Nobody moves in after ${t.sleepDays} days without you`]];
+/** How often a kind of governor asks for its owner. */
+const oftenText = (t: GovernorDef) => (t.everyDays === 7 ? 'Every week' : t.everyDays === 30 ? 'Once a month' : `Every ${t.everyDays} days`);
+const outputText = (t: GovernorDef) => (t.trustMost ? `${signed(t.margin, '%')} to ${signed(t.margin + t.trustMost, '%')}` : t.margin ? signed(t.margin, '%') : 'As usual');
+
+/** What a kind of governor means, from the rules. */
+function governorFacts(t: GovernorDef): [string, string][] {
+  const late = t.lateStep ? `−${t.lateStep}% a week, −${t.lateMost}% at most` : t.trustStep ? `Back to ${signed(t.margin, '%')}` : 'Nothing changes';
+  return [
+    ['Output and wages', outputText(t)],
+    ['If you are late', late],
+    ...(t.unrestDays ? [['Mines stop after', `${t.unrestDays} days without you`] as [string, string]] : []),
+    ...(t.sleepDays ? [['Nobody moves in after', `${t.sleepDays} days without you`] as [string, string]] : []),
+    ['Starts to decline after', `${t.leadDays} days without you`],
+    ...(t.parts ? [[RESOURCES[PART].name, `${t.parts} times the usual`] as [string, string]] : []),
+    ['Pay', `${GOVERNORS.payPerHour} cr an hour`],
+  ];
 }
 
 function hireHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
   const g = op.governor;
   const id = escapeHtml(op.id);
-  const open = GOVERNORS.types.filter((t) => !whyNoGovernor(snap, op, t));
-  const picked = GOVERNORS.types.find((t) => t.id === st.kind) ?? open.find((t) => t.id === 'steward') ?? open.find((t) => t.id === 'caretaker') ?? open[0] ?? GOVERNORS.types.find((t) => t.id === 'steward')!;
+  const types = [...GOVERNORS.types].sort((a, b) => a.everyDays - b.everyDays);
+  const open = types.filter((t) => !whyNoGovernor(snap, op, t));
+  const picked = types.find((t) => t.id === st.kind) ?? open.find((t) => t.id === 'steward') ?? open.find((t) => t.id === 'caretaker') ?? open[0] ?? types.find((t) => t.id === 'steward')!;
   const why = whyNoGovernor(snap, op, picked);
-  const tones: Record<string, string> = { tycoon: 'is-warn', steward: '', caretaker: 'is-good' };
-  const cards = GOVERNORS.types.map((t) => {
-    const no = whyNoGovernor(snap, op, t);
-    return `<button type="button" class="co-gov ${tones[t.id] ?? ''} ${t === picked ? 'is-on' : ''}" data-co-kind="${t.id}" aria-pressed="${t === picked}">
-      ${icon('ui_crew', 'lg')}<strong>${t.name}</strong><small>${t.word}</small>
-      <b>${t.margin ? signed(t.margin, '%') : 'Usual'}</b><small>${t.trustMost ? `up to ${signed(t.margin + t.trustMost, '%')}` : 'output'}</small>
-      <ul>${prosAndCons(t).map(([mark, text]) => `<li class="${mark === '+' ? 'is-pro' : 'is-con'}">${text}</li>`).join('')}</ul>
-      <em>${g?.type === t.id ? 'Yours now' : no && !no.startsWith('You need') ? `${icon('ui_lock')} Not yet` : t.credits ? cr(t.credits) : 'Free'}</em></button>`;
-  }).join('');
+  const pick = (t: GovernorDef, css: string, html: string) => `<button type="button" class="${css} ${t === picked ? 'is-on' : ''}" data-co-kind="${t.id}" aria-pressed="${t === picked}">${html}</button>`;
+  const locked = (t: GovernorDef) => { const no = whyNoGovernor(snap, op, t); return g?.type !== t.id && Boolean(no) && !no.startsWith('You need'); };
   const bound = g && g.served < GOVERNORS.serveDays ? `You can take over after ${g.name} has served ${GOVERNORS.serveDays} days.` : '';
-  return `${note('A governor runs the colony for you. Those who earn more ask for you more often.')}
-    <div class="co-govs" data-testid="governors">${cards}</div>
-    ${note(`Output is ore, Food, research data and wages. Each is paid ${GOVERNORS.payPerHour} cr an hour from the colony's wages, and stays at least ${GOVERNORS.serveDays} days unless a free one takes over.`)}
+  return `<h3 class="co-ask">How often do you want to be asked?</h3>
+    <div class="co-often" role="group" aria-label="How often">${types.map((t) => pick(t, 'co-stop', `<i></i>${oftenText(t)}`)).join('')}</div>
+    <div class="co-gov" data-testid="governors"><div class="co-person"><span class="co-face">${icon('ui_crew', 'md')}</span><div><strong>${picked.name}</strong><small>${escapeHtml(picked.text)}</small></div></div>
+      ${governorFacts(picked).map(([name, value]) => `<div class="co-fact"><span>${name}</span><strong>${value}</strong></div>`).join('')}</div>
+    <div class="co-kinds">${types.map((t) => pick(t, 'co-kind', `<strong>${t.name}</strong><small>${g?.type === t.id ? 'Yours now' : locked(t) ? `${icon('ui_lock')} Not yet` : outputText(t)}</small>`)).join('')}</div>
+    ${note(`Output is ore, Food and research data. The pay comes out of the colony's wages.${picked.credits ? ` A ${picked.name} stays at least ${GOVERNORS.serveDays} days, unless a free one takes over.` : ''}`)}
     <div class="co-foot">${why && g?.type !== picked.id ? note(escapeHtml(why), 'amber') : ''}
       ${button(g?.type === picked.id ? `${escapeHtml(g.name)} runs it now` : `Appoint a ${picked.name}, ${picked.credits ? cr(picked.credits) : 'free'}`, `data-emp-appoint="${id}" data-kind="${picked.id}"`, 'primary', Boolean(why))}
-      ${g ? `${bound ? note(escapeHtml(bound)) : ''}${button('Run it yourself', `data-emp-appoint="${id}" data-kind=""`, 'ghost', Boolean(bound))}` : button('Run it yourself', 'data-co-back', 'ghost')}</div>`;
+      ${g ? `${bound ? note(escapeHtml(bound)) : ''}${button('Run it yourself', `data-emp-appoint="${id}" data-kind=""`, 'ghost', Boolean(bound))}` : ''}</div>`;
 }
 
 function governorHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -435,7 +495,7 @@ export function effectChips(answers: Answer[], ore: string): string {
   const chips = [
     credits && chip(`−${cr(credits)}`, false),
     units && chip(`−${units} ${escapeHtml(ore)}`, false),
-    boost && chip(`${signed(boost, '%')} ore for ${GOVERNORS.boostDays} days`, boost > 0),
+    boost && chip(`${signed(boost, '%')} ore, ${GOVERNORS.boostDays} days`, boost > 0),
     morale && chip(`${signed(morale)} morale`, morale > 0),
     more && chip(`${signed(more, '%')} people`, more > 0),
     data && chip(`${signed(data)} Survey Data`, data > 0),
@@ -452,31 +512,22 @@ function councilHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const id = escapeHtml(op.id);
   const ore = mostOre(op);
   const chosen = councilChoices(op, st);
-  // Never past a question without an answer.
-  const firstOpen = chosen.indexOf(-1);
-  const step = Math.min(st.step, firstOpen < 0 ? agenda.length : firstOpen);
-  const bars = `<div class="co-steps" aria-label="${step < agenda.length ? `Question ${step + 1} of ${agenda.length}` : 'A last look'}">${agenda.map((_, i) => `<i class="${i <= step ? 'is-on' : ''}"></i>`).join('')}</div>`;
-  if (step < agenda.length) {
-    const q = agenda[step];
-    const rest = Math.ceil(op.morale);
-    return `${bars}<div class="co-person"><span class="co-face">${icon('ui_crew', 'md')}</span><div><strong>${escapeHtml(g.name)}</strong><small>${def.name} of ${escapeHtml(op.planetName)}</small></div></div>
-      <div data-testid="council"><h3 class="co-ask">${escapeHtml(q.name)}</h3>${note(escapeHtml(q.text))}
-      <div class="vw-rows">${q.choices.map((c, k) => `<button type="button" class="co-answer ${chosen[step] === k ? 'is-on' : ''}" aria-pressed="${chosen[step] === k}" data-emp-council="${id}" data-question="${step}" data-choice="${k}"><strong>${escapeHtml(c.label)}${chosen[step] === k ? icon('ui_check') : ''}</strong><small>${escapeHtml(c.text)}</small>${effectChips([c], ore.name)}</button>`).join('')}</div></div>
-      ${note(`Morale is ${Math.floor(op.morale)}. ${rest >= 71 ? 'Below' : 'It is below'} 71${rest >= 71 ? ', people work slower.' : ', so people work slower.'}`)}
-      <div class="co-foot">${chosen[step] < 0 ? note('Choose an answer first.') : ''}${button(step === agenda.length - 1 ? 'Take a last look' : 'Next question', `data-co-step="${step + 1}"`, 'primary', chosen[step] < 0)}</div>`;
-  }
-  const picked = agenda.map((q, i) => q.choices[chosen[i]]);
+  const { ico, who } = speaker(op);
+  const picked = agenda.flatMap((q, i) => q.choices[chosen[i]] ?? []);
+  const open = agenda.length - picked.length;
   const credits = picked.reduce((sum, c) => sum + (c.credits ?? 0), 0);
   const units = picked.reduce((sum, c) => sum + (c.ore ?? 0), 0);
   const short = [
     snap.player.credits < credits && `You need ${cr(credits)}.`,
     (op.storage[ore.id] ?? 0) < units && `The colony needs ${units} ${escapeHtml(ore.name)} in its storage and has ${Math.floor(op.storage[ore.id] ?? 0)}.`,
   ].filter(Boolean).join(' ');
-  return `${bars}<div data-testid="council"><h3 class="co-ask">A last look</h3>
-    <div class="vw-rows">${agenda.map((q, i) => rowHtml({ icon: 'ui_check', title: escapeHtml(picked[i].label), sub: escapeHtml(q.name), end: 'Change', attrs: `data-co-step="${i}"` })).join('')}</div>
-    <h3 class="vw-sub-head">All together</h3>${effectChips(picked, ore.name)}
-    ${op.boostSec > 0 && picked.some((c) => c.boost) ? note(`This replaces the ${signed(op.boostPercent, '%')} ore that is running.`) : ''}</div>
-    <div class="co-foot">${short ? note(short, 'amber') : ''}${button('Close the council', `data-emp-hold="${id}"`, 'primary', Boolean(short))}</div>`;
+  const quoted = (text: string) => escapeHtml(/^“/.test(text) ? text : `“${text}”`);
+  return `<div class="co-council" data-testid="council">${agenda.map((q, i) => `${saysHtml(ico, who, quoted(q.text))}
+      <div class="co-answers" role="group" aria-label="${escapeHtml(q.name)}">${q.choices.map((c, k) => `<button type="button" class="co-answer ${chosen[i] === k ? 'is-on' : ''}" aria-pressed="${chosen[i] === k}" data-emp-council="${id}" data-question="${i}" data-choice="${k}"><strong>${escapeHtml(c.label)}</strong>${effectChips([c], ore.name)}</button>`).join('')}</div>`).join('')}
+      ${picked.length ? `<div class="co-total"><strong>Together</strong>${effectChips(picked, ore.name)}</div>` : ''}
+      ${op.boostSec > 0 && picked.some((c) => c.boost) ? note(`This replaces the ${signed(op.boostPercent, '%')} ore that is running.`) : ''}
+      ${note(`Morale is ${Math.floor(op.morale)}. ${op.morale >= 71 ? 'Below 71, people work slower.' : 'Below 71, people work slower, as they do now.'}`)}</div>
+    <div class="co-foot">${open ? note(open === agenda.length ? 'Tap one answer to each question.' : `${open} ${open === 1 ? 'question' : 'questions'} left to answer.`) : short ? note(short, 'amber') : ''}${button('Give these answers', `data-emp-hold="${id}"`, 'primary', open > 0 || Boolean(short))}</div>`;
 }
 
 /** Something that happened, when the owner runs the colony. */
@@ -633,20 +684,20 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
       ${line('Wages', `${cr(wagesOf(snap, op))} an hour`, `They go to your wallet${op.governor ? `, after ${GOVERNORS.payPerHour} cr for the governor` : ''}.`)}
       ${line('Richness', `${Math.round(op.richness * 100)}%`, `${RESOURCES[op.primaryResource].name} and ${RESOURCES[op.secondaryResource].name}.`)}
       ${turrets > 0 ? line('Turrets in orbit', `${turrets} damage a second`) : ''}
-    </div>${renderDefenceHtml(snap, op.id, 'colony', escapeHtml)}
+    </div>
+    <div class="vw-rows">${rowHtml({ icon: 'ui_repair', title: 'Repairs', sub: `Condition ${Math.floor(condition(op))} of 100`, attrs: toPage('repairs') })}</div>${renderDefenceHtml(snap, op.id, 'colony', escapeHtml)}
     <div class="co-foot">${letGo}</div>`;
 }
 
 const TITLES: Record<Exclude<ColonyPage, 'main'>, string> = {
-  governor: 'Governor', hire: 'Who runs it?', council: 'Council', event: 'Your people ask', supplies: 'Supplies and deliveries', repairs: 'Repairs', buildings: 'Buildings', storage: 'Storage', project: 'Grand project', details: 'All details',
+  governor: 'Governor', hire: 'Choose a governor', council: 'Council', event: 'Your people ask', supplies: 'Supplies and deliveries', repairs: 'Repairs', buildings: 'Buildings', storage: 'Storage', project: 'Grand project', details: 'All details',
 };
 
 /** One of a colony's pages other than its first. `project` is what the planet screen shows for its own. */
 export function colonyPageHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState, place: Place, project = ''): string {
   const page = st.page as Exclude<ColonyPage, 'main'>;
-  const title = page === 'hire' ? `Who runs ${escapeHtml(op.planetName)}?` : page === 'council' && op.governor?.agenda?.length ? `Council with ${escapeHtml(op.governor.name)}` : TITLES[page];
   const body = { governor: governorHtml, hire: hireHtml, council: councilHtml, event: eventHtml, supplies: suppliesHtml, repairs: repairsHtml, details: detailsHtml, storage: storageHtml, buildings: () => buildingsHtml(snap, op, place), project: () => project || projectHtml(snap, op) }[page](snap, op, st);
-  return `<div class="co-page" data-testid="colony-${page}">${pageHeadHtml(title, page === 'hire' ? '' : escapeHtml(op.planetName), 'data-co-back')}${body}</div>`;
+  return `<div class="co-page" data-testid="colony-${page}">${pageHeadHtml(TITLES[page], escapeHtml(op.planetName), 'data-co-back')}${body}</div>`;
 }
 
 // ---- The list
@@ -679,7 +730,7 @@ function outpostHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const buildCost = researchEffect(snap.unlockedResearch, 'buildCost');
   const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
   const [worst] = problemsOf(snap, op);
-  const collecting = worst?.action.includes('data-emp-collect');
+  const collecting = worst?.fix?.attrs.includes('data-emp-collect');
   const upgrades = TRACKS.map((t) => {
     const level = t.level(op);
     const max = getOutpostUpgradeMaxLevel(t.id);
@@ -694,13 +745,13 @@ function outpostHtml(snap: SimStateSnapshot, op: OutpostState): string {
     : here ? rowHtml({ icon: 'ui_colony', title: 'Found a colony here', sub: 'A town you build yourself, which digs much more', end: found, attrs: `data-emp-planet="${escapeHtml(op.planetId)}"` })
     : lockedHtml('Found a colony here', `fly to ${escapeHtml(op.systemName)} first`);
   return `<div class="co-page" data-testid="outpost-page">${pageHeadHtml(escapeHtml(op.planetName), `Outpost in ${escapeHtml(op.systemName)}`, 'data-co-back')}
-    ${worst ? problemHtml(worst) : ''}
+    ${worst ? calloutHtml(worst.title, worst.text, fixButton(worst.fix), worst.tone) : ''}
     <div class="co-facts"><div><small>Digs</small><strong>${RESOURCES[op.primaryResource].name}</strong><small>and some ${RESOURCES[op.secondaryResource].name}</small></div>
       <div><small>Storage</small><strong>${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³</strong><small>Richness ${Math.round(op.richness * 100)}%</small></div>
       ${op.fuelCapacity > 0 ? `<div><small>Fuel made here</small><strong>${Math.floor(op.fuelStock)} of ${op.fuelCapacity}</strong></div>` : ''}${turrets > 0 ? `<div><small>Turrets</small><strong>${turrets} damage a second</strong></div>` : ''}</div>
     ${meterHtml(used, op.storageCapacity)}
     ${goods.length ? `<div class="co-goods">${goods.map((r) => `<span>${icon(r.id)}${Math.floor(op.storage[r.id]!).toLocaleString()} ${escapeHtml(r.name)}</span>`).join('')}</div>` : ''}
-    ${collecting ? '' : `<div class="co-foot">${!here ? note(`Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`) : goods.length ? '' : note('There is nothing to collect yet.')}${button('Collect ore', `data-emp-collect="${id}"`, worst?.action ? 'accent' : 'primary', !here || !goods.length)}</div>`}
+    ${collecting ? '' : `<div class="co-foot">${!here ? note(`Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`) : goods.length ? '' : note('There is nothing to collect yet.')}${button('Collect ore', `data-emp-collect="${id}"`, worst?.fix ? 'accent' : 'primary', !here || !goods.length)}</div>`}
     ${op.refineryLevel > 0 ? button('Refuel your ship', `data-emp-refuel="${id}"`, 'ghost', !here) : ''}
     <h3 class="vw-sub-head">Upgrades</h3><div class="co-lines">${upgrades}</div>
     ${renderDefenceHtml(snap, op.id, 'outpost', escapeHtml)}
@@ -734,29 +785,6 @@ function lostHtml(snap: SimStateSnapshot, l: LostColony): string {
     ${note(l.name ? `It runs itself now, and calls itself ${escapeHtml(l.name)}. Earn its trust to win it back: ${daysText(l.daysLeft)} left.` : `It lies in ruins. For ${daysText(l.daysLeft)} more, only you can settle on them, at ${CARE.claimShare * 100}% of the price.`)}
     ${l.name && l.job ? `${meterHtml(l.trust ?? 0, 100)}${note(`Trust ${l.trust ?? 0} of 100. ${escapeHtml(job)}`)}` : ''}
     ${here ? button('See the planet', `data-emp-planet="${escapeHtml(l.planetId)}"`) : note(`Fly to ${escapeHtml(l.systemName)} to do something about it.`)}</div>`;
-}
-
-export const renderLostHtml = (snap: SimStateSnapshot): string => (snap.holdings.lost ?? []).map((l) => lostHtml(snap, l)).join('');
-
-/** How long all colonies hold without their owner, and one button to repair them. For the start of the Empire screen. */
-export function renderHoldsHtml(snap: SimStateSnapshot): string {
-  const colonies = snap.outposts.filter(isTown);
-  if (!colonies.length) return renderLostHtml(snap);
-  const falling = colonies.filter((o) => o.noParts || o.noLeader);
-  const worn = colonies.filter((o) => repairCost(o) > 0);
-  const next = colonies.filter((o) => !falling.includes(o)).map((op) => ({ op, ...holdsFor(snap, op) })).sort((a, b) => a.days - b.days)[0];
-  const cost = worn.reduce((sum, o) => sum + repairCost(o), 0);
-  const worst = [...worn].sort((a, b) => condition(a) - condition(b))[0];
-  const away = colonies.some((o) => o.standIn);
-  const caretaker = GOVERNORS.types.find((t) => t.id === 'caretaker')!;
-  const canLeave = snap.unlockedResearch.includes(caretaker.research as ResearchId) && colonies.some((o) => o.governor?.type !== 'caretaker');
-  const leaving = away
-    ? `${note('Caretakers look after your colonies while you are away.')}<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-accent" data-emp-away="COME_BACK">I'm back</button></div>`
-    : canLeave ? `${note(`Going away? A free Caretaker can run each colony for up to ${caretaker.leadDays} days, as long as it has parts, for ${-caretaker.margin}% less output. Your governors return when you do.`)}<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-ghost" data-emp-away="GO_AWAY">I'm going away</button></div>` : '';
-  return `${renderLostHtml(snap)}<div class="vw-card" data-testid="holds">${falling.length ? `<div class="vw-card-title text-danger">Falling apart: ${falling.map((o) => escapeHtml(o.planetName)).join(', ')}</div>` : ''}
-    ${next ? `<div class="vw-card-title">${falling.length ? 'The others' : colonies.length > 1 ? 'Your colonies' : 'Your colony'} can run ${daysText(next.days)} without you</div>${colonies.length > 1 ? note(`${escapeHtml(next.op.planetName)} is the first to need you.`) : ''}` : ''}
-    ${worst ? note(`${escapeHtml(worst.planetName)} is ${worn.length > 1 ? 'the most run-down' : 'run-down'}: condition ${Math.floor(condition(worst))}, ${careStage(worst).name.toLowerCase()}.`) : ''}
-    <div class="vw-btn-row">${worn.length ? `<button type="button" class="vw-btn vw-btn-amber" data-emp-repair="all" ${worn.some((o) => partsAt(snap, o)) ? '' : 'disabled'}>Repair ${worn.length > 1 ? 'all' : ''} (${cost} parts)</button>` : ''}<button type="button" class="vw-btn vw-btn-ghost" data-emp-tab="outposts">See colonies</button></div>${leaving}</div>`;
 }
 
 /** Every colony and outpost in one line each, those with the worst problems first. */
@@ -803,7 +831,7 @@ export function renderHoldingsHtml(snap: SimStateSnapshot, st: ColonyUiState): s
 /** What the pages show that the rest of the Empire screen doesn't, so that it knows when to draw them again. */
 export const colonyKey = (snap: SimStateSnapshot, st: ColonyUiState): string =>
   JSON.stringify([
-    st.open, st.page, st.kind, st.step, st.council, st.confirmLetGo, st.amount.open, st.amount.action, st.amount.amount === null,
+    st.open, st.page, st.kind, st.council, st.confirmLetGo, st.amount.open, st.amount.action, st.amount.amount === null,
     snap.player.cargo, snap.warehouses, snap.relayLinks.length, snap.holdings, snap.raids?.raids.map((r) => [r.id, r.arrived, r.points, r.oreAtRisk, Math.ceil(r.secLeft / 60)]), snap.raids?.holdings,
     snap.outposts.map((o) => [o.raided?.slower, Math.floor((o.raided?.repairSec ?? 0) / 3600), Math.floor(o.fuelStock), o.boostPercent, Math.floor(o.boostSec / 60), o.ownHand]),
   ]);
@@ -830,14 +858,12 @@ export function bindColonyEvents(
   each('[data-co-open]', (b) => { openHolding(st, b.dataset.coOpen!); rerender(); top(); }, false);
   each('[data-co-page]', (b) => { openHolding(st, st.open, b.dataset.coPage as ColonyPage); rerender(); top(); }, false);
   each('[data-co-back]', () => {
-    if (st.page === 'council' && st.step > 0) st.step--;
-    else if (st.page === 'hire' && opened()?.governor) openHolding(st, st.open, 'governor');
+    if (st.page === 'hire' && opened()?.governor) openHolding(st, st.open, 'governor');
     else openHolding(st, st.page === 'main' ? null : st.open);
     rerender();
     top();
   }, false);
   each('[data-co-kind]', (b) => { st.kind = b.dataset.coKind!; });
-  each('[data-co-step]', (b) => { st.step = Number(b.dataset.coStep); rerender(); top(); }, false);
   each('[data-co-unload]', (b) => {
     const op = opened();
     const resourceId = b.dataset.coUnload as ResourceId;
@@ -890,7 +916,6 @@ export function bindColonyEvents(
     const choices = councilChoices(op, st);
     choices[Number(b.dataset.question)] = Number(b.dataset.choice);
     st.council[op.id] = { asked: String(op.governor?.agenda), choices };
-    st.step = Number(b.dataset.question);
   });
   each('[data-emp-hold]', (b) => {
     const op = snap.outposts.find((o) => o.id === b.dataset.empHold);

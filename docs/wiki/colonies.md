@@ -286,16 +286,19 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 
 ## Running a colony
 
-Tap a colony in **Empire → Colonies and outposts**. Those with the worst problem are at the top of the list. The same page opens beside the map when you open the planet. It shows four signs:
+Tap a colony in **Empire → Colonies and outposts**. Those with the worst problem are at the top of the list. The same page opens beside the map when you open the planet.
 
-| Sign | Good | What else it can say |
-|---|---|---|
-| **People** | Happy, Content | Restless or Unhappy when [morale](#morale) is low. Leaving, when a supply has been missing too long |
-| **Supplies** | Stocked | Running low or Missing. See [supplies](#supplies) |
-| **Repairs** | In order | Parts low, No parts, Damaged by a raid, Worn, Neglected or Falling apart. See [condition](#condition-and-maintenance) |
-| **Governor** | In charge, or You run it | Waiting for a [council](#governors), Late, Unrest, or Asks you about an [event](#events) |
+At the top, your [governor](#governors) tells you **what matters most now**, such as "We have Food for only 9 hours". If you run the colony yourself, its people say it. The big button under it puts that right, and the smaller ones do what comes next. If nothing is wrong, they say how long the colony can run without you.
 
-Green is good, amber can wait and red can't. Tap a sign to see what is behind it. Under the signs is **the one thing that matters most now**, such as "Food runs out in 9 hours", often with a button that puts it right. If nothing is wrong, it says how long the colony can run without you, or offers the next stage. The lines below open everything else: the governor, supplies, buildings, storage, the grand project and all details.
+Below is a line for each part of the colony. Red can't wait, amber can. Tap a line to see more:
+
+| Line | What it says |
+|---|---|
+| **People** | Happy, content, restless or unhappy, by their [morale](#morale). Leaving, when a supply has been missing too long |
+| **Supplies** | In stock, low or missing. See [supplies](#supplies) |
+| **Repairs** | Only there when something is damaged, worn or short of parts. Otherwise it is under **All details**. See [condition](#condition-and-maintenance) |
+| **Buildings**, **Storage** | How many there are, how full it is, and when the colony can grow into the next stage |
+| Your governor, or **Choose a governor** | When the next [council](#governors) is due, or what your people [ask you](#events) |
 
 **People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes and [supplies](#supplies). The planet, the ground nearby and morale change that. If homes are removed, those without one slowly leave.
 
@@ -368,7 +371,7 @@ A colony without relays gets nothing sent, so bring supplies yourself.
 
 ### Condition and maintenance
 
-Every colony has a **condition** from 0 to 100, shown when you tap **Repairs** on its page. It stays at 100 as long as the colony has two things:
+Every colony has a **condition** from 0 to 100, shown under **Repairs** on its page or in **All details**. It stays at 100 as long as the colony has two things:
 
 1. **Maintenance Parts.** A colony uses one a day for each 40 building levels, counting the Hub as one. A small Camp uses one every week or two, a full Town about one a day and a full City about 2.7 a day.
 2. **Someone in charge.** That is you, if you played in the last 14 days, or a [governor](#governors) who had a council lately.
@@ -458,9 +461,9 @@ A governor runs a colony for you. Instead of events every few hours, they ask yo
 | To appoint one | 1,000 cr | 1,000 cr | Free |
 | How many | 3 | Any | Any |
 
-Tap **Governor** on the colony's page. The three stand side by side with what speaks for and against each. Tap one and press **Appoint**. Each is also paid 40 cr an hour out of the colony's wages. A colony of under about 1,000 people doesn't earn that much, so its wages stop, but you never pay on top.
+Tap **Choose a governor** on the colony's page, and pick how often you want to be asked. You see what that governor does, and **Appoint** hires them. Each is also paid 40 cr an hour out of the colony's wages. A colony of under about 1,000 people doesn't earn that much, so its wages stop, but you never pay on top.
 
-- **Councils:** you can hold one once half the time has passed. Empire then shows a dot. It asks one question at a time. At the end you see all your answers together with what they cost and do, can change them, and press **Close the council**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free. A change in mine output lasts 2 days and replaces one that is still running.
+- **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Both questions stand on one page. Tap an answer to each, see what they cost and do together, and press **Give these answers**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free. A change in mine output lasts 2 days and replaces one that is still running.
 - **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.
 - **One council puts things right:** unrest ends at once, and a Steward is back to normal.
 - **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.

@@ -23,9 +23,9 @@ describe('what a colony needs', () => {
   it('has nothing to say about a colony that is well', () => {
     expect(worst(town())).toBeUndefined();
     expect(signsOf(world([town()]), town())).toEqual({
-      people: { word: 'Happy', tone: 'good' }, supplies: { word: 'Stocked', tone: 'good' }, repairs: { word: 'In order', tone: 'good' }, governor: { word: 'You run it', tone: '' },
+      people: { word: 'Happy', tone: 'good' }, supplies: { word: 'Stocked', tone: 'good' }, repairs: { word: 'In order', tone: 'good' },
     });
-    expect(page(town())).toContain('All is well');
+    expect(page(town())).toMatch(/The people of &lt;b&gt;Gate[^]*buildings are sound[^]*without you/);
   });
 
   it('puts what loses the colony before what only costs something', () => {
@@ -42,13 +42,13 @@ describe('what a colony needs', () => {
     expect(worst(op)).toBeUndefined();
     const low = town({ storage: { ...town().storage, food: 8 } });
     expect(worst(low)).toMatchObject({ title: 'Food runs out in 7 hours', tone: 'bad' });
-    expect(worst(low).action).toContain('data-what="buy"');
-    expect(worst(low, { player: { ...base.player, credits: 5000, cargo: { food: 6 } } }).action).toContain('data-co-unload="food"');
+    expect(worst(low).fix?.attrs).toContain('data-what="buy"');
+    expect(worst(low, { player: { ...base.player, credits: 5000, cargo: { food: 6 } } }).fix?.attrs).toContain('data-co-unload="food"');
     const buying = { ...low, delivery: { own: true, buy: true, keep: 10000 } };
     expect(worst(buying).text).toContain('Buying waits until you have more than 10,000 cr');
     const far = { ...low, systemId: 'void-9999' };
     expect(worst(far).text).toContain('No relays join this system');
-    expect(worst(far).action).not.toContain('data-what="buy"');
+    expect(worst(far).fix?.attrs).not.toContain('data-what="buy"');
   });
 
   it('calls a supply that only limits growth a wish, not an emergency', () => {
@@ -87,19 +87,44 @@ describe('governors and councils', () => {
     expect(page(op, { page: 'hire', kind: 'caretaker' }, ready)).toMatch(/data-kind="caretaker" >Appoint a Caretaker, free/);
   });
 
-  it('asks one question at a time, and never skips one', () => {
+  it('asks every question on one page, and waits for all the answers', () => {
     const op = town({ governor });
-    expect(page(op, { page: 'council', step: 5 })).toContain('A night shift');
-    const half = { op1: { asked: 'night_shift,school', choices: [1] } };
-    expect(page(op, { page: 'council', step: 5, council: half })).toContain('A classroom');
+    const none = page(op, { page: 'council' });
+    expect(none).toMatch(/Ada Marlowe, Steward[^]*The machines stand still[^]*proper classroom/);
+    expect(none).toMatch(/Tap one answer to each question[^]*data-emp-hold="op1" disabled/);
+    expect(page(op, { page: 'council', council: { op1: { asked: 'night_shift,school', choices: [1] } } })).toMatch(/1 question left to answer[^]*data-emp-hold="op1" disabled/);
     const made = { op1: { asked: 'night_shift,school', choices: [0, 0] } };
-    const last = page(op, { page: 'council', step: 2, council: made });
-    expect(last).toContain('−700 cr');
-    expect(last).toContain('+3 morale');
-    expect(last).toMatch(/data-emp-hold="op1" >/);
-    expect(page(op, { page: 'council', step: 2, council: made }, { player: { ...base.player, credits: 10 } })).toMatch(/You need 700 cr\.[^]*data-emp-hold="op1" disabled/);
+    const all = page(op, { page: 'council', council: made });
+    expect(all).toMatch(/Together[^]*−700 cr[^]*data-emp-hold="op1" >Give these answers/);
+    expect(page(op, { page: 'council', council: made }, { player: { ...base.player, credits: 10 } })).toMatch(/You need 700 cr\.[^]*data-emp-hold="op1" disabled/);
     expect(councilChoices({ ...op, governor: { ...governor, agenda: ['school', 'night_shift'] } }, { council: made })).toEqual([-1, -1]);
     expect(effectChips([{ label: '', text: '' }], 'Ferrite Ore')).toContain('Changes nothing');
+  });
+
+  it('lets the governor say what is worst, with one button, and keeps the rest in sight', () => {
+    const op = town({ governor, storage: { ...town().storage, food: 8 }, raided: undefined, morale: 40 });
+    const html = page(op);
+    expect(html).toMatch(/Ada Marlowe, Steward[^]*We have <b>Food for only 7 hours<\/b>/);
+    expect(html.match(/vw-btn-primary/g)).toHaveLength(1);
+    expect(html).toContain("I'll bring it");
+    expect(html).toMatch(/data-co-page="council" >Answer 2 questions/);
+    expect(html).toMatch(/vw-row[^]*People are unhappy[^]*Food runs out in 7 hours[^]*Steward: Ada Marlowe/);
+    expect(page(town())).toContain('Choose a governor');
+  });
+
+  it('never leaves a problem out of both the speech and the lines', () => {
+    const op = town({ noParts: true, noLeader: true, neglect: 62, storage: { food: 20, ferrite: 1990 }, supplied: { food: 1 }, short: { life_support: 14 }, morale: 30, event: { id: 'strike', secLeft: 7200 } as OutpostState['event'] });
+    const html = page(op);
+    const abouts = new Set(problemsOf(world([op]), op).map((p) => p.about));
+    expect(abouts.size).toBeGreaterThan(4);
+    for (const about of abouts) expect(html, about).toContain(problemsOf(world([op]), op).find((p) => p.about === about)!.title);
+  });
+
+  it('shows one kind of governor at a time, from the rules', () => {
+    const html = page(town(), { page: 'hire', kind: 'tycoon' });
+    expect(html).toMatch(/Every 2 days[^]*Every week[^]*Once a month/);
+    expect(html).toMatch(/\+10% to \+30%[^]*13 days without you[^]*1\.5 times the usual/);
+    expect(html).not.toContain('−5% a week');
   });
 
   it('reckons wages as the server does', () => {
