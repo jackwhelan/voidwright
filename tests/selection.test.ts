@@ -102,6 +102,27 @@ describe('what is selected', () => {
     expect(sel.actions.find((a) => a.id === 'route')!.intent).toEqual({ kind: 'next-leg', to: far.id, leg: legs[0].to.id });
   });
 
+  it('warns of a stop on the way that the ship cannot live in', () => {
+    const snap = fresh();
+    const here = snap.activeSystem.star;
+    const away = snap.knownStars.filter((s) => s.id !== here.id);
+    snap.relayLinks = [];
+    const mid = { ...away[0], x: here.x + 5, y: here.y, hazardLevel: 4 };
+    const end = { ...away[1], x: here.x + 10, y: here.y, hazardLevel: 1 };
+    snap.knownStars = [here, mid, end];
+    for (const s of snap.knownStars) snap.chartedSystemIds.add(s.id);
+    const warnings = (hazardRating: number, flownPast = false) => {
+      snap.stats = { ...snap.stats, jumpRangeLY: 6, hazardRating };
+      const legs = planRoute(snap, end.id)!;
+      expect(legs.map((l) => l.to.id)).toEqual([mid.id, end.id]);
+      const road = flownPast ? { legs, distanceLY: 10, fuel: 1, seconds: 1, toll: 0, owners: [], deuterium: 0, fuelCredits: 0, tankLeft: 1 } : null;
+      return selectStar(snap, end, { ...MAP, legs, road }).warnings.join();
+    };
+    expect(warnings(3)).toContain(`stops in ${mid.name}`);
+    expect(warnings(4)).toBe('');
+    expect(warnings(3, true)).toBe('');
+  });
+
   it('does nothing with a button that no longer means the same', () => {
     const snap = fresh();
     const star = snap.knownStars.find((s) => s.id !== snap.currentSystemId)!;

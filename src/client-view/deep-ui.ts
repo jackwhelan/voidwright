@@ -3,6 +3,7 @@ import { starById } from '../sim-core/galaxy';
 import { flownShip, modulesOf } from '../sim-core/ships';
 import type { DeepReading, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import type { RelayRoad, RouteLeg } from './starmap';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
@@ -60,4 +61,11 @@ export function hazardWarning(snap: SimStateSnapshot, star: StarSystemDef): stri
   // It needs less than other small ships do, and what a ship needs less of is closer to home.
   const also = less === fits ? '' : ` So would ${meridian}.`;
   return `${danger} ${shield < best ? 'A tier III shield and a' : 'A'} ${fits.name} in one of its bays would do.${also}`;
+}
+
+/** Says where a route makes a ship stop that cannot live there, or null. It only flies past the relays that one trip covers. */
+export function stopWarning(snap: SimStateSnapshot, legs: readonly RouteLeg[], road: RelayRoad | null): string | null {
+  const has = snap.stats.hazardRating;
+  const stop = legs.slice(road ? road.legs.length - 1 : 0, -1).find((l) => l.to.hazardLevel > has)?.to;
+  return stop ? `This route stops in ${stop.name}. Its hazard is ${stop.hazardLevel}, and your ship's rating is ${has}, so it takes damage there.` : null;
 }

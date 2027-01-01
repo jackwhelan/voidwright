@@ -10,7 +10,7 @@ import { isHeavy } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
 import type { AutomatedShip, ModularStructure, MultiplayerCommand, RemotePeerState, ResourceId, SharedModularStructure, SimCommand, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
 import { aboardId, captainOf, docksOf, isAboard } from './deck-ui';
-import { hazardWarning } from './deep-ui';
+import { hazardWarning, stopWarning } from './deep-ui';
 import { escapeHtml, type EmpireTab } from './empire-ui';
 import { icon } from './icons';
 import { orbitPlanet, vesselSpots } from './renderer';
@@ -543,7 +543,7 @@ export function selectStar(snap: SimStateSnapshot, star: StarSystemDef, choice: 
             ...(a.tollCredits > 0 ? [{ label: 'Relay toll', value: `${money(a.tollCredits)} to ${a.tollOwners.join(', ')}`, tone: 'warn' }] : []),
           ] as Fact[])),
     ],
-    warnings: [hazardWarning(snap, star), insurance?.message].filter((w): w is string => Boolean(w)),
+    warnings: [hazardWarning(snap, star), !transit && legs && stopWarning(snap, legs, road), insurance?.message].filter((w): w is string => Boolean(w)),
     actions,
   };
 }
