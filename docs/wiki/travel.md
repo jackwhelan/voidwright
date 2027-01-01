@@ -34,7 +34,7 @@ Beyond the first 79 clusters, the galaxy is divided into regions about 130 LY wi
 
 ## Landmarks
 
-Past 60 LY from Cradle, some systems have something special. A ping or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
+Past 60 LY from Cradle, some systems have something special. A scan or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
 
 ### Black holes
 
@@ -75,7 +75,7 @@ New swaps come at midnight UTC. The stock is small, and all pilots on a server s
 
 Nebulae are coloured clouds on the map, 90 to 210 LY across. Inside one:
 
-- A **ping** reaches only half as far.
+- A **scan** reaches only half as far.
 - **Drones** notice you from half as far, so you can slip past them.
 - **[Ambush](combat.md#ambushes) risk** rises at half the speed.
 - **Other pilots** cannot see you until they are within 500 units, and you cannot see them either.
@@ -110,7 +110,7 @@ You are safe from hazards while docked.
 
 Press `M`, or tap **Map** on a phone. Zoom out far enough and you see the whole galaxy, with its uncharted parts as a faint glow. On the map a cluster's glow is green in the Core, amber or red where you have charted a system, with red for the most dangerous, and grey-blue where you have not.
 
-- **Search** by the name of a system, cluster or region. It is in the list beside the map, or under **Contacts** on a phone. Three letters or more also find systems you have not charted.
+- **Search** by the name of a system, cluster or region. It is in the list beside the map, or under **Nearby** on a phone with the map open. Three letters or more also find systems you have not charted.
 - **Planets.** The number after a system's name is how many planets it has. A dashed gold ring marks those with 8 or more. Search for "10 planets" to list the charted systems with that many. You have to chart a system to see its number.
 - **Bookmark** a system to mark it with a flag and keep it at the top of the list. Bookmarks stay on your device.
 - **Routes.** Choose a charted system that is too far for one jump. The map draws the quickest way there through systems you have charted, using relays where it can, with the distance, fuel and time. Press **Next** to make each jump, or [travel a chain of relays](#travelling-a-chain-of-relays) in one go. Your destination stays selected, and the route says where to fill your tank first.
@@ -119,10 +119,10 @@ If no route is found, chart more systems on the way.
 
 ## Scanning
 
-**Ping** charts every system in scanner range. You need a system charted before you can jump to it, except from a [black hole](#black-holes).
+**Scan** charts every system in scanner range. You need a system charted before you can jump to it, except from a [black hole](#black-holes).
 
 - Each new system gives 1 Survey Data.
-- A ping also names the 3 nearest systems in range that hold relics (8 with Signal Triangulation).
+- A scan also names the 3 nearest systems in range that hold relics (8 with Signal Triangulation).
 - It tells you about any [landmark](#landmarks) in the systems it charts.
 - Inside a [nebula](#nebulae) it reaches half as far.
 - It also finds any [Hive nest](combat.md#hive-nests) in range.

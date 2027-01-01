@@ -31,56 +31,55 @@
         <div class="vw-brand-group">
           <h1 class="vw-logo">VOIDWRIGHT</h1>
           <span class="vw-phase-tag">SANDBOX</span>
-          <button id="btn-mode-pill" data-testid="mode-pill" class="vw-mode-pill mode-solo" type="button" title="Universe Mode &amp; Settings">SOLO</button>
+          <button id="btn-mode-pill" data-testid="mode-pill" class="vw-mode-pill mode-solo" type="button" title="Settings">Solo</button>
           <div class="vw-divider"></div>
           <div class="vw-location" id="location-readout">
             <span class="vw-sys-name" id="hud-system-name">Cradle Prime</span>
             <span class="vw-cluster-meta" id="hud-cluster-meta">Cradle Core · 0.0 LY</span>
-            <span class="vw-badge badge-safe" id="hud-security-badge">CORE SAFE</span>
+            <span class="vw-badge badge-safe" id="hud-security-badge">Safe space</span>
           </div>
         </div>
 
         <div class="vw-metrics-group">
           <div class="vw-metric" title="Credits">
-            <span class="vw-metric-label">CREDITS</span>
+            <span class="vw-metric-label">Credits</span>
             <span class="vw-metric-val text-amber" id="hud-credits">120 cr</span>
           </div>
           <div class="vw-metric" title="Cargo Hold">
-            <span class="vw-metric-label">CARGO</span>
+            <span class="vw-metric-label">Hold</span>
             <span class="vw-metric-val" id="hud-cargo">0 / 60 m³</span>
           </div>
           <div class="vw-metric" title="Jump Fuel">
-            <span class="vw-metric-label">FUEL</span>
+            <span class="vw-metric-label">Fuel</span>
             <span class="vw-metric-val text-teal" id="hud-fuel">110 / 110</span>
           </div>
         </div>
 
-        <!-- Compact Mobile Telemetry Strip (right side of mobile single-row header) -->
-        <div class="vw-mobile-stats" id="mobile-header-stats">
-          <span class="vw-mob-stat text-amber" id="mob-credits">120 cr</span>
-          <span class="vw-mob-stat text-teal" id="mob-fuel">110F</span>
-          <span class="vw-mob-stat" id="mob-cargo">0/60</span>
-          <button id="btn-mob-speed" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" title="Toggle speed">1x</button>
-        </div>
+        <!-- Credits, fuel and hold on a phone, and the menu with everything that is not about flying -->
+        <div class="vw-mobile-stats" id="mobile-header-stats"></div>
+        <button id="btn-menu" class="vw-menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="flight-menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <span id="menu-badge" class="vw-menu-badge"></span>
+        </button>
 
         <div class="vw-controls-group">
           <div class="vw-segmented" role="group" aria-label="View mode">
             <button id="btn-view-system" class="vw-seg-btn active" type="button">System</button>
             <button id="btn-view-map" class="vw-seg-btn" type="button">Map [M]</button>
           </div>
-          <button id="btn-empire" class="vw-btn vw-btn-amber" type="button" title="Open Empire, Outposts, 5×5 Builder &amp; Tech [E]">
+          <button id="btn-empire" class="vw-btn vw-btn-amber" type="button" title="Your outposts, stations, fleet and research [E]">
             Empire [E]
           </button>
-          <button id="btn-comms" class="vw-btn vw-btn-ghost" type="button" title="Sector Comms &amp; Chat">
-            Comms
+          <button id="btn-comms" class="vw-btn vw-btn-ghost" type="button" title="Talk to other pilots">
+            Chat
           </button>
-          <button id="btn-ping" class="vw-btn vw-btn-accent" type="button" title="Run Deep-Space Scanner Ping [P]">
-            Ping [P]
+          <button id="btn-ping" class="vw-btn vw-btn-accent" type="button" title="Scan for new star systems [P]">
+            Scan [P]
           </button>
-          <button id="btn-speed" class="vw-btn vw-btn-ghost" type="button" title="Toggle simulation speed">
+          <button id="btn-speed" class="vw-btn vw-btn-ghost" type="button" title="How fast time runs">
             1x
           </button>
-          <button id="btn-pause" class="vw-btn vw-btn-ghost" type="button" title="Pause simulation [Space]">
+          <button id="btn-pause" class="vw-btn vw-btn-ghost" type="button" title="Pause the game [Space]">
             Pause
           </button>
         </div>
@@ -90,12 +89,15 @@
       <main class="vw-stage">
         <canvas id="tactical-canvas" aria-label="Voidwright tactical space viewport"></canvas>
 
+        <!-- Behind the menu button on a phone -->
+        <div id="flight-menu" class="vw-flight-menu hidden"><div id="flight-menu-rows"></div></div>
+
         <!-- Hazard / Jump Alerts Banner -->
         <div id="hazard-banner" class="vw-alert-banner hidden" role="status"></div>
         <div id="jump-banner" class="vw-jump-banner hidden" role="status">
           <div class="vw-jump-row">
-            <span id="jump-banner-text">Spooling Jump Drive...</span>
-            <button id="btn-cancel-jump" class="vw-btn vw-btn-xs vw-btn-danger" type="button">Abort</button>
+            <span id="jump-banner-text">Jumping…</span>
+            <button id="btn-cancel-jump" class="vw-btn vw-btn-xs vw-btn-danger" type="button">Cancel</button>
           </div>
           <div class="vw-bar-track"><div id="jump-progress-fill" class="vw-bar-fill fill-teal"></div></div>
         </div>
@@ -110,8 +112,8 @@
         <!-- Lightspeed / Hyperspace Transit Telemetry Overlay -->
         <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Lightspeed transit telemetry">
           <div class="vw-transit-top">
-            <span id="transit-mode-label" class="vw-section-label text-teal">Lightspeed transit</span>
-            <span id="transit-eta-val" class="vw-transit-eta">ETA 0s</span>
+            <span id="transit-mode-label" class="vw-section-label text-teal">On the way</span>
+            <span id="transit-eta-val" class="vw-transit-eta">0s</span>
           </div>
           <div id="transit-route-line" class="vw-transit-route">Cradle Prime → Anvil Belt</div>
           <div class="vw-bar-track vw-transit-track">
@@ -121,7 +123,7 @@
             <span id="transit-dist-meta" class="vw-mono-dim">0.0 / 6.4 LY</span>
             <span id="transit-vel-meta" class="vw-mono-dim">1.2 LY/s</span>
             <button id="btn-transit-stop" class="vw-btn vw-btn-xs vw-btn-ghost hidden" type="button">Stop at next relay</button>
-            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Track on Map</button>
+            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Show on map</button>
           </div>
         </section>
 
@@ -129,12 +131,13 @@
         <div id="mobile-toast" class="vw-mobile-toast hidden" role="status"></div>
 
         <!-- Mobile Floating Action Buttons (Ping above Re-center) -->
-        <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Deep-Space Scanner Ping" aria-label="Deep-Space Scanner Ping">
+        <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Scan for new star systems">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
             <circle cx="12" cy="12" r="2.5" />
             <path d="M6.8 6.8a7.4 7.4 0 0 1 10.4 0M17.2 17.2a7.4 7.4 0 0 1-10.4 0" stroke-linecap="round" />
             <path d="M3.8 12a8.2 8.2 0 0 1 1.6-4.9M20.2 12a8.2 8.2 0 0 1-1.6 4.9" stroke-linecap="round" />
           </svg>
+          Scan
         </button>
         <button id="btn-recenter" class="vw-recenter-btn" type="button" title="Center map on your ship" aria-label="Center map on your ship">
           ⌖
@@ -171,24 +174,24 @@
         <section class="vw-vitals" aria-label="Ship status and vitals">
           <div class="vw-vitals-hull">
             <span id="hud-hull-name" class="vw-hull-title">Vesper Mk.I</span>
-            <span id="hud-order-status" class="vw-order-pill">IDLE</span>
+            <span id="hud-order-status" class="vw-order-pill">Waiting</span>
           </div>
           <div class="vw-vitals-bars">
             <div class="vw-vital-item">
-              <div class="vw-vital-head"><span>SHD</span><span id="hud-shield-val">95/95</span></div>
+              <div class="vw-vital-head"><span><svg viewBox="0 0 24 24" class="vw-ico text-teal" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3 7.8-7.5 9.5-4.5-1.7-7.5-4.9-7.5-9.5V6z" stroke-linejoin="round" /></svg>Shield</span><span id="hud-shield-val">95/95</span></div>
               <div class="vw-bar-track"><div id="hud-shield-bar" class="vw-bar-fill fill-teal"></div></div>
             </div>
             <div class="vw-vital-item">
-              <div class="vw-vital-head"><span>HULL</span><span id="hud-hull-val">120/120</span></div>
+              <div class="vw-vital-head"><span><svg viewBox="0 0 24 24" class="vw-ico text-amber" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v5H4zM4 14h7v5H4zM15 14h5v5h-5z" /></svg>Hull</span><span id="hud-hull-val">120/120</span></div>
               <div class="vw-bar-track"><div id="hud-hull-bar" class="vw-bar-fill fill-amber"></div></div>
             </div>
             <div class="vw-vital-item vw-vital-range">
-              <div class="vw-vital-head"><span>RANGE / HZ</span><span id="hud-range-val">10.5 LY · H0</span></div>
-              <div class="vw-vital-hint">RMB Order · WASD · [E] Empire</div>
+              <div class="vw-vital-head"><span>Jump range</span><span id="hud-range-val">10.5 LY</span></div>
+              <div class="vw-vital-hint">Right-click to go · WASD to steer</div>
             </div>
           </div>
           <div class="vw-vitals-actions">
-            <button id="btn-stop-ship" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" title="All Stop [X]">Stop</button>
+            <button id="btn-stop-ship" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" title="Stop the ship [X]">Stop</button>
             <button id="btn-open-station" class="vw-btn vw-btn-xs vw-btn-amber hidden" type="button">Station</button>
           </div>
         </section>
@@ -198,10 +201,10 @@
           <div id="inspector-target-section" class="vw-panel-block">
             <div class="vw-panel-head">
               <span class="vw-section-label" id="inspector-heading">Selected</span>
-              <span class="vw-mono-dim" id="inspector-sub">NONE</span>
+              <span class="vw-mono-dim" id="inspector-sub"></span>
             </div>
             <div id="inspector-target-body" class="vw-target-body">
-              <p class="vw-muted-note">Select an asteroid, planet, station, drone, derelict, or star to issue commands.</p>
+              <p class="vw-muted-note">Click something in space or in the list below to see what it is.</p>
             </div>
           </div>
 
@@ -364,7 +367,8 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M12 3l6.5 16.5L12 16l-6.5 3.5L12 3z" stroke-linejoin="round" />
           </svg>
-          <span>System</span>
+          <svg class="vw-nav-station" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9.5 20v-6h5v6" /></svg>
+          <span id="nav-system-label">Fly</span>
         </button>
         <button id="nav-map" class="vw-nav-btn" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -384,9 +388,9 @@
             <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
             <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none" />
           </svg>
-          <span>Contacts</span>
+          <span>Nearby</span>
         </button>
-        <button id="nav-empire" data-testid="empire-tab" class="vw-nav-btn vw-nav-accent" type="button">
+        <button id="nav-empire" data-testid="empire-tab" class="vw-nav-btn" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
             <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
@@ -397,9 +401,7 @@
         </button>
         <button id="nav-ship" class="vw-nav-btn" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <rect x="4" y="5" width="16" height="14" rx="2" />
-            <line x1="4" y1="10" x2="20" y2="10" />
-            <line x1="9" y1="14.5" x2="15" y2="14.5" stroke-linecap="round" />
+            <path d="M12 2.5l2.4 8.6 7.1 4.4-7.1 1.2L12 21.5l-2.4-4.8-7.1-1.2 7.1-4.4z" stroke-linejoin="round" />
           </svg>
           <span>Ship</span>
         </button>

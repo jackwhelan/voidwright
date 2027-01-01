@@ -13,7 +13,7 @@ The game opens on the same menu in a browser and in the app:
 
 If the menu says the server is not running, it is down for a moment, often for an update. Your progress is safe: try again in a few minutes, or play offline.
 
-Once you have a pilot online, the game takes you straight back to it next time. To return to the menu, press the **SOLO** or online label at the top, then **Main Menu**. You stay signed in, and **Continue as** your callsign takes you back. You cannot leave during combat.
+Once you have a pilot online, the game takes you straight back to it next time. To return to the menu, open the settings (the menu button at the top right of a phone, or the **Solo** or **Online** label at the top on a computer), then press **Main Menu**. You stay signed in, and **Continue as** your callsign takes you back. You cannot leave during combat.
 
 ## Solo
 
@@ -45,7 +45,7 @@ A browser from before 2023 can't play offline. The menu says so if you try.
 
 ### Test tools
 
-Solo has tools for trying things without playing for hours first. Press **SOLO** at the top, then unfold **Test tools**.
+Solo has tools for trying things without playing for hours first. Open the settings, then unfold **Test tools**.
 
 | Button | What it does |
 |---|---|
@@ -55,7 +55,7 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 | **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
 | **Raise a monument here** | Builds a [monument](colonies.md#monuments) in space in this system, at once and for free. Each further tap turns it into the next kind. It also changes one that stands in your colony here |
 | **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
-| **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a ping would |
+| **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a scan would |
 | **Fly the Rampart**, **Fly the Caravan** | Puts you in a fitted [cruiser](cruisers.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock, and skip hours |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |

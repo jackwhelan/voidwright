@@ -6,7 +6,7 @@
 The system's hazard is higher than your ship's rating. Leave, then fit a better shield or a [ward](ships.md#wards). See [Hazards](travel.md#hazards).
 
 **Why can't I jump there?**
-The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp.
+The system is uncharted (press **Scan** closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp.
 
 **I'm out of fuel. What now?**
 Mine Deuterium Ice and press **+18 Fuel**. Every zone has some, and [lone traders](travel.md#lone-traders) sell fuel. If your hold is full, press **Dump** beside something you can spare to make room.
@@ -60,7 +60,7 @@ Bring [supplies](colonies.md#supplies), build Clinics and Parks, keep homes away
 It has been without one of its [supplies](colonies.md#supplies) for 12 hours, or it has too few homes. The colony's card in **Empire → Outposts** shows what is missing. Turn on **Buy the rest** there to have it sent.
 
 **Where do I find relics?**
-Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
+Scan in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
 
 **Can other players attack me?**
 No. Only drones do, and outside the Core they also [raid your outposts, colonies and stations](raids.md).
@@ -101,7 +101,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **LY** | Light years |
 | **m³** | Cubic metres of cargo space |
 | **Outpost** | An unmanned mine on a planet |
-| **Ping** | A long-range scan that charts systems |
+| **Scan** | Charts the systems around you. Also called a ping |
 | **Raid** | An attack of drones on something you own, for its ore |
 | **Relay** | A station tile for cheap, fast jumps of up to 150 LY |
 | **Relic** | A rare Precursor object |

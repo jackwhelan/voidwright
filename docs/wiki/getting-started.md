@@ -8,7 +8,7 @@ In the [main menu](solo-and-app.md#the-main-menu), pick a callsign and press **P
 
 You begin in **Cradle Prime**, in the safe Core, next to a station called **Cradle Exchange**.
 
-1. Tap an asteroid, or pick one from **Contacts**.
+1. Tap an asteroid, or pick one from **Nearby**.
 2. Press **Mine**. Your ship flies over and starts by itself.
 3. Wait for the hold to fill. The starter ship holds 60 m³, which takes about a minute and a half.
 
@@ -17,13 +17,13 @@ You begin in **Cradle Prime**, in the safe Core, next to a station called **Crad
 ## 2. Sell it
 
 1. Tap Cradle Exchange and press **Dock**.
-2. Open the **Market** tab and press **Sell Hold**.
+2. Open the **Market** tab and press **Sell Hold**. With the station put away, **Sell hold** on the card of the station does the same on a phone, and so does the panel on a computer.
 
 Each unit you sell lowers the price a little, and it recovers over the next few minutes. Mixing ores earns more than selling one kind over and over. See [Trading](trading.md).
 
 ## 3. Refuel, then repeat
 
-The **Service** tab refuels and repairs you. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
+The **Service** tab refuels and repairs you, and **Refuel** is also on the station's card. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
 
 If you lose your ship in the Core, you are towed home for free with your cargo.
 
@@ -40,7 +40,7 @@ If you lose your ship in the Core, you are towed home for free with your cargo.
 
 The **Kestrel** hull (4,500 cr) is the other early purchase to consider. It holds 150 m³ and mines 50% faster, so it pays for itself quickly if you mainly mine. It also has a [slot](ships.md#slots) for a second mining laser and room for more fuel tanks.
 
-You can only jump to systems you have charted. Press **Ping** to chart everything in scanner range.
+You can only jump to systems you have charted. Press **Scan** to chart everything in scanner range.
 
 ## 5. Start some research
 
@@ -78,7 +78,7 @@ The game tracks these for you. They give no reward, but they make a good checkli
 
 1. Mine Core ore and sell it at Cradle Exchange
 2. Upgrade your jump drive, scanner or shield (any tier 2 module or new hull counts)
-3. Ping to chart a system in an outer cluster
+3. Scan to chart a system in an outer cluster
 4. Cross the Void Gulf into Frontier space
 5. Bring Frontier exotics or relics back to Cradle (ticks when you sell them)
 6. Finish a research project

@@ -13,7 +13,7 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 | Chat | Can read it | Can write too |
 | Stations and contracts | Get a plain name | You name them |
 
-Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, press **Comms** to do it before you write or name anything.
+Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, open the chat to do it before you write or name anything.
 
 **Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
 
@@ -21,7 +21,7 @@ You can have the game open on up to 5 devices or tabs at once. They all control 
 
 ## Chat
 
-Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
+Open the chat to talk: the menu button at the top right and then **Chat** on a phone, or **Chat** at the top of the screen on a computer. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
 The game refuses links and bad words in chat, and bad words in the names of pilots, stations and contracts. If it says so about something harmless, change the word.
 

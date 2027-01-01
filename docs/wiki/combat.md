@@ -4,7 +4,7 @@ Drones guard derelicts in the Frontier and Deep Void, in groups that fight toget
 
 ## Fighting a drone
 
-You fly, aim and shoot yourself, in **combat mode**. Press **Combat** (`F` on a keyboard), or select a drone and press **Engage**.
+You fly, aim and shoot yourself, in **combat mode**. Press **Combat** (`F` on a keyboard), or select a drone and press **Attack**.
 
 | | Computer | Phone |
 |---|---|---|
@@ -195,7 +195,7 @@ Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that 
 
 ### Finding and waking one
 
-1. **Ping** near it, or fly into its system. It then stays on your map.
+1. **Scan** near it, or fly into its system. It then stays on your map.
 2. Press **Fly there**, then **Wake the nest** once you are close.
 3. **Every pilot online is called**, wherever they are, and has **5 minutes** to get there. If you are the only one online, or playing solo, it wakes after 10 seconds.
 
@@ -227,7 +227,7 @@ Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the
 
 ## Wrecks
 
-A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Recover Cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
+A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Take the cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
 
 ## Repairs
 
@@ -249,7 +249,7 @@ A [cruiser](cruisers.md#losing-one) is never lost, only crippled.
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 
-Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back with Contacts open to find it.
+Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back and look under **Nearby** to find it.
 
 ## Leaving a fight (multiplayer)
 

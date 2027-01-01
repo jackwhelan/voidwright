@@ -6,17 +6,32 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 
 | Do this | To |
 |---|---|
-| Tap something | Select it and see its actions |
-| Tap an action (**Mine**, **Dock**, **Engage**, **Jump**…) | Give the order |
+| Tap something | Select it. A bar shows what it is and the best thing to do with it |
+| Tap the big button (**Mine**, **Dock**, **Attack**, **Jump**…) | Give the order |
+| Tap **…** | See what else you can do with it, such as **Orbit** |
 | Tap empty space | Fly there (not while docked or charging a jump) |
 | Drag | Look around |
 | Pinch | Zoom |
 | **Combat** button (when drones are in the system) | Steer, aim and fire with two thumbsticks |
-| **Ping** button | Scan for new systems |
+| **Scan** button | Find new systems |
 | Round target button (map only) | Center the map on your ship |
-| **Contacts**, with the map open | [Search](travel.md#the-map) for systems and see your bookmarks |
+| **Nearby**, with the map open | [Search](travel.md#the-map) for systems and see your bookmarks |
 
-The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
+**At the top** you see where you are and how safe it is, your credits, your fuel and your hold. From a million on, credits are shortened: 1.2M is 1,200,000. The **menu button** in the corner has the settings and the chat (online), and in solo the speed and pause. A small sign on it tells you when time runs twice as fast or stands still.
+
+**Near the bottom** are your shield and hull. While the ship does something, a line above them says what, such as "Mining, hold full in 1m 19s", with a **Stop** button.
+
+**At the bottom** are five tabs:
+
+| Tab | What it shows |
+|---|---|
+| **Fly** | The space around your ship. While you are docked this tab is called **Station** and opens the station. Tap it again to look around |
+| **Map** | The [galaxy](travel.md#the-map) |
+| **Nearby** | Everything in the system, grouped by what it is, with the nearest first. Three or more asteroids of one kind share a line: tap it to see each. The button on a line flies you there and does the obvious thing |
+| **Empire** | Your outposts, stations, fleet and research |
+| **Ship** | Your ship, its hold and your goals |
+
+While you are docked with the station put away, a card offers **Sell hold** and **Refuel** without opening the station, next to **Open station** and **Undock**.
 
 ## Ship markers
 
@@ -31,12 +46,12 @@ A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), dro
 | Input | Action |
 |---|---|
 | Left-click | Select |
-| Right-click or double-click | Order: move, mine, dock, engage, salvage or jump |
+| Right-click or double-click | Order: move, mine, dock, attack, salvage or jump. A double-click also works on a line of the **Nearby** list |
 | `W` `A` `S` `D` or arrow keys | Steer by hand |
 | Scroll wheel | Zoom |
 | `M` | Switch between the system and the map |
 | `E` | Empire screen |
-| `P` | Ping |
+| `P` | Scan for new systems |
 | `F` | Enter or leave combat mode |
 | `X` | Stop, and cancel a jump that is charging |
 | `Esc` | Close what is open |
@@ -46,7 +61,7 @@ Steering by hand undocks you and cancels a jump that is charging.
 
 ## Station screen
 
-Opens when you dock. **Close** puts it away so you can look around while you stay docked, and Android's back button does the same. Tap the station again to reopen it. **Undock** flies you out.
+Opens when you dock. **Close** puts it away so you can look around while you stay docked, and Android's back button does the same. On a phone, the **Station** tab reopens it. On a computer, press **Open station** beside the view or **Station** below it. **Undock** flies you out.
 
 | Tab | What it is for | Needs |
 |---|---|---|
@@ -74,7 +89,7 @@ The colour of a module's icon shows its tier: grey for I, teal for II, amber for
 
 ## Settings
 
-Press the **SOLO** or online label at the top to return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.
+On a phone, press the menu button at the top right and then **Settings**. On a computer, press the **Solo** or **Online** label at the top. There you can return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.
 
 Under **Graphics** you can choose:
 

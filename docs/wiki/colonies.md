@@ -15,7 +15,7 @@ An **outpost** digs a little by itself and needs no attention. A **colony** is a
 
 1. Research **Automated Extraction Rigs**.
 2. Fly to the system.
-3. Open **Empire → Outposts** and press **Deploy**.
+3. Open **Empire → Outposts** and press **Deploy**, or select the planet, press **…** and then **Build an outpost**.
 
 Your first two outposts cost nothing to keep. Each further one costs **60 cr an hour**, wherever it is.
 
