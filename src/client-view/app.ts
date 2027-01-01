@@ -2683,7 +2683,7 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
