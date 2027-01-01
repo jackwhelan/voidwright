@@ -71,7 +71,7 @@ import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './gra
 import type { QualitySetting } from './art/art';
 import { canFieldRepair } from './research-ui';
 import { goodsRank, newWorkshopState } from './workshop-ui';
-import { newFittingState, paintYard } from './fitting-ui';
+import { newFittingState, paintYard, pickFor } from './fitting-ui';
 import { doStep, type Haul, haulBar, hintId, type HaulStep, newHaulUiState } from './haul-ui';
 import { newAmountState } from './goods-move';
 import { renderSettingsHtml } from './settings-ui';
@@ -244,7 +244,7 @@ export class VoidwrightApp {
   private lastCargoKey = '';
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
   /** The page to open once docked. */
-  private pageOnDock: { id: string; page: StationPage } | null = null;
+  private pageOnDock: { id: string; page: StationPage; part?: string } | null = null;
   private lastEventsKey = '';
   private lastTapBarKey = '';
   /** The actions behind "..." are open, for this selection. */
@@ -1519,15 +1519,18 @@ export class VoidwrightApp {
     return Boolean(above);
   }
 
-  /** Shows a page of the station the ship is docked at. */
-  private openStationPage(page: StationPage): void {
+  /** Shows a page of the station the ship is docked at. `part` is one to look for among the ship's parts. */
+  private openStationPage(page: StationPage, part?: string): void {
     this.stationPage = page;
     this.stationModalManuallyClosed = false;
     Object.assign(this.station, newStationState());
     Object.assign(this.moveState, newAmountState());
+    this.fitting.wanted = undefined;
+    if (part) pickFor(this.transport.getSnapshot().player, this.fitting, part);
     this.lastModalKey = '';
     this.renderStationModal(this.transport.getSnapshot(), true);
     document.getElementById('modal-tab-content')!.scrollTop = 0;
+    if (part) document.querySelector('.vw-yard-slot.active')?.scrollIntoView({ block: 'start' }); // above the list of parts
   }
 
   /** Attacks a drone, with the pilot at the controls. */
@@ -2408,9 +2411,9 @@ export class VoidwrightApp {
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
     if (this.pageOnDock && p.dockedStationId === this.pageOnDock.id) {
-      const { page } = this.pageOnDock;
+      const { page, part } = this.pageOnDock;
       this.pageOnDock = null;
-      this.openStationPage(page);
+      this.openStationPage(page, part);
     }
     this.renderStationModal(snap, forceLists);
     const busy = this.combat.active || p.jumpSpool || transit || this.mobileSheet || this.empireModalOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen;
@@ -2431,11 +2434,11 @@ export class VoidwrightApp {
     if (go.do === 'map') this.showOnMap(go.systemId);
     else if (go.do === 'ping') this.dispatch({ type: 'SCAN_DEEP_SPACE' });
     else if (go.do === 'refine') this.dispatch({ type: 'REFINE_DEUTERIUM', units: go.units });
-    else if (go.do === 'station') this.openStationPage(go.tab);
+    else if (go.do === 'station') this.openStationPage(go.tab, go.part);
     else {
       this.setMode('system');
       this.dispatch({ type: go.do === 'dock' ? 'DOCK' : 'MINE', targetId: go.id });
-      if (go.do === 'dock') this.pageOnDock = { id: go.id, page: go.tab };
+      if (go.do === 'dock') this.pageOnDock = { id: go.id, page: go.tab, part: go.part };
     }
     this.renderHud(this.transport.getSnapshot(), true);
   }

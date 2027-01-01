@@ -21,6 +21,8 @@ export interface FittingState {
   trial: Ship | null;
   /** A ship in the hangar of the one being flown, instead of that one. */
   shipId?: number;
+  /** The part that the guide sent the pilot for. */
+  wanted?: string;
 }
 export const newFittingState = (): FittingState => ({ picked: null, trial: null });
 
@@ -32,6 +34,17 @@ const placesOf = (ship: Ship): PartPlace[] => [
   ...ship.mounts.map((_, index) => ({ slot: 'mount' as const, index })),
   ...ship.bays.map((_, index) => ({ slot: 'bay' as const, index })),
 ];
+
+/** Opens the slot for a part that the pilot came for, and suggests that part there. */
+export function pickFor(p: PlayerState, state: FittingState, partId: string): void {
+  const { slot } = MODULES[partId];
+  const ship = flownShip(p);
+  const core = CORE_SLOTS.find((x) => x === slot);
+  const places = placesOf(ship).filter((x) => (core ? x.slot === core : x.slot === (slot === 'weapon' || slot === 'mining' ? 'mount' : 'bay')));
+  state.picked = places.find((x) => MODULES[partAt(ship, x)]?.slot === slot) ?? places.find((x) => !partAt(ship, x)) ?? places[0] ?? null;
+  state.trial = null;
+  state.wanted = partId;
+}
 
 /** A ship's name, with its number if the pilot has several of its kind. */
 export function shipName(p: PlayerState, ship: Ship): string {
@@ -310,10 +323,11 @@ function yardHtml(ship: Ship, real: Ship, at: PartPlace | null): string {
     <div class="vw-yard-key" aria-hidden="true"><span class="vw-yard-core">Core</span><span class="vw-yard-mount">Mount</span><span class="vw-yard-bay">Bay</span></div>`;
 }
 
-function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean, canMake: boolean): string {
+function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean, canMake: boolean, wanted?: string): string {
   const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
   const snap = { ...all, player: p };
-  const suggested = suggestedPart(p, ship, at, hasMarket);
+  const needed = wanted && !fittedParts(ship).includes(wanted) && partsFor(at, ship.chassis).some((m) => m.id === wanted);
+  const suggested = needed ? wanted : suggestedPart(p, ship, at, hasMarket);
   const parts = partsFor(at, ship.chassis)
     .filter((m) => !isStarter(m.id))
     .sort((a, b) => (at.slot === 'bay' ? BAY_SLOTS.indexOf(a.slot) - BAY_SLOTS.indexOf(b.slot) : 0));
@@ -364,7 +378,7 @@ export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, h
       </div>
       <div class="vw-yard-side">
         ${trial ? trialHtml(snap, trial, hasMarket, canMake) : ''}
-        ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket, canMake) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
+        ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket, canMake, state.wanted) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
         <div data-testid="ship-stats">
           <div class="vw-numbers">${first.map(number).join('')}</div>
           ${foldHtml('ship-numbers', 'More numbers', `<div class="vw-numbers">${rest.map(number).join('')}</div>`, { end: `${rest.length} more` })}

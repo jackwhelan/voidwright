@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newFittingState, pressBuild, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { newFittingState, pickFor, pressBuild, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
 import { hydrateWireSnapshot, MenuTransport } from '../src/client-view/transport';
 import { HULL_LIST, HULLS } from '../src/sim-core/catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -39,6 +39,27 @@ describe('the picture of the ship', () => {
         expect(Math.abs(y) + 23, hull.id).toBeLessThanOrEqual(160);
         for (const [x2, y2] of spots.slice(i + 1)) expect(Math.max(Math.abs(x - x2), Math.abs(y - y2)), `${hull.id} ${i}`).toBeGreaterThanOrEqual(46);
       });
+    }
+  });
+});
+
+describe('a part that the guide asks for', () => {
+  it('opens its slot, and is the one suggested there', () => {
+    const snap = flying('vesper');
+    const state = newFittingState();
+    expect(suggestedPart(snap.player, snap.player.ships[0], mount(0), true)).toBe('autocannon_t2');
+    pickFor(snap.player, state, 'mining_t2');
+    expect(state.picked).toEqual(mount(0));
+    const first = renderFittingHtml(snap, state, true).split('data-part-card="')[1];
+    expect(first).toMatch(/^mining_t2/);
+    expect(first).toContain('Suggested for this slot');
+    // A weapon stays where it is.
+    snap.player.ships[0].mounts[0] = 'autocannon_t2';
+    pickFor(snap.player, state, 'mining_t2');
+    expect(state.picked).toEqual(mount(1));
+    for (const [id, slot] of [['drive_t2', 'drive'], ['tank_t2', 'bay']]) {
+      pickFor(snap.player, state, id);
+      expect(state.picked).toEqual({ slot, index: 0 });
     }
   });
 });

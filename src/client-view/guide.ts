@@ -20,9 +20,9 @@ import { planRoute } from './starmap';
 /** What a button of the guide does. `app.ts` carries it out. */
 export type Go =
   | { do: 'mine'; id: string }
-  /** Docks, and opens this page on arrival. */
-  | { do: 'dock'; id: string; tab: StationPage }
-  | { do: 'station'; tab: StationPage }
+  /** Docks, and opens this page on arrival, at this part if there is one. */
+  | { do: 'dock'; id: string; tab: StationPage; part?: string }
+  | { do: 'station'; tab: StationPage; part?: string }
   | { do: 'empire'; tab: 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'monuments' }
   | { do: 'planet'; id: string }
   | { do: 'map'; systemId: string }
@@ -199,11 +199,14 @@ function toEarn(v: View): { text: string } & Pick<Step, 'button' | 'go'> {
   return { text: 'Jobs at a station pay for it too.', ...toStation(v, 'contracts', 'Open Jobs') };
 }
 
-function buy(v: View, text: string, cost: number, tab: StationPage): Step {
+function buy(v: View, text: string, cost: number, tab: StationPage, part?: string): Step {
   const meter = { label: 'Saved up', have: Math.floor(v.s.player.credits), need: cost };
-  // Somebody with credits to spare wants the price, not a full bar.
-  if (v.s.player.credits >= cost * 3) return { text: `${text} It costs ${cr(cost)}.`, ...toStation(v, tab, tab === 'shipyard' ? 'Open the shipyard' : 'Buy it here', true) };
-  if (v.s.player.credits >= cost) return { text, meter, ...toStation(v, tab, tab === 'shipyard' ? 'Open the shipyard' : 'Buy it here', true) };
+  if (v.s.player.credits >= cost) {
+    const way = toStation(v, tab, tab === 'shipyard' ? 'Open the shipyard' : 'Buy it here', true);
+    if (part && (way.go?.do === 'station' || way.go?.do === 'dock')) way.go.part = part;
+    // Somebody with credits to spare wants the price, not a full bar.
+    return v.s.player.credits >= cost * 3 ? { text: `${text} It costs ${cr(cost)}.`, ...way } : { text, meter, ...way };
+  }
   const earn = toEarn(v);
   return { ...earn, text: `${text} ${earn.text}`, meter };
 }
@@ -318,7 +321,7 @@ function part(id: string, title: string, why: string): Milestone {
     icon: `${m.slot}-${m.tier}`,
     why: `${why} It costs ${cr(m.cost)}.`,
     done: (v) => hasPart(v, m.slot, m.tier) || outgrown(v),
-    step: (v) => buy(v, why, m.cost, 'fitting'),
+    step: (v) => buy(v, why, m.cost, 'fitting', id),
   };
 }
 

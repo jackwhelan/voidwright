@@ -40,7 +40,7 @@ describe('the next step', () => {
     expect(next(game({ credits: 300 }, mined, ['m1']))).toMatchObject({ id: 'mining_t2', meter: { have: 300, need: 2000 }, go: { do: 'mine' } });
     const rich = game({ credits: 2640 }, mined, ['m1']);
     expect(next(rich)).toMatchObject({ id: 'mining_t2', go: { do: 'dock', tab: 'fitting' } });
-    expect(next({ ...rich, player: { ...rich.player, dockedStationId: rich.activeSystem.stations[0].id } }).go).toEqual({ do: 'station', tab: 'fitting' });
+    expect(next({ ...rich, player: { ...rich.player, dockedStationId: rich.activeSystem.stations[0].id } }).go).toEqual({ do: 'station', tab: 'fitting', part: 'mining_t2' });
   });
 
   it('puts a full hold first, and says what is in it', () => {
