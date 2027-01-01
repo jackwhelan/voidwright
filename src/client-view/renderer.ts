@@ -1454,13 +1454,13 @@ export class TacticalRenderer {
       );
     }
 
-    // Colonies run by others, where the pilot has been: a small house below the star.
+    // Colonies run by others, where the pilot has been: a small house beside the star.
     for (const c of snap.settled ?? []) {
       const star = snap.chartedSystemIds.has(c.systemId) ? starOf(c.systemId) : undefined;
       if (!star || !inView(star.x, star.y)) continue;
       const m = Math.min(1, Math.max(0.5, cam.mapZoom / MAP_NAMES_ZOOM)) / cam.mapZoom;
       ctx.save();
-      ctx.translate(star.x - 11 * m, star.y + 9 * m);
+      ctx.translate(star.x - 15 * m, star.y + m);
       ctx.fillStyle = '#a9c1dc';
       ctx.strokeStyle = 'rgba(6, 9, 14, 0.9)';
       ctx.lineWidth = m;
