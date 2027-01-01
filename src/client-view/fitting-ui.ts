@@ -478,6 +478,8 @@ export function paintYard(art: Art): void {
 export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string {
   const p = snap.player;
   const full = p.ships.length >= RULES.fitting.maxShips;
+  const flown = flownShip(p);
+  const hangar = HULLS[flown.chassis]?.hangar;
   // A newer server may know ships that this version does not.
   const own = (only ?? p.ships).filter((ship) => HULLS[ship.chassis]).map((ship) => {
     const needs = renderShipNeedsHtml(snap, ship);
@@ -505,7 +507,8 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string 
             : flying
             ? '<button type="button" class="vw-btn vw-btn-ghost" disabled>You Fly This</button>'
             : `${isHeavy(ship.chassis) === isHeavy(p.hullId) ? `<button type="button" class="vw-btn vw-btn-accent" data-board="${ship.id}" data-bring="1">Board and Bring My Parts</button>` : ''}
-               <button type="button" class="vw-btn" data-board="${ship.id}">Board As It Is</button>`
+               <button type="button" class="vw-btn" data-board="${ship.id}">Board As It Is</button>
+               ${hangar && !isHeavy(ship.chassis) ? (flown.carries === ship.id ? '<button type="button" class="vw-btn vw-btn-ghost" disabled>In Your Hangar</button>' : `<button type="button" class="vw-btn vw-btn-ghost" data-stow="${ship.id}">Put in Hangar</button>`) : ''}`
         }
       </div>`;
   });
@@ -549,6 +552,7 @@ export function bindHangarEvents(root: HTMLElement, p: PlayerState, dispatch: (c
   root.querySelectorAll<HTMLButtonElement>('[data-board]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'BOARD_SHIP', shipId: Number(b.dataset.board), bringParts: b.dataset.bring === '1' })),
   );
+  root.querySelectorAll<HTMLButtonElement>('[data-stow]').forEach((b) => b.addEventListener('click', () => dispatch({ type: 'STOW_SHIP', shipId: Number(b.dataset.stow) })));
   root.querySelectorAll<HTMLButtonElement>('[data-get-hull]').forEach((b) =>
     b.addEventListener('click', () => {
       const h = HULLS[b.dataset.getHull as keyof typeof HULLS];

@@ -1604,6 +1604,8 @@ export type SimCommand =
   | ({ type: 'SAVE_BUILD' } & Build)
   | { type: 'DELETE_BUILD'; chassis: HullId; name: string }
   | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
+  /** Puts a small ship in the hangar of the one flown, at a shipyard. */
+  | { type: 'STOW_SHIP'; shipId: number }
   | { type: 'EQUIP_MODULE'; moduleId: string }
   | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }
   | { type: 'EQUIP_HULL'; hullId: HullId }

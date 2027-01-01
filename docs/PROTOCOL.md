@@ -115,6 +115,7 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `SAVE_BUILD { name, chassis, core, mounts, bays }`: keeps a layout in `player.builds`, in place of the one with that name for the same chassis. Works anywhere, also for parts the player does not own. Up to `maxBuilds` for each chassis, and a name of up to `maxBuildName` characters (`rules.json`). To fit one, send its layout with `FIT_LAYOUT`.
 - `DELETE_BUILD { chassis, name }`: forgets it.
 - `BOARD_SHIP { shipId, bringParts? }`: needs a Shipyard. With `bringParts` the parts and tuning move along, and what the other ship had becomes spare.
+- `STOW_SHIP { shipId }`: needs a Shipyard. Puts an ordinary ship in the hangar of the one the pilot flies. One that was in there is swapped out.
 - `BUY_HULL { hullId, another? }`: buys and boards a ship with the player's parts, or boards the one already owned. With `another` it buys one in any case and leaves it in the hangar.
 - `BUY_MODULE` and `BUY_HULL` are refused with `FORBIDDEN` for gear marked `builtOnly` in `ships.json`.
 - `EQUIP_MODULE { moduleId }` and `EQUIP_HULL { hullId }` are from before ships had slots, and still work. The first swaps an owned module for the first of its type, the second boards with all parts.

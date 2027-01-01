@@ -47,7 +47,7 @@ export function renderDeckHtml(snap: SimStateSnapshot): string {
       small
         ? `<p class="vw-muted-note">Launch, and the ${escapeHtml(HULLS[p.hullId].name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again.</p>
            <button type="button" class="vw-btn vw-btn-accent" data-deck="launch" data-ship="${small.id}">Launch the ${escapeHtml(HULLS[small.chassis]?.name ?? 'Ship')}</button>`
-        : '<p class="vw-muted-note">Empty. The ship you fly here in comes aboard.</p>'
+        : '<p class="vw-muted-note">Empty. Dock at a shipyard, open its Shipyard tab and press <strong>Put in Hangar</strong> on a small ship. One you fly here in comes aboard by itself.</p>'
     }`;
   if (!snap.multiplayer || !docksOf(p.hullId)) return `<div class="vw-card">${hangar}</div>`;
   const mine = aboardId(snap.multiplayer.playerId);
