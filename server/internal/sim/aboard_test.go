@@ -291,3 +291,25 @@ func TestASmallShipIsPutInTheHangar(t *testing.T) {
 	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(vesper)+`}`)
 	refuse(t, w, captain.ID, stow(kestrel)) // no hangar
 }
+
+func TestACruiserIsNotLockedInAStationThatCloses(t *testing.T) {
+	_, w, at := yardWorld(t)
+	p := &w.players["p2"].Player
+	p.DockedStationID, p.X, p.Y = &at.ID, at.X, at.Y
+	if err := w.UseTestTool("p2", ToolCaravan); err != nil {
+		t.Fatal(err)
+	}
+	board := `{"type":"BOARD_SHIP","shipId":` + strconv.Itoa(p.ShipID) + `}`
+	do(t, w, "p2", `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(p.Flown().Carries)+`}`)
+	do(t, w, "p2", `{"type":"UNDOCK"}`)
+	refuse(t, w, "p2", board) // while it is open, they have to dock
+	do(t, w, "p1", `{"type":"SET_RELAY_ACCESS","structureId":"yard-1","accessMode":"PRIVATE","tollCredits":0}`)
+	w.vessels = nil
+	if v := w.vesselsLocked("core-1"); len(v) != 1 || v[0].StationID != "" {
+		t.Errorf("shown as %+v", v)
+	}
+	do(t, w, "p2", board)
+	if p.HullID != catalog.HullCaravan || p.DockedStationID != nil {
+		t.Errorf("in a %s, docked at %v", p.HullID, p.DockedStationID)
+	}
+}
