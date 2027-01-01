@@ -84,11 +84,21 @@ func TestACarriersHangar(t *testing.T) {
 		t.Errorf("its bays have %v", small.Bays)
 	}
 
-	// The carrier's shield does not fill up with it.
+	// The carrier's shield does not fill up with it, and none of its own parts come off.
 	p.Shield = 5
 	do(t, w, ps.ID, fit(in[1], ""))
 	if p.Shield != 5 {
 		t.Errorf("a new part on a ship inside brought the shield to %.0f", p.Shield)
+	}
+	p.Parts = map[string]int{"hold_t3": 1}
+	for i := range p.Ships {
+		for s := &p.Ships[i]; s.ID != haven && removePart(s, "ward_t3"); {
+		}
+	}
+	own := slices.Clone(p.Flown().Bays)
+	refuse(t, w, ps.ID, fit(in[1], "ward_t3"))
+	if !slices.Equal(p.Flown().Bays, own) || !slices.Contains(own, "ward_t3") {
+		t.Errorf("the carrier now has %v", p.Flown().Bays)
 	}
 	do(t, w, ps.ID, fit(in[1], "hold_t3"))
 

@@ -71,20 +71,25 @@ export function partsFor(at: PartPlace, chassis: HullId): ModuleDef[] {
 }
 
 /** The other ship a part would come out of if there is no spare. */
-export function shipWith(p: Pick<PlayerState, 'ships' | 'parts'>, id: string, not: number): Ship | undefined {
-  return p.parts[id] ? undefined : p.ships.find((s) => s.id !== not && fittedParts(s).includes(id));
+export function shipWith(p: Parts, id: string, not: number): Ship | undefined {
+  return p.parts[id] ? undefined : p.ships.find((s) => s.id !== not && !keepsParts(p, s) && fittedParts(s).includes(id));
 }
 
 export const sameLayout = (a: ShipLayout, b: ShipLayout): boolean =>
   CORE_SLOTS.every((s) => (a.core[s] ?? '') === (b.core[s] ?? '')) && a.mounts.join() === b.mounts.join() && a.bays.join() === b.bays.join();
 
-/** Whether a ship was left somewhere, or is in the hangar of one that was. Its parts stay with it. */
-export const waitsElsewhere = (ships: Ship[], s: Ship): boolean => !!s.place || ships.some((c) => c.carries?.includes(s.id) && c.place);
+/** What decides whose parts can be used. */
+type Parts = Pick<PlayerState, 'ships' | 'parts' | 'dockedStationId'>;
+
+/** Whether a ship's parts stay with it while another is fitted: it was left somewhere, is in the hangar of one that was,
+ *  or is the big ship in flight around the one that is fitted. */
+export const keepsParts = (p: Omit<Parts, 'parts'>, s: Ship): boolean =>
+  !!s.place || p.ships.some((c) => c.carries?.includes(s.id) && c.place) || (!p.dockedStationId && isHeavy(s.chassis));
 
 /** The parts of a layout that the pilot does not have on the ship, spare or on another ship, by how many. */
-export function missingParts(p: Pick<PlayerState, 'ships' | 'parts'>, layout: ShipLayout): Record<string, number> {
+export function missingParts(p: Parts, layout: ShipLayout): Record<string, number> {
   const have: Record<string, number> = { ...p.parts };
-  for (const id of p.ships.filter((s) => !waitsElsewhere(p.ships, s)).flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
+  for (const id of p.ships.filter((s) => !keepsParts(p, s)).flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
   const missing: Record<string, number> = {};
   for (const id of fittedParts(layout)) {
     if (have[id]) have[id]--;

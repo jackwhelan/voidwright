@@ -52,7 +52,7 @@ Press **Deck**. It lists the small ships inside.
 
 ## The Haven as a home
 
-- **Change parts anywhere.** Press **Parts** beside a ship on the Deck. You can fit spares and parts from your other ships. Buying needs a market. The Haven's own parts are changed at a station.
+- **Change parts anywhere.** Press **Parts** beside a ship on the Deck. You can fit spares and parts from your other ships, but none of the Haven's own: those are changed at a station. Buying needs a market.
 - **Wake up aboard.** If you lose a small ship in the system where your Haven waits, you wake at its helm instead of in Cradle. What happens to the lost ship and its [insurance](ships.md#insurance) stays the same. This does not work in the Core, where you are towed for free.
 - **Six friends ride along**, as on a [Caravan](cruisers.md#the-caravan). They can change their own ship's parts aboard. If they lose it in the same system, they wake aboard too, as long as they may dock and there is room. The Haven has no workshop.
 

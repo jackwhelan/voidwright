@@ -246,10 +246,11 @@ func takeSpare(p *catalog.PlayerState, id string) bool {
 	return true
 }
 
-// waitsElsewhere says whether a ship was left somewhere, or is in the hangar of one that was. Its parts stay with it.
-func waitsElsewhere(p *catalog.PlayerState, s *catalog.Ship) bool {
+// keepsParts says whether a ship's parts stay with it while another is fitted: it was left somewhere, is in the hangar of one
+// that was, or is the big ship in flight around the one that is fitted.
+func keepsParts(p *catalog.PlayerState, s *catalog.Ship) bool {
 	c := carrierOf(p, s.ID)
-	return s.Place != nil || c != nil && c.Place != nil
+	return s.Place != nil || c != nil && c.Place != nil || p.DockedStationID == nil && catalog.Hulls[s.Chassis].Heavy
 }
 
 // takePart takes a part from the spares, or else out of another ship than the one given.
@@ -258,7 +259,7 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 		return true
 	}
 	for i := range p.Ships {
-		if s := &p.Ships[i]; s.ID != not && !waitsElsewhere(p, s) && removePart(s, id) {
+		if s := &p.Ships[i]; s.ID != not && !keepsParts(p, s) && removePart(s, id) {
 			return true
 		}
 	}
@@ -268,7 +269,7 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 // hasOther says whether takePart would find one.
 func hasOther(p *catalog.PlayerState, id string, not int) bool {
 	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool {
-		return s.ID != not && !waitsElsewhere(p, &s) && slices.Contains(s.Fitted(), id)
+		return s.ID != not && !keepsParts(p, &s) && slices.Contains(s.Fitted(), id)
 	})
 }
 
@@ -805,7 +806,7 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 
 	have := maps.Clone(p.Parts)
 	for i := range p.Ships {
-		if s := &p.Ships[i]; s == ship || !waitsElsewhere(p, s) {
+		if s := &p.Ships[i]; s == ship || !keepsParts(p, s) {
 			for _, id := range s.Fitted() {
 				have[id]++
 			}

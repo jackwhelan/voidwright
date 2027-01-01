@@ -2,7 +2,7 @@ import { starById } from '../sim-core/galaxy';
 import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, waitsElsewhere, withPart } from '../sim-core/ships';
+import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, keepsParts, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
 import type { ComputedShipStats, HullId, InsuranceTierId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
@@ -232,7 +232,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean, canM
   const missing = Object.entries(missingParts(p, trial)).map(([id, n]) => ({ m: MODULES[id], n }));
   const cost = missing.reduce((sum, { m, n }) => sum + (isSold(m) ? m.cost * n : 0), 0);
   const unsold = missing.some(({ m }) => !isSold(m));
-  const moved = p.ships.filter((s) => s.id !== trial.id && !waitsElsewhere(p.ships, s)).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
+  const moved = p.ships.filter((s) => s.id !== trial.id && !keepsParts(p, s)).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
   // Spares go first, then what is on other ships.
   const own = fittedParts(flownShip(p));
   const taken: string[] = [];
@@ -276,7 +276,7 @@ function buildsHtml(snap: SimStateSnapshot, real: Ship, ship: Ship): string {
   const shown = builds.find((b) => sameLayout(b, ship));
   const rows = builds.map((b) => {
     const at = p.builds!.indexOf(b);
-    const count = (ships: Ship[]) => Object.values(missingParts({ ships, parts: p.parts }, b)).reduce((sum, n) => sum + n, 0);
+    const count = (ships: Ship[]) => Object.values(missingParts({ ...p, ships }, b)).reduce((sum, n) => sum + n, 0);
     const missing = count(p.ships);
     const note = missing > 0 ? `${missing} ${missing === 1 ? 'part' : 'parts'} missing` : count([real]) > 0 ? 'Needs parts from your other ships' : '';
     const use = sameLayout(b, real)
