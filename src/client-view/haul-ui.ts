@@ -4,6 +4,7 @@ import { starById } from '../sim-core/galaxy';
 import { payBetween } from '../sim-core/hauls';
 import { RULES } from '../sim-core/rules';
 import type { ContractItem, HaulJob, HaulRecord, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import { isAboard } from './deck-ui';
 import { escapeHtml } from './empire-ui';
 import { amountChooserHtml, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { nameMenuActions, nameMenuButton } from './mp-ui';
@@ -72,7 +73,7 @@ export const ownHauls = (snap: SimStateSnapshot): Haul[] => [
   ...moves(snap).filter((c) => c.status === 'accepted' && c.assigneeId === snap.multiplayer!.playerId).map(fromContract),
 ];
 
-export type HaulStep = { what: 'load' | 'deliver'; units: number } | { what: 'go'; to: string } | { what: 'stuck'; why: string };
+export type HaulStep = { what: 'load' | 'deliver'; units: number } | { what: 'finish' } | { what: 'go'; to: string } | { what: 'stuck'; why: string };
 
 /** What to do next for a job. */
 export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
@@ -98,10 +99,31 @@ export const hintId = (h: Haul, step: HaulStep): string => (step.what === 'go' ?
 
 const openTo = (snap: SimStateSnapshot) => new Set((snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId));
 
+/** A supply or escort contract that can be finished right here. Most systems have no station, and so no list of jobs to do it from. */
+function contractBar(snap: SimStateSnapshot): { text: string; action: string; haul: Haul; step: HaulStep } | null {
+  const mp = snap.multiplayer;
+  const docked = snap.player.dockedStationId && !isAboard(snap.player);
+  for (const c of mp?.contracts ?? []) {
+    if (c.status !== 'accepted' || c.assigneeId !== mp!.playerId || c.targetSystemId !== snap.currentSystemId) continue;
+    const done = { haul: fromContract(c), step: { what: 'finish' } as const };
+    if (c.kind === 'escort' && mp!.peers.some((p) => p.playerId === c.issuerId)) return { text: `Escort: ${c.issuerCallsign} is here too.`, action: 'It is done', ...done };
+    if (c.kind === 'haul' && c.resourceId && (snap.player.cargo[c.resourceId] ?? 0) >= c.quantity! && (docked || !hasOpenDock(snap))) {
+      return { text: `Supply: ${RESOURCES[c.resourceId].name} for ${c.issuerCallsign}.`, action: `Deliver ${c.quantity}`, ...done };
+    }
+  }
+  return null;
+}
+
+/** Whether the system has a station open to all. Without one, the server lets a ship load and unload in space. */
+const hasOpenDock = (snap: SimStateSnapshot) => snap.activeSystem.star.hasCoreStation || openTo(snap).has(snap.currentSystemId);
+
 /** A line for the bar at the top of the screen, or null if no job is worth one. */
 export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { text: string; action: string; haul: Haul; step: HaulStep } | null {
   const jobs = ownHauls(snap).map((haul) => ({ haul, step: nextStep(snap, haul) }));
-  const next = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver') ?? jobs.find((j) => j.step.what === 'go' && !hidden.has(hintId(j.haul, j.step)));
+  const here = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver');
+  const contract = here ? null : contractBar(snap);
+  if (contract) return contract;
+  const next = here ?? jobs.find((j) => j.step.what === 'go' && !hidden.has(hintId(j.haul, j.step)));
   if (!next) return null;
   const { haul: h, step } = next;
   const what = `${RESOURCES[h.resourceId].name} for ${h.target}`;
@@ -112,8 +134,7 @@ export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { 
     const ly = Math.hypot(target.x - star.x, target.y - star.y);
     return { text: `Haul: ${step.to === h.from ? 'load' : 'deliver'} ${what} in ${target.name} · ${ly.toFixed(0)} LY`, action: 'Show on map', haul: h, step };
   }
-  // Once no station here is open to all, the server lets a ship load and unload in space.
-  const mustDock = h.needsDock && !snap.player.dockedStationId && (snap.activeSystem.star.hasCoreStation || openTo(snap).has(snap.currentSystemId));
+  const mustDock = h.needsDock && !snap.player.dockedStationId && hasOpenDock(snap);
   return { text: `Haul: ${what}.${mustDock ? ` Dock to ${step.what} it.` : ''}`, action: mustDock ? '' : stepLabel(snap, step), haul: h, step };
 }
 
@@ -367,8 +388,9 @@ export const haulKey = (snap: SimStateSnapshot, st: HaulUiState): unknown => [
 ];
 
 /** Does the next step of a job. */
-export function doStep(h: Haul, step: HaulStep, dispatch: (cmd: SimCommand) => void, showOnMap: (systemId: string) => void): void {
+export function doStep(h: Haul, step: HaulStep, dispatch: (cmd: SimCommand | MultiplayerCommand) => void, showOnMap: (systemId: string) => void): void {
   if (step.what === 'go') showOnMap(step.to);
+  else if (step.what === 'finish') dispatch({ type: 'COMPLETE_CONTRACT', contractId: h.id });
   else if (step.what === 'load') dispatch({ type: 'LOAD_HAUL', jobId: h.id });
   else if (step.what === 'deliver') dispatch({ type: 'DELIVER_HAUL', jobId: h.id });
 }

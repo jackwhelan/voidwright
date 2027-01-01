@@ -106,10 +106,10 @@ Jobs of other pilots are under **Jobs** at any station, below [haul jobs](haulin
 
 | Kind | The job | Paid when |
 |---|---|---|
-| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **It is done**. The goods go to the issuer's warehouse in that system. |
+| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **It is done**. The goods go to the issuer's warehouse in that system. If no station there is open to everyone any more, you need not dock: press **Deliver** in the bar at the top of the screen. |
 | **Bounty** | Destroy a number of drones in a system | The last drone falls. Kills by your AI escorts count. |
 | **Chart** | Share the location of a system | You have charted it and press **It is done** |
-| **Escort** | Travel with the issuer to a system | You are both there and you press **It is done** |
+| **Escort** | Travel with the issuer to a system | You are both there and you press **It is done**, under Jobs or in the bar at the top of the screen |
 
 To have goods of yours moved from one warehouse to another, [post a haul job](hauling.md#pay-someone-to-move-your-goods-multiplayer) instead.
 

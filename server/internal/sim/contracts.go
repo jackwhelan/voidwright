@@ -236,7 +236,9 @@ func (w *World) completeContractLocked(ctx context.Context, ps *PlayerSession, r
 		if ct.ResourceID == "" || ct.Quantity <= 0 {
 			return &CmdError{Code: "FORBIDDEN", Message: "This contract has no delivery terms; cancel it instead."}
 		}
-		if ps.CurrentSystemID != ct.TargetSystemID || ps.Player.DockedStationID == nil || isAboard(&ps.Player) {
+		// Once no station there is open to all, being there is enough, or the issuer could close theirs and keep the deposit.
+		docked := ps.Player.DockedStationID != nil && !isAboard(&ps.Player) || !w.hasPublicDockLocked(ct.TargetSystemID)
+		if ps.CurrentSystemID != ct.TargetSystemID || ps.Player.JumpTransit != nil || !docked {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock in " + targetName + " to deliver."}
 		}
 		if ps.Player.Cargo[ct.ResourceID] < ct.Quantity {
