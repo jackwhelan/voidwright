@@ -274,7 +274,7 @@ func (w *World) raidTargetLocked(ps *PlayerSession) *holding {
 		busy[n.SystemID] = busy[n.SystemID] || n.awake()
 	}
 	for _, h := range w.strongholds {
-		busy[h.SystemID] = true
+		busy[h.SystemID] = busy[h.SystemID] || h.awake()
 	}
 	if len(all) > 1 {
 		all = slices.DeleteFunc(all, func(h holding) bool { return h.id == ps.Raids.Last })

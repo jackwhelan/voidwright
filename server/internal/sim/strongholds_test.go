@@ -137,6 +137,9 @@ func TestThreeStrongholdsFartherAndStronger(t *testing.T) {
 	for i, h := range w.strongholds {
 		level, star := h.level(), w.stars[h.SystemID]
 		looks[level.Look] = true
+		if w.landmarks.Sites[h.SystemID] != "" {
+			t.Errorf("stronghold %d is at a landmark", h.Level)
+		}
 		if ly := math.Hypot(star.X, star.Y); h.Level != i+1 || star.HazardLevel != level.Hazard || ly < level.MinLY || ly > level.MaxLY {
 			t.Errorf("stronghold %d is at %.0f LY, hazard %d", h.Level, ly, star.HazardLevel)
 		}
@@ -359,6 +362,53 @@ func TestStrongholdMustFallInOneGo(t *testing.T) {
 	steps(w, d.AloneSec+2)
 	if h.Phase != 1 || h.Left != len(h.level().PylonAt) {
 		t.Fatalf("the next fight starts with %d pylons in phase %d", h.Left, h.Phase)
+	}
+}
+
+func TestFirstStrongholdsStayAfterARestart(t *testing.T) {
+	open := storetest.New(t)
+	w, err := NewWorld(42077, 20, open())
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := w.strongholds[0].SystemID
+	w.WaitForSaves()
+	w, err = NewWorld(42077, 20, open())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Without what was saved, a station there would send it elsewhere.
+	w.sharedStructures = append(w.sharedStructures, catalog.SharedModularStructure{ModularStructure: catalog.ModularStructure{SystemID: at}})
+	w.strongholds = nil
+	if err := w.loadStrongholdsLocked(t.Context()); err != nil || w.strongholds[0].SystemID != at {
+		t.Fatalf("it moved from %s to %s: %v", at, w.strongholds[0].SystemID, err)
+	}
+}
+
+func TestCruiserGunsLeaveCoveredParts(t *testing.T) {
+	w := newContractWorld(t)
+	h := w.strongholds[0]
+	ps := atStronghold(w, "worker", h)
+	w.openStrongholdLocked(h)
+	inst := w.ensureSystem(h.SystemID)
+	heart := inst.State.Drones[slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.Variant == catalog.DroneHeart })]
+	ps.Player.Aim = &catalog.AimState{TargetID: heart.ID}
+	if got := w.followedLocked(ps, inst, 2000); got == nil || got.Variant != catalog.DronePylon {
+		t.Fatalf("the guns follow %+v", got)
+	}
+}
+
+func TestBeatingAStrongholdTurnsBackOnlyRaidsOnTheirWay(t *testing.T) {
+	for _, arrived := range []bool{false, true} {
+		w, ps, op := raided(t)
+		w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 60)
+		ps.Raids.Now.Arrived = arrived
+		h := w.strongholds[0]
+		h.damage[ps.ID] = h.DamageNeed
+		w.beatStrongholdLocked(h)
+		if (ps.Raids.Now != nil) != arrived {
+			t.Errorf("arrived %v: %+v", arrived, ps.Raids.Now)
+		}
 	}
 }
 

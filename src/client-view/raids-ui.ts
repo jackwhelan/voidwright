@@ -77,17 +77,18 @@ function reportText(r: RaidReport, damaged: boolean, escape: Escape): string {
   return `<span class="text-danger">Lost ${lost || 'no ore'}.</span> ${damaged ? `It works ${r.slower}% slower until repaired.` : 'The damage is repaired.'}`;
 }
 
-/** The nearest stronghold that the player has a clue to or has found. */
+/** Every stronghold that the player has a clue to or has found. */
 function strongholdHtml(snap: SimStateSnapshot, escape: Escape): string {
-  const s: Stronghold | undefined = snap.strongholds?.[0];
-  if (!s) return '';
+  const all = snap.strongholds ?? [];
+  if (!all.length) return '';
   const { clues, peaceHours } = ENCOUNTERS.stronghold;
-  const where = s.systemId
-    ? `It is in ${escape(snap.knownStars.find((k) => k.id === s.systemId)?.name ?? s.systemId)}, and on your map.`
-    : `Clue ${s.clues} of ${clues}: a circle on your map shows about where it is. Each raid brings another clue, and destroying every wave brings two.`;
-  return `<div class="vw-card" data-testid="stronghold"><div class="vw-card-title">The raids come from a Hive stronghold</div>
-    <div class="vw-mono-dim">${where} Pilots who help to destroy it have no raids for ${peaceHours / 24} days.</div>
-    ${s.systemId ? `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-show="${escape(s.systemId)}">Show on map</button></div>` : ''}</div>`;
+  const row = (s: Stronghold) => `<div style="margin-top:8px;"><strong>${escape(s.name)}</strong><div class="vw-mono-dim">${
+    s.systemId
+      ? `In ${escape(snap.knownStars.find((k) => k.id === s.systemId)?.name ?? s.systemId)}, and on your map.`
+      : `Clue ${s.clues} of ${clues}: a circle on your map shows about where it is. Another raid near it brings a clue, or two if you destroy every wave.`
+  }</div>${s.systemId ? `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-show="${escape(s.systemId)}">Show on map</button></div>` : ''}</div>`;
+  return `<div class="vw-card" data-testid="stronghold"><div class="vw-card-title">Raids come from Hive strongholds</div>
+    <div class="vw-mono-dim">Pilots who help to destroy one have no raids for ${peaceHours / 24} days.</div>${all.map(row).join('')}</div>`;
 }
 
 /** The top of the Empire screen: the raid on its way, how the last ones went, and when the next comes. */

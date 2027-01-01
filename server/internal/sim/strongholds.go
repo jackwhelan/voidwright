@@ -61,13 +61,14 @@ func (w *World) loadStrongholdsLocked(ctx context.Context) error {
 			}
 		}
 	}
+	chosen := false
 	for i := range catalog.Encounters.Stronghold.Levels {
 		s := savedNest{}
 		if i < len(saved) {
 			s = saved[i]
 		}
 		if _, ok := w.stars[s.SystemID]; !ok {
-			s.SystemID = w.strongholdSiteLocked(i+1, s.Number)
+			s.SystemID, chosen = w.strongholdSiteLocked(i+1, s.Number), true
 		}
 		if s.SystemID == "" {
 			continue // a small world has no place for it
@@ -77,6 +78,9 @@ func (w *World) loadStrongholdsLocked(ctx context.Context) error {
 			h.State, h.returnAt = catalog.StrongholdReturning, s.ReturnAt
 		}
 		w.strongholds = append(w.strongholds, h)
+	}
+	if chosen { // or a station built since could move one that pilots have found
+		w.saveStrongholdsLocked(ctx)
 	}
 	return nil
 }
@@ -93,7 +97,7 @@ func (w *World) saveStrongholdsLocked(ctx context.Context) {
 	w.saved("strongholds", w.store.SaveWorldState(ctx, strongholdsStateKey, string(js)))
 }
 
-// strongholdSiteLocked picks a system, away from nests, the other stronghold, its own last place, and anything built.
+// strongholdSiteLocked picks a system, away from nests, the other strongholds, its own last place, landmarks and anything built.
 func (w *World) strongholdSiteLocked(level int, number int32) string {
 	def := catalog.Encounters.Stronghold.Levels[level-1]
 	taken := map[string]bool{}
@@ -108,7 +112,7 @@ func (w *World) strongholdSiteLocked(level int, number int32) string {
 	}
 	var sites []string
 	for _, s := range w.starList {
-		if ly := math.Hypot(s.X, s.Y); s.HazardLevel == def.Hazard && ly >= def.MinLY && ly <= def.MaxLY && !taken[s.ID] {
+		if ly := math.Hypot(s.X, s.Y); s.HazardLevel == def.Hazard && ly >= def.MinLY && ly <= def.MaxLY && !taken[s.ID] && w.landmarks.Sites[s.ID] == "" {
 			sites = append(sites, s.ID)
 		}
 	}
@@ -463,7 +467,10 @@ func (w *World) beatStrongholdLocked(h *stronghold) {
 		if i < cap(names) {
 			names = append(names, ps.Callsign)
 		}
-		w.dropRaidLocked(ps) // one that is on its way
+		if r := ps.Raids.Now; r != nil && !r.Arrived {
+			w.dropRaidLocked(ps)
+			w.pushEvent(ps, "info", "The raid on its way to "+r.Name+" turns back.")
+		}
 		ps.Raids.Peace = math.Max(ps.Raids.Peace, d.PeaceHours*3600)
 		w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("%s is destroyed! You earn %d Hive cores and %d relic%s, and no drones raid you for %.0f days",
 			h.Name, level.Cores, level.Relics, plural(level.Relics), d.PeaceHours/24))

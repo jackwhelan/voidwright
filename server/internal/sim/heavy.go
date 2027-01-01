@@ -72,7 +72,7 @@ func (w *World) followedLocked(ps *PlayerSession, inst *SystemInstance, reach fl
 	if aim.TargetID == "" {
 		return nil
 	}
-	at := slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.ID == aim.TargetID })
+	at := slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.ID == aim.TargetID && !d.Covered })
 	if at >= 0 {
 		return &inst.State.Drones[at]
 	}

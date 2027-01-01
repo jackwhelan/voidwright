@@ -1417,7 +1417,7 @@ export class VoidwrightApp {
           next = { kind: 'wake', to: nestHere };
         }
       }
-    } else if (fortHere && (fortHere.state !== 'quiet' || !here)) {
+    } else if (fortHere && (fortHere.state !== 'quiet' || (!here && !raid))) {
       const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
@@ -2985,6 +2985,7 @@ export class VoidwrightApp {
         items.push({ id: pl.id, name: pl.name, sub: `${snap.planetInfo?.[pl.id]?.world ?? pl.classification} · ${op ? op.tier.toUpperCase() : RESOURCES[pl.primaryResource].shortName}`, color: op ? '#5bbd86' : pl.color, actLabel: 'Orbit', actType: 'orbit', btnClass: 'vw-btn-ghost' });
       }
       for (const dr of sys.drones) {
+        if (dr.covered) continue;
         items.push({ id: dr.id, name: dr.name, sub: `${Math.round(Math.hypot(dr.x - p.x, dr.y - p.y))} u · HP ${Math.ceil(dr.hull)}`, color: '#e05a4f', actLabel: 'Engage', actType: 'attack', btnClass: 'vw-btn-danger' });
       }
       for (const der of sys.derelicts) {
@@ -3558,7 +3559,7 @@ export class VoidwrightApp {
       const op = snap.outposts.find((o) => o.planetId === pl.id);
       rows.push({ id: pl.id, name: pl.name, color: op ? '#5bbd86' : pl.color, meta: op ? (op.tier === 'colony' ? 'COLONY' : 'OUTPST') : 'PLANET', action: 'orbit' });
     }
-    for (const dr of sys.drones) rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: DRONE_TYPES[dr.variant].label.toUpperCase(), action: 'attack' });
+    for (const dr of sys.drones) if (!dr.covered) rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: DRONE_TYPES[dr.variant].label.toUpperCase(), action: 'attack' });
     for (const der of sys.derelicts) rows.push({ id: der.id, name: der.name, color: der.salvaged ? '#64768c' : '#f2cc8f', meta: der.salvaged ? 'EMPTY' : 'RELIC', action: 'salvage' });
     for (const wr of sys.wrecks) rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
     for (const ast of sys.asteroids) {
