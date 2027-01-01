@@ -49,6 +49,7 @@ describe("a friend's cruiser", () => {
   it('keeps its workshop open for guests while its captain is offline', () => {
     const snap = withFriend('caravan');
     snap.player.dockedStationId = 'aboard-ann';
+    snap.hostHull = 'caravan';
     const shown = flyingFactory(snap);
     expect(shown!.tiles.length).toBeGreaterThan(0);
     snap.multiplayer!.peers = [];

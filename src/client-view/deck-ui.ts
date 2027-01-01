@@ -21,9 +21,7 @@ export const isAboard = (p: PlayerState): boolean => p.dockedStationId?.startsWi
 export function flyingFactory(snap: SimStateSnapshot): { id: string; tiles: string[] } | null {
   const p = snap.player;
   const aboard = isAboard(p);
-  // A captain who is offline is out of sight, but the workshop stays open. Only one ship takes guests so far.
-  const hull = aboard ? (captainOf(snap, p.dockedStationId)?.hullId ?? 'caravan') : p.hullId;
-  const tiles = HULLS[hull]?.makes;
+  const tiles = HULLS[(aboard && snap.hostHull) || p.hullId]?.makes;
   return tiles?.length ? { id: aboard ? p.dockedStationId! : aboardId(snap.multiplayer?.playerId ?? 'solo'), tiles } : null;
 }
 
@@ -36,7 +34,7 @@ export function hangarShips(p: PlayerState): Ship[] {
 /** The ships whose parts can be changed where the pilot is because it is a home: those in its hangar, or a guest's own. */
 export function refitsAboard(snap: SimStateSnapshot): Ship[] {
   const p = snap.player;
-  if (isAboard(p)) return HULLS[captainOf(snap, p.dockedStationId)?.hullId ?? p.hullId]?.home ? p.ships.filter((s) => s.id === p.shipId) : [];
+  if (isAboard(p)) return HULLS[snap.hostHull || p.hullId]?.home ? p.ships.filter((s) => s.id === p.shipId) : [];
   return HULLS[p.hullId]?.home ? hangarShips(p) : [];
 }
 

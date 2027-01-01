@@ -38,6 +38,16 @@ func isAboard(p *catalog.PlayerState) bool {
 	return p.DockedStationID != nil && strings.HasPrefix(*p.DockedStationID, aboardPrefix)
 }
 
+// hostHullLocked is the kind of ship that a pilot is a guest aboard, or "".
+func (w *World) hostHullLocked(ps *PlayerSession) catalog.HullID {
+	if isAboard(&ps.Player) {
+		if c := w.captainLocked(*ps.Player.DockedStationID); c != nil {
+			return c.Player.HullID
+		}
+	}
+	return ""
+}
+
 func (w *World) guestsLocked(captain *PlayerSession) int {
 	n := 0
 	for _, ps := range w.players {

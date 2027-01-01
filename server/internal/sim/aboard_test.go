@@ -50,6 +50,13 @@ func TestFriendsRideAlong(t *testing.T) {
 	if tick := math.Hypot(captain.Player.VX, captain.Player.VY) / 20; math.Abs(friend.Player.X-captain.Player.X) > tick*1.1 || friend.Player.Hull <= 20 {
 		t.Errorf("left behind at %.0f, captain at %.0f, hull %.0f", friend.Player.X, captain.Player.X, friend.Player.Hull)
 	}
+	captain.Online = false
+	_ = w.WithSnapshot("friend", true, func(s *catalog.SimStateSnapshot) {
+		if s.HostHull != catalog.HullCaravan {
+			t.Errorf("a guest of a captain who is offline is aboard %q", s.HostHull)
+		}
+	})
+	captain.Online = true
 	friend.Player.Fuel = 5
 	was := captain.Player.Fuel
 	do(t, w, "friend", `{"type":"FUEL_ABOARD"}`)
@@ -300,7 +307,7 @@ func TestACruiserIsNotLockedInAStationThatCloses(t *testing.T) {
 		t.Fatal(err)
 	}
 	board := `{"type":"BOARD_SHIP","shipId":` + strconv.Itoa(p.ShipID) + `}`
-	do(t, w, "p2", `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(p.Flown().Carries)+`}`)
+	do(t, w, "p2", `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(p.Flown().Carries[0])+`}`)
 	do(t, w, "p2", `{"type":"UNDOCK"}`)
 	refuse(t, w, "p2", board) // while it is open, they have to dock
 	do(t, w, "p1", `{"type":"SET_RELAY_ACCESS","structureId":"yard-1","accessMode":"PRIVATE","tollCredits":0}`)

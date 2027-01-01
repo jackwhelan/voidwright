@@ -1635,6 +1635,8 @@ export interface SimStateSnapshot {
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
   repairedRelays: string[];
+  /** The kind of ship this player is a guest aboard, also while its captain is offline, or empty. */
+  hostHull: HullId | '';
   /** Every pilot's. A server from before there were any sends none. */
   monuments?: MonumentView[];
   /** Where colonies run by NPCs stand. Older servers don't tell. */
