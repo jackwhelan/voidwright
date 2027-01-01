@@ -43,6 +43,8 @@ try {
 
     await saved(`table.put('"mark"', 'world/mark')`);
     const goals = ['voidwright_guide:solo:42077', JSON.stringify({ landed: true, skipped: ['governor'] })];
+    await page.reload(); // or the game still running would forget them, as it has just begun
+    await page.getByRole('button', { name: /play offline/i }).waitFor();
     await page.evaluate((kept) => localStorage.setItem(...kept), goals);
     await page.reload();
     await page.getByRole('button', { name: /play offline/i }).waitFor();
