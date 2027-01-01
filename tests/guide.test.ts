@@ -114,6 +114,18 @@ describe('the next step', () => {
     expect(next(game({ ...owned, credits: 5000, cargo: { data_industrial: 25 } }, mined, settled))).toMatchObject({ id: 'research', go: { do: 'empire', tab: 'research' } });
   });
 
+  it('asks a poor pilot for the next thing in order, and says how to get what it takes', () => {
+    const owned = { ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), ownedHulls: ['vesper', 'kestrel'] as PlayerState['ownedHulls'] };
+    const more = { ...mined, hauls: { ...start.hauls!, taken: [], record: { done: 1 } } as unknown as SimStateSnapshot['hauls'] };
+    const poor = (credits: number, cargo: PlayerState['cargo'], done: string[]) => next(game({ ...owned, credits, cargo }, { ...more, unlockedResearch: done.length ? ['deposit_analysis'] : [] }, ['m1', 'm2', 'm3', 'm4', 'm5', ...done]), { landed: true });
+    expect(poor(186, { data_industrial: 25 }, [])).toMatchObject({ id: 'research', meter: { have: 186, need: 1000 }, go: { do: 'mine' } });
+    const outpost = poor(1900, { data_industrial: 15 }, ['m6']);
+    expect(outpost).toMatchObject({ id: 'outpost', go: { do: 'empire', tab: 'research' } });
+    expect(outpost.text).toContain('0 of 10 Survey Data. Close scans of planets give Survey Data.');
+    // A station or a crew can come first once they can be paid for.
+    expect(poor(3400, { data_industrial: 5 }, ['m6']).id).toBe('station');
+  });
+
   it('leaves the shopping list of the first chapters out for a pilot who has everything', () => {
     const p = progress({ s: everything(), m: {} });
     expect(p.chapters.slice(0, 3).every((c) => c.done === c.items.length)).toBe(true);

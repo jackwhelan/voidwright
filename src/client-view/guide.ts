@@ -212,6 +212,8 @@ function buy(v: View, text: string, cost: number, tab: StationPage, part?: strin
 }
 
 const DATA_NAMES: Record<string, string> = { data: 'Survey Data', data_industrial: 'Industrial Data', data_combat: 'Combat Data', data_precursor: 'Precursor Data' };
+/** The quickest way to each kind. */
+const DATA_FROM: Record<string, string> = { data: 'Close scans of planets give Survey Data.', data_industrial: 'Mining by hand gives Industrial Data.', data_combat: 'Wrecks of drones hold Combat Data.', data_precursor: 'Ruins and vaults on planets hold Precursor Data.' };
 const isQueued = (v: View, id: ResearchId): boolean => v.s.researchQueue.some((q) => q.id === id);
 
 /** How much of something the pilot has within reach of research. */
@@ -230,7 +232,10 @@ function research(v: View, id: ResearchId, text: string): Step {
   if (isQueued(v, first)) return { text: `${text} ${r.name} is on its way, also while you are offline.`, button: 'Open research', go: { do: 'empire', tab: 'research' } };
   const data = Object.entries(r.data).map(([d, n]) => `${Math.min(n as number, Math.floor(stored(v.s, d as ResourceId)))} of ${n} ${DATA_NAMES[d] ?? RESOURCES[d as ResourceId]?.name ?? d}`);
   const lead = first === id ? `${text} It takes` : `${text} Start with ${r.name}:`;
-  return { text: `${lead} ${cr(r.costCredits)}${r.costRelics ? ' and a relic' : ''}, and you have ${data.join(' and ')}.`, button: 'Open research', go: { do: 'empire', tab: 'research' } };
+  const missing = Object.entries(r.data).find(([d, n]) => stored(v.s, d as ResourceId) < (n as number));
+  const say = `${lead} ${cr(r.costCredits)}${r.costRelics ? ' and a relic' : ''}, and you have ${data.join(' and ')}.${missing ? ` ${DATA_FROM[missing[0]] ?? ''}` : ''}`.trimEnd();
+  if (!missing && v.s.player.credits < r.costCredits) return { ...toEarn(v), text: say, meter: { label: 'Saved up', have: Math.floor(v.s.player.credits), need: r.costCredits } };
+  return { text: say, button: 'Open research', go: { do: 'empire', tab: 'research' } };
 }
 /** Whether a project can be paid for now, or is already finished. */
 function canResearch(v: View, id: ResearchId): boolean {
@@ -499,6 +504,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'station', title: 'Build a station', icon: 'ui_station',
         why: 'A station gives you a market, storage or a workshop wherever you want one. The smallest with a market costs 3,400 cr and some ore.',
         done: (v) => flag(v, 'm8') || v.s.structures.length > 0,
+        ready: (v) => v.s.player.credits >= 3400,
         step: (v) => {
           const text = 'It gives you a market, storage or a workshop wherever you want one.';
           const meter = { label: 'Saved up', have: Math.floor(v.s.player.credits), need: 3400 };
@@ -520,7 +526,8 @@ export const CHAPTERS: Chapter[] = [
         why: 'A crew stays out longer than a rover, camps, and goes underground. Hiring costs 400 cr for each person, and a trip for three about 1,400 cr.',
         exists: (v) => !!v.s.crew,
         done: (v) => !!v.s.expedition?.crew || !!v.s.crew?.members.some((c) => c.trips > 0),
-        step: (v) => ({ text: 'A crew stays out longer than a rover, camps, and goes underground.', ...toPlanet(v, 'Open a planet') }),
+        ready: (v) => v.s.player.credits >= (v.s.crew?.members.length ? 1400 : 2600),
+        step: (v) => ({ text: 'A crew stays out longer than a rover, camps, and goes underground. Three people cost about 2,600 cr for their first trip.', ...toPlanet(v, 'Open a planet') }),
       },
       {
         id: 'tier3', title: 'Make a tier III part', icon: 'drive-3',
