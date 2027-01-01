@@ -1551,6 +1551,9 @@ export interface SimStateSnapshot {
   clusters: ClusterSummary[];
   outposts: OutpostState[];
   structures: ModularStructure[];
+  /** Every system with a relay the player can use, and its reach in light years (0: any distance). */
+  relays?: Record<string, number>;
+  /** Worked out from `relays`, which is much shorter. */
   relayLinks: RelayLink[];
   fleetShips: AutomatedShip[];
   unlockedResearch: ResearchId[];

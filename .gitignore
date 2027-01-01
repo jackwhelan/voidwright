@@ -12,3 +12,4 @@ server/bin/
 .env
 smoke/
 public/solo/
+test-results/

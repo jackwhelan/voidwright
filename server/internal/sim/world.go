@@ -75,16 +75,19 @@ type PlayerSession struct {
 	FoundNests        map[string]bool     // IDs of nests they know of
 	HiveClues         map[string]int      // by stronghold ID
 	Raids             raidState
-	savedParts        map[partKey]uint64 // hash of each row as last saved
-	touchedGround     map[string]bool    // planets whose record may have changed since
-	triedAwaySec      float64            // how long ToolAway pretends the pilot has been away, until they do something
-	macroAt           float64            // simTime up to which stepPilotMacroLocked has run
-	macroDue          float64            // simTime at which it runs next
-	views             []*planetView      // the planets they have open, one for each connection at most
-	commands          int                // counts orders, whose results are sent without delay
-	trades            int                // counts market orders placed or cancelled
-	chatFreeAt        float64            // simTime by which their messages so far are paid for
-	reportFreeAt      float64            // the same for reports of messages
+	savedParts        map[partKey]uint64         // hash of each row as last saved
+	touchedGround     map[string]bool            // planets whose record may have changed since
+	triedAwaySec      float64                    // how long ToolAway pretends the pilot has been away, until they do something
+	mined             map[catalog.ResourceID]int // that the ledger has yet to hear of
+	minedDue          float64
+	saveDue           float64       // simTime from which it may be saved again
+	macroAt           float64       // simTime up to which stepPilotMacroLocked has run
+	macroDue          float64       // simTime at which it runs next
+	views             []*planetView // the planets they have open, one for each connection at most
+	commands          int           // counts orders, whose results are sent without delay
+	trades            int           // counts market orders placed or cancelled
+	chatFreeAt        float64       // simTime by which their messages so far are paid for
+	reportFreeAt      float64       // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
@@ -176,11 +179,13 @@ type World struct {
 	nextID           int64
 	frameNo          int64                       // counts BeginFrame
 	sysFeeds         map[string]*systemFeed      // systems someone is watching
+	shared           map[string][]byte           // what several players get in this frame, by system or station
+	fleetsSeen       map[string][]*PlayerSession // see fleetsSeenLocked
+	fleetsDue        float64
+	list             []byte                      // room to write a list
+	item             []byte                      // room to write one item of a list
 	vessels          map[string][]catalog.Vessel // heavy ships left behind, by system, as of the frame below
 	vesselsAt        int64
-	shared           map[string][]byte // what several players get in this frame, by system or station
-	list             []byte            // room to write a list
-	item             []byte            // room to write one item of a list
 	enc              encoder
 	nextProjID       int64
 	nextVisitID      int64
@@ -651,6 +656,7 @@ func (w *World) DropNewPlayer(id string) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	delete(w.players, id)
+	w.fleetsSeen = nil
 }
 
 // PlayerCount is how many players this world knows, online or not.
@@ -941,6 +947,7 @@ func (w *World) saveAll() {
 	ctx := context.Background()
 	w.saveTownsLocked()
 	for _, ps := range w.players {
+		w.recordMinedLocked(ps)
 		w.savePlayerLocked(ctx, ps)
 	}
 	for sysID := range w.systems {
@@ -1070,6 +1077,13 @@ func (w *World) getMarketQuotesLocked(sysID string) map[catalog.ResourceID]catal
 	return out
 }
 
+func relayReach(st *catalog.SharedModularStructure) float64 {
+	if st.RelayRangeLY == 0 {
+		return math.Inf(1)
+	}
+	return st.RelayRangeLY
+}
+
 // relayEndsLocked lists the systems with a relay a player can use, and how far it reaches. A link
 // needs both ends to reach. Relays from before the limit, and the anchor at Cradle Prime, reach
 // any distance.
@@ -1078,11 +1092,7 @@ func (w *World) relayEndsLocked(playerID string) map[string]float64 {
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
 		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
-			reach := st.RelayRangeLY
-			if reach == 0 {
-				reach = math.Inf(1)
-			}
-			ends[st.SystemID] = math.Max(ends[st.SystemID], reach)
+			ends[st.SystemID] = math.Max(ends[st.SystemID], relayReach(st))
 		}
 	}
 	for id, r := range w.landmarkState.Relays {
@@ -1102,7 +1112,8 @@ func (w *World) relayEndsLocked(playerID string) map[string]float64 {
 type relayWeb struct {
 	ends   map[string]float64
 	links  []catalog.RelayLink
-	joined map[string]bool // to Cradle Prime, through others if need be
+	joined map[string]bool    // to Cradle Prime, through others if need be
+	reach  map[string]float64 // ends as clients get them, which have no infinity in JSON
 }
 
 func (w *World) relayWebLocked(playerID string) *relayWeb {
@@ -1137,7 +1148,12 @@ func (w *World) makeRelayWeb(ends map[string]float64) *relayWeb {
 			list = append(list, end{id, s.X, s.Y, ends[id]})
 		}
 	}
-	web := &relayWeb{ends: ends, links: make([]catalog.RelayLink, 0), joined: map[string]bool{catalog.CoreHomeSystemID: true}}
+	web := &relayWeb{ends: ends, links: make([]catalog.RelayLink, 0), joined: map[string]bool{catalog.CoreHomeSystemID: true}, reach: make(map[string]float64, len(ends))}
+	for id, ly := range ends {
+		if web.reach[id] = ly; math.IsInf(ly, 1) {
+			web.reach[id] = 0
+		}
+	}
 	for i, a := range list {
 		for _, b := range list[i+1:] {
 			if ly := math.Hypot(a.x-b.x, a.y-b.y); ly <= math.Min(a.reach, b.reach) {
@@ -1250,11 +1266,14 @@ func (w *World) Step(dt float64) {
 	}
 
 	// Tier-1 active-system defenses, AI fleet & drone combat (runs even while player is docked)
+	if w.fleetsSeen == nil || w.simTime >= w.fleetsDue {
+		w.fleetsSeen, w.fleetsDue = w.fleetsSeenLocked(activeSystems), w.simTime+0.25
+	}
 	for sysID := range activeSystems {
 		inst := w.ensureSystem(sysID)
 		sdt := dt * inst.TimeScale
 		w.stepSystemDefensesLocked(inst, sdt)
-		w.stepActiveSystemFleetLocked(inst, sdt)
+		w.stepActiveSystemFleetLocked(inst, w.fleetsSeen[sysID], sdt)
 		w.stepDronesLocked(inst, sdt)
 		stepVisitors(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
@@ -1277,11 +1296,21 @@ func (w *World) Step(dt float64) {
 	}
 
 	most, perHour := w.allowanceLocked()
+	saves := 0
 	for _, ps := range w.players {
 		if w.simTime >= ps.macroDue {
 			w.stepPilotMacroLocked(ps, w.simTime-ps.macroAt, most, perHour)
 			ps.macroAt = w.simTime
 			ps.macroDue = math.Max(ps.macroDue+1, w.simTime) // late steps are not made up one by one
+			// Flight and the like are saved every few seconds, and pilots take turns: all at once the game would stutter.
+			if len(ps.mined) > 0 && w.simTime >= ps.minedDue {
+				w.recordMinedLocked(ps)
+			}
+			if ps.Dirty && w.simTime >= ps.saveDue && saves < maxSavesAStep {
+				saves++
+				ps.saveDue = w.simTime + 2.5
+				w.savePlayerLocked(context.Background(), ps)
+			}
 		}
 	}
 
@@ -1305,21 +1334,15 @@ func (w *World) Step(dt float64) {
 	}
 	w.saveSoon = w.saveSoon[:0]
 
-	// Batch-flush dirty flight/selection states every 3s off the hot command path
+	// What the database refused is saved again.
 	w.flushAccum += dt
 	if w.flushAccum >= 3.0 {
 		w.flushAccum = 0
-		ctx := context.Background()
 		if w.store != nil {
 			for _, id := range w.store.TakeFailedPlayers() {
 				if ps := w.players[id]; ps != nil {
 					ps.Dirty = true
 				}
-			}
-		}
-		for _, ps := range w.players {
-			if ps.Dirty {
-				w.savePlayerLocked(ctx, ps)
 			}
 		}
 	}
@@ -1443,6 +1466,9 @@ func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, acc
 // macroTurns is how many turns players take within a second at stepPilotMacroLocked, so that a
 // server full of colonies has a little work in every step instead of all of it in one.
 const macroTurns = 20
+
+// maxSavesAStep keeps a step short when many pilots have something to save. The rest get their turn a second later.
+const maxSavesAStep = 8
 
 // stepMacroLocked does the slow part of the game for everyone at once.
 func (w *World) stepMacroLocked(dt float64) {
@@ -1781,6 +1807,16 @@ func (w *World) saveSalvageLocked(ps *PlayerSession) {
 	w.savePlayerLocked(context.Background(), ps)
 }
 
+// recordMinedLocked adds what a pilot mined to the ledger. One entry a minute is enough: with one for
+// each time the laser fires, mining would be most of the database.
+func (w *World) recordMinedLocked(ps *PlayerSession) {
+	for _, id := range slices.Sorted(maps.Keys(ps.mined)) {
+		w.recordLedger(context.Background(), "mine", moveEntries("world:belt", "player:"+ps.ID, string(id), int64(ps.mined[id])))
+	}
+	clear(ps.mined)
+	ps.minedDue = w.simTime + 60
+}
+
 // mineAsteroidLocked moves up to units of ore into the hold, and reports whether that
 // used the asteroid up.
 func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, units int) bool {
@@ -1792,7 +1828,10 @@ func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, u
 	ast.Amount -= units
 	inst.beltFull = false
 	ps.Player.Cargo[ast.ResourceID] += units
-	w.recordLedger(context.Background(), "mine", moveEntries("world:belt", "player:"+ps.ID, string(ast.ResourceID), int64(units)))
+	if ps.mined == nil {
+		ps.mined = make(map[catalog.ResourceID]int)
+	}
+	ps.mined[ast.ResourceID] += units
 	if catalog.Resources[ast.ResourceID].Hidden {
 		w.deepMinedLocked(ps, ast.ID, units)
 	}

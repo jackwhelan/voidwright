@@ -609,6 +609,7 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 	for i := range w.orders {
 		if w.orders[i].OwnerID == id {
 			w.orders[i].OwnerCallsign = to
+			w.offersChanged = true
 		}
 	}
 	for i := range w.contracts {
@@ -831,6 +832,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	delete(w.bpcs, id)
 	w.unsettleLocked(ps)
 	delete(w.players, id)
+	w.fleetsSeen = nil
 	for _, other := range w.players {
 		if other.blocks(id) {
 			other.Blocked = slices.DeleteFunc(other.Blocked, func(b catalog.BlockedPilot) bool { return b.PlayerID == id })

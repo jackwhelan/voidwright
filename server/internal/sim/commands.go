@@ -167,7 +167,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			ownStructs = append(ownStructs, own)
 		}
 	}
-	relayLinks := w.relayLinksLocked(playerID)
+	relays := w.relayWebLocked(playerID).reach
 	bpcs := make([]catalog.BlueprintCopy, 0)
 	if list, ok := w.bpcs[playerID]; ok {
 		bpcs = append(bpcs, list...)
@@ -207,7 +207,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
 		ActiveMiningEstimate: est, ChartedSystemIDs: charted, AllCharted: ps.AllCharted, InstantJump: ps.InstantJump,
 		Outposts: outpostViews(ps), Structures: ownStructs,
-		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
+		Relays: relays, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,

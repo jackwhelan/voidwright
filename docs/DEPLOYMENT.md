@@ -421,6 +421,7 @@ The server stores data in SQLite unless told otherwise:
 | `AUTH_SECRET` | none, required | Signs login tokens (16+ characters). It also decides what lies on every planet and where the very rare ores are, so changing it signs everyone out, moves those ores and redraws the ground under existing colonies. |
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
 | `DB_PATH` | `./voidwright.db` | SQLite file |
+| `CPU_PROFILE` | none | File for a profile of the processor time, written when the server stops. For [load tests](plans/load-tests.md) |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |
 | `ALERT_URL` | none | The secret address of a Discord channel, for [alerts](#alerts) |
 | `BLOCKED_WORDS`, `ALLOWED_WORDS` | none | Your changes to the [word filter](#reports-bans-and-names) |
