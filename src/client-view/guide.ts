@@ -572,7 +572,7 @@ export const CHAPTERS: Chapter[] = [
           if (!knows(v, 'cruiser_keels')) return research(v, 'cruiser_keels', text);
           if (v.s.player.sites?.length) return { text: 'Your cruiser is being built. Bring the parts that it still needs.', ...toStation(v, 'shipyard', 'Open the shipyard') };
           const dock = v.s.structures.some((x) => Object.values(x.grid).includes('dry_dock'));
-          return dock ? { text: `${text} Dock at the station that has yours.`, button: 'Show your stations', go: { do: 'empire', tab: 'summary' } } : { text: `${text} Add one to a station of yours.`, button: 'Open the station builder', go: { do: 'empire', tab: 'build' } };
+          return dock ? { text: `${text} Dock at the station that has yours.`, button: 'Show your stations', go: { do: 'empire', tab: 'build' } } : { text: `${text} Add one to a station of yours.`, button: 'Open the station builder', go: { do: 'empire', tab: 'build' } };
         },
       },
       {

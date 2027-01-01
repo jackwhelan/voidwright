@@ -21,7 +21,7 @@ Your **first raid takes nothing**, so you can see what one is like. The Core is 
 - There is one raid at a time, on one of your places. Those with more levels and more ore are picked more often, and never the same one twice in a row unless it is your only one.
 - You get a warning **20 minutes** before the drones arrive, and none in your first 10 minutes back.
 
-**Empire → Summary** shows about when the next raid comes, which of your places are not safe, and how the last raids went.
+A raid that is on its way stands at the top of **Empire**, under **Needs you**. **Empire → Drone raids** shows about when the next one comes, how many of your places are not safe and which is the weakest, and how the last raids went.
 
 ## Being safe
 
@@ -30,8 +30,8 @@ Each place shows its points, such as "Against raids: 6 of 8", on its card in **E
 | Defence | Points |
 |---|---|
 | Each level of **Defence** on an outpost, or of **Turrets** in a colony, up to 3 | 3 |
-| **Defense Turret Array** on a station | 2 |
-| **Aegis Shield Pylon** on a station | 1 |
+| **Turret** on a station | 2 |
+| **Shield** on a station | 1 |
 | [AI escort](fleet.md#escorts) in the system | 2 |
 | An [Aegis Spire](colonies.md#grand-projects) in a City of the system | 6 |
 
@@ -77,4 +77,4 @@ The data goes to your warehouse at Cradle Prime. [Bounties](combat.md#daily-boun
 
 Damage goes away by itself after **24 hours of work**, for which the place works at most 8 hours after you leave. A second raid starts the 24 hours again, but the slowdowns never add up.
 
-**Repair now**, in Empire, fixes it at once from anywhere. It costs a tenth of what the place cost you, at most 3,000 cr, and 2 Maintenance Parts, or 4 if work is 50% slower. Parts come from your hold and warehouses, but never those your colonies live on. What you lack is bought for you, and the button shows the whole price.
+**Repair**, at the top of Empire, fixes it at once from anywhere. It costs a tenth of what the place cost you, at most 3,000 cr, and 2 Maintenance Parts, or 4 if work is 50% slower. Parts come from your hold and warehouses, but never those your colonies live on. What you lack is bought for you, and you see the whole price first.

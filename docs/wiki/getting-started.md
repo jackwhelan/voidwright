@@ -44,7 +44,7 @@ You can only jump to systems you have charted. Press **Scan** to chart everythin
 
 ## 5. Start some research
 
-Open **Empire → Tech**. The first tier costs 1,000 cr, 20 research data and 5 minutes each. Mining by hand gives you 1 Industrial Data for every 50 ore, so you will have some already.
+Open **Empire → Research**. The first tier costs 1,000 cr, 20 research data and 5 minutes each. Mining by hand gives you 1 Industrial Data for every 50 ore, so you will have some already.
 
 Good first picks are **Deposit Analysis** (+10% mining speed) and **Automated Extraction Rigs** (lets you build outposts). See [Research](research.md).
 

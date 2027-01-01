@@ -43,7 +43,7 @@ describe('drone raids', () => {
     const damaged = { ...op, raided: { slower: 50, repairSec: 86400 } };
     const snap = view({ nextMin: 720, awayMin: 2880, reports: [report, report], holdings: { 'outpost-1': { points: 3, need: 8, credits: 500, parts: 4, boughtParts: 1 } } }, { outposts: [damaged] });
     snap.player = { ...snap.player, credits: 500 };
-    const html = renderEmpireBodyHtml(snap, st);
+    const html = renderEmpireBodyHtml(snap, { ...st, tab: 'raids' });
     expect(html).not.toContain('<b>Rock');
     expect(html).toContain('Lost 50 Ferrite Ore');
     expect(html).toContain('about 12 hours of play');
@@ -109,11 +109,11 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     // Locked before fleet_ai research
     const lockedSnap = { ...snap, player: { ...snap.player, dockedStationId: 'station-cradle-exchange' } };
     const lockedHtml = renderFleetCommissionCardHtml(lockedSnap, st, { showEmpireShortcuts: true });
-    expect(lockedHtml).toContain('AI Auto-Miner');
-    expect(lockedHtml).toContain('AI Freighter Hauler');
-    expect(lockedHtml).toContain('AI Patrol Escort');
+    expect(lockedHtml).toContain('Miner');
+    expect(lockedHtml).toContain('Hauler');
+    expect(lockedHtml).toContain('Escort');
     expect(lockedHtml).toContain('Research Autonomous Fleet Cores first.');
-    expect(lockedHtml).toContain('Open Research Lab');
+    expect(lockedHtml).toContain('Open research');
     expect(lockedHtml).toMatch(/data-fleet-commission="1"\s+disabled/);
 
     // Unlocked + docked at player-built 5x5 shipyard -> enabled
@@ -125,7 +125,7 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     };
     const readyHtml = renderFleetCommissionCardHtml(readySnap, st, { showEmpireShortcuts: true });
     expect(readyHtml).not.toContain('Research Autonomous Fleet Cores first.');
-    expect(readyHtml).not.toContain('Dock at Shipyard');
+    expect(readyHtml).not.toContain('Dock at a station');
     expect(readyHtml).toMatch(/data-fleet-commission="1"\s*>/);
   });
 
@@ -135,18 +135,19 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     const st = createInitialEmpireState('core-0');
     const frontierSnap = {
       ...base,
+      unlockedResearch: ['fleet_ai' as const],
       currentSystemId: frontierStar.id,
       chartedSystemIds: new Set(['core-0', frontierStar.id]),
       activeSystem: { ...base.activeSystem, star: frontierStar },
     };
     const html = renderFleetCommissionCardHtml(frontierSnap, st);
-    expect(html).toContain(`<option value="${frontierStar.id}" selected>Target: ${frontierStar.name}</option>`);
+    expect(html).toContain(`<option value="${frontierStar.id}" selected>${frontierStar.name}</option>`);
 
     // When explicitly customized, honors chosen target
     st.fleetTargetCustomized = true;
     st.fleetTargetId = 'core-0';
     const customHtml = renderFleetCommissionCardHtml(frontierSnap, st);
-    expect(customHtml).toContain(`<option value="core-0" selected>Target: Cradle Prime</option>`);
+    expect(customHtml).toContain(`<option value="core-0" selected>Cradle Prime</option>`);
   });
 });
 
@@ -160,14 +161,14 @@ describe('recalling and scrapping an AI ship', () => {
     };
     const snap = { ...base, player: { ...base.player, cargo: hold }, fleetShips: [ship] } as unknown as SimStateSnapshot;
     const html = (scrapShipId: string | null = null, jobShipId: string | null = null) =>
-      renderEmpireBodyHtml(snap, { ...createInitialEmpireState(), tab: 'fleet', scrapShipId, jobShipId });
+      renderEmpireBodyHtml(snap, { ...createInitialEmpireState(), tab: 'fleet', open: 'ship:ship-1', scrapShipId, jobShipId });
     return { snap, ship: snap.fleetShips[0], html };
   };
 
   it('offers a recall first, and scrapping only where the ship waits', () => {
     expect(setup('mining', 'core-0', {}).html()).toContain('data-emp-recall="ship-1"');
     expect(setup('mining', 'core-0', {}).html()).not.toContain('data-emp-scrap');
-    expect(setup('recalled', 'core-0', {}).html()).toContain('FLYING HOME');
+    expect(setup('recalled', 'core-0', {}).html()).toContain('Flying home');
     expect(setup('parked', 'core-0', {}).html()).toMatch(/data-emp-scrap="ship-1" >Scrap/);
     expect(setup('parked', 'core-1', {}).html()).toMatch(/data-emp-scrap="ship-1" disabled>Scrap/);
     expect(setup('parked', 'core-0', {}).html(null, 'ship-1')).toContain('New job for Digger');

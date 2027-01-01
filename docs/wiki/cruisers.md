@@ -22,7 +22,7 @@ Neither can mine. Both can salvage wrecks.
 
 You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Deep Wards.
 
-1. Add a **Dry Dock** tile to a [station](stations.md#tiles) of yours. It costs 25,000 cr and 60 Titan Alloy, and draws 4 power.
+1. Add a **Dry dock** to a [station](stations.md#parts) of yours. It costs 25,000 cr and 60 Titan Alloy, and draws 4 power.
 2. Dock there, open the **Shipyard** tab and press **Lay the Keel**. It is free. A Dry Dock builds one ship at a time.
 3. Bring the parts and press **Give What I Have**, as often as you like. It takes them from your hold and from everything you store in that system.
 4. Wait. Each stage starts once its parts are there, and goes on while you are away or offline.
@@ -46,7 +46,7 @@ That is 36 hours in all, and a quarter less with a City of yours in the same sys
 
 - **Friends can help.** Tick **Other pilots may bring parts**. Anyone in the system can then tap the ship and give what it lacks. Their names stay on it.
 - **Take Down** gives every part back to your warehouse. The time is lost.
-- If the station is recycled, the ship is still finished where it is.
+- If the station is taken apart, the ship is still finished where it is.
 - You can have 4 cruisers, with those being built.
 
 ## Heavy parts
