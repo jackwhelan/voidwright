@@ -153,7 +153,12 @@ func TestWakingAboardACarrier(t *testing.T) {
 
 	do(t, w, ps.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(vesper)+`}`)
 	p.X, p.Hull = 2000, -5
+	ps.Expedition = &catalog.Expedition{PlanetID: inst.State.Planets[0].ID, Crew: []catalog.CrewMember{{}}}
 	w.destroyPlayerShipLocked(ps, "test")
+	if ps.Expedition == nil || ps.Expedition.UntilMs != 0 {
+		t.Error("the crew on the ground waits for a pilot who is there")
+	}
+	ps.Expedition = nil
 	if p.ShipID != haven || p.X != 900 || p.Flown().Place != nil || p.Hull <= 0 || p.ShipByID(vesper).Damage != 0 {
 		t.Fatalf("flies %d at %.0f with %.0f hull", p.ShipID, p.X, p.Hull)
 	}
