@@ -130,7 +130,7 @@ export class PhoneAlerts {
         const game = (a.notification.extra as { game?: AlertGame } | undefined)?.game;
         if (a.actionId === 'tap' && game) onTap(game);
       });
-      for (const c of CHANNELS) await p.createChannel({ ...c, importance: 3 });
+      for (const c of CHANNELS) await p.createChannel({ ...c, importance: 3 }).catch(() => {}); // only Android has them
       if (this.any()) this.blocked = (await p.checkPermissions()).display !== 'granted';
     });
   }

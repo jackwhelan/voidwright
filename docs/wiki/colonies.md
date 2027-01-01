@@ -430,6 +430,7 @@ What the colony had stored is lost. Your ships, credits, warehouses and other co
 - **Two weeks away never cost you a colony,** whatever state it was in.
 - **When you come back** after a day or more, every colony you still have is at 10 or higher, so you have time to press **Repair now**.
 - **At most one colony is lost every 3 days,** the smallest first.
+- **The phone app can warn you** [well before](solo-and-app.md#notifications), while the game is closed.
 
 #### Winning a colony back
 

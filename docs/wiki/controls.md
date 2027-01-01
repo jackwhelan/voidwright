@@ -117,7 +117,7 @@ Below that is a line for each part of your empire. Tap it to open its page, and 
 
 ## Settings
 
-On a phone, press the menu button at the top right and then **Settings**. On a computer, press the **Solo** or **Online** label at the top. From top to bottom you find the sound, the graphics, the way to the main menu and out of your account, [another server](multiplayer.md), the [test tools](solo-and-app.md#test-tools) in solo, and at the very bottom what erases things: your offline game or your account.
+On a phone, press the menu button at the top right and then **Settings**. On a computer, press the **Solo** or **Online** label at the top. From top to bottom you find the sound, the graphics, [notifications](solo-and-app.md#notifications) in the phone app, the way to the main menu and out of your account, [another server](multiplayer.md), the [test tools](solo-and-app.md#test-tools) in solo, and at the very bottom what erases things: your offline game or your account.
 
 For the graphics you can choose:
 

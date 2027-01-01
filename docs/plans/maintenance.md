@@ -190,7 +190,7 @@ Someone who comes back after losing everything still has their ship, goods, cred
 | Always | "Your colonies can run 34 days without you", at the top of Empire and on the way out |
 | 7 days of parts left | "Needs you" list |
 | Each new stage | Event log and map mark |
-| 7 days before disarray, and 7 days before a loss | A notification, if the player agreed. The game keeps no email addresses. |
+| 7 days before disarray, and 7 days before a loss | [A notification](notifications.md) in the phone app, if the player agreed (built). The game keeps no email addresses. |
 
 ## On a phone
 

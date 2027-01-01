@@ -22,6 +22,7 @@ Your **first raid takes nothing**, so you can see what one is like. The Core is 
 - While you are away they come **4 days apart**, and **at most 3 times** until you return.
 - There is one raid at a time, on one of your places. Those with more levels and more ore are picked more often, and never the same one twice in a row unless it is your only one.
 - You get a warning **20 minutes** before the drones arrive, and none in your first 10 minutes back.
+- The phone app can [tell you about 2 hours before](solo-and-app.md#notifications) a raid that your defences can't stop, while the game is closed.
 
 A raid that is on its way stands at the top of **Empire**, under **Needs you**. **Empire → Drone raids** shows about when the next one comes, how many of your places are not safe and which is the weakest, and how the last raids went.
 
