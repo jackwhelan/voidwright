@@ -78,6 +78,8 @@ import {
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet } from './icons';
+import type { Go } from './guide';
+import { goalsRowHtml, Guide } from './guide-ui';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
@@ -111,6 +113,8 @@ import {
 } from './transport';
 import { SoloRulesTransport, type StartAgain, whyNoSolo } from './solo-transport';
 
+/** Commands that take the ship somewhere else than a station it was sent to. */
+const NEW_COURSE = new Set(['MOVE_TO', 'ORBIT', 'MINE', 'ATTACK', 'SALVAGE', 'DOCK', 'STOP', 'MANUAL_THRUST', 'JUMP_SYSTEM']);
 type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts' | 'deck';
 type MobileSheetMode = 'contacts' | 'ship' | null;
 
@@ -239,7 +243,9 @@ export class VoidwrightApp {
   private routesPlanned = 0;
   private route: { key: string; inputs: unknown[]; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', inputs: [], legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
-  private lastMilestonesKey = '';
+  private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
+  /** The page to open once docked. */
+  private pageOnDock: StationTab | null = null;
   private lastEventsKey = '';
   private lastTapBarKey = '';
   private lastSheetKey = '';
@@ -327,6 +333,7 @@ export class VoidwrightApp {
   }
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
+    if (NEW_COURSE.has(cmd.type)) this.pageOnDock = null;
     if (cmd.type === 'SELECT_TARGET' && cmd.targetId !== this.confirmRecycleStructId) {
       this.confirmRecycleStructId = null;
     }
@@ -849,7 +856,8 @@ export class VoidwrightApp {
   /** Closes the topmost thing on screen. Returns false when only the game itself is left. */
   private goBack(): boolean {
     if (this.start.open) return false;
-    if (this.combat.active) this.combat.leave();
+    if (this.guide.isOpen) this.guide.close();
+    else if (this.combat.active) this.combat.leave();
     else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
@@ -1081,14 +1089,6 @@ export class VoidwrightApp {
       this.stationModalManuallyClosed = false;
       this.transport.save?.();
       this.renderHud(this.transport.getSnapshot(), true);
-    });
-
-    document.getElementById('btn-toggle-milestones')?.addEventListener('click', () => {
-      const list = document.getElementById('milestones-list');
-      const btn = document.getElementById('btn-toggle-milestones');
-      if (!list || !btn) return;
-      const hidden = list.classList.toggle('hidden');
-      btn.textContent = hidden ? 'Show' : 'Hide';
     });
 
     // Station tabs
@@ -1323,6 +1323,7 @@ export class VoidwrightApp {
         return;
       }
       if (k === 'escape') {
+        this.guide.close();
         this.combat.leave();
         this.planetScreen.close();
         this.closeEmpireModal();
@@ -2211,21 +2212,6 @@ export class VoidwrightApp {
       this.showToast(latestEv.message, latestEv.severity);
     }
 
-    // Milestones (escaped)
-    const mKey = snap.milestones.map((m) => (m.done ? '1' : '0')).join('');
-    if (forceLists || mKey !== this.lastMilestonesKey) {
-      this.lastMilestonesKey = mKey;
-      const mList = document.getElementById('milestones-list');
-      if (mList) {
-        mList.innerHTML = snap.milestones
-          .map(
-            (m) =>
-              `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${escapeHtml(m.label)}</span></li>`,
-          )
-          .join('');
-      }
-    }
-
     // Telemetry feed (escaped)
     const evKey = snap.events.slice(0, 5).map((e) => e.id).join(',');
     if (forceLists || evKey !== this.lastEventsKey) {
@@ -2253,7 +2239,46 @@ export class VoidwrightApp {
     if (!trip?.waitHours) document.getElementById('crew-modal')?.classList.add('hidden');
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
+    if (p.dockedStationId && this.pageOnDock) {
+      const page = this.pageOnDock;
+      this.pageOnDock = null;
+      this.openStationPage(page);
+    }
     this.renderStationModal(snap, forceLists);
+    const busy = this.combat.active || p.jumpSpool || transit || this.mobileSheet || this.empireModalOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen;
+    this.guide.update(snap, this.mode === 'system' && !busy && !this.start.open && !this.planetScreen.isOpen && !this.isStationOpen(), forceLists);
+  }
+
+  /** Opens a page of the station where the ship is docked. */
+  private openStationPage(tab: StationTab): void {
+    this.stationTab = tab;
+    this.stationModalManuallyClosed = false;
+    this.syncStationTabActive();
+    this.lastModalKey = '';
+    this.renderStationModal(this.transport.getSnapshot(), true);
+  }
+
+  /** The page with the goals lies over the flight screen alone. */
+  private clearForGoals(): void {
+    this.combat.leave();
+    this.closeMobileSheet();
+    this.closeEmpireModal();
+  }
+
+  /** Does what a button of the guide says. */
+  private followGuide(go: Go): void {
+    if (go.do === 'empire') return this.openEmpireModal(go.tab);
+    if (go.do === 'planet') return this.openPlanet(go.id);
+    if (go.do === 'map') this.showOnMap(go.systemId);
+    else if (go.do === 'ping') this.dispatch({ type: 'SCAN_DEEP_SPACE' });
+    else if (go.do === 'refine') this.dispatch({ type: 'REFINE_DEUTERIUM', units: go.units });
+    else if (go.do === 'station') this.openStationPage(go.tab);
+    else {
+      this.setMode('system');
+      this.dispatch({ type: go.do === 'dock' ? 'DOCK' : 'MINE', targetId: go.id });
+      if (go.do === 'dock') this.pageOnDock = go.tab;
+    }
+    this.renderHud(this.transport.getSnapshot(), true);
   }
 
   /** The pictures in the Empire's list of monuments, until each is drawn. */
@@ -3009,7 +3034,7 @@ export class VoidwrightApp {
       return;
     }
 
-    // Ship, Cargo, Objectives & Settings Sheet
+    // Ship, Cargo, Goals & Settings Sheet
     const key = `sh-ship:${p.hullId}:${Math.floor(p.credits)}:${snap.cargoUsed}:${Math.floor(p.fuel)}:${snap.paused}:${snap.events[0]?.id ?? 0}:${this.mpState.resetArmed}:${this.transport.mode}:${p.dockedStationId}:${!!p.jumpTransit}`;
     if (!force && key === this.lastSheetKey) return;
     this.lastSheetKey = key;
@@ -3040,12 +3065,7 @@ export class VoidwrightApp {
           ${HULLS[p.hullId]?.wagePerHour ? `<div><div class="vw-kv-label">Crew of ${HULLS[p.hullId].crew}</div>${p.unpaid ? '<span class="text-danger">Unpaid, works at 70%</span>' : `${HULLS[p.hullId].wagePerHour} cr an hour in flight`}</div>` : ''}
         </div>
       </div>
-      <div class="vw-sheet-section">
-        <div class="vw-section-label">Goals</div>
-        <ul class="vw-milestones-list">
-          ${snap.milestones.map((m) => `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${escapeHtml(m.label)}</span></li>`).join('')}
-        </ul>
-      </div>
+      <div class="vw-sheet-section">${goalsRowHtml(snap)}</div>
       <div class="vw-sheet-section">
         <div class="vw-section-label">Latest news</div>
         <ul class="vw-telemetry-list">

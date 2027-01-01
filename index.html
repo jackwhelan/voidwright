@@ -153,14 +153,8 @@
         <!-- Tap-First Floating Action Bar (mobile & tablet thumb zone) -->
         <section id="tap-action-bar" class="vw-tap-bar hidden" aria-label="Selected target quick actions"></section>
 
-        <!-- Top-Left Guided Empire Objectives (Desktop) -->
-        <aside class="vw-milestones" id="milestones-box">
-          <div class="vw-milestones-header">
-            <span class="vw-section-label">Goals</span>
-            <button id="btn-toggle-milestones" class="vw-link-btn" type="button">Hide</button>
-          </div>
-          <ul id="milestones-list" class="vw-milestones-list"></ul>
-        </aside>
+        <!-- The next step, or the flag it folds into -->
+        <aside id="guide-box" class="vw-guide-box hidden" aria-label="Next step"></aside>
 
         <!-- Bottom-Left Telemetry Feed (Desktop) -->
         <section class="vw-telemetry" aria-label="Ship telemetry log">
@@ -281,6 +275,17 @@
               <button id="btn-close-crew" class="vw-btn vw-btn-ghost" type="button">Close</button>
             </div>
             <div class="vw-modal-body" id="crew-body"></div>
+          </div>
+        </div>
+
+        <!-- All chapters of the guide -->
+        <div id="goals-modal" data-testid="goals-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goals-title">
+          <div class="vw-modal vw-modal-narrow">
+            <div class="vw-modal-header">
+              <h2 id="goals-title" class="vw-modal-title">Your story</h2>
+              <button id="btn-close-goals" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-modal-body" id="goals-body"></div>
           </div>
         </div>
 

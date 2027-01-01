@@ -1,0 +1,135 @@
+/* The next step on the flight screen, and the page with the chapters. See src/client-view/guide-ui.ts. */
+.vw-guide-box {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 340px;
+  z-index: 12;
+}
+.vw-guide-card {
+  padding: 10px 12px 12px;
+  background: rgba(14, 20, 29, 0.94);
+  border: 1px solid rgba(229, 164, 69, 0.7);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+.vw-guide-card.is-bad { border-color: var(--accent-danger); }
+.vw-guide-head { display: flex; align-items: center; gap: 10px; }
+.vw-guide-head > div { flex: 1; min-width: 0; }
+.vw-guide-head small { display: block; font-size: 13px; color: var(--accent-amber); }
+.is-bad > .vw-guide-head small { color: #ff9c92; }
+.vw-guide-head strong { display: block; font-size: 16px; line-height: 1.25; }
+.vw-guide-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: #c3d0dd; }
+.vw-guide-fold {
+  flex: none;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.vw-guide-fold:hover { opacity: 1; }
+.vw-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vw-guide-actions .vw-btn { min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 9px; }
+.vw-guide-actions .vw-btn-primary { flex: 1; }
+.vw-guide-card .vw-guide-actions { flex-wrap: nowrap; }
+.vw-guide-card .vw-btn-ghost { flex: none; }
+.vw-guide-meter { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #c3d0dd; white-space: nowrap; }
+.vw-guide-meter .vw-meter { flex: 1; }
+
+/* A share of a chapter, drawn around what is inside. */
+.vw-guide-ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent-amber) var(--share, 0%), rgba(255, 255, 255, 0.16) 0);
+}
+.vw-guide-ring > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #131b26;
+  font-size: 14px;
+  font-weight: 650;
+}
+.vw-guide-ring.is-plain { background: rgba(229, 164, 69, 0.45); }
+.is-bad .vw-guide-ring.is-plain { background: var(--accent-danger); }
+
+.vw-guide-flag {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: rgba(14, 20, 29, 0.94);
+  border: 1px solid rgba(229, 164, 69, 0.6);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.vw-guide-flag.is-pressing { box-shadow: 0 0 0 3px rgba(229, 164, 69, 0.35); }
+
+.vw-guide-lead { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #c3d0dd; }
+.vw-guide-chapter { flex: none; border: 1px solid var(--border-hairline); border-radius: 12px; background: rgba(255, 255, 255, 0.025); overflow: hidden; }
+.vw-guide-chapter.is-now { border-color: rgba(229, 164, 69, 0.55); }
+.vw-guide-chapter-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.vw-guide-chapter-head:hover, .vw-guide-item-head:hover { background: rgba(255, 255, 255, 0.04); }
+.vw-guide-tick { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(91, 189, 134, 0.2); }
+.vw-guide-tick .vw-ico { width: 15px; height: 15px; }
+.vw-guide-chapter-head .vw-guide-tick { width: 40px; height: 40px; }
+.vw-guide-chapter-head .vw-guide-tick .vw-ico { width: 22px; height: 22px; }
+.vw-guide-dot { flex: none; width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 50%; }
+.vw-guide-dot.is-now { border-color: var(--accent-amber); }
+.vw-guide-list { border-top: 1px solid var(--border-hairline); }
+.vw-guide-item + .vw-guide-item { border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.vw-guide-item.is-now { background: rgba(229, 164, 69, 0.07); }
+.vw-guide-item-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px 6px 20px;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.vw-guide-item-head > span:nth-child(2) { flex: 1; }
+.vw-guide-item-head small { font-size: 13px; color: var(--text-secondary); }
+.vw-guide-item.is-now .vw-guide-item-head small { color: var(--accent-amber); }
+.vw-guide-item.is-done .vw-guide-item-head { color: var(--text-secondary); }
+.vw-guide-item-body { padding: 0 14px 14px 56px; }
+.vw-guide-item-body p { margin: 0; font-size: 14px; line-height: 1.45; color: #c3d0dd; }
+.vw-guide-more { flex: none; width: 100%; min-height: 48px; font-size: 14px; }
+
+.combat-mode .vw-guide-box { display: none; }
+/* The empty part beside the flag must not stop a tap on space. */
+.vw-guide-box:has(.vw-guide-flag) { width: auto; }
+@media (max-width: 900px) {
+  .vw-guide-box { left: 10px; right: 10px; width: auto; max-width: 440px; margin: 0 auto; }
+  .vw-guide-box:has(.vw-guide-flag) { right: auto; margin: 0; }
+  .vw-stage .vw-mobile-toast { top: var(--vw-toast-top, 8px); left: var(--vw-toast-left, 10px); transition: none; }
+}
