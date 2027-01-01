@@ -5,7 +5,7 @@ import { priceSale } from '../sim-core/exchange';
 import { starById } from '../sim-core/galaxy';
 import { ownMonuments } from '../sim-core/monuments';
 import { FLEET_SHIP_DEFS, getOutpostDeployCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { scanRangeHere } from '../sim-core/queries';
+import { getInsuranceWarning, scanRangeHere } from '../sim-core/queries';
 import { exchangeBuys } from '../sim-core/rules';
 import { isHeavy } from '../sim-core/ships';
 import type { HullId, OutpostState, ResearchId, ResourceId, SimStateSnapshot, SlotType, StarSystemDef } from '../sim-core/types';
@@ -20,9 +20,9 @@ import { planRoute } from './starmap';
 /** What a button of the guide does. `app.ts` carries it out. */
 export type Go =
   | { do: 'mine'; id: string }
-  /** Docks, and opens this page on arrival. */
-  | { do: 'dock'; id: string; tab: StationPage }
-  | { do: 'station'; tab: StationPage }
+  /** Docks, and opens this page on arrival, at this part if there is one. */
+  | { do: 'dock'; id: string; tab: StationPage; part?: string }
+  | { do: 'station'; tab: StationPage; part?: string }
   | { do: 'empire'; tab: 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'monuments' }
   | { do: 'planet'; id: string }
   | { do: 'map'; systemId: string }
@@ -199,11 +199,14 @@ function toEarn(v: View): { text: string } & Pick<Step, 'button' | 'go'> {
   return { text: 'Jobs at a station pay for it too.', ...toStation(v, 'contracts', 'Open Jobs') };
 }
 
-function buy(v: View, text: string, cost: number, tab: StationPage): Step {
+function buy(v: View, text: string, cost: number, tab: StationPage, part?: string): Step {
   const meter = { label: 'Saved up', have: Math.floor(v.s.player.credits), need: cost };
-  // Somebody with credits to spare wants the price, not a full bar.
-  if (v.s.player.credits >= cost * 3) return { text: `${text} It costs ${cr(cost)}.`, ...toStation(v, tab, tab === 'shipyard' ? 'Open the shipyard' : 'Buy it here', true) };
-  if (v.s.player.credits >= cost) return { text, meter, ...toStation(v, tab, tab === 'shipyard' ? 'Open the shipyard' : 'Buy it here', true) };
+  if (v.s.player.credits >= cost) {
+    const way = toStation(v, tab, tab === 'shipyard' ? 'Open the shipyard' : 'Buy it here', true);
+    if (part && (way.go?.do === 'station' || way.go?.do === 'dock')) way.go.part = part;
+    // Somebody with credits to spare wants the price, not a full bar.
+    return v.s.player.credits >= cost * 3 ? { text: `${text} It costs ${cr(cost)}.`, ...way } : { text, meter, ...way };
+  }
   const earn = toEarn(v);
   return { ...earn, text: `${text} ${earn.text}`, meter };
 }
@@ -260,7 +263,7 @@ function chart(v: View): Step {
 function bringHome(v: View): Step {
   const { s } = v;
   const carried = (Object.keys(s.player.cargo) as ResourceId[]).filter((id) => (s.player.cargo[id] ?? 0) > 0 && (id === 'relic' || isExotic(id)));
-  const ore = canMine(s) ? nearestOre(s, isExotic) : null;
+  const ore = canMine(s) ? (nearestOre(s, (id) => id === 'helion3') ?? nearestOre(s, isExotic)) : null;
   if (carried.length && (!ore || isFull(s) || s.cargoUsed > s.stats.cargoCapacity * 0.6)) return { text: `You carry ${RESOURCES[carried[0]].name}. Cradle pays best for it.`, ...toStation(v, 'market', 'Open Trade', true) };
   const text = 'Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.';
   if (isMining(s) && ore) return { text };
@@ -275,7 +278,9 @@ function cross(v: View): Step {
   const unsafe = s.stats.hazardRating < 1;
   const text = unsafe
     ? 'The ship you fly lasts about 14 seconds out there. Fit the tier II shield first.'
-    : `Fill the tank and empty the hold first. If you lose your ship out there, what it carries stays behind.`;
+    : star && getInsuranceWarning(s, star)
+      ? 'Fill the tank, empty the hold and insure your ship first. Without insurance, a ship that is lost out there is gone with all its parts.'
+      : 'Fill the tank and empty the hold first. If you lose your ship out there, what it carries stays behind.';
   if (unsafe) return { text, ...toStation(v, 'fitting', 'Open ship parts', true) };
   return star ? { text: `${star.name} is ${Math.round(dist(star, s.activeSystem.star))} light years away. ${text}`, ...toSystem(star) } : { text };
 }
@@ -318,7 +323,7 @@ function part(id: string, title: string, why: string): Milestone {
     icon: `${m.slot}-${m.tier}`,
     why: `${why} It costs ${cr(m.cost)}.`,
     done: (v) => hasPart(v, m.slot, m.tier) || outgrown(v),
-    step: (v) => buy(v, why, m.cost, 'fitting'),
+    step: (v) => buy(v, why, m.cost, 'fitting', id),
   };
 }
 
@@ -557,6 +562,10 @@ export const CHAPTERS: Chapter[] = [
         ready: (v) => atStage(v, 3),
         step: (v) => {
           const city = colonies(v)[0];
+          if (city && !atStage(v, 3)) {
+            const way = grow(v, 3);
+            return { ...way, text: `Only a City can build one. ${way.text}` };
+          }
           const text = city?.project ? `Bring ${city.planetName} what its grand project still needs, as slowly as you like.` : 'Each City can build one, such as a Space Elevator or a Great Dome. Beginning is free.';
           if (!city) return { text, ...openHoldings() };
           return city.systemId === v.s.currentSystemId ? { text, button: 'Open the City', go: { do: 'planet', id: city.planetId } } : { text, ...toSystem(starById(v.s.knownStars, city.systemId) ?? v.s.activeSystem.star) };
@@ -658,6 +667,11 @@ function fuelStep(v: View): NextStep | null {
   const ice = Math.floor(p.cargo.deuterium ?? 0);
   if (ice > 0) return { ...base, title, text: `You carry ${ice} Deuterium Ice. Each makes 18 fuel.`, button: 'Turn it into fuel', go: { do: 'refine', units: Math.min(ice, Math.ceil((s.stats.maxFuel - p.fuel) / 18)) } };
   const text = 'Mine some Deuterium Ice here and turn it into fuel. Each makes 18.';
+  if (!canMine(s)) {
+    const icy = s.activeSystem.planets.find((x) => x.primaryResource === 'deuterium' || x.secondaryResource === 'deuterium');
+    return { ...base, title, text: `Deuterium Ice makes 18 fuel each. This ship can't mine it, but a rover can bring some up from ${icy?.name ?? 'an icy planet'}.`, ...(icy ? { button: 'Open the planet', go: { do: 'planet', id: icy.id } as Go } : {}) };
+  }
+  if (freeRoom(s) < RESOURCES.deuterium.volumePerUnit) return { ...base, title, text: 'Your hold is full. Dump something you can spare from it on the Ship tab, then mine Deuterium Ice. Each makes 18 fuel.' };
   if (isMining(s)) return { ...base, title, text };
   const ore = canMine(s) ? nearestOre(s, (id) => id === 'deuterium') : null;
   return { ...base, title, text, ...(ore ? { button: 'Mine Deuterium Ice', go: { do: 'mine', id: ore } as Go } : {}) };

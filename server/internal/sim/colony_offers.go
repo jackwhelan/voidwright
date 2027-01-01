@@ -24,7 +24,26 @@ type colonyOffers struct {
 	minute int64
 	solo   bool
 	byGood map[catalog.ResourceID][]*catalog.MarketOrder
-	taken  map[string]int // offer ID -> units
+	taken  map[string]takenOffer // by offer ID
+}
+
+// takenOffer is what pilots used of an offer. It stays what it was for the rest of its day, or a colony would ask for
+// something else as soon as it got some, and then for the first good again.
+type takenOffer struct {
+	Units    int `json:"units"`
+	Quantity int `json:"quantity"` // that it began with. 0 in older saves.
+}
+
+func (t *takenOffer) UnmarshalJSON(raw []byte) error {
+	if *t = (takenOffer{}); json.Unmarshal(raw, &t.Units) == nil {
+		return nil // as it used to be saved
+	}
+	type plain takenOffer
+	return json.Unmarshal(raw, (*plain)(t))
+}
+
+func colonyOfferID(day int64, sysID string, slot int, rid catalog.ResourceID) string {
+	return fmt.Sprintf("colony:%d:%s:%d:%s", day, sysID, slot, rid)
 }
 
 // offerView is the exchange as seen from one system, with each good encoded for the frames.
@@ -71,7 +90,7 @@ func (w *World) colonyOffersLocked() map[catalog.ResourceID][]*catalog.MarketOrd
 	}
 	scale := w.colonyScaleLocked()
 	c.minute, c.solo, c.byGood = now/60_000, w.solo, map[catalog.ResourceID][]*catalog.MarketOrder{}
-	taken := map[string]int{}
+	taken := map[string]takenOffer{}
 	for _, sysID := range slices.Sorted(maps.Keys(w.npcColonies)) {
 		if w.systems[sysID] != nil && w.colonyThereLocked(sysID) == nil {
 			continue // there was no room for it, or it has closed
@@ -81,9 +100,9 @@ func (w *World) colonyOffersLocked() map[catalog.ResourceID][]*catalog.MarketOrd
 			if o == nil {
 				continue
 			}
-			if n := c.taken[o.ID]; n > 0 {
-				taken[o.ID] = n
-				o.Remaining = max(0, o.Quantity-n)
+			if t, ok := c.taken[o.ID]; ok {
+				taken[o.ID] = t
+				o.Remaining = max(0, o.Quantity-t.Units)
 			}
 			c.byGood[o.ResourceID] = append(c.byGood[o.ResourceID], o)
 		}
@@ -110,6 +129,12 @@ func (w *World) colonyOfferLocked(sysID string, slot int, now int64, scale float
 	case "supply":
 		id, units := shortestSupply(town, stock, rng)
 		rid, most = id, units*scale
+		for _, n := range catalog.Town.Needs {
+			if _, ok := w.colonyOffers.taken[colonyOfferID(day, sysID, slot, n.ID)]; ok {
+				rid = n.ID
+				break
+			}
+		}
 	case "comfort":
 		rid = catalog.Town.Comforts[rng.Int(0, len(catalog.Town.Comforts)-1)].ID
 	case "ore":
@@ -120,11 +145,15 @@ func (w *World) colonyOfferLocked(sysID string, slot int, now int64, scale float
 	res := catalog.Resources[rid]
 	price := int64(math.Max(1, math.Round(rng.Range(def.Pays[0], def.Pays[1])*float64(res.BasePrice))))
 	units := int(math.Ceil(math.Min(most, worth/float64(max(1, res.BasePrice)))))
+	id := colonyOfferID(day, sysID, slot, rid)
+	if t := w.colonyOffers.taken[id]; t.Quantity > 0 {
+		units = t.Quantity
+	}
 	if rid == "" || units < 1 {
 		return nil
 	}
 	return &catalog.MarketOrder{
-		ID: fmt.Sprintf("colony:%d:%s:%d:%s", day, sysID, slot, rid), SystemID: sysID, OwnerID: c.owner.ID, OwnerCallsign: c.name, Side: def.Side,
+		ID: id, SystemID: sysID, OwnerID: c.owner.ID, OwnerCallsign: c.name, Side: def.Side,
 		ResourceID: rid, Price: price, Quantity: units, Remaining: units, CreatedAtMs: day*dayMs + begins,
 	}
 }
@@ -133,9 +162,9 @@ func (w *World) colonyOfferLocked(sysID string, slot int, now int64, scale float
 func (w *World) takeFromColonyLocked(ctx context.Context, o *catalog.MarketOrder, units int) {
 	c := &w.colonyOffers
 	if c.taken == nil {
-		c.taken = map[string]int{}
+		c.taken = map[string]takenOffer{}
 	}
-	c.taken[o.ID] += units
+	c.taken[o.ID] = takenOffer{Units: c.taken[o.ID].Units + units, Quantity: o.Quantity}
 	if w.store != nil {
 		js, _ := json.Marshal(c.taken)
 		w.saved("offers of colonies", w.store.SaveWorldState(ctx, offersTakenKey, string(js)))

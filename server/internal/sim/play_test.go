@@ -110,6 +110,10 @@ func TestDeuteriumRefinesIntoFuel(t *testing.T) {
 	if p.Fuel != 76 || p.Cargo[catalog.ResourceDeuterium] != 1 {
 		t.Fatalf("fuel %.0f with %d ice left, want 76 and 1", p.Fuel, p.Cargo[catalog.ResourceDeuterium])
 	}
+	p.Fuel = w.computeStats(w.players["worker"]).MaxFuel
+	if err := w.Dispatch("worker", []byte(`{"type":"REFINE_DEUTERIUM","units":1}`)); err == nil || p.Cargo[catalog.ResourceDeuterium] != 1 {
+		t.Errorf("a full tank took ice: %v", err)
+	}
 }
 
 func TestStationStorageCannotShrinkBelowWhatItHolds(t *testing.T) {

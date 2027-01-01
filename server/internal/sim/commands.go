@@ -208,7 +208,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		ActiveMiningEstimate: est, ChartedSystemIDs: charted, AllCharted: ps.AllCharted, InstantJump: ps.InstantJump,
 		Outposts: outpostViews(ps), Structures: ownStructs,
 		Relays: relays, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
-		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
+		ResearchQueue: append([]catalog.ResearchJob{}, ps.ResearchQueue...), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
@@ -514,6 +514,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if avail <= 0 {
 			return &CmdError{Code: "INVALID_INPUT", Message: "No Deuterium Ice in cargo."}
 		}
+		if ps.Player.Fuel >= stats.MaxFuel {
+			return &CmdError{Code: "FORBIDDEN", Message: "Your tank is full."}
+		}
 		if units > avail {
 			units = avail
 		}
@@ -523,6 +526,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 			delete(ps.Player.Cargo, catalog.ResourceDeuterium)
 		}
 		ps.Player.Fuel += add
+		w.recordLedger(context.Background(), "refine", moveEntries("player:"+ps.ID, "world:fuel", string(catalog.ResourceDeuterium), int64(units)))
 	case "DUMP_CARGO":
 		var c struct {
 			ResourceID catalog.ResourceID `json:"resourceId"`

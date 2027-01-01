@@ -110,7 +110,7 @@ func TestEscortsFlyWithTheirPilot(t *testing.T) {
 
 	from, to := ps.CurrentSystemID, ""
 	for id, s := range w.stars {
-		if d := starDist(w.stars[from], s); d > 1 && d < 50 {
+		if d := starDist(w.stars[from], s); d > 1 && d < 50 && id != catalog.CoreHomeSystemID { // an escort sent home there is home at once
 			to = id
 			break
 		}
@@ -215,6 +215,15 @@ func TestTheHiveComesForCapitalShips(t *testing.T) {
 		t.Error("still coming")
 	}
 	p.DockedStationID = nil
+	w.stepNoticeLocked(ps, r.FillSec+1)
+	from := ps.CurrentSystemID // and an instant jump, which takes no time at all
+	ps.InstantJump, ps.Charted[catalog.CoreHomeSystemID] = true, true
+	do(t, w, ps.ID, `{"type":"JUMP_SYSTEM","targetSystemId":"`+catalog.CoreHomeSystemID+`"}`)
+	w.Step(0.05)
+	if ps.CurrentSystemID == from || p.NoticeIn != 0 {
+		t.Errorf("in %s, with a carrier in %v s", ps.CurrentSystemID, p.NoticeIn)
+	}
+	ps.InstantJump, ps.CurrentSystemID = false, from
 	w.stepNoticeLocked(ps, r.FillSec+1)
 	w.stepNoticeLocked(ps, r.WarnSec)
 	if len(inst.State.Drones) != 1+len(r.Drones) || inst.State.Drones[0].MaxHull != r.HullPerPilot*4 {

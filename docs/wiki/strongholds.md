@@ -28,7 +28,7 @@ Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. A cruiser needs a 
 
 **It must fall in one go.** If no pilot is in space there for 2 minutes, it is whole again, and nobody can attack it for another 2 minutes. Being docked does not count.
 
-1. Jump there and press **Fly there**, then **Attack**. Every pilot online is called and has 5 minutes to come. If you are the only one online, it begins after 10 seconds.
+1. Jump there and press **Fly there**, then **Attack**. In a cruiser or a bigger ship, the buttons are there at the helm too. Every pilot online is called and has 5 minutes to come. If you are the only one online, it begins after 10 seconds.
 2. **Destroy the 4 pylons.** They cover everything else. The rings show what is covered: shots pass through it, and it does not shoot back.
 3. **Destroy the 2 hangars**, which launch drones.
 4. **Destroy the heart.**

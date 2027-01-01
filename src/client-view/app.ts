@@ -71,7 +71,7 @@ import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './gra
 import type { QualitySetting } from './art/art';
 import { canFieldRepair } from './research-ui';
 import { goodsRank, newWorkshopState } from './workshop-ui';
-import { newFittingState, paintYard } from './fitting-ui';
+import { newFittingState, paintYard, pickFor } from './fitting-ui';
 import { doStep, type Haul, haulBar, hintId, type HaulStep, newHaulUiState } from './haul-ui';
 import { newAmountState } from './goods-move';
 import { renderSettingsHtml } from './settings-ui';
@@ -244,7 +244,7 @@ export class VoidwrightApp {
   private lastCargoKey = '';
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
   /** The page to open once docked. */
-  private pageOnDock: { id: string; page: StationPage } | null = null;
+  private pageOnDock: { id: string; page: StationPage; part?: string } | null = null;
   private lastEventsKey = '';
   private lastTapBarKey = '';
   /** The actions behind "..." are open, for this selection. */
@@ -1002,13 +1002,18 @@ export class VoidwrightApp {
     else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
+    else if (this.isCrewAwayOpen()) this.closeCrewAway();
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) {
       if (empireBack(this.transport.getSnapshot(), this.empireState)) this.renderEmpireModal(this.transport.getSnapshot(), true);
       else this.closeEmpireModal();
-    } else if (this.planetScreen.isOpen) this.planetScreen.close();
-    else if (this.isStationOpen()) {
-      if (!this.stationBack()) this.closeStationModal();
+    } else if (this.planetScreen.isOpen) {
+      if (!this.planetScreen.back()) this.planetScreen.close();
+    } else if (this.isStationOpen()) {
+      if (this.stationPage === 'fitting' && this.fitting.picked && window.innerWidth <= 900) {
+        this.fitting.picked = null; // the parts for a slot, which cover the ship on a phone
+        this.renderStationModal(this.transport.getSnapshot(), true);
+      } else if (!this.stationBack()) this.closeStationModal();
     } else if (this.closeLegend()) return true;
     else if (this.mode === 'archipelago') this.setMode('system');
     else return false;
@@ -1163,7 +1168,7 @@ export class VoidwrightApp {
       if (e?.waitHours) this.openCrewAway();
       else if (e) this.openPlanet(e.planetId);
     });
-    document.getElementById('btn-close-crew')?.addEventListener('click', () => document.getElementById('crew-modal')?.classList.add('hidden'));
+    document.getElementById('btn-close-crew')?.addEventListener('click', () => this.closeCrewAway());
     document.getElementById('btn-close-landmark')?.addEventListener('click', () => this.closeLandmark());
     document.getElementById('landmark-modal')?.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) this.closeLandmark();
@@ -1179,7 +1184,8 @@ export class VoidwrightApp {
 
     // Exact 5-tab Mobile Thumb-Reach Bottom Nav
     document.getElementById('nav-system')?.addEventListener('click', () => {
-      const inside = this.isStationOpen() && !this.mobileSheet && !this.empireModalOpen;
+      const covered = this.closePages();
+      const inside = this.isStationOpen() && !this.mobileSheet && !this.empireModalOpen && !covered;
       this.closeMobileSheet();
       this.closeEmpireModal();
       this.setMode('system');
@@ -1188,20 +1194,24 @@ export class VoidwrightApp {
       else if (this.transport.getSnapshot().player.dockedStationId) this.openDeck();
     });
     document.getElementById('nav-map')?.addEventListener('click', () => {
+      this.closePages();
       this.closeMobileSheet();
       this.closeEmpireModal();
       if (this.isStationOpen()) this.closeStationModal();
       this.setMode('archipelago');
     });
     document.getElementById('nav-contacts')?.addEventListener('click', () => {
+      this.closePages();
       this.closeEmpireModal();
       this.toggleMobileSheet('contacts');
     });
     document.getElementById('nav-empire')?.addEventListener('click', () => {
+      this.closePages();
       this.closeMobileSheet();
       this.toggleEmpireModal();
     });
     document.getElementById('nav-ship')?.addEventListener('click', () => {
+      this.closePages();
       this.closeEmpireModal();
       this.toggleMobileSheet('ship');
     });
@@ -1481,6 +1491,7 @@ export class VoidwrightApp {
         this.closeEmpireModal();
         this.closeMpModal();
         this.closeLandmark();
+        this.closeCrewAway();
         this.closeMobileSheet();
         this.closeLegend();
         if (this.commsOpen) {
@@ -1511,6 +1522,18 @@ export class VoidwrightApp {
     });
   }
 
+  /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
+  private closePages(): boolean {
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    this.planetScreen.close();
+    this.guide.close();
+    if (this.mpModalOpen) this.closeMpModal();
+    this.closeLandmark();
+    this.closeCrewAway();
+    if (this.commsOpen) this.toggleCommsDrawer();
+    return open;
+  }
+
   /** From a page back to the tab it opened from. False on a tab itself. */
   private stationBack(): boolean {
     const place = this.getDockedInfo(this.transport.getSnapshot());
@@ -1519,15 +1542,18 @@ export class VoidwrightApp {
     return Boolean(above);
   }
 
-  /** Shows a page of the station the ship is docked at. */
-  private openStationPage(page: StationPage): void {
+  /** Shows a page of the station the ship is docked at. `part` is one to look for among the ship's parts. */
+  private openStationPage(page: StationPage, part?: string): void {
     this.stationPage = page;
     this.stationModalManuallyClosed = false;
     Object.assign(this.station, newStationState());
     Object.assign(this.moveState, newAmountState());
+    this.fitting.wanted = undefined;
+    if (part) pickFor(this.transport.getSnapshot().player, this.fitting, part);
     this.lastModalKey = '';
     this.renderStationModal(this.transport.getSnapshot(), true);
     document.getElementById('modal-tab-content')!.scrollTop = 0;
+    if (part) document.querySelector('.vw-yard-slot.active')?.scrollIntoView({ block: 'start' }); // above the list of parts
   }
 
   /** Attacks a drone, with the pilot at the controls. */
@@ -1554,6 +1580,7 @@ export class VoidwrightApp {
     const star = snap.activeSystem.star;
     const haul = haulBar(snap, this.hiddenCalls);
     const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : !p.dockedStationId && p.notice >= 0.5 ? ` The Hive is on your trail: ${Math.floor(p.notice * 100)}%.` : '';
+    const canBegin = !this.combat.active || isHeavy(p.hullId); // a big ship is flown there from the helm
     let next: EncounterAction = null;
     let text = '';
     let action = '';
@@ -1577,7 +1604,7 @@ export class VoidwrightApp {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
       text = nestText(nestHere, true);
-      if (!p.dockedStationId && !this.combat.active) {
+      if (!p.dockedStationId && canBegin) {
         if (dist > ENCOUNTERS.nest.wakeRange * 0.8) {
           action = 'Fly there';
           next = { kind: 'fly', to: nestHere };
@@ -1586,12 +1613,12 @@ export class VoidwrightApp {
           next = { kind: 'wake', to: nestHere };
         }
       }
-    } else if (fortHere && (fortHere.state !== 'quiet' || (!here && !raid))) {
+    } else if (fortHere && (fortHere.state !== 'quiet' || (!here && !raidHere))) {
       const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
       text = strongholdText(fortHere, true);
-      if (!p.dockedStationId && !this.combat.active) {
+      if (!p.dockedStationId && canBegin) {
         const to = { id: fortHere.id, systemId: snap.currentSystemId };
         if (dist > ENCOUNTERS.stronghold.wakeRange * 0.8) {
           action = 'Fly there';
@@ -1725,8 +1752,16 @@ export class VoidwrightApp {
     document.getElementById('btn-rescue-crew')?.addEventListener('click', () => {
       if (!confirm) return this.openCrewAway(true);
       this.dispatch({ type: 'END_EXPEDITION' });
-      document.getElementById('crew-modal')?.classList.add('hidden');
+      this.closeCrewAway();
     });
+  }
+
+  private isCrewAwayOpen(): boolean {
+    return document.getElementById('crew-modal')?.classList.contains('hidden') === false;
+  }
+
+  private closeCrewAway(): void {
+    document.getElementById('crew-modal')?.classList.add('hidden');
   }
 
   private openLandmark(): void {
@@ -2337,7 +2372,7 @@ export class VoidwrightApp {
           modeEl.className = `vw-section-label ${transit.isGulfCrossing && !transit.isRelayJump ? 'text-amber' : 'text-teal'}`;
         }
         const ahead = roadAhead(snap);
-        document.getElementById('btn-transit-stop')?.classList.toggle('hidden', !ahead);
+        document.getElementById('btn-transit-stop')?.classList.toggle('hidden', !ahead || isAboard(p));
         this.setText('transit-eta-val', `${formatEta(ahead ? ahead.seconds / Math.max(0.5, snap.timeScale) : etaSec)}`);
         this.setText(
           'transit-route-line',
@@ -2416,13 +2451,13 @@ export class VoidwrightApp {
     const trip = snap.expedition;
     document.getElementById('btn-rover')?.classList.toggle('hidden', !trip || this.planetScreen.isOpen);
     this.setText('btn-rover', trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
-    if (!trip?.waitHours) document.getElementById('crew-modal')?.classList.add('hidden');
+    if (!trip?.waitHours) this.closeCrewAway();
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
     if (this.pageOnDock && p.dockedStationId === this.pageOnDock.id) {
-      const { page } = this.pageOnDock;
+      const { page, part } = this.pageOnDock;
       this.pageOnDock = null;
-      this.openStationPage(page);
+      this.openStationPage(page, part);
     }
     this.renderStationModal(snap, forceLists);
     const busy = this.combat.active || p.jumpSpool || transit || this.mobileSheet || this.empireModalOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen;
@@ -2443,11 +2478,11 @@ export class VoidwrightApp {
     if (go.do === 'map') this.showOnMap(go.systemId);
     else if (go.do === 'ping') this.dispatch({ type: 'SCAN_DEEP_SPACE' });
     else if (go.do === 'refine') this.dispatch({ type: 'REFINE_DEUTERIUM', units: go.units });
-    else if (go.do === 'station') this.openStationPage(go.tab);
+    else if (go.do === 'station') this.openStationPage(go.tab, go.part);
     else {
       this.setMode('system');
       this.dispatch({ type: go.do === 'dock' ? 'DOCK' : 'MINE', targetId: go.id });
-      if (go.do === 'dock') this.pageOnDock = { id: go.id, page: go.tab };
+      if (go.do === 'dock') this.pageOnDock = { id: go.id, page: go.tab, part: go.part };
     }
     this.renderHud(this.transport.getSnapshot(), true);
   }

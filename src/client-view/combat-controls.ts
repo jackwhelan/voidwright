@@ -143,7 +143,7 @@ export class CombatControls {
     this.fire.addEventListener('pointerdown', (e) => {
       this.fire.setPointerCapture(e.pointerId);
       this.firing = true;
-      if (!this.followId) this.followId = this.nearest()?.id ?? '';
+      this.followInReach();
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.fire.addEventListener(type, () => (this.firing = false));
   }
@@ -204,6 +204,7 @@ export class CombatControls {
       const near = this.nearest();
       if (near && Math.hypot(near.x - p.x, near.y - p.y) <= near.aggroRange) this.followId = near.id;
     }
+    if (this.heavy && !this.mouse && this.firing) this.followInReach();
     if (this.followId) this.angle = p.aim?.targetId === this.followId ? p.aim.angle : this.angle;
     else if (this.aim.pushed) this.angle = Math.atan2(this.aim.value.y, this.aim.value.x);
     else if (this.mouse) {
@@ -237,6 +238,15 @@ export class CombatControls {
     if (!this.snap) return undefined;
     const p = this.snap.player;
     return this.snap.activeSystem.drones.filter((d) => !d.covered).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+  }
+
+  /** While the Fire button is held, guns that follow nothing, or something out of their reach, take the nearest drone they can hit. */
+  private followInReach(): void {
+    if (!this.snap) return;
+    const { player: p, stats, activeSystem } = this.snap;
+    const hits = (d: DroneEntity | undefined) => d && Math.hypot(d.x - p.x, d.y - p.y) <= stats.weaponRange;
+    const near = this.nearest();
+    if (near && hits(near) && !hits(activeSystem.drones.find((d) => d.id === this.followId))) this.followId = near.id;
   }
 
   /** The drone under a finger or the mouse, or nothing. */

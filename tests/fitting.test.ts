@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newFittingState, pressBuild, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { newFittingState, pickFor, pressBuild, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
 import { hydrateWireSnapshot, MenuTransport } from '../src/client-view/transport';
 import { HULL_LIST, HULLS } from '../src/sim-core/catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -26,6 +26,20 @@ function flying(chassis: HullId, credits = 10_000): SimStateSnapshot {
 
 const mount = (index: number): PartPlace => ({ slot: 'mount', index });
 
+describe('the list of ships', () => {
+  it('shows a ship in the hangar of a big one that waits elsewhere where it is', () => {
+    const snap = flying('auger');
+    const other = snap.knownStars.find((s) => s.id !== snap.activeSystem.star.id)!;
+    const haven = { ...bare(3, 'haven'), crew: 999, carries: [2], place: { systemId: other.id, x: 0, y: 0, angle: 0 } } as Ship;
+    snap.player.ships = [bare(1, 'auger'), bare(2, 'vesper'), haven];
+    const row = (): string => renderHangarHtml(snap, [snap.player.ships[1]], 'ship:2');
+    expect(row()).toContain(`Aboard your Haven in ${other.name}`);
+    expect(row()).not.toContain('data-board');
+    haven.place = undefined;
+    expect(row()).toContain('data-board');
+  });
+});
+
 describe('the picture of the ship', () => {
   it('has room for a finger on every slot of every ship, on a phone 360 pixels wide', () => {
     for (const hull of HULL_LIST) {
@@ -39,6 +53,27 @@ describe('the picture of the ship', () => {
         expect(Math.abs(y) + 23, hull.id).toBeLessThanOrEqual(160);
         for (const [x2, y2] of spots.slice(i + 1)) expect(Math.max(Math.abs(x - x2), Math.abs(y - y2)), `${hull.id} ${i}`).toBeGreaterThanOrEqual(46);
       });
+    }
+  });
+});
+
+describe('a part that the guide asks for', () => {
+  it('opens its slot, and is the one suggested there', () => {
+    const snap = flying('vesper');
+    const state = newFittingState();
+    expect(suggestedPart(snap.player, snap.player.ships[0], mount(0), true)).toBe('autocannon_t2');
+    pickFor(snap.player, state, 'mining_t2');
+    expect(state.picked).toEqual(mount(0));
+    const first = renderFittingHtml(snap, state, true).split('data-part-card="')[1];
+    expect(first).toMatch(/^mining_t2/);
+    expect(first).toContain('Suggested for this slot');
+    // A weapon stays where it is.
+    snap.player.ships[0].mounts[0] = 'autocannon_t2';
+    pickFor(snap.player, state, 'mining_t2');
+    expect(state.picked).toEqual(mount(1));
+    for (const [id, slot] of [['drive_t2', 'drive'], ['tank_t2', 'bay']]) {
+      pickFor(snap.player, state, id);
+      expect(state.picked).toEqual({ slot, index: 0 });
     }
   });
 });

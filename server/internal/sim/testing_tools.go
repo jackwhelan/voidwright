@@ -178,7 +178,7 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 			ps.UnlockedResearch = append(ps.UnlockedResearch, id)
 		}
 	}
-	ps.ResearchQueue = nil
+	ps.ResearchQueue = ps.ResearchQueue[:0]
 	ps.AllCharted = true
 	if !proven(ps.Haul.Record) { // to take several haul jobs at once
 		ps.Haul.Record = catalog.HaulRecord{Done: catalog.Rules.Haul.ProvenJobs}

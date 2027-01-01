@@ -1,9 +1,12 @@
 package sim
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"math/rand"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -126,6 +129,49 @@ func TestPilotsComeBeforeColonies(t *testing.T) {
 		if again.ID == o.ID && again.Remaining != 0 {
 			t.Errorf("the offer came back with %d", again.Remaining)
 		}
+	}
+}
+
+// A colony that got some of a supply is shortest of another, and used to ask for that within a minute, then for the
+// first again, and so on for as long as a pilot kept selling.
+func TestAnOfferStaysForItsDay(t *testing.T) {
+	w := exchangeWorld(t, true)
+	ps, now := w.players["worker"], w.now()
+	supplies := func(sysID string) (out []*catalog.MarketOrder) {
+		for _, list := range w.colonyOffersLocked() {
+			for _, o := range list {
+				if o.Side == "buy" && strings.HasPrefix(o.ID, colonyOfferID((o.CreatedAtMs-o.CreatedAtMs%dayMs)/dayMs, o.SystemID, 0, "")) && (sysID == "" || sysID == o.SystemID) {
+					out = append(out, o)
+				}
+			}
+		}
+		slices.SortFunc(out, func(a, b *catalog.MarketOrder) int { return strings.Compare(a.ID, b.ID) })
+		return out
+	}
+	first := *supplies("")[0]
+	sell := func(units int) {
+		o := supplies(first.SystemID)[0]
+		w.takeFromColonyLocked(t.Context(), o, units)
+		w.paidByColonyLocked(ps, o, units)
+		now = now.Add(time.Minute)
+	}
+	w.now = func() time.Time { return now }
+	sell(first.Quantity / 2)
+	if left := supplies(first.SystemID)[0]; left.ID != first.ID || left.Quantity != first.Quantity || left.Remaining != first.Quantity-first.Quantity/2 {
+		t.Fatalf("half of %+v was taken, and now it is %+v", first, *left)
+	}
+	sell(first.Quantity - first.Quantity/2)
+	if left := supplies(first.SystemID)[0]; left.ID != first.ID || left.Remaining != 0 {
+		t.Errorf("after all was taken it is %+v", *left)
+	}
+	js, _ := json.Marshal(w.colonyOffers.taken)
+	w.colonyOffers = colonyOffers{}
+	if err := json.Unmarshal(js, &w.colonyOffers.taken); err != nil || supplies(first.SystemID)[0].Remaining != 0 {
+		t.Errorf("after a restart it is %+v, %v", *supplies(first.SystemID)[0], err)
+	}
+	var old takenOffer
+	if err := json.Unmarshal([]byte("7"), &old); err != nil || old.Units != 7 {
+		t.Errorf("an older save: %+v, %v", old, err)
 	}
 }
 

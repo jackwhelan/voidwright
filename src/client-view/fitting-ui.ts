@@ -2,7 +2,7 @@ import { starById } from '../sim-core/galaxy';
 import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, waitsElsewhere, withPart } from '../sim-core/ships';
+import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, keepsParts, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
 import type { ComputedShipStats, HullId, InsuranceTierId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
@@ -21,6 +21,8 @@ export interface FittingState {
   trial: Ship | null;
   /** A ship in the hangar of the one being flown, instead of that one. */
   shipId?: number;
+  /** The part that the guide sent the pilot for. */
+  wanted?: string;
 }
 export const newFittingState = (): FittingState => ({ picked: null, trial: null });
 
@@ -32,6 +34,17 @@ const placesOf = (ship: Ship): PartPlace[] => [
   ...ship.mounts.map((_, index) => ({ slot: 'mount' as const, index })),
   ...ship.bays.map((_, index) => ({ slot: 'bay' as const, index })),
 ];
+
+/** Opens the slot for a part that the pilot came for, and suggests that part there. */
+export function pickFor(p: PlayerState, state: FittingState, partId: string): void {
+  const { slot } = MODULES[partId];
+  const ship = flownShip(p);
+  const core = CORE_SLOTS.find((x) => x === slot);
+  const places = placesOf(ship).filter((x) => (core ? x.slot === core : x.slot === (slot === 'weapon' || slot === 'mining' ? 'mount' : 'bay')));
+  state.picked = places.find((x) => MODULES[partAt(ship, x)]?.slot === slot) ?? places.find((x) => !partAt(ship, x)) ?? places[0] ?? null;
+  state.trial = null;
+  state.wanted = partId;
+}
 
 /** A ship's name, with its number if the pilot has several of its kind. */
 export function shipName(p: PlayerState, ship: Ship): string {
@@ -219,7 +232,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean, canM
   const missing = Object.entries(missingParts(p, trial)).map(([id, n]) => ({ m: MODULES[id], n }));
   const cost = missing.reduce((sum, { m, n }) => sum + (isSold(m) ? m.cost * n : 0), 0);
   const unsold = missing.some(({ m }) => !isSold(m));
-  const moved = p.ships.filter((s) => s.id !== trial.id && !waitsElsewhere(p.ships, s)).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
+  const moved = p.ships.filter((s) => s.id !== trial.id && !keepsParts(p, s)).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
   // Spares go first, then what is on other ships.
   const own = fittedParts(flownShip(p));
   const taken: string[] = [];
@@ -263,7 +276,7 @@ function buildsHtml(snap: SimStateSnapshot, real: Ship, ship: Ship): string {
   const shown = builds.find((b) => sameLayout(b, ship));
   const rows = builds.map((b) => {
     const at = p.builds!.indexOf(b);
-    const count = (ships: Ship[]) => Object.values(missingParts({ ships, parts: p.parts }, b)).reduce((sum, n) => sum + n, 0);
+    const count = (ships: Ship[]) => Object.values(missingParts({ ...p, ships }, b)).reduce((sum, n) => sum + n, 0);
     const missing = count(p.ships);
     const note = missing > 0 ? `${missing} ${missing === 1 ? 'part' : 'parts'} missing` : count([real]) > 0 ? 'Needs parts from your other ships' : '';
     const use = sameLayout(b, real)
@@ -311,10 +324,11 @@ function yardHtml(ship: Ship, real: Ship, at: PartPlace | null): string {
     <div class="vw-yard-key" aria-hidden="true"><span class="vw-yard-core">Core</span><span class="vw-yard-mount">Mount</span><span class="vw-yard-bay">Bay</span></div>`;
 }
 
-function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean, canMake: boolean): string {
+function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean, canMake: boolean, wanted?: string): string {
   const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
   const snap = { ...all, player: p };
-  const suggested = suggestedPart(p, ship, at, hasMarket);
+  const needed = wanted && !fittedParts(ship).includes(wanted) && partsFor(at, ship.chassis).some((m) => m.id === wanted);
+  const suggested = needed ? wanted : suggestedPart(p, ship, at, hasMarket);
   const parts = partsFor(at, ship.chassis)
     .filter((m) => !isStarter(m.id))
     .sort((a, b) => (at.slot === 'bay' ? BAY_SLOTS.indexOf(a.slot) - BAY_SLOTS.indexOf(b.slot) : 0));
@@ -365,7 +379,7 @@ export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, h
       </div>
       <div class="vw-yard-side">
         ${trial ? trialHtml(snap, trial, hasMarket, canMake) : ''}
-        ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket, canMake) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
+        ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket, canMake, state.wanted) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
         <div data-testid="ship-stats">
           <div class="vw-numbers">${first.map(number).join('')}</div>
           ${foldHtml('ship-numbers', 'More numbers', `<div class="vw-numbers">${rest.map(number).join('')}</div>`, { end: `${rest.length} more` })}
@@ -511,13 +525,17 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: st
     const needs = renderShipNeedsHtml(snap, ship);
     const flying = ship.id === p.shipId;
     const inside = flown.carries?.includes(ship.id) ?? false;
-    const away = !flying && ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId);
-    const where = away ? escapeHtml(starById(snap.knownStars, ship.place!.systemId)?.name ?? 'another system') : '';
+    // One in the hangar of a big ship that waits somewhere is where that ship is.
+    const holder = p.ships.find((s) => s.place && s.carries?.includes(ship.id));
+    const place = ship.place ?? holder?.place;
+    const away = !flying && place && (place.systemId !== snap.activeSystem.star.id || (place.stationId ?? '') !== p.dockedStationId);
+    const where = away ? escapeHtml(starById(snap.knownStars, place.systemId)?.name ?? 'another system') : '';
+    const aboard = holder && `Aboard your ${escapeHtml(HULLS[holder.chassis]?.name ?? 'ship')}`;
     const hull = Math.round((flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0)) * 100);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
     const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
     const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
-    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
+    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : aboard ? `${aboard}${away ? ` in ${where}` : ''}` : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
     return openRowHtml(
       { icon: ship.chassis, title: escapeHtml(shipName(p, ship)), sub, end: `Hull ${hull}%`, tone: flying ? 'good' : needs ? 'warn' : '', attrs: `data-yard-row="${shipRow(ship)}"`, open: open === shipRow(ship) },
       () => `

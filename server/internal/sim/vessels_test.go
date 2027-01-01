@@ -113,3 +113,13 @@ func TestSnapshotOfMiningWithoutLasers(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestResearchQueueIsNeverNull(t *testing.T) {
+	w, _ := NewWorld(42077, 20, nil)
+	_, _ = w.RegisterNewPlayer("p", "P")
+	ps := w.players["p"]
+	ps.ResearchQueue = nil
+	if js, _ := json.Marshal(w.ownSnapshotLocked(ps).ResearchQueue); string(js) != "[]" {
+		t.Errorf("an empty queue is sent as %s", js)
+	}
+}

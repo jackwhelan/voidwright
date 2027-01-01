@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
+	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 // Flying drones, guns, shots, and what happens when a ship is lost.
@@ -834,6 +835,11 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 			ID: w.genID("wreck-player"), Name: playerWreckName(ps.Callsign),
 			Origin: "player", X: p.X, Y: p.Y, Cargo: p.Cargo, CreatedAt: w.simTime,
 		})
+		var lost []store.LedgerEntry
+		for _, rid := range slices.Sorted(maps.Keys(p.Cargo)) {
+			lost = append(lost, moveEntries("player:"+ps.ID, "world:salvage", string(rid), int64(p.Cargo[rid]))...)
+		}
+		w.recordLedger(ctx, "ship_lost", lost)
 		p.Cargo = make(map[catalog.ResourceID]int)
 	}
 

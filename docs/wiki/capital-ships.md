@@ -48,11 +48,12 @@ Press **Deck**. It lists the small ships inside.
 
 - **Launch** one to fly on by yourself. The big ship waits where it is, and nothing harms it. Fly back to board it, and your small ship goes inside again.
 - To put another ship in, dock at a shipyard, open it under **Change or buy a ship**, and press **Put it in the hangar**. If there is no room, the one that has been inside longest stays at the shipyard.
+- Ships inside go where the big one goes. If it waits somewhere, they wait there too. The **Shipyard** lists them as *Aboard your Haven* with the system.
 - With **Hangar Decks**, ships in the hangar are repaired while you fly: a twentieth of their hull every 10 seconds. This works in a Caravan too.
 
 ## The Haven as a home
 
-- **Change parts anywhere.** Press **Parts** beside a ship on the Deck. You can fit spares and parts from your other ships. Buying needs a market. The Haven's own parts are changed at a station.
+- **Change parts anywhere.** Press **Parts** beside a ship on the Deck. You can fit spares and parts from your other ships, but none of the Haven's own: those are changed at a station. Buying needs a market.
 - **Wake up aboard.** If you lose a small ship in the system where your Haven waits, you wake at its helm instead of in Cradle. What happens to the lost ship and its [insurance](ships.md#insurance) stays the same. This does not work in the Core, where you are towed for free.
 - **Six friends ride along**, as on a [Caravan](cruisers.md#the-caravan). They can change their own ship's parts aboard. If they lose it in the same system, they wake aboard too, as long as they may dock and there is room. The Haven has no workshop.
 

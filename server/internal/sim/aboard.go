@@ -167,6 +167,7 @@ func (w *World) wakeAboardLocked(ps *PlayerSession) string {
 			continue
 		}
 		outOfFight(ps)
+		w.meetCrewLocked(ps)
 		return fmt.Sprintf(" The crew of your %s picked you up, and you are at its helm.", name)
 	}
 	p.DockedStationID = nil
@@ -180,6 +181,7 @@ func (w *World) wakeAboardLocked(ps *PlayerSession) string {
 		stats := w.computeStats(ps)
 		p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, min(max(p.Fuel, stats.MaxFuel*0.5), stats.MaxFuel)
 		outOfFight(ps)
+		w.meetCrewLocked(ps)
 		return fmt.Sprintf(" The crew of %s's %s picked you up, and you are aboard in your %s.", captain.Callsign, catalog.Hulls[c.HullID].Name, catalog.Hulls[p.HullID].Name)
 	}
 	return ""

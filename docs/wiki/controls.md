@@ -32,6 +32,8 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 | **Empire** | Your outposts, stations, fleet and research |
 | **Ship** | Your hold, with a way to dump goods, refuel from Deuterium or patch the hull. Then your ship: tap a line to see what it means. Then your goals and the latest news |
 
+On Android, the back button takes you one step back: it closes what is on top, or goes from a page to the one before it.
+
 While you are docked with the station put away, a card offers **Sell hold** and **Refuel** without opening the station, next to **Open station** and **Undock**.
 
 The card at the top of the flight screen says [what to do next](getting-started.md#the-next-step-and-your-chapters). Press **✕** to fold it into a flag.

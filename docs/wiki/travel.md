@@ -159,7 +159,7 @@ A server keeps your ship moving if you disconnect mid-jump.
 ## Fuel
 
 - Refuel at any market for 2 cr a unit.
-- One Deuterium Ice makes 18 fuel, anywhere, even in flight. **Every system has some in its asteroids**, so you can always mine your way home.
+- One Deuterium Ice makes 18 fuel, anywhere, even in flight. A full tank takes none. **Every system has some in its asteroids**, so you can always mine your way home.
 - [Lone traders](#lone-traders) sell it for 6 cr a unit, far from any market.
 - A trip by [relay](#travelling-a-chain-of-relays) can use Deuterium or credits when your tank runs short.
 - Outposts with a refinery make fuel that you can collect for free.
@@ -213,7 +213,7 @@ You can pass several linked relays in one go, without stopping at each:
 
 - With Deuterium or credits you can also take a relay jump that needs more fuel than your tank holds.
 - The panel shows how much Deuterium or how many credits the trip uses. You need all of it before you leave, or the trip ends at the last relay you can reach.
-- Press **Stop at next relay** to come out early.
+- Press **Stop at next relay** to come out early. Friends aboard a big ship come out where its captain does.
 - If a relay on the way closes, its toll goes up, or you run out of fuel, you come out at the one before it.
 - Nothing can attack you between relays.
 

@@ -58,6 +58,7 @@ The [colonies run by the game](colonies.md#colonies-that-are-already-there) post
 
 - Another pilot can nearly always offer you more, and ask less. At the same price, pilots trade first.
 - **The fewer pilots play, the more colonies trade.** Offline they want and sell six times as much as on a busy server.
+- An offer stays the same for its day, until all of it is used. The colony then wants something else the next day.
 - Supplies you sell them reach their people, and help the colony [grow](colonies.md#colonies-that-are-already-there).
 - They also accept offers of yours that suit them.
 

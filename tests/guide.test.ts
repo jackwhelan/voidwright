@@ -40,7 +40,7 @@ describe('the next step', () => {
     expect(next(game({ credits: 300 }, mined, ['m1']))).toMatchObject({ id: 'mining_t2', meter: { have: 300, need: 2000 }, go: { do: 'mine' } });
     const rich = game({ credits: 2640 }, mined, ['m1']);
     expect(next(rich)).toMatchObject({ id: 'mining_t2', go: { do: 'dock', tab: 'fitting' } });
-    expect(next({ ...rich, player: { ...rich.player, dockedStationId: rich.activeSystem.stations[0].id } }).go).toEqual({ do: 'station', tab: 'fitting' });
+    expect(next({ ...rich, player: { ...rich.player, dockedStationId: rich.activeSystem.stations[0].id } }).go).toEqual({ do: 'station', tab: 'fitting', part: 'mining_t2' });
   });
 
   it('puts a full hold first, and says what is in it', () => {
@@ -53,10 +53,34 @@ describe('the next step', () => {
     expect(oreValue(game({ cargo: { data_industrial: 40, relic: 2, packed_drive_t2: 1 } }))).toBe(0);
   });
 
+  it('mines the Helion-3 it speaks of, and not another rare ore that is nearer', () => {
+    const boreal = at(start.knownStars.find((x) => x.name === 'Boreal Relay')!.id);
+    const near = boreal.activeSystem!.asteroids.find((a) => a.resourceId === 'cobalt')!;
+    const s = game({ ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), fuel: 100, x: near.x, y: near.y }, { ...mined, ...boreal }, ['m1', 'm3', 'm4']);
+    const step = next(s);
+    expect(step).toMatchObject({ id: 'exotics', button: 'Mine Helion-3 Isotope' });
+    expect(s.activeSystem.asteroids.find((a) => a.id === (step.go as { id: string }).id)!.resourceId).toBe('helion3');
+  });
+
+  it('says what an uninsured ship stands to lose across the gulf', () => {
+    const near = start.knownStars.filter((x) => x.security === 'FRONTIER' && x.hazardLevel === 1);
+    const parts = { mounts: ['mining_t2', ''], core: { drive: 'drive_t2', shield: 'shield_t2', scanner: 'scanner_t2' }, bays: ['tank_t2', ''] };
+    const s = (insuranceTier: PlayerState['insuranceTier']) =>
+      game({ ships: [{ ...start.player.ships[0], ...parts }], insuranceTier }, { ...mined, stats: { ...start.stats, hazardRating: 1 }, chartedSystemIds: new Set(['core-0', ...near.map((x) => x.id)]) }, ['m1', 'm3']);
+    expect(next(s('none'))).toMatchObject({ id: 'cross' });
+    expect(next(s('none')).text).toContain('gone with all its parts');
+    expect(next(s('near_gulf')).text).toContain('what it carries stays behind');
+  });
+
   it('warns of an empty tank only where that is a problem', () => {
     const low = game({ fuel: 1 }, at('core-1'));
     expect(next(low)).toMatchObject({ id: 'fuel', urgent: true });
     expect(next(game({ fuel: 1, cargo: { deuterium: 3 } }, at('core-1'))).go).toEqual({ do: 'refine', units: 3 });
+    // With a full hold there is no room to mine any, and a cruiser cannot.
+    expect(next(game({ fuel: 1, cargo: { ferrite: 60 } }, { ...at('core-1'), cargoUsed: 60 })).text).toContain('Dump something');
+    const heavy = next(game({ fuel: 1, hullId: 'rampart' }, at('core-1')));
+    expect(heavy.text).toContain('a rover can bring some up');
+    expect(heavy.go).toMatchObject({ do: 'planet' });
     expect(next(game({ fuel: 100 }, at('core-1'))).id).not.toBe('fuel');
     expect(next(game({ fuel: 5 })).go).toMatchObject({ do: 'dock', tab: 'ship' });
   });
@@ -72,6 +96,13 @@ describe('the next step', () => {
     const short = (population: number) => game({}, { outposts: [colony({ population, supplied: {}, short: { life_support: 2 } })] });
     expect(next(short(90))).toMatchObject({ id: 'starving', title: 'Delta has no Life Support', go: { do: 'empire', tab: 'outposts' } });
     expect(next(short(30)).urgent).toBe(false);
+  });
+
+  it('calls no Camp a City', () => {
+    const project = CHAPTERS.flatMap((c) => c.milestones).find((m) => m.id === 'project')!;
+    const step = (stage: number) => project.step({ s: game({}, { outposts: [colony({ stage })] }), m: {} });
+    expect(step(0)).toMatchObject({ button: 'Open the colony', text: expect.stringContaining('Only a City can build one') });
+    expect(step(3).button).toBe('Open the City');
   });
 
   it('goes past what has to wait, and comes back to it', () => {

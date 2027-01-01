@@ -98,6 +98,36 @@ func TestRelayRoadCanBeCutShort(t *testing.T) {
 	wantCredits(t, w, "worker", 860)
 }
 
+func TestAGuestDoesNotCutARoadShort(t *testing.T) {
+	w, ps := roadWorld(t)
+	if err := w.UseTestTool("worker", ToolCaravan); err != nil {
+		t.Fatal(err)
+	}
+	_, _ = w.RegisterNewPlayer("friend", "Friend")
+	friend := w.players["friend"]
+	w.SetPlayerOnline("friend", true)
+	for _, x := range []*PlayerSession{ps, friend} {
+		x.CurrentSystemID, x.Player.DockedStationID = frontierSys, nil
+		x.Charted[frontierSys], x.Charted[relaySysB], x.Charted[relaySysC] = true, true, true
+	}
+	friend.Player.X, friend.Player.Y = ps.Player.X+300, ps.Player.Y
+	dockAboard(t, w, ps, friend)
+	do(t, w, "worker", road+"}")
+	for i := 0; i < 4000 && friend.Player.JumpTransit == nil; i++ {
+		w.Step(0.05)
+	}
+	credits := friend.Player.Credits
+	do(t, w, "friend", `{"type":"CANCEL_JUMP"}`)
+	if heard(friend, "You will come out") {
+		t.Error("a guest is told that they come out early")
+	}
+	untilStop(t, w, ps, relaySysC)
+	w.Step(0.05)
+	if friend.CurrentSystemID != relaySysC || !isAboard(&friend.Player) || friend.Player.Credits != credits {
+		t.Errorf("the guest is in %s, aboard %v, with %d credits", friend.CurrentSystemID, isAboard(&friend.Player), friend.Player.Credits)
+	}
+}
+
 func TestRelayRoadRefusals(t *testing.T) {
 	w, ps := roadWorld(t)
 	try := func(why string) {
