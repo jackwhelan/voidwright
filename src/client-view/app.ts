@@ -24,6 +24,7 @@ import {
   scanRangeHere,
   sharedStations,
 } from '../sim-core/queries';
+import { isHeld } from '../sim-core/drones';
 import type {
   DistressCall,
   HiveNest,
@@ -2367,7 +2368,7 @@ export class VoidwrightApp {
         const target = starById(snap.knownStars, p.jumpSpool?.targetSystemId);
         this.setText(
           'jump-banner-text',
-          `Jumping to ${target?.name ?? 'the next system'} in ${Math.max(0, p.jumpSpool.remaining).toFixed(1)} s${p.jumpSpool.isRelayJump ? ', by relay' : ''}`,
+          isHeld(snap) ? 'A Snare stops your jump. Destroy it or leave its circle' : `Jumping to ${target?.name ?? 'the next system'} in ${Math.max(0, p.jumpSpool.remaining).toFixed(1)} s${p.jumpSpool.isRelayJump ? ', by relay' : ''}`,
         );
         const pct = Math.max(0, Math.min(100, (1 - p.jumpSpool.remaining / p.jumpSpool.duration) * 100));
         const fill = document.getElementById('jump-progress-fill');

@@ -189,12 +189,14 @@ func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus fl
 	if dt <= 0 || len(ps.FleetShips) == 0 {
 		return
 	}
+	w.trimWingLocked(ps)
 	roles := [3]catalog.AutomatedShipRole{catalog.RoleMiner, catalog.RoleHauler, catalog.RoleEscort}
 	for _, role := range roles {
 		for i := range ps.FleetShips {
 			ship := &ps.FleetShips[i]
 			// A recalled ship still gets home when its upkeep cannot be paid.
 			if ship.Role == role && (paid || ship.State == "recalled") {
+				repairEscort(ship, dt)
 				w.stepAutomatedShipMacroLocked(ps, ship, dt, refineBonus)
 			}
 		}

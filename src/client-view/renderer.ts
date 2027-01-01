@@ -103,6 +103,7 @@ const DRONE_SHAPES: Record<FlyingVariant, [number, number][]> = {
   warden: [[13, -5], [13, 5], [5, 13], [-5, 13], [-13, 5], [-13, -5], [-5, -13], [5, -13]],
   mender: [[12, -5], [12, 5], [0, 12], [-12, 5], [-12, -5], [0, -12]],
   minelayer: [[13, 0], [2, -8], [-12, -11], [-8, 0], [-12, 11], [2, 8]],
+  snare: [[14, -9], [6, -4], [6, 4], [14, 9], [4, 14], [-9, 11], [-14, 0], [-9, -11], [4, -14]],
   sentinel: [[15, 0], [2, -6], [-7, -13], [-12, -9], [-7, 0], [-12, 9], [-7, 13], [2, 6]],
   carrier: [[16, -3], [16, 3], [9, 5], [6, 13], [-1, 9], [-6, 15], [-14, 11], [-10, 4], [-15, 0], [-10, -4], [-14, -11], [-6, -15], [-1, -9], [6, -13], [9, -5]],
 };
@@ -750,6 +751,12 @@ export class TacticalRenderer {
       ctx.restore();
       if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
       this.drawName(ship.x, ship.y + 16 / cam.sysZoom, ship.role === 'miner' ? 'Mining ship' : ship.role === 'hauler' ? 'Hauler' : 'Escort', col, cam.sysZoom);
+      if (ship.damage) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(ship.x - 14, ship.y - 24, 28, 4);
+        ctx.fillStyle = ship.damage > 0.7 ? '#e05a4f' : col;
+        ctx.fillRect(ship.x - 14, ship.y - 23.5, 28 * (1 - ship.damage), 3);
+      }
       const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'freighter' : 'kestrel';
       if (this.picture(aiHull, ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
       ctx.save();
@@ -1758,7 +1765,7 @@ export class TacticalRenderer {
 
   /** What a drone does beyond itself: a Warden's cover and the path of a beam. */
   private drawDroneAura(dr: DroneEntity, player: { x: number; y: number }, zoom: number): void {
-    const { ward, beam } = DRONE_TYPES[dr.variant];
+    const { ward, beam, hold } = DRONE_TYPES[dr.variant];
     const ctx = this.ctx;
     if (ward && dr.shield > 0 && Math.hypot(player.x - dr.x, player.y - dr.y) < 1200) {
       ctx.save();
@@ -1767,6 +1774,19 @@ export class TacticalRenderer {
       ctx.lineWidth = 1.5 / zoom;
       ctx.beginPath();
       ctx.arc(dr.x, dr.y, ward.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (hold) {
+      // Nobody can jump inside it.
+      ctx.save();
+      ctx.strokeStyle = 'rgba(199, 125, 255, 0.75)';
+      ctx.fillStyle = 'rgba(199, 125, 255, 0.05)';
+      ctx.lineWidth = 2 / zoom;
+      ctx.setLineDash([12 / zoom, 8 / zoom]);
+      ctx.beginPath();
+      ctx.arc(dr.x, dr.y, hold.radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();

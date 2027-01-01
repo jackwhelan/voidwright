@@ -164,6 +164,9 @@ describe('what the client works out itself', () => {
     expect(assessJumpFromSnapshot(poor, a.id)).toMatchObject({ canJump: false, tollCredits: 60 });
     const rich = snapWith(shared, { ...linked, player: { ...base.player, credits: 60 } });
     expect(assessJumpFromSnapshot(rich, a.id)).toMatchObject({ canJump: true, tollCredits: 60, tollOwners: ['Bo'] });
+    const near = (x: number) => ({ ...rich, activeSystem: { ...rich.activeSystem, drones: [{ id: 's', variant: 'snare', x: rich.player.x + x, y: rich.player.y }] } }) as unknown as typeof rich;
+    expect(assessJumpFromSnapshot(near(400), a.id)).toMatchObject({ canJump: false, reason: expect.stringContaining('Snare') });
+    expect(assessJumpFromSnapshot(near(440), a.id).canJump).toBe(true);
   });
 
   it('computes 50% salvage refunds', () => {

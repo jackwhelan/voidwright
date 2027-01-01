@@ -44,6 +44,13 @@
       "data": 6, "loot": [{ "id": "deuterium", "min": 5, "max": 9 }, { "id": "ferrite", "min": 6, "max": 12 }]
     },
     {
+      "variant": "snare", "name": "Hive Snare", "label": "Snare", "tip": "Nobody can jump inside its circle. Destroy it, or fly out.",
+      "hull": 240, "shield": 120, "shieldRegen": 2, "armour": 0.15, "radius": 18, "speed": 100, "aggroRange": 480,
+      "move": "circle", "standoff": 230, "dps": 5, "fireInterval": 1, "shotSpeed": 440, "weaponRange": 280,
+      "hold": { "radius": 420 },
+      "data": 8, "loot": [{ "id": "aetherite", "min": 2, "max": 4 }, { "id": "helion3", "min": 5, "max": 9 }]
+    },
+    {
       "variant": "sentinel", "name": "Sentinel Enforcer", "label": "Sentinel", "tip": "Marks the path of its beam before it fires. Leave the red band, and shoot it while it stands still.",
       "hull": 420, "shield": 240, "shieldRegen": 4, "armour": 0.35, "radius": 22, "speed": 125, "aggroRange": 380,
       "move": "circle", "standoff": 210.8, "dps": 24, "fireInterval": 0.65, "shotSpeed": 640, "weaponRange": 310,

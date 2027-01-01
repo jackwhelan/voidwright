@@ -380,8 +380,11 @@ func (w *World) stepDroneBeamLocked(sys *catalog.ActiveSystemState, dr *catalog.
 	if before > 0 && dr.Beam.SecLeft <= 0 {
 		ex, ey := dr.X+math.Cos(dr.Beam.Angle)*r.Length, dr.Y+math.Sin(dr.Beam.Angle)*r.Length
 		for _, ps := range w.players {
-			if combatTarget(ps, sys.Star.ID) && hullDistance(&ps.Player, dr.X, dr.Y, ex, ey) <= r.Width/2 {
-				w.hitPlayerLocked(ps, r.Damage)
+			if combatTarget(ps, sys.Star.ID) {
+				if hullDistance(&ps.Player, dr.X, dr.Y, ex, ey) <= r.Width/2 {
+					w.hitPlayerLocked(ps, r.Damage)
+				}
+				w.hitWingLocked(ps, dr.X, dr.Y, ex, ey, r.Width/2, r.Damage, true)
 			}
 		}
 	}
@@ -403,7 +406,7 @@ func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
 	if ps.Player.Brace > 0 {
 		damage *= catalog.Rules.Combat.Heavy.BraceShare
 	}
-	w.damagePlayerLocked(ps, damage*ps.effect("damageTaken"), "Rogue Drone fire")
+	w.damagePlayerLocked(ps, damage*w.nestHarmLocked(ps)*ps.effect("damageTaken"), "Rogue Drone fire")
 }
 
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
@@ -535,7 +538,18 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 		if target != nil {
 			targetPS.CombatLeft = combatTimeoutSec
 		}
-		if w.stepDroneBeamLocked(sys, dr, target, dt) {
+		// It always moves against the pilot, so that escorts can't lead it away, but it may aim at one of them.
+		aim, far := target, dist
+		if target != nil {
+			reach := dr.WeaponRange
+			if def.Beam != nil {
+				reach = def.Beam.Length * 0.9
+			}
+			if escort := drawnTo(targetPS, dr, reach); escort != nil {
+				aim, far = escort, math.Hypot(escort.X-dr.X, escort.Y-dr.Y)
+			}
+		}
+		if w.stepDroneBeamLocked(sys, dr, aim, dt) {
 			k := math.Min(1, 3.8*dt)
 			dr.VX -= dr.VX * k
 			dr.VY -= dr.VY * k
@@ -549,7 +563,7 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			k := math.Min(1, 3.8*dt)
 			dr.VX += (dvx - dr.VX) * k
 			dr.VY += (dvy - dr.VY) * k
-			dr.Angle = math.Atan2(target.Y-dr.Y, target.X-dr.X)
+			dr.Angle = math.Atan2(aim.Y-dr.Y, aim.X-dr.X)
 			if m := def.Mines; m != nil {
 				dr.MineCooldown = math.Max(0, dr.MineCooldown-dt)
 				if dr.MineCooldown == 0 {
@@ -562,13 +576,13 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 				}
 			}
 			dr.BeamCooldown = math.Max(0, dr.BeamCooldown-dt)
-			if beam := def.Beam; beam != nil && dr.BeamCooldown == 0 && dist <= beam.Length*0.9 {
-				ang := leadAngle(dr, target, beam.ChargeSec)
+			if beam := def.Beam; beam != nil && dr.BeamCooldown == 0 && far <= beam.Length*0.9 {
+				ang := leadAngle(dr, aim, beam.ChargeSec)
 				dr.Beam, dr.Angle = &catalog.DroneBeam{Angle: ang, SecLeft: beam.ChargeSec}, ang
-			} else if def.DPS > 0 && dist <= dr.WeaponRange && dr.FireCooldown <= 0 {
+			} else if def.DPS > 0 && far <= dr.WeaponRange && dr.FireCooldown <= 0 {
 				droneShotSpeed := def.ShotSpeed
 				dr.FireCooldown = def.FireInterval
-				ang := interceptAngle(dr.X, dr.Y, target.X, target.Y, target.VX, target.VY, droneShotSpeed)
+				ang := interceptAngle(dr.X, dr.Y, aim.X, aim.Y, aim.VX, aim.VY, droneShotSpeed)
 				w.nextProjID++
 				sys.Projectiles = append(sys.Projectiles, catalog.ProjectileEntity{
 					ID: fmt.Sprintf("proj-%d", w.nextProjID),
@@ -723,10 +737,16 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 			hit = w.stepMineLocked(inst, pr)
 		} else {
 			for _, ps := range w.players {
-				if combatTarget(ps, inst.State.Star.ID) &&
-					hullDistance(&ps.Player, ox, oy, pr.X, pr.Y) <= catalog.Hulls[ps.Player.HullID].HitRadius {
+				if !combatTarget(ps, inst.State.Star.ID) {
+					continue
+				}
+				if hullDistance(&ps.Player, ox, oy, pr.X, pr.Y) <= catalog.Hulls[ps.Player.HullID].HitRadius {
 					hit = true
 					w.hitPlayerLocked(ps, pr.Damage)
+					break
+				}
+				if w.hitWingLocked(ps, ox, oy, pr.X, pr.Y, wingHitRadius, pr.Damage, false) {
+					hit = true
 					break
 				}
 			}

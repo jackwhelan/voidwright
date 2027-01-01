@@ -105,7 +105,7 @@ func (w *World) sendHunterLocked(ps *PlayerSession) {
 			dr.MaxHull, dr.MaxShield, dr.MineCooldown = dr.Hull, dr.Shield, r.LaunchSec
 		}
 	}
-	w.tellLocked(here, "danger", "A Hive carrier attacks!")
+	w.tellLocked(here, "danger", "A Hive carrier attacks! Its Snare keeps you from jumping.")
 }
 
 // stepHuntersLocked makes carriers that came for a ship launch drones while they hunt. A nest looks after its own.

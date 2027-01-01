@@ -461,6 +461,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if json.Unmarshal(raw, &c) != nil {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid jump command."}
 		}
+		if w.heldLocked(ps) {
+			return &CmdError{Code: "INVALID_STATE", Message: "A Snare keeps you from jumping. Destroy it, or fly out of its circle."}
+		}
 		if (len(c.Via) > 0 || c.FuelFrom != "") && !ps.InstantJump {
 			if err := w.startRelayRoadLocked(ps, stats, append(c.Via, c.TargetSystemID), c.FuelFrom, c.MaxTollCredits); err != nil {
 				return err

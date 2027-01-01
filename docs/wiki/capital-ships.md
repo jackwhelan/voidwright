@@ -76,7 +76,7 @@ The flagship, and the largest ship there is: 340 units long, three hulls joined 
 
 **Building it** works like the others, in a Great Slip, and everyone online hears of the launch.
 
-1. Research [**Grand Reactors**, **Fleet Command** and **The Leviathan**](research.md#shipwright). The last one also needs Precursor Slipstream Matrix, 2 relics and 12 Hive cores.
+1. Research [**Grand Reactors**, **Fleet Command** and **The Leviathan**](research.md#shipwright). Fleet Command needs Escort Wing and Wing Command first. The last one also needs Precursor Slipstream Matrix, 2 relics and 12 Hive cores.
 2. Lay the keel. It takes 120 Keel Section, 36 Main Reactor, 50 Armour Belt and 12 Neutronium, worth 2,029,592 cr, and **10 days**. Friends can bring parts.
 3. Hire the crew of 600.
 
@@ -91,7 +91,7 @@ The flagship, and the largest ship there is: 340 units long, three hulls joined 
 
 ## Escorts that fly with you
 
-With **Fleet Command**, up to **4** of your [AI escorts](fleet.md#escorts) fly beside you, whatever ship you are in. Open the escort in your fleet and press **Fly with me**. See [flying with you](fleet.md#flying-with-you).
+With **Fleet Command**, up to **6** of your [AI escorts](fleet.md#escorts) fly beside a capital ship. Smaller ships lead 2 or 4. Open the escort in your fleet and press **Fly with me**. They take some of the fire meant for you, and drones can destroy them. See [flying with you](fleet.md#flying-with-you).
 
 ## The Hive comes looking
 
@@ -101,6 +101,7 @@ The Hive notices ships as big as its own. While you fly a Monolith, a Haven or a
 - Once it has found you, you get a warning **60 seconds** ahead. Dock or jump away and it loses your trail.
 - **Launching a small ship does not shake it off.** If you leave the big one in open space, the carrier comes for it, as strong as if you were at the helm. Board it again to dock or jump away, or jump away in the small ship: nothing harms a ship that waits. Until it has found you, it learns nothing while you are out in the small ship, but forgets nothing either.
 - Each jump takes away a third of what it knows, and docking all of it within 10 minutes. It learns nothing while you fight, in the Core, or while you are offline.
+- It brings a **Snare**, which [keeps you from jumping](combat.md#drones) while you are within 420 of it. Destroy it first if you want to leave.
 - The carrier launches swarm drones every 30 seconds. It is as strong as the ships in the system. It and its guard leave wrecks as usual, but no Hive core: those come from [nests](combat.md#hive-nests) and strongholds.
 - A ship that only waits is beaten in a few minutes. Take the helm, or leave.
 

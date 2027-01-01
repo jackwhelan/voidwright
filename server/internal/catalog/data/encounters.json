@@ -8,7 +8,7 @@
     "distance": 720,
     "hullPerPilot": 6000,
     "shieldPerPilot": 600,
-    "drones": ["sentinel", "warden", "mender", "scout", "scout"],
+    "drones": ["sentinel", "warden", "mender", "scout", "scout", "snare"],
     "extra": ["sentinel", "marksman", "mender", "sentinel"],
     "launch": ["swarm", "swarm", "swarm", "swarm"],
     "launchSec": 30,
@@ -20,6 +20,7 @@
     "distance": 560,
     "alertSec": 60,
     "leaveSec": 45,
+    "snareChance": 0.25,
     "groups": [
       { "hazard": 1, "weight": 3, "drones": ["scout"] },
       { "hazard": 1, "weight": 3, "drones": ["swarm", "swarm", "swarm", "swarm"] },
@@ -192,7 +193,7 @@
         ]
       },
       {
-        "bossHull": 22000, "bossShield": 2500, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
+        "bossHull": 22000, "bossShield": 2500, "bigShipHarm": { "monolith": 1.4, "leviathan": 2.2 }, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
         "extra": ["scout", "marksman", "swarm", "swarm"],
         "waves": [
           ["sentinel", "mender", "scout", "scout", "scout", "minelayer"],

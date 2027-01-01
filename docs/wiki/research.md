@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Research**. There are 41 projects in 6 branches. You can finish all of them.
+Open **Empire → Research**. There are 50 projects in 6 branches. You can finish all of them.
 
 What runs now is at the top, then the projects **you can start now**, and those to **save up for**. Tap one to see what it gives and takes, and press **Start**. The rest waits under **Opens later**, by branch.
 
@@ -61,7 +61,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Belt Armour** | 5 | Make [armour belts](crafting.md#components) | 300 Combat, 100 Precursor | Cruiser Keels |
 | **Capital Keels** | 6 | Build the [Monolith and the Haven](capital-ships.md) | 900 Industrial, 60 Precursor, 2 relics, 4 Hive cores | Hangar Decks, Great Slips, Belt Armour |
 | **Grand Reactors** | 6 | Cruisers and larger charge their jumps 40% faster | 600 Industrial, 60 Precursor | Capital Keels |
-| **Fleet Command** | 6 | Up to 4 AI escorts [fly with you](fleet.md#flying-with-you) | 800 Combat | Capital Keels |
+| **Wing Command** | 4 | Up to 4 AI escorts [fly with](fleet.md#flying-with-you) a frigate or a cruiser | 400 Combat | Frigate Keels, Escort Wing |
+| **Fleet Command** | 6 | Up to 6 AI escorts [fly with](fleet.md#flying-with-you) a capital ship | 800 Combat | Capital Keels, Wing Command |
 | **The Leviathan** | 7 | Build the [Leviathan](capital-ships.md#the-leviathan) | 1,500 Industrial, 150 Precursor, 2 relics, 12 Hive cores | Grand Reactors, Fleet Command, Precursor Slipstream Matrix |
 
 ### Exploration
@@ -83,6 +84,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Target Analysis** | 1 | +10% weapon damage | 20 Combat | – |
 | **Point Defence** | 1 | 15% less damage from drones | 20 Combat | – |
 | **Patrol Escorts** | 2 | AI Patrol Escorts | 40 Combat, 20 Industrial | Target Analysis, Autonomous Fleet Cores |
+| **Escort Wing** | 3 | Up to 2 AI escorts [fly with you](fleet.md#flying-with-you) | 160 Combat | Patrol Escorts |
 | **Damage Types** | 2 | Two kinds of ammunition | 60 Combat | Target Analysis |
 
 ### Planetary

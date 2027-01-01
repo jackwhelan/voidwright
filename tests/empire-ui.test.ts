@@ -195,17 +195,21 @@ describe('recalling and scrapping an AI ship', () => {
     expect(setup('parked', 'core-0', {}).html(null, 'ship-1')).toContain('New job for Digger');
   });
 
-  it('calls up to four escorts to fly along, once Fleet Command is known', () => {
-    const page = (states: string[], known = true) => {
+  it('calls as many escorts to fly along as the ship and the research allow', () => {
+    const page = (states: string[], known = true, damage?: number, hullId = 'rampart') => {
       const { snap, ship } = setup('patrolling', 'core-0', {});
-      return renderEmpireBodyHtml({ ...snap, unlockedResearch: known ? ['fleet_command'] : [], fleetShips: states.map((state, i) => ({ ...ship, id: `ship-${i + 1}`, role: 'escort', state })) } as unknown as SimStateSnapshot,
+      return renderEmpireBodyHtml({ ...snap, player: { ...snap.player, hullId }, unlockedResearch: known ? ['wing_command'] : [], fleetShips: states.map((state, i) => ({ ...ship, id: `ship-${i + 1}`, role: 'escort', state, damage })) } as unknown as SimStateSnapshot,
         { ...createInitialEmpireState(), tab: 'fleet', open: 'ship:ship-1' });
     };
     expect(page(['patrolling'], false)).not.toContain('Fly with me');
     expect(page(['patrolling'])).toMatch(/data-emp-call="ship-1" >Fly with me/);
     expect(page(['patrolling', 'wing', 'wing', 'joining', 'wing'])).toMatch(/data-emp-call="ship-1" disabled>Fly with me/);
+    expect(page(['patrolling', 'wing', 'wing'], true, 0, 'kestrel')).toMatch(/disabled>Fly with me[^]*the most for this ship\./);
+    expect(page(['patrolling', 'wing', 'wing', 'wing', 'wing'], true, 0, 'haven')).toContain('the most for this ship until you research more');
     expect(page(['wing'])).toContain('Flies with you');
     expect(page(['wing'])).not.toContain('Fly with me');
+    expect(page(['wing'])).toMatch(/Hull<\/div>100%/);
+    expect(page(['wing'], true, 0.755)).toMatch(/Hull<\/div>25%/);
   });
 
   it('suggests what fits and names what is lost', () => {

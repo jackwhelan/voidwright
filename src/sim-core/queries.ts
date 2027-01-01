@@ -8,6 +8,7 @@ import {
   RESOURCES,
 } from './catalog';
 import { corePart, fittedParts, flownShip, hazardRating, isHeavy, modulesOf } from './ships';
+import { isHeld } from './drones';
 import { isRelayLinked } from './empire';
 import { LANDMARKS, type Landmarks, landmarksOf } from './landmarks';
 import { starById } from './galaxy';
@@ -382,6 +383,8 @@ export function getRelayToll(
   return toll;
 }
 
+const HELD = 'A Snare keeps you from jumping. Destroy it, or fly out of its circle';
+
 export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: string): JumpAssessment {
   const targetStar = starById(snap.knownStars, targetSystemId);
   const assess = assessJumpCore({
@@ -395,6 +398,7 @@ export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: s
     atBlackHole: landmarksIn(snap).sites.get(snap.activeSystem.star.id) === 'black_hole',
     toll: getRelayToll(snap, snap.activeSystem.star.id, targetSystemId),
   });
+  if (isHeld(snap)) return { ...assess, canJump: false, reason: HELD, reasons: [HELD, ...assess.reasons] };
   if (!snap.instantJump || !snap.chartedSystemIds.has(targetSystemId) || targetSystemId === snap.activeSystem.star.id) return assess;
   return {
     ...assess, canJump: true, reason: null, reasons: [], fuelCost: 0, transitDurationSec: 0, durationSec: 0,

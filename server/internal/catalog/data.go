@@ -221,25 +221,32 @@ type GameRules struct {
 		} `json:"demand"`
 	} `json:"colony"`
 	Fleet struct {
-		BaseLimit               int     `json:"baseLimit"` // AI ships before research adds more
-		UpkeepPerShipHour       float64 `json:"upkeepPerShipHour"`
-		UpkeepIntervalSec       float64 `json:"upkeepIntervalSec"`
-		ReservePerBeltUnit      float64 `json:"reservePerBeltUnit"`
-		ReserveRefillPerHour    float64 `json:"reserveRefillPerHour"`
-		MinerCycleSec           float64 `json:"minerCycleSec"`
-		MinerRetrySec           float64 `json:"minerRetrySec"`
-		MinerBatchShare         float64 `json:"minerBatchShare"`
-		HaulerLoadSec           float64 `json:"haulerLoadSec"`
-		HaulerUnloadSec         float64 `json:"haulerUnloadSec"`
-		HaulerRetrySec          float64 `json:"haulerRetrySec"`
-		HaulerLegBaseSec        float64 `json:"haulerLegBaseSec"`
-		HaulerLegPerLYSec       float64 `json:"haulerLegPerLYSec"`
-		HaulerLegMinSec         float64 `json:"haulerLegMinSec"`
-		HaulerRelayMult         float64 `json:"haulerRelayMult"`
-		EscortPatrolSec         float64 `json:"escortPatrolSec"`
-		WingMost                int     `json:"wingMost"`  // escorts that can fly with a pilot
+		BaseLimit            int     `json:"baseLimit"` // AI ships before research adds more
+		UpkeepPerShipHour    float64 `json:"upkeepPerShipHour"`
+		UpkeepIntervalSec    float64 `json:"upkeepIntervalSec"`
+		ReservePerBeltUnit   float64 `json:"reservePerBeltUnit"`
+		ReserveRefillPerHour float64 `json:"reserveRefillPerHour"`
+		MinerCycleSec        float64 `json:"minerCycleSec"`
+		MinerRetrySec        float64 `json:"minerRetrySec"`
+		MinerBatchShare      float64 `json:"minerBatchShare"`
+		HaulerLoadSec        float64 `json:"haulerLoadSec"`
+		HaulerUnloadSec      float64 `json:"haulerUnloadSec"`
+		HaulerRetrySec       float64 `json:"haulerRetrySec"`
+		HaulerLegBaseSec     float64 `json:"haulerLegBaseSec"`
+		HaulerLegPerLYSec    float64 `json:"haulerLegPerLYSec"`
+		HaulerLegMinSec      float64 `json:"haulerLegMinSec"`
+		HaulerRelayMult      float64 `json:"haulerRelayMult"`
+		EscortPatrolSec      float64 `json:"escortPatrolSec"`
+		WingResearch         []struct {
+			ID   ResearchID `json:"id"`
+			Most int        `json:"most"` // escorts that can fly with a pilot, if the ship allows it
+		} `json:"wingResearch"`
 		WingSpeed               float64 `json:"wingSpeed"` // theirs, to keep up with any ship
 		WingReach               float64 `json:"wingReach"` // from the pilot's ship, for what they attack
+		WingHull                float64 `json:"wingHull"`
+		WingRepairSec           float64 `json:"wingRepairSec"`  // to repair all of it, for free
+		WingRestSec             float64 `json:"wingRestSec"`    // without a hit, before that begins
+		WingDrawnShare          int     `json:"wingDrawnShare"` // one in this many drones aims at escorts
 		DecommissionRefundShare float64 `json:"decommissionRefundShare"`
 		JumpRingRadius          float64 `json:"jumpRingRadius"`
 		CycleEpsilon            float64 `json:"cycleEpsilon"`
@@ -539,7 +546,7 @@ func validate() error {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
-		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.HitLine+h.HitRadius < h.Length/2-4 || h.BuiltInFuel < 0 || h.Pilots < 1 || h.ShieldMult <= 0 {
+		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.HitLine+h.HitRadius < h.Length/2-4 || h.BuiltInFuel < 0 || h.Pilots < 1 || h.Wing < 1 || h.ShieldMult <= 0 {
 			return fmt.Errorf("hull %q has a bad length, outline, pilot count or shield", id)
 		}
 		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy || (h.Crew > 0) != h.Heavy || (h.WagePerHour > 0) != h.Heavy {

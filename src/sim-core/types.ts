@@ -165,6 +165,8 @@ export interface HullDef {
   spoolSec?: number;
   /** Hive attacks count the ship as this many pilots. */
   pilots: number;
+  /** AI escorts that can fly with it, at most. */
+  wing: number;
   cost: number;
   /** No shop sells it. */
   builtOnly?: boolean;
@@ -1141,6 +1143,7 @@ export type ResearchId =
   | 'hangar_decks'
   | 'great_slips'
   | 'belt_armour'
+  | 'escort_wing' | 'wing_command'
   | 'capital_keels' | 'grand_reactors' | 'fleet_command' | 'leviathan'
   | 'grav_forging'
   | 'freight_handling'
@@ -1295,6 +1298,7 @@ export interface AutomatedShip {
   y: number;
   angle: number;
   fireCooldown?: number;
+  damage?: number; // share of its hull lost, 0 to 1, for an escort that flies along
 }
 
 /** The deep deposit of one resource in one system, worked by AI miners. */
@@ -1786,7 +1790,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

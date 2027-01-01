@@ -83,7 +83,7 @@ func TestTheLeviathanIsAHome(t *testing.T) {
 func withEscorts(t *testing.T, n int, tool string, group ...string) (*World, *PlayerSession, *SystemInstance) {
 	t.Helper()
 	w, ps, inst := flying(t, tool, group...)
-	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchFleetCommand)
+	ps.UnlockedResearch = append(ps.UnlockedResearch, "fleet_command")
 	for i := range n {
 		ps.FleetShips = append(ps.FleetShips, catalog.AutomatedShip{ID: fmt.Sprintf("ship-%d", i+1), Name: fmt.Sprintf("Escort %d", i+1),
 			Role: catalog.RoleEscort, HomeSystemID: catalog.CoreHomeSystemID, TargetSystemID: ps.CurrentSystemID, ResourceID: "ferrite", State: "patrolling", CycleDuration: 45, Cargo: map[catalog.ResourceID]int{}})
@@ -93,17 +93,47 @@ func withEscorts(t *testing.T, n int, tool string, group ...string) (*World, *Pl
 
 func call(i int) string { return fmt.Sprintf(`{"type":"CALL_ESCORT","shipId":"ship-%d"}`, i) }
 
+// The size of the ship and the research both limit how many fly along.
+func TestBiggerShipsLeadMoreEscorts(t *testing.T) {
+	w, ps, _ := withEscorts(t, 7, ToolLeviathan)
+	for _, tc := range []struct {
+		hull  catalog.HullID
+		known catalog.ResearchID
+		most  int
+	}{{"kestrel", "", 0}, {"kestrel", "escort_wing", 2}, {"kestrel", "fleet_command", 2}, {"halberd", "escort_wing", 2}, {"halberd", "wing_command", 4},
+		{"rampart", "fleet_command", 4}, {"monolith", "wing_command", 4}, {"haven", "fleet_command", 6}, {"leviathan", "fleet_command", 6}} {
+		ps.Player.HullID, ps.UnlockedResearch = tc.hull, []catalog.ResearchID{tc.known}
+		if got := wingMost(ps); got != tc.most {
+			t.Errorf("%s with %q: %d", tc.hull, tc.known, got)
+		}
+	}
+	for i := 1; i <= 6; i++ {
+		do(t, w, ps.ID, call(i))
+	}
+	refuse(t, w, ps.ID, call(7))
+	ps.Player.HullID = "kestrel"
+	w.stepMacroLocked(1)
+	along := 0
+	for i := range ps.FleetShips {
+		if withPilot(&ps.FleetShips[i]) {
+			along++
+		}
+	}
+	if along != 2 || ps.FleetShips[5].State != "recalled" && ps.FleetShips[5].State != "parked" || !heard(ps, "Escort 6 flies home") {
+		t.Errorf("%d fly with a small ship, and the last is %s", along, ps.FleetShips[5].State)
+	}
+}
+
 func TestEscortsFlyWithTheirPilot(t *testing.T) {
 	w, ps, _ := withEscorts(t, 6, ToolLeviathan)
 	ps.Player.DockedStationID, ps.InstantJump = nil, true
 	ps.UnlockedResearch = ps.UnlockedResearch[:len(ps.UnlockedResearch)-1]
 	refuse(t, w, ps.ID, call(1))
-	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchFleetCommand)
+	ps.UnlockedResearch = append(ps.UnlockedResearch, "fleet_command")
 	for i := 1; i <= 4; i++ {
 		do(t, w, ps.ID, call(i))
 	}
 	refuse(t, w, ps.ID, call(1))
-	refuse(t, w, ps.ID, call(5))
 	if got := ps.FleetShips[0]; got.State != fleetWing || onPost(&got) || !onPost(&ps.FleetShips[5]) {
 		t.Fatalf("%+v", got)
 	}
@@ -169,6 +199,47 @@ func TestEscortsFightForTheirPilot(t *testing.T) {
 		}
 		if hunted && ps.StatsTracker.DronesDestroyed != 2 {
 			t.Errorf("the pilot is credited with %d", ps.StatsTracker.DronesDestroyed)
+		}
+	}
+}
+
+// Drones turn on escorts that fly with their pilot. A beaten one is gone, and the others repair themselves.
+func TestEscortsCanBeDestroyed(t *testing.T) {
+	r := catalog.Rules.Fleet
+	w, ps, _ := withEscorts(t, 3, ToolCruiser)
+	for i := 1; i <= 2; i++ {
+		do(t, w, ps.ID, call(i))
+	}
+	shoot := func(i int, damage float64) bool {
+		s := ps.FleetShips[i]
+		return w.hitWingLocked(ps, s.X-50, s.Y, s.X+50, s.Y, 1, damage, false)
+	}
+	steps(w, 1)
+	if ps.FleetShips[2].X, ps.FleetShips[2].Y = 5000, 5000; shoot(2, 100) {
+		t.Error("hit one that guards a system")
+	}
+	if !shoot(1, r.WingHull*0.75) || ps.FleetShips[1].Damage != 0.75 || !heard(ps, "Escort 2 is badly damaged") {
+		t.Errorf("%+v", ps.FleetShips[1])
+	}
+	w.stepMacroLocked(r.WingRestSec)
+	if ps.FleetShips[1].Damage != 0.75 {
+		t.Error("repaired in the middle of a fight")
+	}
+	w.stepMacroLocked(r.WingRepairSec / 2)
+	if d := ps.FleetShips[1].Damage; math.Abs(d-0.25) > 0.01 {
+		t.Errorf("%v of its hull is still missing", d)
+	}
+	ps.Dirty = false
+	if !shoot(1, r.WingHull) || len(ps.FleetShips) != 2 || ps.FleetShips[1].ID != "ship-3" || !ps.Dirty || !heard(ps, "Escort 2 was destroyed") {
+		t.Errorf("%+v", ps.FleetShips)
+	}
+
+	// Of a group only some turn on the escorts, never its first.
+	e := &ps.FleetShips[0]
+	for slot := range 2 * r.WingDrawnShare {
+		dr := &catalog.DroneEntity{Slot: slot, X: e.X + 100, Y: e.Y}
+		if got := drawnTo(ps, dr, 400); (got != nil) != (slot%r.WingDrawnShare == r.WingDrawnShare-1) {
+			t.Errorf("slot %d: %v", slot, got)
 		}
 	}
 }
@@ -312,7 +383,7 @@ func TestMeasuredHunters(t *testing.T) {
 		tool    string
 		escorts int
 		idle    bool
-	}{{ToolMonolith, 0, false}, {ToolHaven, 0, false}, {ToolHaven, 4, false}, {ToolLeviathan, 0, false}, {ToolLeviathan, 4, false}, {ToolMonolith, 0, true}, {ToolLeviathan, 0, true}} {
+	}{{ToolMonolith, 0, false}, {ToolHaven, 0, false}, {ToolHaven, 4, false}, {ToolHaven, 6, false}, {ToolLeviathan, 0, false}, {ToolLeviathan, 6, false}, {ToolMonolith, 0, true}, {ToolLeviathan, 0, true}} {
 		w, ps, inst := withEscorts(t, tc.escorts, tc.tool)
 		railguns(ps)
 		ps.Player.X, ps.Player.Y, ps.Player.DockedStationID = 2500, 0, nil
@@ -321,7 +392,7 @@ func TestMeasuredHunters(t *testing.T) {
 		}
 		w.sendHunterLocked(ps)
 		sec, left := fight(t, w, ps, inst, tc.idle, func() bool { return len(inst.State.Drones) == 0 })
-		t.Logf("hunters, %-9s with %d escorts, idle %-5v %5.0f s, %3.0f%% hull left", tc.tool, tc.escorts, tc.idle, sec, left*100)
+		t.Logf("hunters, %-9s with %d escorts, idle %-5v %5.0f s, %3.0f%% hull and %d escorts left", tc.tool, tc.escorts, tc.idle, sec, left*100, len(ps.FleetShips))
 		if !tc.idle && (sec < 40 || sec > 420 || left < 0.2) || tc.idle && left > 0 {
 			t.Errorf("not the fight it should be")
 		}
@@ -339,8 +410,8 @@ func TestMeasuredHunters(t *testing.T) {
 		n.State = catalog.NestWaves
 		sec, left := fight(t, w, ps, w.ensureSystem(n.SystemID), false, func() bool { return w.nests[1] != n || !n.awake() })
 		t.Logf("deep nest, %-9s alone %5.0f s, %3.0f%% hull left", tool, sec, left*100)
-		if left == 0 {
-			t.Errorf("lost")
+		if left < 0.5 || left > 0.9 {
+			t.Errorf("a deep nest should cost a big ship about a third of its hull")
 		}
 	}
 }

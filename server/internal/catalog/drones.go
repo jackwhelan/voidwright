@@ -46,6 +46,9 @@ type DroneDef struct {
 		Radius float64 `json:"radius"`
 		Share  float64 `json:"share"` // of the damage to other drones, kept out while its shield holds
 	} `json:"ward"`
+	Hold *struct {
+		Radius float64 `json:"radius"` // nobody can jump from inside it
+	} `json:"hold"`
 	Repair *struct {
 		Range      float64 `json:"range"`
 		HullPerSec float64 `json:"hullPerSec"`
@@ -86,6 +89,7 @@ type droneData struct {
 const (
 	DroneScout    = "scout"
 	DroneSentinel = "sentinel"
+	DroneSnare    = "snare"
 )
 
 var (

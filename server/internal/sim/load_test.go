@@ -164,7 +164,7 @@ func BenchmarkLoad(b *testing.B) {
 				ps.Player.Flown().Mounts[m] = "railgun_h"
 			}
 			syncOwned(&ps.Player)
-			for n := range catalog.Rules.Fleet.WingMost {
+			for n := range catalog.Hulls[catalog.HullLeviathan].Wing {
 				ps.FleetShips = append(ps.FleetShips, catalog.AutomatedShip{ID: fmt.Sprintf("%s-wing-%d", ps.ID, n), Role: catalog.RoleEscort, HomeSystemID: catalog.CoreHomeSystemID,
 					TargetSystemID: ps.CurrentSystemID, ResourceID: "ferrite", State: fleetWing, CycleDuration: 45, Cargo: map[catalog.ResourceID]int{}})
 			}
