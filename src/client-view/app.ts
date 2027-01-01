@@ -83,6 +83,7 @@ import { renderStartHtml, type StartMode, type StartState } from './start-screen
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { paintModels } from './monument-ui';
 import { TOWN_LOOKS } from './art/town';
+import { TOWN } from '../sim-core/buildings';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
@@ -2722,7 +2723,7 @@ export class VoidwrightApp {
       extra = (snap.readings ?? [])
         .filter((r) => r.systemId === star.id)
         .map((r) => `<div class="vw-tap-note" data-testid="deep-reading" style="color:${readingColor(r)}">${escapeHtml(readingText(r))}${r.resourceId ? '' : '. Fly there to see what it is.'}</div>`)
-        .join('');
+        .join('') + this.coloniesAt(snap, star, 'vw-tap-note');
       if (this.route.legs) extra += this.fuelChoiceHtml(snap, this.route.legs);
     }
     const html = tapBarHtml(sel, { more: this.tapMore, extra, ...this.nameMenus(snap, sel) });
@@ -2889,6 +2890,15 @@ export class VoidwrightApp {
     this.bindFuelChoice(body);
   }
 
+  /** The colonies run by others in a system the pilot has been to, and what they want this week. */
+  private coloniesAt(snap: SimStateSnapshot, star: StarSystemDef, css: string): string {
+    if (!snap.chartedSystemIds.has(star.id)) return '';
+    return (snap.settled ?? []).filter((c) => c.systemId === star.id).map((c) => {
+      const wants = (c.wants ?? []).map((id) => RESOURCES[id]?.name ?? id).join(' and ');
+      return `<div class="${css}" data-testid="npc-colony"><span style="color:#a9c1dc">${escapeHtml(c.name)}</span>, a ${TOWN.stages[c.stage]?.name ?? 'colony'} run by others.${wants ? ` Pays extra for ${escapeHtml(wants)} this week.` : ''}</div>`;
+    }).join('');
+  }
+
   /** What there is to know about a star system. */
   private starNotes(snap: SimStateSnapshot, star: StarSystemDef): string {
     const disc = snap.multiplayer?.discoveries?.[star.id];
@@ -2902,6 +2912,7 @@ export class VoidwrightApp {
         ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
         ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
         ${monuments ? `<div class="vw-mono-dim" data-testid="monuments"><span style="color:#ffd98a">Monuments</span>: ${escapeHtml(monuments)}</div>` : ''}
+        ${this.coloniesAt(snap, star, 'vw-mono-dim')}
         ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: scans reach half as far, and pilots are harder to find.</div>` : ''}
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}`;
   }

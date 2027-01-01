@@ -249,11 +249,42 @@ func PerHour(op *catalog.OutpostState, n catalog.NeedDef) float64 {
 	return op.Population / 100 / n.HoursPer100
 }
 
+// Comforts lists the extras a colony's people could enjoy by now.
+func Comforts(op *catalog.OutpostState) (out []catalog.ComfortDef) {
+	for _, c := range catalog.Town.Comforts {
+		if c.Stage <= op.Stage {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// ComfortPerHour is how much of an extra a colony uses.
+func ComfortPerHour(op *catalog.OutpostState, c catalog.ComfortDef) float64 {
+	return op.Population / 100 / c.HoursPer100
+}
+
+// Comfort is how much more mines and labs make, and people earn, with the extras that a colony has.
+func Comfort(op *catalog.OutpostState) (work, wages float64) {
+	work, wages = 1, 1
+	for _, c := range Comforts(op) {
+		if _, has := op.Supplied[c.ID]; has {
+			work, wages = work+c.Work, wages+c.Wages
+		}
+	}
+	return work, wages
+}
+
 // Reserve is how much of a supply Collect leaves in a colony for its people.
 func Reserve(op *catalog.OutpostState, rid catalog.ResourceID) int {
 	for _, n := range Needs(op) {
 		if n.ID == rid {
 			return int(math.Ceil(PerHour(op, n) * catalog.Town.SupplyHours))
+		}
+	}
+	for _, c := range Comforts(op) {
+		if c.ID == rid {
+			return int(math.Ceil(ComfortPerHour(op, c) * catalog.Town.SupplyHours))
 		}
 	}
 	return 0
@@ -291,7 +322,8 @@ func Wages(op *catalog.OutpostState, p *Profile) float64 {
 	if op.Governor != nil {
 		costs += catalog.Governors.PayPerHour
 	}
-	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)*MarginMult(op)*Care(op).Wages-costs)
+	_, more := Comfort(op)
+	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*more*MoraleMult(op)*MarginMult(op)*Care(op).Wages-costs)
 }
 
 // SupplyCap is how many people a colony can grow to with the supplies it has.

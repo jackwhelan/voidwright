@@ -387,6 +387,21 @@ type PlanetInfo struct {
 	Towns        []TownLights `json:"towns,omitempty"` // whose lights everyone sees from orbit
 }
 
+// TownWorksView is what a colony run by NPCs builds this week. Left has no goods that it has enough of.
+type TownWorksView struct {
+	Name     string             `json:"name"`
+	Left     map[ResourceID]int `json:"left,omitempty"`
+	DaysLeft int                `json:"daysLeft"`
+}
+
+// SettledSystem is a colony run by NPCs, for the star map.
+type SettledSystem struct {
+	SystemID string       `json:"systemId"`
+	Name     string       `json:"name"`
+	Stage    int          `json:"stage"`
+	Wants    []ResourceID `json:"wants,omitempty"` // for what it builds this week
+}
+
 type StageFounders struct {
 	Stage int      `json:"stage"`
 	Names []string `json:"names"`
@@ -411,6 +426,7 @@ type TownLights struct {
 	Supplied int                    `json:"supplied,omitempty"`
 	Full     bool                   `json:"full,omitempty"`
 	Founders []StageFounders        `json:"founders,omitempty"`
+	Works    *TownWorksView         `json:"works,omitempty"` // what it builds this week
 }
 
 type Deposit struct {

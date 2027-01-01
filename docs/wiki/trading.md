@@ -50,6 +50,7 @@ The [colonies run by the game](colonies.md#colonies-that-are-already-there) post
 | They | Goods | Price, as a share of what it is worth |
 |---|---|---|
 | Buy | Supplies they run short of | 90–110% |
+| Buy | [Medicine and Luxuries](colonies.md#extras), from Towns and Cities | 90–110% |
 | Buy | Ore | 40–50% |
 | Buy | Parts such as Ferrite Plate and Circuitry | 80–100% |
 | Sell | Ore | 140–170% |

@@ -54,7 +54,6 @@ It scans everything first, never gives up early and knows all the odds, so a per
 - A cave under your colony as a Deep Mine, heat vents in lava tubes for a colony, landmarks and naming places.
 - Seeing other players' camps, and sharing an expedition.
 - The memorial is a list of names, without a morale bonus.
-- Any use for biosamples but selling them. Medicine comes later.
 - Creatures that roam the surface.
 
 It has not been tried on a real phone.

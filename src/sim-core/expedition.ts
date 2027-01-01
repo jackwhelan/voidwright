@@ -71,6 +71,8 @@ export interface PlanetInfo {
     supplied?: number;
     full?: boolean;
     founders?: { stage: number; names: string[] }[];
+    /** What it builds this week, and the goods it still needs for that. */
+    works?: { name: string; left?: Partial<Record<ResourceId, number>>; daysLeft: number };
   }[];
 }
 /** What anyone can see of a grand project. */

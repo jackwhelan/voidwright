@@ -202,10 +202,12 @@ Every item ID:
 | Kestrel Crate | `packed_kestrel` |
 | Lattice Booster III Crate | `packed_booster_t3` |
 | Life Support | `life_support` |
+| Luxuries | `luxuries` |
 | Main Reactor | `main_reactor` |
 | Armour Belt | `armour_belt` |
 | Maintenance Parts | `maintenance_parts` |
 | Mass Driver III Crate | `packed_railgun_t3` |
+| Medicine | `medicine` |
 | Meridian Crate | `packed_meridian` |
 | Neutronium | `neutronium` |
 | Neutronium Ward Crate | `packed_ward_t3` |

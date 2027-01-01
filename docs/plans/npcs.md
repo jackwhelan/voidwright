@@ -94,7 +94,7 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 
 - **The limit:** NPC colonies and [simulated traders](markets.md#simulated-traders) together pay each player at most **2,500 cr a day**, moving with the [automatic allowance](economy.md#1-cap-the-money-supply). That is new money, so the figure comes from the production plan's shared ledger, and is one number to change. It is a limit for each player, not a shared pot, for the reason the exchange has one: nobody can empty it before others log in.
 - What NPCs sell takes credits out of the game. Selling at 200% keeps players the better source.
-- Medicine and luxuries are never sold by NPCs, so those must come from players.
+- Medicine and luxuries are never sold by NPCs, so those must come from players. Towns and Cities buy them on the exchange at 90 to 110% of their value.
 - They earn no wages, do no research, and don't count towards anyone's number of colonies. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
 
 **As built so far:** the colonies stand on the ground, with buildings, borders, lights, names and protection. They [trade supplies](#npc-colonies), and those that pilots supply [grow](#growth-as-built). The rest never change, so nothing about them is saved. The seed ranks the systems of each zone and takes the first of them, one colony to a system, on its most comfortable planet with room. The town is laid out by the rules players build by, when the first pilot comes near, in up to 16 ms. Claude's choices:
@@ -105,7 +105,7 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 - **They came ahead of trade**, so that a new world has them from its first day and none can land on top of a player.
 - **They never stop buying.** They buy whatever a pilot brings, up to the daily limit, and what they pay falls with what that pilot sold that day, not with how full they are. So nobody can fill a colony before others come. Only up to 7 days of it counts as stored.
 - **The daily limit also counts towards the exchange's allowance.** The plan wanted it to move with the allowance. This way trade with colonies can never let in more new credits than the exchange already could.
-- **They don't sell ore.**
+- **They don't sell ore** from the ground. They do [on the exchange](markets.md).
 - **Their turrets shoot drones**, and leave a wreck only if a pilot helped.
 - In a world that was already played, one keeps 6 hexes from every colony there, or takes the next best place.
 
@@ -127,7 +127,15 @@ Built on 31 December 2026, in `server/internal/sim/towns.go`, with its numbers u
 
 In a test, 38 of 39 colonies that were always supplied became Cities within 240 days, all by the rules players build by.
 
-Left: building goods that make a colony grow (haul jobs bring them, but only for pay), signs on the map, and selling ore.
+### Weekly deliveries and map signs, as built
+
+Built on 1 January 2027, in `server/internal/sim/town_works.go`, with its numbers under `works` in `npcs.json`. Claude chose all of it:
+
+- **Two goods a week for something with a name**, such as a school. The seed decides what, and each colony starts its week at its own time. Only what pilots brought is saved.
+- **120% of the value, not 130%.** Nothing a colony or station sells may be cheaper than what another pays. It comes out of the daily 2,500 cr, so no new credits come into the game.
+- **A full list counts as 3 supplied days.** It can't replace supplies: a stage also needs 60% of its people, and they only come while there is some of everything.
+- **Everyone's map shows the colonies** they have visited, in `snapshot.settled`, with what each wants. The filter for colonies short of supplies is not built.
+- **Selling ore** came with [the exchange](markets.md): colonies post offers for ore there.
 
 ## NPC relays
 

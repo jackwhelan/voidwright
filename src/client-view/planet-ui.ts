@@ -22,6 +22,7 @@ import {
   MAX_LEVEL,
   NPC_GROWTH,
   NPC_TRADE,
+  NPC_WORKS,
   PART,
   priceColonySale,
   monumentSpots,
@@ -736,6 +737,7 @@ export class PlanetScreen {
     const paid = snap.npcTradePaid ?? 0;
     const left = Math.max(0, Math.min(NPC_TRADE.creditsPerDay - paid, snap.exchangeAllowance));
     const { cargo } = snap.player;
+    const next = TOWN.stages[town.stage + 1];
     const rows = [...TOWN.needs, ...(town.sells ? [{ id: PART, stage: Infinity }] : [])].map((n) => {
       const res = RESOURCES[n.id as ResourceId];
       const hold = cargo[res.id] ?? 0;
@@ -748,9 +750,18 @@ export class PlanetScreen {
       const { button, chooser } = this.amountParts(snap, `trade:${res.id}:${town.hex}`, wanted && sale.sold ? (town.sells ? 'Trade' : 'Sell') : 'Buy');
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
     }).join('');
+    const works = town.works && `<div class="vw-mono-dim" data-testid="works">${escapeHtml(Object.keys(town.works.left ?? {}).length
+      ? `This week they are building ${town.works.name}, and pay ${Math.round((NPC_WORKS.pays - 1) * 100)}% over the usual value for goods.${next ? ` Once they have it all, that counts as ${NPC_WORKS.supplied} supplied days.` : ''} ${town.works.daysLeft} ${town.works.daysLeft === 1 ? 'day' : 'days'} left.`
+      : `They have all they need for ${town.works.name}. They ask for something else in ${town.works.daysLeft} ${town.works.daysLeft === 1 ? 'day' : 'days'}.`)}</div>
+      ${Object.entries(town.works.left ?? {}).map(([id, need]) => {
+        const res = RESOURCES[id as ResourceId];
+        if (!res) return '';
+        const { button, chooser } = this.amountParts(snap, `trade:${id}:${town.hex}`, 'Deliver');
+        return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">wants ${need!.toLocaleString()}, pays ${Math.floor(res.basePrice * NPC_WORKS.pays)} cr each. You carry ${(cargo[res.id] ?? 0).toLocaleString()}</div></div>${button}</div>${chooser}`;
+      }).join('')}`;
     return foldHtml('ui_market', `Trade with ${escapeHtml(town.name!)}`, `They pay up to ${Math.floor(left).toLocaleString()} cr more today`, `trade${town.hex}`, `
       <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The more you sell, the less they pay.</div>
-      <div class="vw-mono-dim">${escapeHtml(growthText(town))}</div>${rows}
+      <div class="vw-mono-dim">${escapeHtml(growthText(town))}</div>${rows}${works ?? ''}
       ${(town.founders ?? []).map((f) => `<div class="vw-mono-dim">${escapeHtml(`Founders of the ${TOWN.stages[f.stage].name}: ${f.names.join(', ')}`)}</div>`).join('')}`);
   }
 
@@ -816,6 +827,12 @@ export class PlanetScreen {
     }
     const town = snap.planetInfo?.[planetId]?.towns?.find((t) => t.name && t.hex === Number(key.split(':')[2]));
     if (!town) return null;
+    const build = town.works?.left?.[resourceId];
+    if (build) {
+      const each = res.basePrice * NPC_WORKS.pays;
+      const most = Math.min(hold, build, Math.floor(Math.max(0, Math.min(NPC_TRADE.creditsPerDay - (snap.npcTradePaid ?? 0), snap.exchangeAllowance)) / each));
+      return most > 0 ? { name: res.name, actions: [{ id: 'sell', name: 'Deliver', most, start: most, worth: (n) => `for ${Math.floor(n * each).toLocaleString()} cr`, commands: (units) => [{ type: 'SELL_TO_COLONY', planetId, hex: town.hex, resourceId, units }] }] } : null;
+    }
     const actions: AmountAction[] = [];
     const price = (n: number) => priceColonySale(res.basePrice, n, snap.npcTradePaid ?? 0, snap.exchangeAllowance);
     const most = price(hold).sold;
