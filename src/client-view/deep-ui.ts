@@ -32,7 +32,7 @@ export function readingsHtml(snap: SimStateSnapshot): string {
         <span class="vw-contact-meta">${escapeHtml(where)} · ${far(r).toFixed(0)} LY</span>
       </button>`;
   });
-  return `<div class="vw-section-label">VERY RARE ORE</div>${rows.join('')}<div class="vw-section-label">SYSTEMS</div>`;
+  return `<div class="vw-section-label">Very rare ore</div>${rows.join('')}<div class="vw-section-label">Systems</div>`;
 }
 
 export const readingsKey = (snap: SimStateSnapshot): string => (snap.readings ?? []).map((r) => `${r.id}${r.radiusLY}${r.left}`).join();

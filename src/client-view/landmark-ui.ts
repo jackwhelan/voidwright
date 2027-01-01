@@ -81,7 +81,7 @@ export function landmarkHtml(snap: SimStateSnapshot, l: LandmarkView, escape: (s
         })
         .join('')}
       ${l.repaired ? '' : `<button id="lm-give" class="vw-btn vw-btn-accent" type="button" ${useful ? '' : 'disabled'}>${useful ? 'Give what it needs' : 'You carry nothing it needs'}</button>`}
-      ${helpers.length ? `<h3 class="vw-section-label">REPAIRED BY</h3><p>${helpers.map((h) => `${escape(h.name)} <span class="vw-mono-dim">${h.units}</span>`).join(' · ')}</p>` : ''}
+      ${helpers.length ? `<h3 class="vw-section-label">Repaired by</h3><p>${helpers.map((h) => `${escape(h.name)} <span class="vw-mono-dim">${h.units}</span>`).join(' · ')}</p>` : ''}
     `;
   }
   const { player, stats } = snap;
@@ -98,7 +98,7 @@ export function landmarkHtml(snap: SimStateSnapshot, l: LandmarkView, escape: (s
       ${service('lm-fuel', 'Refuel', stats.maxFuel - player.fuel, fuelPrice)}
       ${service('lm-repair', 'Repair hull', stats.maxHull - player.hull, repairPrice)}
     </div>
-    <h3 class="vw-section-label">SWAPS TODAY</h3>
+    <h3 class="vw-section-label">Swaps today</h3>
     ${(l.offers ?? [])
       .map((o, i) => {
         const enough = have(snap, o.give) >= o.units;

@@ -183,7 +183,7 @@ export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState,
   const picker = GOODS_GROUPS.filter(([group]) => RESOURCE_LIST.some((r) => r.group === group && isMade(r)))
     .map(
       ([group, label]) => `
-      <div class="vw-section-label">${label.toUpperCase()}</div>
+      <div class="vw-section-label">${label}</div>
       <div class="vw-goods-picker">${RESOURCE_LIST.filter((r) => r.group === group && RECIPES[r.id])
         .map((r) => {
           const locked = !snap.unlockedResearch.includes(RECIPES[r.id]!.requires);

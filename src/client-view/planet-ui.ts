@@ -741,11 +741,11 @@ export class PlanetScreen {
     const homes = w.homes < most && op.population >= w.homes - 0.5 ? ' Build a Habitat for more.' : '';
     return `<div class="vw-card" data-testid="town-card"><div class="vw-card-head"><div class="vw-card-title">Your ${stage.name}</div><span class="text-success vw-mono-dim">${Math.floor(op.population).toLocaleString()} / ${cap.toLocaleString()} people</span></div>
       <div class="vw-kv-grid">
-        <div><div class="vw-kv-label">BUILDINGS</div>${op.buildings?.length ?? 0} / ${stage.places}</div>
-        <div><div class="vw-kv-label">POWER</div>${w.powerUsed} / ${w.powerMade}</div>
-        <div><div class="vw-kv-label">JOBS FILLED</div>${w.jobs ? `${at}% of ${w.jobs}` : 'no jobs yet'}</div>
-        <div><div class="vw-kv-label">MORALE</div>${Math.floor(op.morale)}</div>
-        <div><div class="vw-kv-label">CONDITION</div>${Math.floor(condition(op))}, ${careStage(op).name.toLowerCase()}</div>
+        <div><div class="vw-kv-label">Buildings</div>${op.buildings?.length ?? 0} / ${stage.places}</div>
+        <div><div class="vw-kv-label">Power</div>${w.powerUsed} / ${w.powerMade}</div>
+        <div><div class="vw-kv-label">Jobs filled</div>${w.jobs ? `${at}% of ${w.jobs}` : 'no jobs yet'}</div>
+        <div><div class="vw-kv-label">Morale</div>${Math.floor(op.morale)}</div>
+        <div><div class="vw-kv-label">Condition</div>${Math.floor(condition(op))}, ${careStage(op).name.toLowerCase()}</div>
       </div>
       <div class="vw-mono-dim">${digs.length ? `Mines dig up to ${digs.join(', ')} an hour.` : 'Build a Mine on a deposit to dig ore.'}${homes}${at < 60 ? ' Too few people for all the work.' : ''}</div>
       ${op.systemId === snap.currentSystemId ? '<div class="vw-mono-dim">Tap free ground to build. Tap a building to upgrade, move or remove it, or a road to remove it.</div>' : '<div class="vw-mono-dim">Fly here to build.</div>'}
@@ -1049,7 +1049,7 @@ export class PlanetScreen {
       })
       .join('');
     return `<div class="vw-card"><div class="vw-card-head"><div class="vw-card-title">Inside the vault</div><span class="vw-mono-dim">HULL ${'■'.repeat(Math.max(0, e.hull))}${'□'.repeat(Math.max(0, PLANET_RULES.rover.hull - e.hull))}</span></div>
-      <div class="vw-kv-grid"><div><div class="vw-kv-label">POWER CELLS</div>${vault.cells}</div><div><div class="vw-kv-label">TURNS LEFT</div>${vault.turnsLeft}</div></div>
+      <div class="vw-kv-grid"><div><div class="vw-kv-label">Power cells</div>${vault.cells}</div><div><div class="vw-kv-label">Turns left</div>${vault.turnsLeft}</div></div>
       ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
       <div class="vw-btn-row">${actions}${btn('vault:wait', 'Wait a turn')}${btn('vault:leave', 'Leave')}</div></div>
       <div class="vw-muted-note"><p>Reach the core <b class="text-amber">◆</b>. Tap a hex beside the rover to move.</p>

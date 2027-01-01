@@ -1,4 +1,4 @@
-import './styles.css';
+import './game.css';
 import { VoidwrightApp } from './client-view/app';
 import { isNativeApp } from './client-view/native';
 

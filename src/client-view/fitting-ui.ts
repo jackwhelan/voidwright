@@ -344,14 +344,14 @@ export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, h
   return `
     <div class="vw-yard-cols ${at ? 'picked' : ''}">
       <div>
-        <div class="vw-section-label">${escapeHtml(shipName(snap.player, real).toUpperCase())}</div>
+        <div class="vw-section-label">${escapeHtml(shipName(snap.player, real))}</div>
         ${yardHtml(ship, real, at)}
       </div>
       <div class="vw-yard-side">
         ${trial ? trialHtml(snap, trial, hasMarket) : ''}
         ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
         <div class="vw-kv-grid" data-testid="ship-stats">
-          ${stats.map((c) => `<div><div class="vw-kv-label">${c.name.toUpperCase()}</div>${c.way ? `${c.was} → <strong class="${c.way > 0 ? 'text-success' : 'text-danger'}">${c.now}</strong>` : c.now}</div>`).join('')}
+          ${stats.map((c) => `<div><div class="vw-kv-label">${c.name}</div>${c.way ? `${c.was} → <strong class="${c.way > 0 ? 'text-success' : 'text-danger'}">${c.now}</strong>` : c.now}</div>`).join('')}
         </div>
         ${buildsHtml(snap, real, ship)}
       </div>
@@ -509,7 +509,7 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string 
         }
       </div>`;
   });
-  if (only) return own.length ? `<div class="vw-section-label" style="margin-top:12px">MOORED HERE</div><div class="vw-grid-2">${own.join('')}</div>` : '';
+  if (only) return own.length ? `<div class="vw-section-label" style="margin-top:12px">Moored here</div><div class="vw-grid-2">${own.join('')}</div>` : '';
   const shop = HULL_LIST.filter((h) => h.cost > 0 && !h.yard).map((h) => {
     const owned = p.ownedHulls.includes(h.id);
     return `
@@ -523,12 +523,12 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string 
             </div>
           </div>
           <div class="vw-kv-grid" style="margin-top:8px">
-            <div><div class="vw-kv-label">HULL</div>${h.maxHull} HP</div>
-            <div><div class="vw-kv-label">CARGO</div>${h.cargoCapacity} m³</div>
-            <div><div class="vw-kv-label">SPEED</div>${h.baseSpeed} u/s</div>
-            <div><div class="vw-kv-label">JUMP MULT</div>×${h.jumpRangeMult.toFixed(2)}</div>
-            <div><div class="vw-kv-label">MOUNTS</div>${h.mounts}</div>
-            <div><div class="vw-kv-label">BAYS</div>${h.bays}</div>
+            <div><div class="vw-kv-label">Hull</div>${h.maxHull} HP</div>
+            <div><div class="vw-kv-label">Cargo</div>${h.cargoCapacity} m³</div>
+            <div><div class="vw-kv-label">Speed</div>${h.baseSpeed} u/s</div>
+            <div><div class="vw-kv-label">Jump mult</div>×${h.jumpRangeMult.toFixed(2)}</div>
+            <div><div class="vw-kv-label">Mounts</div>${h.mounts}</div>
+            <div><div class="vw-kv-label">Bays</div>${h.bays}</div>
           </div>
         </div>
         <button type="button" class="vw-btn vw-btn-amber" data-get-hull="${escapeHtml(h.id)}" ${!h.builtOnly && (full || p.credits < h.cost) ? 'disabled' : ''}>
@@ -537,10 +537,10 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string 
       </div>`;
   });
   return `
-    <div class="vw-section-label" style="margin-top:12px">YOUR SHIPS (${p.ships.length} OF ${RULES.fitting.maxShips})</div>
+    <div class="vw-section-label" style="margin-top:12px">Your ships (${p.ships.length} of ${RULES.fitting.maxShips})</div>
     <p class="vw-muted-note">Each ship keeps its own parts, tuning, damage and insurance. If you bring your parts, what is on the other ship becomes spare.</p>
     <div class="vw-grid-2" data-testid="hangar">${own.join('')}</div>
-    <div class="vw-section-label" style="margin-top:12px">GET A SHIP</div>
+    <div class="vw-section-label" style="margin-top:12px">Get a ship</div>
     <p class="vw-muted-note">You board your first ship of a kind at once, with your parts. Another waits in your hangar.</p>
     <div class="vw-grid-2">${shop.join('')}</div>`;
 }

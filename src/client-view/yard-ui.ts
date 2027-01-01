@@ -69,7 +69,7 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
     }
   }
   return `
-    <div class="vw-section-label">DRY DOCK</div>
+    <div class="vw-section-label">Dry dock</div>
     <p class="vw-muted-note">Laying a keel is free. Each stage starts once its parts are there, and goes on while you are away.</p>
     <div class="vw-grid-2">${cards.join('')}</div>`;
 }

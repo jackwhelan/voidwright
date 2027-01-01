@@ -110,7 +110,7 @@
         <!-- Lightspeed / Hyperspace Transit Telemetry Overlay -->
         <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Lightspeed transit telemetry">
           <div class="vw-transit-top">
-            <span id="transit-mode-label" class="vw-section-label text-teal">LIGHTSPEED TRANSIT</span>
+            <span id="transit-mode-label" class="vw-section-label text-teal">Lightspeed transit</span>
             <span id="transit-eta-val" class="vw-transit-eta">ETA 0s</span>
           </div>
           <div id="transit-route-line" class="vw-transit-route">Cradle Prime → Anvil Belt</div>
@@ -156,7 +156,7 @@
         <!-- Top-Left Guided Empire Objectives (Desktop) -->
         <aside class="vw-milestones" id="milestones-box">
           <div class="vw-milestones-header">
-            <span class="vw-section-label">EMPIRE OBJECTIVES</span>
+            <span class="vw-section-label">Goals</span>
             <button id="btn-toggle-milestones" class="vw-link-btn" type="button">Hide</button>
           </div>
           <ul id="milestones-list" class="vw-milestones-list"></ul>
@@ -197,7 +197,7 @@
         <aside class="vw-inspector" id="inspector-panel">
           <div id="inspector-target-section" class="vw-panel-block">
             <div class="vw-panel-head">
-              <span class="vw-section-label" id="inspector-heading">TARGET TELEMETRY</span>
+              <span class="vw-section-label" id="inspector-heading">Selected</span>
               <span class="vw-mono-dim" id="inspector-sub">NONE</span>
             </div>
             <div id="inspector-target-body" class="vw-target-body">
@@ -207,7 +207,7 @@
 
           <div id="inspector-contacts-section" class="vw-panel-block vw-flex-grow">
             <div class="vw-panel-head">
-              <span class="vw-section-label" id="contacts-heading">SYSTEM CONTACTS</span>
+              <span class="vw-section-label" id="contacts-heading">Nearby</span>
               <span class="vw-mono-dim" id="contacts-count">0</span>
             </div>
             <div id="contacts-list" class="vw-scroll-list"></div>
@@ -215,7 +215,7 @@
 
           <div id="inspector-cargo-section" class="vw-panel-block">
             <div class="vw-panel-head">
-              <span class="vw-section-label">CARGO &amp; FUEL SYNTH</span>
+              <span class="vw-section-label">Hold</span>
               <span class="vw-mono-dim" id="cargo-mini-stat">0/60 m³</span>
             </div>
             <div id="cargo-mini-list" class="vw-cargo-mini"></div>
@@ -242,7 +242,7 @@
           <div class="vw-modal vw-modal-wide">
             <div class="vw-modal-header">
               <div>
-                <h2 id="empire-modal-title" class="vw-modal-title">EMPIRE COMMAND</h2>
+                <h2 id="empire-modal-title" class="vw-modal-title">Empire</h2>
                 <p class="vw-modal-sub">Outposts · Living Colonies · 5×5 Modular Orbital Stations · Tech Tree · AI Fleet</p>
               </div>
               <div class="vw-modal-header-right">
@@ -277,7 +277,7 @@
         <div id="crew-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crew-title">
           <div class="vw-modal vw-modal-narrow">
             <div class="vw-modal-header">
-              <h2 id="crew-title" class="vw-modal-title">CREW WAITING</h2>
+              <h2 id="crew-title" class="vw-modal-title">Crew waiting</h2>
               <button id="btn-close-crew" class="vw-btn vw-btn-ghost" type="button">Close</button>
             </div>
             <div class="vw-modal-body" id="crew-body"></div>
@@ -300,7 +300,7 @@
           <div class="vw-modal vw-modal-narrow">
             <div class="vw-modal-header">
               <div>
-                <h2 id="mp-modal-title" class="vw-modal-title">SHARD &amp; SETTINGS</h2>
+                <h2 id="mp-modal-title" class="vw-modal-title">Settings</h2>
                 <p class="vw-modal-sub">Solo Offline Default · Persistent Go Shard · Audio · App Install</p>
               </div>
               <button id="btn-close-mp" class="vw-btn vw-btn-ghost" type="button">Close</button>
@@ -310,9 +310,9 @@
         </div>
 
         <!-- Sector Comms & Chat Drawer -->
-        <div id="comms-drawer" class="vw-comms-drawer hidden" role="region" aria-label="Sector comms">
+        <div id="comms-drawer" class="vw-comms-drawer hidden" role="region" aria-label="Chat">
           <div class="vw-panel-head">
-            <span class="vw-section-label">SECTOR COMMS</span>
+            <span class="vw-section-label">Chat</span>
             <button id="btn-close-comms" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Close</button>
           </div>
           <div id="comms-body" class="vw-comms-body"></div>

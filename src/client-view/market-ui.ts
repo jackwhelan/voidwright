@@ -41,15 +41,15 @@ export function renderMarketTabHtml(snap: SimStateSnapshot, move: AmountState): 
 
   return `
     <div class="vw-form-grid vw-pair" data-testid="market-limits">
-      <div class="vw-kpi"><span class="vw-kpi-lbl">EXCHANGE WILL PAY</span><strong class="text-amber">${cr(snap.exchangeAllowance)}</strong></div>
-      <div class="vw-kpi"><span class="vw-kpi-lbl">WAREHOUSE HERE</span><strong>${Math.ceil(used)}/${warehouseSize(snap)} m³</strong></div>
+      <div class="vw-kpi"><span class="vw-kpi-lbl">Exchange will pay</span><strong class="text-amber">${cr(snap.exchangeAllowance)}</strong></div>
+      <div class="vw-kpi"><span class="vw-kpi-lbl">Warehouse here</span><strong>${Math.ceil(used)}/${warehouseSize(snap)} m³</strong></div>
     </div>
     <div class="vw-item-top" style="flex-wrap:wrap">
       <p class="vw-muted-note">The exchange buys up to ${cr(snap.allowanceMax)} from you, refilling by ${cr(snap.allowancePerHour)} an hour. Each unit sold lowers the price. Tap a good to sell, buy, store or load it.${snap.multiplayer ? ' Other pilots often pay more: see Orders.' : ''}</p>
       <button id="btn-sell-all" type="button" class="vw-btn vw-btn-amber" ${rows.some((r) => r.hold > 0 && !r.res.keep) && snap.exchangeAllowance > 0 ? '' : 'disabled'} title="Sells everything except relics and research data">Sell Hold</button>
     </div>
     <div class="vw-market-cards">${groups
-      .map((g) => `<div class="vw-section-label">${g.label.toUpperCase()}</div>${g.rows.map((r) => r.html()).join('')}`)
+      .map((g) => `<div class="vw-section-label">${g.label}</div>${g.rows.map((r) => r.html()).join('')}`)
       .join('')}</div>
     ${
       elsewhere.length > 0

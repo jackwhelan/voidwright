@@ -42,7 +42,7 @@ export function renderDeckHtml(snap: SimStateSnapshot): string {
   const ship = p.ships.find((s) => s.id === p.shipId);
   const small = p.ships.find((s) => s.id === ship?.carries);
   const hangar = `
-    <div class="vw-section-label">HANGAR</div>
+    <div class="vw-section-label">Hangar</div>
     ${
       small
         ? `<p class="vw-muted-note">Launch, and the ${escapeHtml(HULLS[p.hullId].name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again.</p>
@@ -58,7 +58,7 @@ export function renderDeckHtml(snap: SimStateSnapshot): string {
   });
   return `
     <div class="vw-card">
-      <div class="vw-section-label">GUESTS (${others(snap).filter((o) => o.dockedStationId === mine).length} OF ${docksOf(p.hullId)})</div>
+      <div class="vw-section-label">Guests (${others(snap).filter((o) => o.dockedStationId === mine).length} of ${docksOf(p.hullId)})</div>
       <p class="vw-muted-note">Guests jump along, can use your workshop, and may fill their tank down to a quarter of yours.</p>
       <label class="vw-mono-dim"><input type="checkbox" data-deck="open" ${p.openDocks ? 'checked' : ''} /> Anyone may dock</label>
       ${rows.join('') || '<p class="vw-muted-note">No other pilots in this system.</p>'}

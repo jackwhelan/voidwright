@@ -133,7 +133,7 @@ export function renderResearchHtml(snap: SimStateSnapshot): string {
   const lanes = BRANCHES.map(([branch, name]) => {
     const list = RESEARCH_LIST.filter((r) => r.branch === branch);
     const done = list.filter((r) => snap.unlockedResearch.includes(r.id)).length;
-    return `<div class="vw-section-label">${name.toUpperCase()} ${done}/${list.length}</div><div class="vw-emp-grid">${list.map((r) => card(r.id)).join('')}</div>`;
+    return `<div class="vw-section-label">${name} ${done}/${list.length}</div><div class="vw-emp-grid">${list.map((r) => card(r.id)).join('')}</div>`;
   }).join('');
 
   return `<div class="vw-emp-grid">${queueCard}${stock}</div>${lanes}`;
@@ -181,7 +181,7 @@ export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): st
         })
         .join('')}</div>`;
   }).join('');
-  return `<div class="vw-slot-group" data-testid="tuning"><div class="vw-section-label">TUNING</div>${hasMarket ? '' : '<p class="vw-muted-note">Changing it needs a market.</p>'}${groups}</div>`;
+  return `<div class="vw-slot-group" data-testid="tuning"><div class="vw-section-label">Tuning</div>${hasMarket ? '' : '<p class="vw-muted-note">Changing it needs a market.</p>'}${groups}</div>`;
 }
 
 export function bindTuningEvents(container: HTMLElement, dispatch: (cmd: SimCommand) => void): void {

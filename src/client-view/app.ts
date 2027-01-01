@@ -465,7 +465,7 @@ export class VoidwrightApp {
     }
     return `
       <div class="vw-fuel-choice" data-testid="fuel-choice">
-        <span class="vw-kv-label">WHEN THE TANK RUNS SHORT</span>
+        <span class="vw-kv-label">When the tank runs short</span>
         <div class="vw-segmented" role="group" aria-label="When the tank runs short">${option(undefined, 'Tank only')}${option('deuterium', 'Deuterium')}${option('credits', 'Credits')}</div>
         ${note ? `<span class="text-amber">${escapeHtml(note)}</span>` : ''}
       </div>`;
@@ -522,7 +522,7 @@ export class VoidwrightApp {
     const road = this.route.road;
     return `
       <div class="vw-route" data-testid="route">
-        <div class="vw-kv-label">ROUTE</div>
+        <div class="vw-kv-label">Route</div>
         ${road?.legs.length === legs.length ? '' : `<div class="text-amber">${escapeHtml(this.routeSummary(legs, snap.timeScale))}</div>`}
         ${road ? `<div class="text-teal" data-testid="road">${escapeHtml(this.roadSummary(road, snap.timeScale))}${road.owners.length > 0 ? ` to ${escapeHtml(road.owners.join(', '))}` : ''}</div>` : ''}
         ${this.pickingPath ? '<div class="text-teal">Pick relays on the map to pass on the way. Pick one again to take it off.</div>' : ''}
@@ -2868,8 +2868,8 @@ export class VoidwrightApp {
         if (!force && key === this.lastSheetKey) return;
         this.lastSheetKey = key;
 
-        this.setText('sheet-title', 'Charted Star Systems');
-        this.setText('sheet-subtitle', `${snap.chartedSystemIds.size} CHARTED · JUMP ${stats.jumpRangeLY.toFixed(1)} LY`);
+        this.setText('sheet-title', 'Systems you know');
+        this.setText('sheet-subtitle', `${snap.chartedSystemIds.size} known · you can jump ${stats.jumpRangeLY.toFixed(1)} LY`);
         this.starListBox(body).innerHTML = (this.starSearch ? '' : readingsHtml(snap)) + rows
           .map((star) => {
             const isCur = star.id === snap.currentSystemId;
@@ -2924,8 +2924,8 @@ export class VoidwrightApp {
       if (!force && key === this.lastSheetKey) return;
       this.lastSheetKey = key;
 
-      this.setText('sheet-title', 'System Contacts');
-      this.setText('sheet-subtitle', p.jumpTransit ? 'SENSORS OFFLINE IN TRANSIT' : sys.star.name.toUpperCase());
+      this.setText('sheet-title', 'Nearby');
+      this.setText('sheet-subtitle', p.jumpTransit ? 'Nothing to see while you jump' : sys.star.name);
       if (p.jumpTransit) {
         body.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Arriving in ${escapeHtml(p.jumpTransit.targetSystemName)}.</p>`;
         return;
@@ -3025,29 +3025,29 @@ export class VoidwrightApp {
         <div class="vw-hull-head">${icon(p.hullId, 'lg')}<p class="vw-item-desc">${escapeHtml(HULLS[p.hullId].description)}</p></div>
       </div>
       <div class="vw-sheet-section">
-        <div class="vw-section-label">CARGO HOLD (${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³)</div>
+        <div class="vw-section-label">Cargo hold (${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³)</div>
         ${cargoHtml}
       </div>
       <div class="vw-sheet-section">
-        <div class="vw-section-label">SHIP SPECIFICATIONS</div>
+        <div class="vw-section-label">Ship</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">JUMP RANGE</div>${stats.jumpRangeLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">DEEP SCAN</div>${stats.scanRangeLY.toFixed(0)} LY</div>
-          <div><div class="vw-kv-label">HAZARD RATING</div>H${stats.hazardRating}</div>
-          <div><div class="vw-kv-label">WEAPON</div>${weaponPower(stats)}</div>
-          <div><div class="vw-kv-label">MINING RATE</div>${stats.miningYieldPerSec.toFixed(2)} u/s</div>
-          <div><div class="vw-kv-label">FUEL TANKS</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
-          ${HULLS[p.hullId]?.wagePerHour ? `<div><div class="vw-kv-label">CREW OF ${HULLS[p.hullId].crew}</div>${p.unpaid ? '<span class="text-danger">Unpaid, works at 70%</span>' : `${HULLS[p.hullId].wagePerHour} cr an hour in flight`}</div>` : ''}
+          <div><div class="vw-kv-label">Jump range</div>${stats.jumpRangeLY.toFixed(1)} LY</div>
+          <div><div class="vw-kv-label">Scan range</div>${stats.scanRangeLY.toFixed(0)} LY</div>
+          <div><div class="vw-kv-label">Hazard rating</div>H${stats.hazardRating}</div>
+          <div><div class="vw-kv-label">Weapon</div>${weaponPower(stats)}</div>
+          <div><div class="vw-kv-label">Mining rate</div>${stats.miningYieldPerSec.toFixed(2)} u/s</div>
+          <div><div class="vw-kv-label">Fuel tanks</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
+          ${HULLS[p.hullId]?.wagePerHour ? `<div><div class="vw-kv-label">Crew of ${HULLS[p.hullId].crew}</div>${p.unpaid ? '<span class="text-danger">Unpaid, works at 70%</span>' : `${HULLS[p.hullId].wagePerHour} cr an hour in flight`}</div>` : ''}
         </div>
       </div>
       <div class="vw-sheet-section">
-        <div class="vw-section-label">EMPIRE OBJECTIVES</div>
+        <div class="vw-section-label">Goals</div>
         <ul class="vw-milestones-list">
           ${snap.milestones.map((m) => `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${escapeHtml(m.label)}</span></li>`).join('')}
         </ul>
       </div>
       <div class="vw-sheet-section">
-        <div class="vw-section-label">RECENT TELEMETRY</div>
+        <div class="vw-section-label">Latest news</div>
         <ul class="vw-telemetry-list">
           ${snap.events.slice(0, 4).map((ev) => `<li class="sev-${escapeHtml(ev.severity)}">${escapeHtml(ev.message)}</li>`).join('')}
         </ul>
@@ -3105,7 +3105,7 @@ export class VoidwrightApp {
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
-      this.setText('inspector-heading', 'STAR NAVIGATION');
+      this.setText('inspector-heading', 'Star system');
       this.setText('inspector-sub', star.clusterName.toUpperCase());
       const etaStr = star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
 
@@ -3118,15 +3118,15 @@ export class VoidwrightApp {
         ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: pings reach half as far, and pilots are harder to find.</div>` : ''}
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">DIST FROM CORE</div>${star.distanceLY.toFixed(1)} LY</div>
-          <div data-testid="planet-count"><div class="vw-kv-label">PLANETS</div>${snap.chartedSystemIds.has(star.id) ? planetCount(star) : 'Not charted'}</div>
-          <div><div class="vw-kv-label">JUMP DIST</div>${assess.distanceLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">HAZARD</div><span class="${hazard ? 'text-danger' : 'text-success'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
-          <div><div class="vw-kv-label">FUEL COST</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
-          <div><div class="vw-kv-label">EST. TRANSIT</div><span class="text-teal">${etaStr}</span></div>
-          <div><div class="vw-kv-label">CROSSING</div>${assess.hullCost > 0 ? 'Black Hole' : assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
-          ${assess.hullCost > 0 ? `<div data-testid="hull-cost"><div class="vw-kv-label">HULL COST</div><span class="text-amber">${assess.hullCost} hull</span></div>` : ''}
-          ${assess.tollCredits > 0 ? `<div data-testid="relay-toll"><div class="vw-kv-label">RELAY TOLL</div><span class="text-amber">${assess.tollCredits.toLocaleString()} cr</span> to ${escapeHtml(assess.tollOwners.join(', '))}</div>` : ''}
+          <div><div class="vw-kv-label">From the Core</div>${star.distanceLY.toFixed(1)} LY</div>
+          <div data-testid="planet-count"><div class="vw-kv-label">Planets</div>${snap.chartedSystemIds.has(star.id) ? planetCount(star) : 'Not charted'}</div>
+          <div><div class="vw-kv-label">Jump</div>${assess.distanceLY.toFixed(1)} LY</div>
+          <div><div class="vw-kv-label">Hazard</div><span class="${hazard ? 'text-danger' : 'text-success'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
+          <div><div class="vw-kv-label">Fuel cost</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
+          <div><div class="vw-kv-label">Travel time</div><span class="text-teal">${etaStr}</span></div>
+          <div><div class="vw-kv-label">Crossing</div>${assess.hullCost > 0 ? 'Black Hole' : assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
+          ${assess.hullCost > 0 ? `<div data-testid="hull-cost"><div class="vw-kv-label">Hull cost</div><span class="text-amber">${assess.hullCost} hull</span></div>` : ''}
+          ${assess.tollCredits > 0 ? `<div data-testid="relay-toll"><div class="vw-kv-label">Relay toll</div><span class="text-amber">${assess.tollCredits.toLocaleString()} cr</span> to ${escapeHtml(assess.tollOwners.join(', '))}</div>` : ''}
         </div>
         ${
           transit
@@ -3179,22 +3179,22 @@ export class VoidwrightApp {
       const key = `transit:${tr.targetSystemId}:${Math.ceil(etaSec)}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
-      this.setText('inspector-heading', 'SLIPSTREAM NAV');
-      this.setText('inspector-sub', tr.isRelayJump ? 'RELAY LINK' : tr.isGulfCrossing ? 'VOID GULF' : 'HYPERSPACE');
+      this.setText('inspector-heading', 'On the way');
+      this.setText('inspector-sub', tr.isRelayJump ? 'By relay' : tr.isGulfCrossing ? 'Across a void gulf' : 'Jump');
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(tr.fromSystemName)} → ${escapeHtml(tr.targetSystemName)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">ETA ARRIVAL</div><span class="text-teal">${formatEta(etaSec)}</span></div>
-          <div><div class="vw-kv-label">DISTANCE</div>${tr.distanceLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">DESTINATION</div>${escapeHtml(tr.targetClusterName)}</div>
-          <div><div class="vw-kv-label">PROGRESS</div>${Math.min(100, Math.round((tr.elapsed / tr.duration) * 100))}%</div>
+          <div><div class="vw-kv-label">Arrives in</div><span class="text-teal">${formatEta(etaSec)}</span></div>
+          <div><div class="vw-kv-label">Distance</div>${tr.distanceLY.toFixed(1)} LY</div>
+          <div><div class="vw-kv-label">Destination</div>${escapeHtml(tr.targetClusterName)}</div>
+          <div><div class="vw-kv-label">Progress</div>${Math.min(100, Math.round((tr.elapsed / tr.duration) * 100))}%</div>
         </div>
         <p class="vw-muted-note">Flight controls locked during lightspeed transit. Tech, Outpost upgrades, Map &amp; Fuel Synth remain available.</p>
       `;
       return;
     }
 
-    this.setText('inspector-heading', 'TARGET TELEMETRY');
+    this.setText('inspector-heading', 'Selected');
     const tid = snap.player.selectedTargetId;
     const sys = snap.activeSystem;
     const p = snap.player;
@@ -3228,16 +3228,16 @@ export class VoidwrightApp {
       const heavy = isHeavy(p.hullId);
       const fillLabel = heavy ? 'Too big to mine' : !astEst || astEst.unitsToFillCargo <= 0 ? 'Cargo Full' : formatEta(astEst.secondsToFull / snap.timeScale);
       const depleteLabel = astEst && !heavy ? formatEta(astEst.secondsToDeplete / snap.timeScale) : '—';
-      this.setText('inspector-sub', 'ASTEROID VEIN');
+      this.setText('inspector-sub', 'Asteroid');
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(ast.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">MINERAL</div><span class="vw-with-ico" style="color:${res.color}">${icon(ast.resourceId)}${escapeHtml(res.name)}</span></div>
-          <div><div class="vw-kv-label">REMAINING</div>${ast.amount} / ${ast.maxAmount}</div>
-          <div><div class="vw-kv-label">MARKET SELL</div>${snap.activeMarketPrices[ast.resourceId]?.sellPrice ?? res.basePrice} cr / u</div>
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
-          <div><div class="vw-kv-label">CARGO FULL ETA</div><span class="text-teal">${fillLabel}</span></div>
-          <div><div class="vw-kv-label">VEIN DEPLETES</div><span class="${astEst?.depletesBeforeFull ? 'text-amber' : ''}">${depleteLabel}</span></div>
+          <div><div class="vw-kv-label">Mineral</div><span class="vw-with-ico" style="color:${res.color}">${icon(ast.resourceId)}${escapeHtml(res.name)}</span></div>
+          <div><div class="vw-kv-label">Remaining</div>${ast.amount} / ${ast.maxAmount}</div>
+          <div><div class="vw-kv-label">Sells for</div>${snap.activeMarketPrices[ast.resourceId]?.sellPrice ?? res.basePrice} cr / u</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">Hold full in</div><span class="text-teal">${fillLabel}</span></div>
+          <div><div class="vw-kv-label">Runs out in</div><span class="${astEst?.depletesBeforeFull ? 'text-amber' : ''}">${depleteLabel}</span></div>
         </div>
         <div class="vw-action-row">
           ${heavy ? '' : '<button id="act-mine" class="vw-btn vw-btn-amber">Mine Vein</button>'}
@@ -3248,13 +3248,13 @@ export class VoidwrightApp {
       body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) }));
     } else if (st) {
       const dist = Math.hypot(st.x - p.x, st.y - p.y);
-      this.setText('inspector-sub', 'CORE STATION');
+      this.setText('inspector-sub', 'Station');
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(st.name)}</div>
         <p class="vw-muted-note">${escapeHtml(st.role)}</p>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
-          <div><div class="vw-kv-label">DOCK RING</div>${st.dockRadius} u</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">Dock ring</div>${st.dockRadius} u</div>
         </div>
         <div class="vw-action-row">
           <button id="act-dock" class="vw-btn vw-btn-accent">${p.dockedStationId === st.id ? 'Open Station' : 'Dock at Station'}</button>
@@ -3273,15 +3273,15 @@ export class VoidwrightApp {
       const confirming = this.confirmRecycleStructId === modSt.id;
       const dist = Math.hypot(modSt.x - p.x, modSt.y - p.y);
       const sharedInfo = 'ownerCallsign' in modSt ? (modSt as SharedModularStructure) : null;
-      this.setText('inspector-sub', modSt.hasJumpRelay ? 'RELAY STATION' : 'MODULAR STATION');
+      this.setText('inspector-sub', modSt.hasJumpRelay ? 'Relay station' : 'Station');
       body.innerHTML = `
         <div class="vw-target-title text-teal">${escapeHtml(modSt.name)}</div>
         ${sharedInfo ? `<div class="vw-mono-dim">Owner: ${escapeHtml(sharedInfo.ownerCallsign)} · ${escapeHtml(sharedInfo.accessMode)}${sharedInfo.tollCredits > 0 ? ` · Toll ${sharedInfo.tollCredits} cr` : ''}</div>` : ''}
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">SHIELD</div>${Math.round(modSt.shield)} / ${Math.round(modSt.maxShield)}</div>
-          <div><div class="vw-kv-label">DOCK RING</div>${STRUCTURE_DOCK_RADIUS} u</div>
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
-          <div><div class="vw-kv-label">SERVICES</div>${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD ' : ''}${modSt.hasJumpRelay ? 'RLY' : 'HUB'}</div>
+          <div><div class="vw-kv-label">Shield</div>${Math.round(modSt.shield)} / ${Math.round(modSt.maxShield)}</div>
+          <div><div class="vw-kv-label">Dock ring</div>${STRUCTURE_DOCK_RADIUS} u</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">Services</div>${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD ' : ''}${modSt.hasJumpRelay ? 'RLY' : 'HUB'}</div>
         </div>
         <div class="vw-action-row">
           <button id="act-dock" class="vw-btn vw-btn-accent">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
@@ -3327,9 +3327,9 @@ export class VoidwrightApp {
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(pl.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">RICHNESS</div>${Math.round(pl.richness * 100)}%</div>
-          <div><div class="vw-kv-label">PRIMARY</div>${escapeHtml(RESOURCES[pl.primaryResource].shortName)}</div>
-          <div><div class="vw-kv-label">SECONDARY</div>${escapeHtml(RESOURCES[pl.secondaryResource].shortName)}</div>
+          <div><div class="vw-kv-label">Richness</div>${Math.round(pl.richness * 100)}%</div>
+          <div><div class="vw-kv-label">Primary</div>${escapeHtml(RESOURCES[pl.primaryResource].shortName)}</div>
+          <div><div class="vw-kv-label">Secondary</div>${escapeHtml(RESOURCES[pl.secondaryResource].shortName)}</div>
         </div>
         ${describePlanet(snap, pl.id)}
         <div class="vw-action-row">
@@ -3358,12 +3358,12 @@ export class VoidwrightApp {
       body.innerHTML = `
         <div class="vw-target-title text-danger">${escapeHtml(dr.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">SHIELD</div>${Math.ceil(dr.shield)} / ${dr.maxShield}</div>
-          <div><div class="vw-kv-label">HULL</div>${Math.ceil(dr.hull)} / ${dr.maxHull}</div>
-          <div><div class="vw-kv-label">DAMAGE</div>${[def.dps ? `${def.dps} DPS` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ')}</div>
-          <div><div class="vw-kv-label">ARMOUR</div>${def.armour ? `${Math.round(def.armour * 100)}%` : 'None'}</div>
-          <div><div class="vw-kv-label">COVER</div>${covered ? 'By a Warden' : 'None'}</div>
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">Shield</div>${Math.ceil(dr.shield)} / ${dr.maxShield}</div>
+          <div><div class="vw-kv-label">Hull</div>${Math.ceil(dr.hull)} / ${dr.maxHull}</div>
+          <div><div class="vw-kv-label">Damage</div>${[def.dps ? `${def.dps} DPS` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ')}</div>
+          <div><div class="vw-kv-label">Armour</div>${def.armour ? `${Math.round(def.armour * 100)}%` : 'None'}</div>
+          <div><div class="vw-kv-label">Cover</div>${covered ? 'By a Warden' : 'None'}</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
         </div>
         <p class="vw-item-desc">${def.tip}</p>
         <div class="vw-action-row">
@@ -3375,19 +3375,19 @@ export class VoidwrightApp {
       body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
     } else if (der) {
       const dist = Math.hypot(der.x - p.x, der.y - p.y);
-      this.setText('inspector-sub', 'DERELICT HULK');
+      this.setText('inspector-sub', 'Derelict');
       body.innerHTML = `
         <div class="vw-target-title text-amber">${escapeHtml(der.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">STATUS</div>${der.salvaged ? 'Cleared' : 'Relics Detected'}</div>
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">Status</div>${der.salvaged ? 'Cleared' : 'Relics Detected'}</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
         </div>
         <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
       body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
     } else if (vessel || host) {
       const { title, sub, act } = vessel ? this.vesselText(snap, vessel) : this.hostText(snap, host!);
-      this.setText('inspector-sub', 'BIG SHIP');
+      this.setText('inspector-sub', 'Big ship');
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(title)}</div>
         <p class="vw-muted-note">${escapeHtml(sub)}</p>
@@ -3400,12 +3400,12 @@ export class VoidwrightApp {
         .filter(([, q]) => (q ?? 0) > 0)
         .map(([id, q]) => `${q} ${RESOURCES[id as ResourceId].shortName}`)
         .join(', ');
-      this.setText('inspector-sub', wr.origin !== 'player' ? 'SALVAGE WRECK' : !snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck` ? 'YOUR WRECK' : "ANOTHER PILOT'S WRECK");
+      this.setText('inspector-sub', wr.origin !== 'player' ? 'Wreck' : !snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck` ? 'Your wreck' : "Another pilot's wreck");
       body.innerHTML = `
         <div class="vw-target-title text-amber">${escapeHtml(wr.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">CONTENTS</div>${escapeHtml(lootDesc || 'Empty')}</div>
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">Contents</div>${escapeHtml(lootDesc || 'Empty')}</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
         </div>
         <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber">Recover Cargo</button></div>
       `;
@@ -3420,11 +3420,11 @@ export class VoidwrightApp {
         <div class="vw-target-title ${colCls}">${escapeHtml(fl.name)}</div>
         <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">STATE</div>${fleetStateLabel(fl)}</div>
-          <div><div class="vw-kv-label">CYCLE</div>${Math.round(fl.cycleProgress * 100)}%</div>
-          <div><div class="vw-kv-label">RESOURCE</div>${escapeHtml(RESOURCES[fl.resourceId].shortName)}</div>
-          <div><div class="vw-kv-label">MOVED</div>${fl.totalUnitsMoved}</div>
-          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">State</div>${fleetStateLabel(fl)}</div>
+          <div><div class="vw-kv-label">Cycle</div>${Math.round(fl.cycleProgress * 100)}%</div>
+          <div><div class="vw-kv-label">Resource</div>${escapeHtml(RESOURCES[fl.resourceId].shortName)}</div>
+          <div><div class="vw-kv-label">Moved</div>${fl.totalUnitsMoved}</div>
+          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
         </div>
         <div class="vw-action-row">
           <button id="act-focus-fl" class="vw-btn vw-btn-accent">Focus Camera</button>
@@ -3453,7 +3453,7 @@ export class VoidwrightApp {
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
 
-      this.setText('contacts-heading', 'CHARTED SYSTEMS');
+      this.setText('contacts-heading', 'Systems you know');
       this.setText('contacts-count', `${snap.chartedSystemIds.size}`);
       const here = snap.activeSystem.star;
       this.starListBox(container).innerHTML = (this.starSearch ? '' : readingsHtml(snap)) + rows
@@ -3490,7 +3490,7 @@ export class VoidwrightApp {
       const key = `transit-contacts:${snap.player.jumpTransit.targetSystemId}`;
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
-      this.setText('contacts-heading', 'SYSTEM CONTACTS');
+      this.setText('contacts-heading', 'Nearby');
       this.setText('contacts-count', '—');
       container.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Arriving in ${escapeHtml(snap.player.jumpTransit.targetSystemName)}.</p>`;
       return;
@@ -3508,7 +3508,7 @@ export class VoidwrightApp {
     if (!force && key === this.lastContactsKey) return;
     this.lastContactsKey = key;
 
-    this.setText('contacts-heading', 'SYSTEM CONTACTS');
+    this.setText('contacts-heading', 'Nearby');
     const rows: Array<{ id: string; name: string; color: string; icon?: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus' }> = [];
     for (const st of sys.stations) rows.push({ id: st.id, name: st.name, color: '#4cc9c0', meta: 'HUB', action: 'dock' });
     for (const ms of localStructs) rows.push({ id: ms.id, name: ms.name, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', meta: ms.hasJumpRelay ? 'RELAY' : 'MOD', action: 'dock' });
@@ -3814,7 +3814,7 @@ export class VoidwrightApp {
         return;
       }
       content.innerHTML = `
-        <div class="vw-section-label">AUTOMATED AI FLEET SHIPS</div>
+        <div class="vw-section-label">AI ships</div>
         ${renderFleetCommissionCardHtml(snap, this.empireState, { showEmpireShortcuts: true })}
         ${yard}
         ${renderHangarHtml(snap)}`;
@@ -3877,7 +3877,7 @@ export class VoidwrightApp {
             <button id="btn-repair" class="vw-btn vw-btn-amber" ${!docked.hasMarket || hullMissing < 1 || p.credits < repairCost ? 'disabled' : ''}>${hullMissing < 1 ? 'Hull 100%' : `Repair Hull · ${repairCost} cr`}</button>
           </div>
         </div>
-        <div class="vw-section-label" style="margin-top:6px">DISTANCE-SCALED VOID INSURANCE (SHIP VALUE: ${stats.totalAssetValue.toLocaleString()} cr)</div>
+        <div class="vw-section-label" style="margin-top:6px">Insurance (this ship is worth ${stats.totalAssetValue.toLocaleString()} cr)</div>
         <p class="vw-muted-note">${this.insuranceNote(snap)}</p>
         <div class="vw-grid-2">
           ${INSURANCE_LIST.map((pol) => {

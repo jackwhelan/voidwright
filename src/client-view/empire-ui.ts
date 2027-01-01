@@ -617,12 +617,12 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
 
     body = `${renderRaidsHtml(snap, escapeHtml)}${renderHoldsHtml(snap)}
       <div class="vw-emp-kpis">
-        <div class="vw-kpi"><span class="vw-kpi-lbl">OUTPOSTS</span><strong class="text-teal">${snap.outposts.length}</strong></div>
-        <div class="vw-kpi"><span class="vw-kpi-lbl">COLONIES</span><strong class="text-success">${colonies}</strong></div>
-        <div class="vw-kpi"><span class="vw-kpi-lbl">POPULATION</span><strong>${totalPop.toLocaleString()}</strong></div>
-        <div class="vw-kpi"><span class="vw-kpi-lbl">STATIONS</span><strong class="text-amber">${snap.structures.length}</strong></div>
-        <div class="vw-kpi"><span class="vw-kpi-lbl">YOUR RELAY LINKS</span><strong class="text-teal">${snap.relayLinks.filter((l) => snap.structures.some((s) => s.hasJumpRelay && (s.systemId === l.fromSystemId || s.systemId === l.toSystemId))).length}</strong></div>
-        <div class="vw-kpi"><span class="vw-kpi-lbl">AI FLEET</span><strong class="text-amber">${snap.fleetShips.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">Outposts</span><strong class="text-teal">${snap.outposts.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">Colonies</span><strong class="text-success">${colonies}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">Population</span><strong>${totalPop.toLocaleString()}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">Stations</span><strong class="text-amber">${snap.structures.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">Your relay links</span><strong class="text-teal">${snap.relayLinks.filter((l) => snap.structures.some((s) => s.hasJumpRelay && (s.systemId === l.fromSystemId || s.systemId === l.toSystemId))).length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">AI fleet</span><strong class="text-amber">${snap.fleetShips.length}</strong></div>
       </div>
       <div class="vw-card">
         <div class="vw-card-title">Current System: ${escapeHtml(star.name)}</div>
