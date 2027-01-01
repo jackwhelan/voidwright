@@ -802,6 +802,10 @@ export class VoidwrightApp {
       this.showToast(msg, 'warn');
       if (this.mpModalOpen) this.renderMpModal(true);
     };
+    ws.onChatRefused = (text) => {
+      const input = document.querySelector<HTMLInputElement>('#mp-chat-input');
+      if (input && !input.value) input.value = text;
+    };
     ws.onWelcome = () => {
       this.mpState.statusMsg = '';
       this.closeStart();
@@ -2706,8 +2710,8 @@ export class VoidwrightApp {
     const send = () => {
       const text = input?.value.trim() ?? '';
       if (!text) return;
+      input!.value = '';
       this.dispatch({ type: 'SEND_CHAT', channel: this.mpState.chatChannel, text });
-      if (input) input.value = '';
     };
     chSel?.addEventListener('change', () => {
       this.mpState.chatChannel = chSel.value === 'system' ? 'system' : 'global';
