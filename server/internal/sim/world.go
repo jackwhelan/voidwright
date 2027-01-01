@@ -491,7 +491,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.ExchangeAllowance != nil {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
-				ps.NPCTrade, ps.Haul = saved.NPCTrade, saved.Haul
+				ps.NPCTrade, ps.boughtFrom, ps.Haul = saved.NPCTrade, saved.BoughtFrom, saved.Haul
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 				ps.LossWaitSec = saved.LossWaitSec
@@ -545,6 +545,7 @@ type persistedPlayerState struct {
 	Warehouses        map[string]map[catalog.ResourceID]int `json:"warehouses,omitempty"`
 	ExchangeAllowance *float64                              `json:"exchangeAllowance,omitempty"` // nil in saves from before allowances
 	NPCTrade          npcTrade                              `json:"npcTrade,omitzero"`
+	BoughtFrom        map[string]int                        `json:"boughtFrom,omitempty"`
 	Haul              haulState                             `json:"haul"`
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
@@ -797,6 +798,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Warehouses:        ps.Warehouses,
 		ExchangeAllowance: &ps.ExchangeAllowance,
 		NPCTrade:          ps.NPCTrade,
+		BoughtFrom:        ps.stillBought(),
 		Haul:              ps.Haul,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,

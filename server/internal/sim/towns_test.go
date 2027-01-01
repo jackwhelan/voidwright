@@ -2,6 +2,7 @@ package sim
 
 import (
 	"encoding/json"
+	"maps"
 	"math"
 	"strings"
 	"testing"
@@ -219,5 +220,38 @@ func TestDeletedPilotsColonies(t *testing.T) {
 		if n := len(w.settlementsLocked(planetID)) + len(w.lost) + len(w.towns); n != 0 {
 			t.Error("it did not close")
 		}
+	}
+}
+
+// What a pilot bought at a colony does not count there after a restart either, while they still have it.
+func TestBoughtGoodsAfterRestart(t *testing.T) {
+	st := store.NewLocalStore(nil)
+	open := func() *World {
+		w, err := NewWorld(42077, 20, st)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.PlaceNPCs()
+		return w
+	}
+	w := open()
+	js, err := w.RegisterNewPlayer("p", "Pilot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p", Callsign: "Pilot", CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+		t.Fatal(err)
+	}
+	ps := w.players["p"]
+	ps.boughtFrom = map[string]int{"npc-colony-a:food": 30, "npc-colony-a:life_support": 30, "npc-colony-b:food": 5}
+	ps.Player.Cargo["food"] = 4
+	ps.addToWarehouse("core-1", "food", 3)
+	ps.Outposts = []catalog.OutpostState{{ID: "o", Storage: map[catalog.ResourceID]int{"food": 2}}}
+	w.FlushAll()
+	w.WaitForSaves()
+	got := open().players["p"].boughtFrom
+	want := map[string]int{"npc-colony-a:food": 9, "npc-colony-b:food": 5}
+	if !maps.Equal(got, want) {
+		t.Errorf("after a restart %v, want %v", got, want)
 	}
 }

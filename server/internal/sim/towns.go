@@ -8,6 +8,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -129,6 +130,26 @@ func (w *World) stockTownLocked(ps *PlayerSession, op *catalog.OutpostState, rid
 	if units > own {
 		w.bringToTownLocked(ps, op, rid, units-own)
 	}
+}
+
+// stillBought is the part of boughtFrom that the pilot can still have. What they used up must not
+// stand in the way of what they bring there later.
+func (ps *PlayerSession) stillBought() map[string]int {
+	out := map[string]int{}
+	for key, n := range ps.boughtFrom {
+		rid := catalog.ResourceID(key[strings.LastIndex(key, ":")+1:])
+		have := ps.Player.Cargo[rid]
+		for _, goods := range ps.Warehouses {
+			have += goods[rid]
+		}
+		for i := range ps.Outposts {
+			have += ps.Outposts[i].Storage[rid]
+		}
+		if n = min(n, have); n > 0 {
+			out[key] = n
+		}
+	}
+	return out
 }
 
 // bringToTownLocked counts goods that are known to come from elsewhere.
