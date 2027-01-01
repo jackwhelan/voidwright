@@ -2641,7 +2641,6 @@ export class VoidwrightApp {
       void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
     });
     bindAccount();
-    body.querySelector('#btn-mp-rename')?.addEventListener('click', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     onSubmit('#rename-form', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
