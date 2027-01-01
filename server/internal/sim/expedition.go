@@ -268,6 +268,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)
 					w.showTownLocked(op.ID, &town)
+					town.Works = w.showWorksLocked(op)
 				}
 				info.Towns = append(info.Towns, town)
 			}

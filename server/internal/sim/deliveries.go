@@ -54,6 +54,7 @@ type want struct {
 	id   catalog.ResourceID
 	use  float64
 	most int
+	own  bool // never bought
 }
 
 // deliverSuppliesLocked fills up a colony with what its people use in SupplyHours.
@@ -68,7 +69,11 @@ func (w *World) deliverSuppliesLocked(ps *PlayerSession, op *catalog.OutpostStat
 		if n.ID == catalog.ResourceFood {
 			use -= planet.Grows(op)
 		}
-		wants = append(wants, want{n.ID, use, int(math.Ceil(use * catalog.Town.SupplyHours))})
+		wants = append(wants, want{id: n.ID, use: use, most: int(math.Ceil(use * catalog.Town.SupplyHours))})
+	}
+	for _, c := range planet.Comforts(op) {
+		use := planet.ComfortPerHour(op, c)
+		wants = append(wants, want{id: c.ID, use: use, most: int(math.Ceil(use * catalog.Town.SupplyHours)), own: true})
 	}
 	w.deliverLocked(ps, op, wants)
 }
@@ -118,7 +123,7 @@ func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, wants
 				want -= units
 			}
 		}
-		if plan.Buy && want > 0 {
+		if plan.Buy && !n.own && want > 0 {
 			each := value * (catalog.Town.Delivery.BuysAt + freightShare(starDist(w.stars[catalog.CoreHomeSystemID], here)))
 			if units := min(want, int(float64(ps.Player.Credits-plan.Keep)/each)); units >= min(want, least) && reaches(op.SystemID) {
 				w.landDeliveryLocked(ps, op, n.id, units, each, "npc:exchange", "bought")

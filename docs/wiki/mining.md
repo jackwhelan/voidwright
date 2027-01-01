@@ -18,7 +18,7 @@
 | **Chronite** | 1,400 cr | 3 m³ | Hidden, past 35 LY |
 | **Neutronium** | 4,000 cr | 3 m³ | Hidden, past 350 LY |
 | **Precursor Relic** | 580 cr | 3 m³ | Not mined |
-| **Biosample** | 60 cr | 0.5 m³ | Not mined. [Crews](crew.md) bring them back from living things. For now they are only for selling |
+| **Biosample** | 60 cr | 0.5 m³ | Not mined. [Crews](crew.md) bring them back from living things. [Medicine and Luxuries](crafting.md#supplies-for-colonies) for big colonies are made from them |
 | **Survey Data** | 40 cr | 0.1 m³ | Not mined |
 | **Industrial Data** | 40 cr | 0.1 m³ | Not mined |
 | **Combat Data** | 40 cr | 0.1 m³ | Not mined |

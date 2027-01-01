@@ -33,6 +33,7 @@ type npcTown struct {
 	AtMs     int64                          `json:"atMs"`     // up to when it has been worked out
 	Given    map[string]float64             `json:"given,omitempty"`
 	Founders []townFounders                 `json:"founders,omitempty"`
+	Works    townWorks                      `json:"works,omitzero"`
 
 	op   *catalog.OutpostState // the one on the ground, which Colony is a copy of when saved
 	full bool                  // it found no room for more homes when it last looked
@@ -132,6 +133,9 @@ func (w *World) stockTownLocked(ps *PlayerSession, op *catalog.OutpostState, rid
 
 // bringToTownLocked counts goods that are known to come from elsewhere.
 func (w *World) bringToTownLocked(ps *PlayerSession, op *catalog.OutpostState, rid catalog.ResourceID, units int) {
+	if !slices.ContainsFunc(planet.Needs(op), func(n catalog.NeedDef) bool { return n.ID == rid }) {
+		return
+	}
 	t := w.towns[op.ID]
 	if t == nil {
 		t = w.newTownLocked(op, op.Population)

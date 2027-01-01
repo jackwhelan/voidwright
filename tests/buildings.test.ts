@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { colonySells, getFood, moraleFromNeeds, priceColonySale, needs, tryTown, BUILDINGS_BY_ID, freeSpots, monumentSpots, projectSpots } from '../src/sim-core/buildings';
+import { colonySells, comfort, comforts, getFood, moraleFromNeeds, priceColonySale, needs, tryTown, BUILDINGS_BY_ID, freeSpots, monumentSpots, projectSpots } from '../src/sim-core/buildings';
 import { PROJECTS, projectShare } from '../src/sim-core/projects';
 import { TERRAIN } from '../src/sim-core/planets';
 import { monumentsBySystem, ownMonuments } from '../src/sim-core/monuments';
@@ -21,6 +21,17 @@ it('says why buildings would not work together, as the server does', () => {
   const hungry = [71, 69, 54].map((hex) => at(hex, 'habitat', 3)).concat(at(53, 'storm_shield', 3), at(55, 'lab', 2));
   expect(tryTown({ ...op, hex: 70 }, v, [...hungry, at(72, 'generator')], [])).toBe('');
   expect(tryTown(op, { ...v, features: {} }, [...hungry, at(72, 'generator')], [])).toMatch(/power/);
+});
+
+it('knows the extras of big colonies, which nobody needs', () => {
+  const at = (stage: number, supplied = {}) => ({ hex: 70, stage, population: 5000, supplied }) as unknown as OutpostState;
+  expect(comforts(at(1))).toEqual([]);
+  expect(comforts(at(3)).map((c) => c.id)).toEqual(['medicine', 'luxuries']);
+  expect(comfort(at(3), 'work')).toBe(1);
+  expect(comfort(at(3, { medicine: 1, luxuries: 1 }), 'work')).toBeCloseTo(1.15);
+  expect(comfort(at(3, { medicine: 1, luxuries: 1 }), 'wages')).toBeCloseTo(1.2);
+  expect(comfort(at(2, { luxuries: 1 }), 'wages')).toBe(1);
+  expect(needs(at(3)).map((n) => n.id)).not.toContain('medicine');
 });
 
 it('knows what people need, and what a farm grows on good ground', () => {

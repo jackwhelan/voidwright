@@ -83,6 +83,7 @@ import { renderStartHtml, type StartMode, type StartState } from './start-screen
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { paintModels } from './monument-ui';
 import { TOWN_LOOKS } from './art/town';
+import { TOWN } from '../sim-core/buildings';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
@@ -2895,6 +2896,7 @@ export class VoidwrightApp {
     const trait = star.trait ? TRAIT_INFO[star.trait] : null;
     const note = landmarkNote(snap, star.id);
     const monuments = monumentsBySystem(snap).get(star.id)?.map((m) => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`).join(', ');
+    const colonies = snap.chartedSystemIds.has(star.id) ? (snap.settled ?? []).filter((c) => c.systemId === star.id) : [];
     const nebula = landmarksIn(snap).clouded.get(star.id);
     const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
     return `
@@ -2902,6 +2904,7 @@ export class VoidwrightApp {
         ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
         ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
         ${monuments ? `<div class="vw-mono-dim" data-testid="monuments"><span style="color:#ffd98a">Monuments</span>: ${escapeHtml(monuments)}</div>` : ''}
+        ${colonies.map((c) => `<div class="vw-mono-dim" data-testid="npc-colony"><span style="color:#a9c1dc">${escapeHtml(c.name)}</span>, a ${TOWN.stages[c.stage]?.name ?? 'colony'} run by others.${c.wants?.length ? ` It wants ${c.wants.map((id) => RESOURCES[id]?.name ?? id).join(' and ')} this week, and pays well.` : ''}</div>`).join('')}
         ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: scans reach half as far, and pilots are harder to find.</div>` : ''}
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}`;
   }

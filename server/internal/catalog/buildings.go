@@ -53,6 +53,15 @@ type NeedDef struct {
 	Without     float64    `json:"without"`     // how many people live in a colony that has none
 }
 
+// ComfortDef is an extra that people enjoy from a stage on. Going without one has no bad effects.
+type ComfortDef struct {
+	ID          ResourceID `json:"id"`
+	Stage       int        `json:"stage"`
+	HoursPer100 float64    `json:"hoursPer100"`
+	Work        float64    `json:"work"`  // more from mines and labs, as a share
+	Wages       float64    `json:"wages"` // likewise
+}
+
 // CareStage is what a condition means for a colony.
 type CareStage struct {
 	Name   string  `json:"name"`
@@ -103,14 +112,15 @@ type CareRules struct {
 }
 
 type BuildingData struct {
-	Care              CareRules  `json:"care"`
-	Stages            []StageDef `json:"stages"`
-	Needs             []NeedDef  `json:"needs"`
-	NeedsMorale       float64    `json:"needsMorale"` // with everything there
-	WarnHours         float64    `json:"warnHours"`   // of a supply left when the owner is told
-	ShortHours        float64    `json:"shortHours"`  // without a supply before people leave
-	ShortLeavePerHour float64    `json:"shortLeavePerHour"`
-	SupplyHours       float64    `json:"supplyHours"` // of supplies that Collect leaves behind
+	Care              CareRules    `json:"care"`
+	Stages            []StageDef   `json:"stages"`
+	Needs             []NeedDef    `json:"needs"`
+	Comforts          []ComfortDef `json:"comforts"`
+	NeedsMorale       float64      `json:"needsMorale"` // with everything there
+	WarnHours         float64      `json:"warnHours"`   // of a supply left when the owner is told
+	ShortHours        float64      `json:"shortHours"`  // without a supply before people leave
+	ShortLeavePerHour float64      `json:"shortLeavePerHour"`
+	SupplyHours       float64      `json:"supplyHours"` // of supplies that Collect leaves behind
 	Delivery          struct {
 		Freight         float64 `json:"freight"` // of the goods' value, and more by distance
 		FreightPer100LY float64 `json:"freightPer100LY"`
@@ -260,6 +270,11 @@ func validateBuildings() error {
 	for _, n := range d.Needs {
 		if Resources[n.ID].Group != "supply" || n.HoursPer100 <= 0 || n.Stage >= len(d.Stages) {
 			return fmt.Errorf("colonies need a bad supply %q", n.ID)
+		}
+	}
+	for _, n := range d.Comforts {
+		if Resources[n.ID].Group != "supply" || n.HoursPer100 <= 0 || n.Stage >= len(d.Stages) || n.Work+n.Wages <= 0 {
+			return fmt.Errorf("colonies enjoy a bad extra %q", n.ID)
 		}
 	}
 	c := d.Care

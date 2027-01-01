@@ -40,6 +40,8 @@ export type ResourceId =
   | 'life_support'
   | 'food'
   | 'consumer_goods'
+  | 'medicine'
+  | 'luxuries'
   | 'maintenance_parts'
   | 'packed_drive_t2'
   | 'packed_tank_t2'
@@ -962,6 +964,15 @@ export interface Governor {
 }
 
 /** A monument as everyone sees it. One in a colony has its planet, and no place in space. */
+/** A colony run by NPCs, for the star map. */
+export interface SettledSystem {
+  systemId: string;
+  name: string;
+  stage: number;
+  /** For what it builds this week. */
+  wants?: ResourceId[];
+}
+
 export interface MonumentView {
   systemId: string;
   kind: string;
@@ -1615,6 +1626,8 @@ export interface SimStateSnapshot {
   repairedRelays: string[];
   /** Every pilot's. A server from before there were any sends none. */
   monuments?: MonumentView[];
+  /** Where colonies run by NPCs stand. Older servers don't tell. */
+  settled?: SettledSystem[];
   board: BountyBoard;
   /** Missing on a server older than haul jobs. */
   hauls?: HaulView;

@@ -99,7 +99,7 @@ func (w *World) colonyOfferLocked(sysID string, slot int, now int64, scale float
 	begins := int64(prng.HashString(place)) % dayMs
 	day := (now - begins) / dayMs
 	rng := prng.NewSeededRng(prng.HashString(place + ":" + strconv.FormatInt(day, 10)))
-	if rng.Range(0, 1) >= def.Chance {
+	if c.stage < def.Stage || rng.Range(0, 1) >= def.Chance {
 		return nil
 	}
 	worth := rng.Range(def.Worth[0], def.Worth[1]) * float64(c.stage) * scale
@@ -110,6 +110,8 @@ func (w *World) colonyOfferLocked(sysID string, slot int, now int64, scale float
 		op, stock := w.townNeedsLocked(sysID)
 		id, units := shortestSupply(op, stock, rng)
 		rid, most = id, units*scale
+	case "comfort":
+		rid = catalog.Town.Comforts[rng.Int(0, len(catalog.Town.Comforts)-1)].ID
 	case "ore":
 		rid = catalog.NPCs.Offers.Ore[rng.Int(0, len(catalog.NPCs.Offers.Ore)-1)]
 	default:

@@ -36,16 +36,27 @@ type npcData struct {
 	Offers struct {
 		Slots []struct { // the offers each colony can have
 			Side   string     `json:"side"`
-			What   string     `json:"what"`   // supply, for what its people lack, or one of the lists below
+			What   string     `json:"what"`   // supply or comfort, for what its people lack or enjoy, or one of the lists below
 			Pays   [2]float64 `json:"pays"`   // or asks, as a share of the value
 			Worth  [2]float64 `json:"worth"`  // credits of goods, for each stage of the colony
 			Chance float64    `json:"chance"` // of having one on a day
+			Stage  int        `json:"stage"`  // from which a colony has it
 		} `json:"slots"`
 		Ore   []ResourceID `json:"ore"`
 		Made  []ResourceID `json:"made"`
 		Alone float64      `json:"alone"` // times the amounts for one pilot, falling to 1
 		Crowd int          `json:"crowd"` // for this many seen in a week
 	} `json:"offers"`
+	// Works are what colonies build. Each asks for two goods every week.
+	Works struct {
+		Pays     float64 `json:"pays"`     // as a share of the value
+		Worth    float64 `json:"worth"`    // of each good, for each stage of the colony
+		Supplied float64 `json:"supplied"` // days that it counts as, towards the next stage
+		Kinds    []struct {
+			Name  string        `json:"name"`
+			Goods [2]ResourceID `json:"goods"`
+		} `json:"kinds"`
+	} `json:"works"`
 	Growth struct {
 		Imports      float64 `json:"imports"`      // share of what its people use that pilots have to bring
 		StockDays    float64 `json:"stockDays"`    // most that counts as stored
@@ -103,7 +114,7 @@ func validateNPCs() error {
 		} else {
 			least = min(least, s.Pays[0])
 		}
-		if s.Pays[0] <= 0 || s.Pays[1] < s.Pays[0] || s.Worth[0] <= 0 || s.Worth[1] < s.Worth[0] || !slices.Contains([]string{"supply", "ore", "made"}, s.What) {
+		if s.Pays[0] <= 0 || s.Pays[1] < s.Pays[0] || s.Worth[0] <= 0 || s.Worth[1] < s.Worth[0] || !slices.Contains([]string{"supply", "comfort", "ore", "made"}, s.What) {
 			return fmt.Errorf("an offer of NPC colonies to %s %s makes no sense", s.Side, s.What)
 		}
 	}
@@ -114,6 +125,17 @@ func validateNPCs() error {
 	for _, id := range slices.Concat(NPCs.Offers.Ore, NPCs.Offers.Made) {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("NPC colonies trade unknown goods %q", id)
+		}
+	}
+	works := NPCs.Works
+	if works.Worth <= 0 || works.Supplied < 0 || len(works.Kinds) == 0 || works.Pays <= 0 || least <= works.Pays || Rules.Market.MultiplierMin*Rules.Market.ExchangeSells <= works.Pays {
+		return fmt.Errorf("what NPC colonies build needs kinds and goods, and must pay less than others ask")
+	}
+	for _, k := range works.Kinds {
+		for _, id := range k.Goods {
+			if res, ok := Resources[id]; !ok || res.Group == "supply" || k.Name == "" {
+				return fmt.Errorf("NPC colonies build %q with bad goods %q", k.Name, id)
+			}
 		}
 	}
 	if NPCs.Offers.Alone < 1 || NPCs.Offers.Crowd < 2 {

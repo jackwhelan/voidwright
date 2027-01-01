@@ -64,6 +64,11 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 		}
 	})
 	res := catalog.Resources[c.ResourceID]
+	if town != nil && selling {
+		if left := w.worksLocked(town).left[c.ResourceID]; left > 0 {
+			return w.sellToWorksLocked(ps, town, c.ResourceID, c.Units, left)
+		}
+	}
 	if town == nil || res.Group != "supply" {
 		return &CmdError{Code: "INVALID_INPUT", Message: "No colony here trades in that."}
 	}
@@ -111,14 +116,20 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 	}
 	removeCargo(ps, c.ResourceID, sold)
 	w.stockTownLocked(ps, town, c.ResourceID, sold)
-	ps.NPCTrade = npcTrade{Day: w.now().UnixMilli() / dayMs, Paid: paid + float64(total)}
+	w.payForColonyLocked(ps, name, c.ResourceID, sold, total)
+	return nil
+}
+
+// payForColonyLocked pays a pilot for goods that a colony has taken from their hold.
+func (w *World) payForColonyLocked(ps *PlayerSession, name string, rid catalog.ResourceID, sold int, total int64) {
+	account := "player:" + ps.ID
+	ps.NPCTrade = npcTrade{Day: w.now().UnixMilli() / dayMs, Paid: w.paidTodayLocked(ps) + float64(total)}
 	ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(total))
 	ps.Player.Credits += total
 	ps.StatsTracker.TotalCreditsEarned += total
 	w.recordLedger(context.Background(), "npc_colony", append(
-		moveEntries(account, "npc:exchange", string(c.ResourceID), int64(sold)), moveEntries("npc:exchange", account, "credits", total)...))
-	w.pushEvent(ps, "success", fmt.Sprintf("%s bought %d %s for %d cr.", name, sold, res.Name, total))
-	return nil
+		moveEntries(account, "npc:exchange", string(rid), int64(sold)), moveEntries("npc:exchange", account, "credits", total)...))
+	w.pushEvent(ps, "success", fmt.Sprintf("%s bought %d %s for %d cr.", name, sold, catalog.Resources[rid].Name, total))
 }
 
 // sellsSupplies is true in the Core and Frontier, where new pilots start their first colonies.

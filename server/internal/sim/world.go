@@ -158,8 +158,10 @@ type World struct {
 	lost             []*lostColony               // colonies that neglect took from players
 	towns            map[string]*npcTown         // those that pilots have brought supplies, by colony ID
 	townsDirty       bool
-	townsSavedAt     float64              // simTime
-	npcColonies      map[string]npcColony // system ID -> the colony NPCs have there
+	settled          []catalog.SettledSystem // as the star map shows them
+	settledAt        float64                 // simTime
+	townsSavedAt     float64                 // simTime
+	npcColonies      map[string]npcColony    // system ID -> the colony NPCs have there
 	markets          map[string]map[catalog.ResourceID]float64
 	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
 	discoveries      map[string]catalog.SystemDiscovery

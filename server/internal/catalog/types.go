@@ -11,6 +11,8 @@ const (
 	ResourceRelic     ResourceID = "relic"
 	ResourceData      ResourceID = "data" // survey data
 	ResourceFood      ResourceID = "food"
+	ResourceMedicine  ResourceID = "medicine"
+	ResourceLuxuries  ResourceID = "luxuries"
 
 	ResourceDataIndustrial ResourceID = "data_industrial"
 	ResourceDataCombat     ResourceID = "data_combat"
@@ -1506,6 +1508,7 @@ type SimStateSnapshot struct {
 	Landmark     *LandmarkView             `json:"landmark"`       // of the current system
 	Readings     []DeepReading             `json:"readings"`       // very rare veins they know of
 	OpenRelays   []string                  `json:"repairedRelays"` // system IDs of repaired Precursor relays
+	Settled      []SettledSystem           `json:"settled"`        // where colonies run by NPCs stand
 	Monuments    []MonumentView            `json:"monuments"`      // of every pilot
 	Multiplayer  *MultiplayerSnapshotExt   `json:"multiplayer,omitempty"`
 }
