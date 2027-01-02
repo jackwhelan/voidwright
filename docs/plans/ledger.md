@@ -53,7 +53,7 @@ For a pilot who plays 2 hours a day, *simulated* with one pilot and the costs on
 |---|---|---|
 | Exchange (built) | 26,000 to 36,000 cr a day | Yes |
 | Colony wages | **4 cr** an hour for each 100 people, 7 today | Yes |
-| NPC colonies and [simulated traders](markets.md#simulated-traders), one shared pot | **2,500 cr** a day for each pilot | Yes |
+| NPC colonies and [simulated traders](markets.md#simulated-traders), one shared pot | **5,000 cr** a day for each pilot, 2,500 until 2 January 2027 | Yes |
 | Raids | One paid raid a day, 300 to 1,800 cr. About 400 a day on average. | No |
 | Bounties and distress calls (built) | At most 700 cr a day, and 300 to 1,000 a call | No |
 

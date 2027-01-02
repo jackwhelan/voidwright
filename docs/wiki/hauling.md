@@ -8,14 +8,17 @@ All of it is under **Jobs** at any station or [Spaceport](colonies.md#spaceport)
 
 ## Jobs from colonies
 
-Each station offers three jobs a day, from one [colony that is already there](colonies.md#colonies-that-are-already-there) to another. You only see jobs between systems on your map, so [scan](travel.md) to get more. New ones come at midnight UTC.
+Each station offers three jobs, and new ones every 4 hours, from one [colony that is already there](colonies.md#colonies-that-are-already-there) to another. You only see jobs between systems on your map, so [scan](travel.md) to get more. They change at midnight, 4, 8, 12, 16 and 20 UTC, and a job you took stays yours.
 
 1. Tap a job, then **Take the job**.
-2. Fly to the colony that has the goods. The bar at the top of the screen shows the way, and then a **Load** button. You need not dock or land.
-3. Fly to the colony that wants them and press **Deliver**. You are paid when all of it is there.
+2. Fly to the colony that has the goods. The bar at the top of the screen shows the way.
+3. **Land** at its [Spaceport](colonies.md#spaceport), then press **Load**.
+4. Fly to the colony that wants them, land there and press **Deliver**. You are paid when all of it is there.
+
+**If a colony has no Spaceport,** dock at a station in its system. If there is none either, press **Fly to the planet**: the colony sends a shuttle up to you once you are beside it. Every ship can do all three, also the biggest. The bar always shows the one you need.
 
 - The first two jobs bring what a colony is running out of, so they also [help it grow](colonies.md#colonies-that-are-already-there), and count towards your name on it. The last one goes further, and brings goods to build with.
-- **Pay** comes out of the 2,500 cr that colonies pay you in a day, together with the supplies you sell them, and counts towards [what the exchange pays you](trading.md#your-allowance). It is set aside when you take the job.
+- **Pay** comes out of the 5,000 cr that colonies pay you in a day, together with the supplies you sell them, and counts towards [what the exchange pays you](trading.md#your-allowance). It is set aside when you take the job.
 
 ## Passengers
 
@@ -25,8 +28,8 @@ People wait at every [Spaceport](colonies.md#spaceport) for a ship to take them 
 2. Fly to where they want to go and **land** there. They get off by themselves, and you are paid.
 
 - Each of them takes **5 m³** of your hold until they get off. While they are aboard, you can't change to a ship, parts or tuning that leaves them no room.
-- They pay as much as goods that fill the same room, without the 2% for the value: 150 cr and 12 cr a light year for every 135 m³, which is 27 people.
-- The pay comes out of the same 2,500 cr a day as other jobs from colonies, and they count towards how many jobs you can have at once.
+- They pay as much as goods that fill the same room, without the 2% for the value: 150 cr and 15 cr a light year for every 135 m³, which is 27 people.
+- The pay comes out of the same 5,000 cr a day as other jobs from colonies, and they count towards how many jobs you can have at once.
 - **Settlers** stay if you bring them to a colony of yours that has homes and supplies for them.
 - **Giving up** costs nothing while you are still at the Spaceport where they boarded, or if the one they want to go to has closed. Otherwise it counts as a missed job, and colonies give you no others for 3 days.
 - If you lose your ship, they get away in escape pods, and the job counts as missed.
@@ -37,15 +40,16 @@ They work the same way, except that the goods wait in the other pilot's warehous
 
 ## What is usual pay
 
-For every 135 m³, or part of it: 150 cr, and 12 cr for each light year from pick-up to target. That is a quarter more for each level of hazard. On top comes 2% of what the goods are worth.
+For every 135 m³, or part of it: 150 cr, and 15 cr for each light year from pick-up to target. That is a quarter more for each level of hazard. On top comes 2% of what the goods are worth.
 
-So 200 m³ of Cobalt over 30 LY at hazard 1 pays about 1,420 cr. Colonies pay exactly this. Pilots can offer what they like.
+So 200 m³ of Cobalt over 30 LY at hazard 1 pays about 1,650 cr. Colonies pay exactly this. Pilots can offer what they like.
 
-You pay for your own fuel, also on the way to the pick-up and back. An Auger burns the most, and can lose money on a long job. Mining usually earns more for the same time, but several jobs taken together on one trip can beat it, above all in a Freighter.
+You pay for your own fuel, also on the way to the pick-up and back. An Auger burns the most, and can lose money on a long job. A Freighter earns more by hauling than by mining, and a new Vesper about the same. Ships with good mining lasers usually earn more by mining. Taking several jobs on one trip pays best.
 
 ## Rules for every job
 
-- **Time:** 48 hours, or 7 days if it goes further than 350 LY. The clock runs while you are away, also offline.
+- **You can have 3 jobs at once.**
+- **Time:** 24 hours, or 48 if it goes further than 350 LY. The clock runs while you are away, also offline.
 - **More than one trip** is fine. You can load more once what you took is delivered, or still in your hold.
 - **Sell everything** leaves the goods of your jobs aboard. Selling that good by itself does sell them, and your hold goes first.
 - **Repairing a relay, selling to a lone trader, supplies for a crew** and **Give all the goods I have here** leave them aboard too. The [workshop](crafting.md) and everything else that takes goods from your hold and stores use them only when there are no others.
@@ -57,7 +61,7 @@ You pay for your own fuel, also on the way to the pick-up and back. An Auger bur
 
 Nobody asks you for a deposit. Instead, everyone whose job you take sees how many jobs you delivered, out of all you finished or missed. Jobs from colonies count too.
 
-You are a **proven hauler** once you have delivered 5 jobs and at least 90% of all you took. Then you can have 3 jobs at once instead of 1, and take jobs that are only for proven haulers.
+Some pilots ask for a good record before you can take their job: how many jobs you must have delivered, what share of all you took, or both. The job says what it asks for. Jobs from colonies are a quick way to build one up.
 
 ## Pay someone to move your goods (multiplayer)
 
@@ -72,5 +76,5 @@ Guests can post jobs after their [first day](multiplayer.md#your-first-day), or 
 - The goods and the pay are set aside. Posting costs 1% of the pay.
 - What arrives goes straight to your warehouse there. Your list shows who took the job, their record, and how much is on its way.
 - You can withdraw a job until something is loaded. One that nobody takes ends after 7 days, and you get everything back except the 1%.
-- **A pilot can run off with your goods.** They can take one hold full at most, they are not paid for it, and it stays on their record. For anything dear, tick **Only proven haulers**, or send it in several small jobs.
+- **A pilot can run off with your goods.** They can take one hold full at most, they are not paid for it, and it stays on their record. For anything dear, choose how many jobs they must have delivered and what share of all they took, or send it in several small jobs. Someone without any deliveries never meets a share.
 - It counts towards the 10 [contracts](multiplayer.md#contracts) you can have posted.

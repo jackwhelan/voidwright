@@ -55,7 +55,7 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 
 | Button | What it does |
 |---|---|
-| **Give me everything** | 100 million credits, all research, every ship but the cruisers and capital ships with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. You also become a [proven hauler](hauling.md#your-record). Use it again to replace a ship you lost |
+| **Give me everything** | 100 million credits, all research, every ship but the cruisers and capital ships with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
 | **Found 4 Towns at once** | Founds a Town in this system and in the three nearest ones with room, for free, close enough for [one governor](colonies.md#one-governor-for-several-colonies) to run them all. Each further tap adds four more |
 | **Send drones to raid me** | Starts a [raid](raids.md) on your nearest outpost, colony or station outside the Core, and puts some ore in its store. The drones arrive after a minute, or at once if you tap again. If you own nothing outside the Core, it first founds a colony in the system you are in. In the Core, jump out first |

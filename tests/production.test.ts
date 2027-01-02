@@ -123,7 +123,7 @@ describe('trading and moving goods at a station', () => {
   });
   it('leaves the goods of haul jobs aboard, and says which they are', () => {
     const taken = [{ id: 'job:1', resourceId: 'ferrite', quantity: 20, loaded: 9, delivered: 4 }] as unknown as HaulJob[];
-    const all = { ...snap, hauls: { offers: [], taken, record: { done: 0, missed: 0 }, proven: false, atOnce: 1 }, player: { ...snap.player, cargo: { ferrite: 7, silicate: 3 } } };
+    const all = { ...snap, hauls: { offers: [], taken, record: { done: 0, missed: 0 }, atOnce: 3 }, player: { ...snap.player, cargo: { ferrite: 7, silicate: 3 } } };
     expect(sellEverything(all)).toMatchObject({ units: 5, sold: 5, commands: [{ type: 'SELL_CARGO' }] });
     expect(sellEverything({ ...all, player: { ...all.player, cargo: { ferrite: 5 } } })).toMatchObject({ units: 0, commands: [] });
     const sell = choice(all).find((a) => a.id === 'sell')!;

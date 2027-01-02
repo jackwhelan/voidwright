@@ -35,8 +35,8 @@ var exportQueries = []exportQuery{
 	{ReportsAbout, "madeAt about reason text closedAt", `SELECT created_at_ms, kind, reason, text, closed_at_ms FROM chat_reports WHERE reported_id = $1 ORDER BY created_at_ms`, byID},
 	{"marketOrders", "createdAt id systemId side resourceId price quantity remaining uncollected status",
 		`SELECT created_at_ms, id, system_id, side, resource_id, price, quantity, remaining, uncollected, status FROM market_orders WHERE owner_id = $1 ORDER BY created_at_ms`, byID},
-	{"contracts", "createdAt id yourPart kind title originSystemId targetSystemId resourceId quantity loaded delivered rewardCredits depositCredits dueAt provenOnly status",
-		`SELECT created_at_ms, id, CASE WHEN issuer_id = $1 THEN 'posted it' ELSE 'took it on' END, kind, title, origin_system_id, target_system_id, resource_id, quantity, loaded, delivered, reward_credits, collateral_credits, due_at_ms, CASE WHEN proven_only THEN 'yes' ELSE 'no' END, status
+	{"contracts", "createdAt id yourPart kind title originSystemId targetSystemId resourceId quantity loaded delivered rewardCredits depositCredits dueAt leastDone leastKept status",
+		`SELECT created_at_ms, id, CASE WHEN issuer_id = $1 THEN 'posted it' ELSE 'took it on' END, kind, title, origin_system_id, target_system_id, resource_id, quantity, loaded, delivered, reward_credits, collateral_credits, due_at_ms, CASE WHEN proven_only THEN 5 ELSE least_done END, CASE WHEN proven_only THEN 90 ELSE least_kept END, status
 		FROM contracts WHERE issuer_id = $1 OR assignee_id = $1 ORDER BY created_at_ms`, byID},
 	{"blueprints", "createdAt id name gridJSON runsRemaining maxRuns", `SELECT created_at_ms, id, name, grid_json, runs_remaining, max_runs FROM bpcs WHERE owner_id = $1 ORDER BY created_at_ms`, byID},
 	{"stations", "id systemId accessMode tollCredits stateJSON", `SELECT id, system_id, access_mode, toll_credits, state_json FROM shared_structures WHERE owner_id = $1 ORDER BY id`, byID},

@@ -206,7 +206,7 @@ func TestExportingYourData(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := a.st.SaveContract(ctx, catalog.ContractItem{ID: "c1", Kind: "move", IssuerID: other, IssuerCallsign: "Bob", AssigneeID: &id, Status: "accepted", Quantity: 40, Loaded: 30, Delivered: 10, CollateralCredits: 250, DueAtMs: now}); err != nil {
+	if err := a.st.SaveContract(ctx, catalog.ContractItem{ID: "c1", Kind: "move", IssuerID: other, IssuerCallsign: "Bob", AssigneeID: &id, Status: "accepted", Quantity: 40, Loaded: 30, Delivered: 10, CollateralCredits: 250, LeastKept: 80, DueAtMs: now}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -225,7 +225,7 @@ func TestExportingYourData(t *testing.T) {
 	if code != 200 || !strings.Contains(head.Get("Content-Disposition"), "attachment") || !strings.Contains(text, `"text":"mine"`) || !strings.Contains(text, `"credits"`) {
 		t.Errorf("export: %d %v %.400s", code, head, text)
 	}
-	for _, field := range []string{`"loaded":30`, `"delivered":10`, `"depositCredits":250`, `"dueAt":"20`, `"provenOnly":"no"`} {
+	for _, field := range []string{`"loaded":30`, `"delivered":10`, `"depositCredits":250`, `"dueAt":"20`, `"leastKept":80`} {
 		if !strings.Contains(text, field) {
 			t.Errorf("the export has no %s", field)
 		}

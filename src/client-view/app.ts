@@ -1844,7 +1844,7 @@ export class VoidwrightApp {
     const next = this.encounterAction;
     if (!next) return;
     if (next.kind === 'haul') {
-      doStep(next.to, next.step, (cmd) => this.dispatch(cmd), (id) => this.showOnMap(id));
+      doStep(next.to, next.step, (cmd) => this.dispatch(cmd), (id) => this.showOnMap(id), this.transport.getSnapshot());
     } else if (next.kind === 'sky') {
       this.followSky(next.step);
     } else if (next.kind === 'panel') {

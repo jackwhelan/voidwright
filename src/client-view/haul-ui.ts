@@ -12,6 +12,7 @@ import { newGuestHtml } from './forms';
 import { amountChooserHtml, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { nameMenuActions, nameMenuButton } from './mp-ui';
 import { foldHtml, openRowHtml } from './open-row';
+import { orbitPlanet } from './renderer';
 
 // Jobs to move goods: the pilot's own, those of NPC colonies, and those between players.
 
@@ -39,7 +40,8 @@ export interface Haul {
   issuerId?: string;
   /** A player's goods are in a warehouse, so the ship has to dock. */
   needsDock: boolean;
-  provenOnly?: boolean;
+  leastDone?: number;
+  leastKept?: number;
 }
 
 export interface HaulUiState {
@@ -51,10 +53,12 @@ export interface HaulUiState {
   target: string;
   /** As typed. Empty for the suggested one. */
   reward: string;
-  provenOnly: boolean;
+  /** The record that haulers need. 0 for any. */
+  leastDone: number;
+  leastKept: number;
 }
 
-export const newHaulUiState = (): HaulUiState => ({ open: null, post: newAmountState(), goods: '', target: '', reward: '', provenOnly: false });
+export const newHaulUiState = (): HaulUiState => ({ open: null, post: newAmountState(), goods: '', target: '', reward: '', leastDone: 0, leastKept: 0 });
 
 const MOST_LISTED = 30;
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
@@ -70,7 +74,7 @@ const fromJob = (j: HaulJob): Haul => ({ ...j, resourceId: j.resourceId!, statio
 
 const fromContract = (c: ContractItem): Haul => ({
   id: c.id, resourceId: c.resourceId!, quantity: c.quantity!, loaded: c.loaded ?? 0, delivered: c.delivered ?? 0, from: c.originSystemId, to: c.targetSystemId,
-  target: c.issuerCallsign, pay: c.rewardCredits, dueAtMs: c.dueAtMs, by: c.issuerCallsign, issuerId: c.issuerId, needsDock: true, provenOnly: c.provenOnly,
+  target: c.issuerCallsign, pay: c.rewardCredits, dueAtMs: c.dueAtMs, by: c.issuerCallsign, issuerId: c.issuerId, needsDock: true, leastDone: c.leastDone, leastKept: c.leastKept,
 });
 
 const moves = (snap: SimStateSnapshot) => (snap.multiplayer?.contracts ?? []).filter((c) => c.kind === 'move' && (c.status === 'open' || c.status === 'accepted'));
@@ -81,7 +85,7 @@ export const ownHauls = (snap: SimStateSnapshot): Haul[] => [
   ...moves(snap).filter((c) => c.status === 'accepted' && c.assigneeId === snap.multiplayer!.playerId).map(fromContract),
 ];
 
-export type HaulStep = { what: 'load' | 'deliver'; units: number } | { what: 'finish' } | { what: 'land' } | { what: 'go'; to: string } | { what: 'stuck'; why: string };
+export type HaulStep = { what: 'load' | 'deliver'; units: number } | { what: 'finish' } | { what: 'land' } | { what: 'reach'; then: 'load' | 'deliver' } | { what: 'go'; to: string } | { what: 'stuck'; why: string };
 
 /** What to do next for a job. */
 export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
@@ -90,18 +94,28 @@ export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
   const aboard = h.loaded - h.delivered;
   const inHold = Math.min(aboard, snap.player.cargo[h.resourceId] ?? 0);
   const left = h.quantity - h.loaded;
-  if (here === h.to && inHold > 0) return { what: 'deliver', units: inHold };
+  // A colony wants the ship to land, or to be beside its planet if there is nowhere to.
+  const there = h.needsDock || (snap.hauls?.stop?.ready ?? true);
+  if (here === h.to && inHold > 0) return there ? { what: 'deliver', units: inHold } : { what: 'reach', then: 'deliver' };
   if (left > 0 && inHold === aboard) {
     const fits = Math.min(left, holdFits(snap, h.resourceId));
-    if (here === h.from && fits > 0) return { what: 'load', units: fits };
+    if (here === h.from && fits > 0) return there ? { what: 'load', units: fits } : { what: 'reach', then: 'load' };
     if (inHold === 0) return here === h.from ? { what: 'stuck', why: 'Make room in your hold first.' } : { what: 'go', to: h.from };
   }
   if (inHold > 0) return { what: 'go', to: h.to };
   return { what: 'stuck', why: `${aboard} ${RESOURCES[h.resourceId].name} of this job are not in your hold. Get them back, or your record will show it.` };
 }
 
+/** How the ship gets to where a colony loads and unloads. Without a way, the pilot picks a station themselves. */
+function wayTo(snap: SimStateSnapshot): { label: string; cmd: SimCommand } | null {
+  const stop = snap.hauls?.stop;
+  if (stop?.stationId) return { label: 'Land there', cmd: { type: 'DOCK', targetId: stop.stationId } };
+  return stop?.planetId && !hasOpenDock(snap) ? { label: 'Fly to the planet', cmd: orbitPlanet(snap, stop.planetId) as SimCommand } : null;
+}
+const onTheWay = (snap: SimStateSnapshot, cmd: SimCommand) => snap.player.order.type === cmd.type && 'targetId' in snap.player.order && 'targetId' in cmd && snap.player.order.targetId === cmd.targetId;
+
 const stepLabel = (snap: SimStateSnapshot, s: HaulStep) =>
-  s.what === 'land' ? 'Land there' : s.what === 'load' ? `Load ${s.units}` : s.what === 'deliver' ? `Deliver ${s.units}` : s.what === 'go' ? `Show ${nameOf(snap, s.to)} on the map` : '';
+  s.what === 'reach' ? (wayTo(snap)?.label ?? '') : s.what === 'land' ? 'Land there' : s.what === 'load' ? `Load ${s.units}` : s.what === 'deliver' ? `Deliver ${s.units}` : s.what === 'go' ? `Show ${nameOf(snap, s.to)} on the map` : '';
 
 /** Names one leg of a job, so that hiding the way to the pick-up leaves the way to the target. */
 export const hintId = (h: Haul, step: HaulStep): string => (step.what === 'go' ? `${h.id}>${step.to}` : h.id);
@@ -129,7 +143,7 @@ const hasOpenDock = (snap: SimStateSnapshot) => snap.activeSystem.star.hasCoreSt
 /** A line for the bar at the top of the screen, or null if no job is worth one. */
 export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { text: string; action: string; haul: Haul; step: HaulStep } | null {
   const jobs = ownHauls(snap).map((haul) => ({ haul, step: nextStep(snap, haul) }));
-  const here = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver' || j.step.what === 'land');
+  const here = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver' || j.step.what === 'land' || j.step.what === 'reach');
   const contract = here ? null : contractBar(snap);
   if (contract) return contract;
   const next = here ?? jobs.find((j) => j.step.what === 'go' && !hidden.has(hintId(j.haul, j.step)));
@@ -145,6 +159,11 @@ export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { 
     return { text: `Haul: ${step.to === h.from ? 'load' : 'deliver'} ${what} in ${target.name} · ${ly.toFixed(0)} LY`, action: 'Show on map', haul: h, step };
   }
   if (step.what === 'land') return { text: `Passengers: ${what}, to ${h.target}`, action: snap.player.order.type === 'DOCK' && snap.player.order.targetId === h.stationId ? '' : stepLabel(snap, step), haul: h, step };
+  if (step.what === 'reach') {
+    const way = wayTo(snap);
+    const how = !way ? 'Dock' : way.cmd.type === 'DOCK' ? 'Land' : 'Fly to the planet';
+    return { text: `Haul: ${what}. ${how} to ${step.then} it.`, action: way && !onTheWay(snap, way.cmd) ? way.label : '', haul: h, step };
+  }
   const mustDock = h.needsDock && !snap.player.dockedStationId && hasOpenDock(snap);
   return { text: `Haul: ${what}.${mustDock ? ` Dock to ${step.what} it.` : ''}`, action: mustDock ? '' : stepLabel(snap, step), haul: h, step };
 }
@@ -187,11 +206,11 @@ function awayText(snap: SimStateSnapshot, h: Haul): string {
 
 function ownRow(snap: SimStateSnapshot, st: HaulUiState, h: Haul): string {
   const step = nextStep(snap, h);
-  const sub = step.what === 'stuck' ? 'Needs your attention' : escapeHtml(step.what === 'go' ? `Next: fly to ${nameOf(snap, step.to)}` : h.group ? `Next: land at ${h.target}` : `Next: ${stepLabel(snap, step).toLowerCase()} here`);
+  const sub = step.what === 'stuck' ? 'Needs your attention' : escapeHtml(step.what === 'go' ? `Next: fly to ${nameOf(snap, step.to)}` : h.group ? `Next: land at ${h.target}` : step.what === 'reach' ? `Next: ${(wayTo(snap)?.label ?? 'dock').toLowerCase()} to ${step.then}` : `Next: ${stepLabel(snap, step).toLowerCase()} here`);
   return jobRow(h.id, st.open, iconOf(h), titleOf(h, h.needsDock ? nameOf(snap, h.to) : h.target), sub, `<b>${cr(h.pay)}</b>${h.dueAtMs ? `<br>${timeLeft(h.dueAtMs)} left` : ''}`, () => `
       <div class="vw-mono-dim">${h.group ? `From ${escapeHtml(h.by)} to ${escapeHtml(h.target)}. They are aboard, and get off when you land there.` : `For ${escapeHtml(h.by)}. ${h.loaded} loaded, ${h.delivered} delivered.`}</div>
       ${routeHtml(snap, h)}
-      ${step.what === 'stuck' ? `<div class="vw-mono-dim">${step.why}</div>` : `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-haul-step="${escapeHtml(h.id)}">${escapeHtml(stepLabel(snap, step))}</button>`}
+      ${step.what === 'stuck' ? `<div class="vw-mono-dim">${step.why}</div>` : step.what === 'reach' && !wayTo(snap) ? `<div class="vw-mono-dim">Dock at a station here to ${step.then} it.</div>` : `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-haul-step="${escapeHtml(h.id)}">${escapeHtml(stepLabel(snap, step))}</button>`}
       <button type="button" class="vw-btn vw-btn-ghost" data-haul-drop="${escapeHtml(h.id)}">Give up</button>
       <div class="vw-mono-dim">${
         h.group ? (step.what === 'stuck' ? '' : 'Giving up counts against your record, unless they can still get off where they came aboard.') : h.loaded === 0 ? 'Giving up now costs nothing.' : h.loaded > h.delivered ? 'Giving up counts against your record, unless you are at the pick-up and put everything back.' : 'If you give up now, you are paid for what you delivered.'
@@ -208,17 +227,28 @@ function ownHtml(snap: SimStateSnapshot, st: HaulUiState, more: string): string 
 /** How hauling works for this pilot, and what others see of them. */
 function recordHtml(snap: SimStateSnapshot): string {
   const view = snap.hauls!;
-  const { provenJobs, provenShare, atOnce } = RULES.haul;
   return foldHtml(
     'how-hauls',
     'Your record as a hauler',
-    `<ul><li>Your record: ${recordText(view.record)}.</li><li>${
-      view.proven
-        ? `You are a proven hauler, so you can have ${view.atOnce} jobs at once.`
-        : `Deliver ${provenJobs} jobs and keep ${Math.round(provenShare * 100)}% of all you take, and you can have ${atOnce} at once.`
-    }</li><li>Each station has other jobs, and new ones every day.</li></ul>`,
-    { end: view.proven ? 'Proven' : '' },
+    `<ul><li>Your record: ${recordText(view.record)}.</li><li>You can have ${view.atOnce} jobs at once.</li><li>Pilots who post a job see your record, and some ask for a good one. Jobs from colonies count.</li><li>Each station has other jobs, and new ones every ${RULES.haul.colonies.everyHours} hours.</li></ul>`,
   );
+}
+
+/** What a pilot who posts a job can ask of haulers. */
+const LEAST_DONE = [1, 5, 10, 25, 50];
+const LEAST_KEPT = [80, 90, 95, 100];
+const leastHtml = (id: string, label: string, choices: number[], chosen: number, text: (n: number) => string) =>
+  `<label class="vw-mono-dim">${label}<select id="haul-least-${id}" class="vw-input">${[0, ...choices].map((n) => `<option value="${n}" ${n === chosen ? 'selected' : ''}>${n ? text(n) : 'Any'}</option>`).join('')}</select></label>`;
+
+/** Whether a job wants a better record. asksMore in server/internal/sim/hauls.go does the same. */
+const asksMore = (h: Haul, r: HaulRecord) => r.done < (h.leastDone ?? 0) || (!!h.leastKept && (r.done === 0 || r.done * 100 < h.leastKept * (r.done + r.missed)));
+const asksText = (h: Haul) =>
+  [h.leastDone ? `${h.leastDone} or more jobs delivered` : '', h.leastKept ? `${h.leastKept === 100 ? 'all' : `${h.leastKept}% or more`} of their jobs delivered` : ''].filter(Boolean).join(', and ');
+
+/** When stations get new jobs from colonies. */
+function nextJobsMs(): number {
+  const every = RULES.haul.colonies.everyHours * 3_600_000;
+  return (Math.floor(Date.now() / every) + 1) * every;
 }
 
 /** How much more colonies can pay this pilot today. */
@@ -241,7 +271,7 @@ function offersHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   return jobGroup(
     'Jobs from here',
     rows.length > 0 && !barred ? `Colonies pay up to ${cr(left)} more today` : '',
-    `<div class="vw-rows" data-testid="haul-offers">${rows.join('')}</div>${rows.length === 0 || barred ? `<p class="vw-muted-note">${barred || 'None left here today. Look at another station, or chart more systems with colonies.'}</p>` : ''}`,
+    `<div class="vw-rows" data-testid="haul-offers">${rows.join('')}</div>${rows.length === 0 || barred ? `<p class="vw-muted-note">${barred || `None left here. New ones come in ${timeLeft(nextJobsMs())}. You can also look at another station, or chart more systems with colonies.`}</p>` : ''}`,
   );
 }
 
@@ -272,7 +302,7 @@ function pilotJobsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMenuId: stri
   const full = ownHauls(snap).length >= view.atOnce;
   const rows = open.slice(0, MOST_LISTED).map((h) =>
     jobRow(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), `From ${escapeHtml(h.by)}`, `<b>${cr(h.pay)}</b>`, () => {
-      const why = h.provenOnly && !view.proven ? 'Only for proven haulers.' : full ? 'Finish the job you have first.' : '';
+      const why = asksMore(h, view.record) ? `Your record is not enough. It asks for ${asksText(h)}.` : full ? 'Finish the job you have first.' : '';
       return `<div class="vw-chat-line"><span class="vw-mono-dim">Posted by ${escapeHtml(h.by)}</span>${pilotMenu(snap, h.issuerId!, h.by, nameMenuId)}</div>${routeHtml(snap, h)}
         <button type="button" class="vw-btn vw-btn-primary vw-btn-big" ${why ? 'disabled' : `data-haul-accept="${escapeHtml(h.id)}"`}>Take the job for ${cr(h.pay)}</button>
         ${why ? `<div class="vw-mono-dim">${why}</div>` : ''}`;
@@ -338,7 +368,7 @@ export function postChoice(snap: SimStateSnapshot, st: HaulUiState): AmountChoic
         if (rewardCredits === null) return [];
         return [{
           type: 'CREATE_CONTRACT', kind: 'move', fromSystemId: chosen.from, targetSystemId: target.id, resourceId: chosen.resourceId, quantity: n,
-          rewardCredits, provenOnly: st.provenOnly,
+          rewardCredits, leastDone: st.leastDone, leastKept: st.leastKept,
         }];
       },
     }],
@@ -360,15 +390,16 @@ function postHtml(snap: SimStateSnapshot, st: HaulUiState): string {
           .map((s) => `<option value="${escapeHtml(s.id)}" ${s === target ? 'selected' : ''}>${escapeHtml(s.name)}</option>`)
           .join('')}</select></label>
         <label class="vw-mono-dim">Pay in credits<input id="haul-reward" class="vw-input" type="text" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="Usual pay" value="${escapeHtml(st.reward)}" /></label>
-        <label class="vw-mono-dim"><input id="haul-proven" type="checkbox" ${st.provenOnly ? 'checked' : ''} /> Only proven haulers</label>
+        ${leastHtml('done', 'Jobs they must have delivered', LEAST_DONE, st.leastDone, (n) => `${n} or more`)}
+        ${leastHtml('kept', 'Share they must have delivered', LEAST_KEPT, st.leastKept, (n) => (n === 100 ? 'All' : `${n}% or more`))}
       </div>
       ${amountChooserHtml('post', postChoice(snap, st)!, st.post)}
-      <p class="vw-muted-note">Haulers leave no deposit. Someone who keeps your goods can take one hold full at most, and it stays on their record. Proven haulers have delivered at least ${RULES.haul.provenJobs} jobs and kept ${Math.round(RULES.haul.provenShare * 100)}%.</p>`;
+      <p class="vw-muted-note">Haulers leave no deposit. Someone who keeps your goods can take one hold full at most, and it stays on their record. You see the record of whoever takes the job, and can ask for a good one.</p>`;
   };
   const mine = moves(snap).filter((c) => c.issuerId === snap.multiplayer!.playerId).map((c) => {
     const h = fromContract(c);
     return jobRow(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), c.status === 'open' ? 'Waiting for a pilot' : `${h.delivered} of ${h.quantity} delivered`, `<b>${cr(h.pay)}</b>`, () => `
-      <div class="vw-mono-dim">From ${escapeHtml(nameOf(snap, h.from))}${h.provenOnly ? ', for proven haulers only' : ''}.</div>
+      <div class="vw-mono-dim">From ${escapeHtml(nameOf(snap, h.from))}${h.leastDone || h.leastKept ? `, for haulers with ${asksText(h)}` : ''}.</div>
       <div class="vw-mono-dim">${
         c.status === 'open' ? 'Nobody has taken it yet.' : `Taken by ${escapeHtml(c.assigneeCallsign ?? '')}, who ${c.assigneeRecord && c.assigneeRecord.done + c.assigneeRecord.missed > 0 ? '' : 'has '}${recordText(c.assigneeRecord)}. ${h.loaded} loaded, ${h.delivered} delivered${h.dueAtMs ? `, ${timeLeft(h.dueAtMs)} left` : ''}.`
       }</div>
@@ -404,8 +435,10 @@ export const haulKey = (snap: SimStateSnapshot, st: HaulUiState): unknown => [
 ];
 
 /** Does the next step of a job. */
-export function doStep(h: Haul, step: HaulStep, dispatch: (cmd: SimCommand | MultiplayerCommand) => void, showOnMap: (systemId: string) => void): void {
-  if (step.what === 'go') showOnMap(step.to);
+export function doStep(h: Haul, step: HaulStep, dispatch: (cmd: SimCommand | MultiplayerCommand) => void, showOnMap: (systemId: string) => void, snap: SimStateSnapshot): void {
+  const way = step.what === 'reach' ? wayTo(snap) : null;
+  if (way) dispatch(way.cmd);
+  else if (step.what === 'go') showOnMap(step.to);
   else if (step.what === 'land') dispatch({ type: 'DOCK', targetId: h.stationId! });
   else if (step.what === 'finish') dispatch({ type: 'COMPLETE_CONTRACT', contractId: h.id });
   else if (step.what === 'load') dispatch({ type: 'LOAD_HAUL', jobId: h.id });
@@ -440,7 +473,7 @@ export function bindHaulEvents(
   each('drop', (jobId) => dispatch({ type: 'DROP_HAUL', jobId }));
   each('step', (id) => {
     const h = ownHauls(getSnap()).find((x) => x.id === id);
-    if (h) doStep(h, nextStep(getSnap(), h), dispatch, showOnMap);
+    if (h) doStep(h, nextStep(getSnap(), h), dispatch, showOnMap, getSnap());
   });
   const post = (cmd: SimCommand | MultiplayerCommand) => {
     dispatch(cmd);
@@ -461,5 +494,6 @@ export function bindHaulEvents(
     st.reward = (e.currentTarget as HTMLInputElement).value;
     el.querySelector('#amount-field')?.dispatchEvent(new Event('input')); // the button names the pay
   });
-  el.querySelector<HTMLInputElement>('#haul-proven')?.addEventListener('change', (e) => (st.provenOnly = (e.currentTarget as HTMLInputElement).checked));
+  choose('#haul-least-done', (v) => (st.leastDone = Number(v)));
+  choose('#haul-least-kept', (v) => (st.leastKept = Number(v)));
 }

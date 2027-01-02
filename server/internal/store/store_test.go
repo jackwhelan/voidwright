@@ -129,7 +129,7 @@ func TestStoreRoundTrip(t *testing.T) {
 	open := catalog.ContractItem{ID: "c1", Kind: "haul", IssuerID: "p1", IssuerCallsign: "Ace", OriginSystemID: "core-0", TargetSystemID: "core-1", RewardCredits: 1 << 40, Status: "open", Title: "Run", CreatedAtMs: ms}
 	must(st.SaveContract(ctx, open))
 	taken, who := open, "p2"
-	taken.ID, taken.ProvenOnly = "c2", true
+	taken.ID, taken.LeastDone, taken.LeastKept = "c2", 10, 80
 	must(st.SaveContract(ctx, taken))
 	taken.AssigneeID, taken.AssigneeCallsign, taken.Status = &who, &who, "accepted"
 	taken.Loaded, taken.Delivered, taken.DueAtMs = 5, 3, ms

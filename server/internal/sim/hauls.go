@@ -22,7 +22,7 @@ type haulState struct {
 	Taken         []catalog.HaulJob  `json:"taken,omitempty"`
 	Record        catalog.HaulRecord `json:"record"`
 	Day           int64              `json:"day,omitempty"`  // which Used counts for
-	Used          []string           `json:"used,omitempty"` // places on boards whose job of the day they took
+	Used          []string           `json:"used,omitempty"` // places on boards whose job they took that day
 	BarredUntilMs int64              `json:"barredUntilMs,omitempty"`
 	SkippedDays   int64              `json:"skippedDays,omitempty"` // by ToolDay
 }
@@ -55,16 +55,9 @@ func (w *World) haulDueMs(from, to string) int64 {
 	return w.now().UnixMilli() + hours*3_600_000
 }
 
-func proven(r catalog.HaulRecord) bool {
-	h := catalog.Rules.Haul
-	return r.Done >= h.ProvenJobs && float64(r.Done) >= h.ProvenShare*float64(r.Done+r.Missed)
-}
-
-func haulsAtOnce(ps *PlayerSession) int {
-	if proven(ps.Haul.Record) {
-		return catalog.Rules.Haul.AtOnce
-	}
-	return catalog.Rules.Haul.AtOnceUnproven
+// asksMore is whether a job wants a better record than this.
+func asksMore(ct *catalog.ContractItem, r catalog.HaulRecord) bool {
+	return r.Done < ct.LeastDone || ct.LeastKept > 0 && (r.Done == 0 || r.Done*100 < ct.LeastKept*(r.Done+r.Missed))
 }
 
 // roomForHaulLocked says why a pilot cannot take another job.
@@ -75,14 +68,10 @@ func (w *World) roomForHaulLocked(ps *PlayerSession) *CmdError {
 			n++
 		}
 	}
-	if n < haulsAtOnce(ps) {
+	if n < catalog.Rules.Haul.AtOnce {
 		return nil
 	}
-	if proven(ps.Haul.Record) {
-		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d haul jobs at once. Finish one first.", n)}
-	}
-	return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Finish your haul job first. You can take %d at once when you have delivered %d and kept %.0f%% of your jobs.",
-		catalog.Rules.Haul.AtOnce, catalog.Rules.Haul.ProvenJobs, catalog.Rules.Haul.ProvenShare*100)}
+	return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d haul jobs at once. Finish one first.", catalog.Rules.Haul.AtOnce)}
 }
 
 // showRecordLocked puts a pilot's record on the contracts they work on, for others to see.
@@ -111,9 +100,20 @@ func (w *World) haulDay(ps *PlayerSession) int64 {
 	return w.now().UnixMilli()/dayMs + ps.Haul.SkippedDays
 }
 
+// haulRound numbers the times that the boards of stations got new jobs.
+func (w *World) haulRound(ps *PlayerSession) int64 {
+	every := catalog.Rules.Haul.Colonies.EveryHours * 3_600_000
+	return w.haulDay(ps)*(dayMs/every) + w.now().UnixMilli()%dayMs/every
+}
+
+// haulPlace is a place on the board of a station, for as long as its job is there.
+func haulPlace(round int64, sysID string, slot int) string {
+	return fmt.Sprintf("%d:%s:%d", round, sysID, slot)
+}
+
 func (w *World) haulViewLocked(ps *PlayerSession) catalog.HaulView {
 	v := catalog.HaulView{Offers: slices.Clone(w.haulOffersLocked(ps)), Taken: slices.Clone(ps.Haul.Taken),
-		Record: ps.Haul.Record, Proven: proven(ps.Haul.Record), AtOnce: haulsAtOnce(ps)}
+		Record: ps.Haul.Record, AtOnce: catalog.Rules.Haul.AtOnce, Stop: w.haulStopLocked(ps)}
 	if ps.Haul.BarredUntilMs > w.now().UnixMilli() {
 		v.BarredUntil = ps.Haul.BarredUntilMs
 	}
@@ -143,25 +143,25 @@ func (w *World) colonyThereLocked(sysID string) (op *catalog.OutpostState) {
 	return op
 }
 
-// haulOffersLocked lists the jobs of the day at the station where a pilot is docked, without those they
-// took. They stay the same while the pilot is there, and are the same for others who know the same systems.
+// haulOffersLocked lists the jobs at the station where a pilot is docked, without those they
+// took. They stay the same for some hours, and are the same for others who know the same systems.
 func (w *World) haulOffersLocked(ps *PlayerSession) []catalog.HaulJob {
 	if ps.Player.DockedStationID == nil || len(w.npcColonies) == 0 {
 		return nil
 	}
-	day, sysID := w.haulDay(ps), ps.CurrentSystemID
+	day, round, sysID := w.haulDay(ps), w.haulRound(ps), ps.CurrentSystemID
 	used := 0
 	if ps.Haul.Day == day {
 		used = len(ps.Haul.Used)
 	}
-	key := fmt.Sprint(day, sysID, landedAt(&ps.Player), len(ps.Charted), ps.AllCharted, used)
+	key := fmt.Sprint(round, sysID, landedAt(&ps.Player), len(ps.Charted), ps.AllCharted, used)
 	if ps.offers.key != key {
-		ps.offers = haulOffers{key, append(w.passengerOffersLocked(ps, day), w.makeOffersLocked(ps, day, sysID)...)}
+		ps.offers = haulOffers{key, append(w.passengerOffersLocked(ps, day), w.makeOffersLocked(ps, round, sysID)...)}
 	}
 	return ps.offers.jobs
 }
 
-func (w *World) makeOffersLocked(ps *PlayerSession, day int64, sysID string) []catalog.HaulJob {
+func (w *World) makeOffersLocked(ps *PlayerSession, round int64, sysID string) []catalog.HaulJob {
 	r := catalog.Rules.Haul.Colonies
 	near := func(of string) []catalog.StarSystemDef { // colonies the pilot can find, nearest first
 		var out []catalog.StarSystemDef
@@ -183,8 +183,8 @@ func (w *World) makeOffersLocked(ps *PlayerSession, day int64, sysID string) []c
 	var out []catalog.HaulJob
 	from := near(sysID)
 	for slot := range r.Jobs {
-		place := fmt.Sprintf("%s:%d", sysID, slot)
-		rng := prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:%d:%s:haul", w.worldSeed, day, place)))
+		place := haulPlace(round, sysID, slot)
+		rng := prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:%s:haul", w.worldSeed, place)))
 		if len(from) == 0 {
 			break
 		}
@@ -195,12 +195,12 @@ func (w *World) makeOffersLocked(ps *PlayerSession, day int64, sysID string) []c
 		}
 		// The first job of a board goes to one of the nearest colonies, and the last to one of the furthest.
 		b := to[rng.Int(len(to)*slot/r.Jobs, max(len(to)*slot/r.Jobs, len(to)*(slot+1)/r.Jobs-1))]
-		if ps.Haul.Day == day && slices.Contains(ps.Haul.Used, place) {
+		if slices.Contains(ps.Haul.Used, place) {
 			continue
 		}
 		rid, units := w.wantedLocked(b.ID, slot == r.Jobs-1, rng)
 		out = append(out, catalog.HaulJob{
-			ID: fmt.Sprintf("job:%d:%s:%s:%s", day, place, b.ID, rid), FromSystemID: a.ID, ToSystemID: b.ID,
+			ID: fmt.Sprintf("job:%s:%s:%s", place, b.ID, rid), FromSystemID: a.ID, ToSystemID: b.ID,
 			From: w.npcColonies[a.ID].name, To: w.npcColonies[b.ID].name,
 			ResourceID: rid, Quantity: units, RewardCredits: w.payBetween(rid, units, a.ID, b.ID),
 		})
@@ -294,21 +294,19 @@ func (w *World) takeHaulLocked(ps *PlayerSession, raw json.RawMessage) *CmdError
 	return nil
 }
 
-// usePlaceLocked notes that a pilot took the job of the day from a place on a board. The ID of a job names the place.
+// usePlaceLocked notes that a pilot took the job from a place on a board. The ID of a job names the place.
 func (w *World) usePlaceLocked(ps *PlayerSession, jobID string) {
 	day := w.haulDay(ps)
 	if ps.Haul.Day != day {
 		ps.Haul.Day, ps.Haul.Used = day, nil
 	}
-	places := []string{}
 	for slot := range catalog.Rules.Haul.Colonies.Jobs {
-		places = append(places, fmt.Sprintf("%s:%d", ps.CurrentSystemID, slot))
+		if place := haulPlace(w.haulRound(ps), ps.CurrentSystemID, slot); strings.HasPrefix(jobID, "job:"+place+":") {
+			ps.Haul.Used = append(ps.Haul.Used, place)
+		}
 	}
 	for slot := range catalog.Ports.Passengers.Jobs {
-		places = append(places, fmt.Sprintf("%s:%d", landedAt(&ps.Player), slot))
-	}
-	for _, place := range places {
-		if strings.HasPrefix(jobID, fmt.Sprintf("job:%d:%s:", day, place)) || strings.HasPrefix(jobID, fmt.Sprintf("trip:%d:%s:", day, place)) {
+		if place := fmt.Sprintf("%s:%d", landedAt(&ps.Player), slot); strings.HasPrefix(jobID, fmt.Sprintf("trip:%d:%s:", day, place)) {
 			ps.Haul.Used = append(ps.Haul.Used, place)
 		}
 	}
@@ -406,14 +404,52 @@ func (w *World) haulGoodsLocked(ps *PlayerSession) map[catalog.ResourceID]int {
 	return out
 }
 
-// atStopLocked says why a pilot cannot load or unload in a system. Colonies send a shuttle to any ship in
-// their system. Players' goods are in a warehouse, so the ship must dock if there is anywhere to.
+// atStopLocked says why a pilot cannot load or unload in a system. The ship must dock or land there. If there is
+// nowhere to, a colony sends a shuttle to a ship beside its planet, and the goods of players change hands in space.
 func (w *World) atStopLocked(ps *PlayerSession, h *haul, sysID string) *CmdError {
 	if ps.CurrentSystemID != sysID || ps.Player.JumpTransit != nil {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Fly to " + w.stars[sysID].Name + " first."}
 	}
-	if h.ct != nil && (ps.Player.DockedStationID == nil || isAboard(&ps.Player)) && w.hasPublicDockLocked(sysID) {
+	if ps.Player.DockedStationID != nil && !isAboard(&ps.Player) {
+		return nil
+	}
+	var op *catalog.OutpostState
+	if h.job != nil {
+		op = w.colonyThereLocked(sysID)
+	}
+	if op != nil && op.Port != nil {
+		return &CmdError{Code: "NOT_DOCKED", Message: "Land at the Spaceport of " + w.npcColonyNameLocked(op) + " first."}
+	}
+	if w.hasPublicDockLocked(sysID) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock in " + w.stars[sysID].Name + " first."}
+	}
+	if op != nil && !w.besidePlanetLocked(ps, op) {
+		return &CmdError{Code: "OUT_OF_RANGE", Message: "Fly to " + op.PlanetName + " first. The colony sends a shuttle up to you."}
+	}
+	return nil
+}
+
+// besidePlanetLocked is whether a ship is where "Fly into orbit" takes it, or nearer, to the planet of a colony.
+func (w *World) besidePlanetLocked(ps *PlayerSession, op *catalog.OutpostState) bool {
+	x, y, r, ok := w.planetNowLocked(op.SystemID, op.PlanetID)
+	return !ok || math.Hypot(x-ps.Player.X, y-ps.Player.Y) <= r*catalog.Rules.Map.PlanetSize+catalog.Rules.Structure.DockRadius
+}
+
+// haulStopLocked is where a pilot goes in this system for a job they took from a colony, or nil if for none.
+func (w *World) haulStopLocked(ps *PlayerSession) *catalog.HaulStop {
+	for i := range ps.Haul.Taken {
+		j := &ps.Haul.Taken[i]
+		if isPassengers(j) || ps.Player.JumpTransit != nil || ps.CurrentSystemID != j.FromSystemID && ps.CurrentSystemID != j.ToSystemID {
+			continue
+		}
+		stop := &catalog.HaulStop{Ready: w.atStopLocked(ps, &haul{job: j}, ps.CurrentSystemID) == nil}
+		if op := w.colonyThereLocked(ps.CurrentSystemID); op != nil {
+			stop.PlanetID = op.PlanetID
+			if op.Port != nil {
+				stop.StationID = portID(op)
+			}
+		}
+		return stop
 	}
 	return nil
 }
@@ -570,10 +606,14 @@ func (w *World) createMoveLocked(ctx context.Context, ps *PlayerSession, raw jso
 		ResourceID    catalog.ResourceID `json:"resourceId"`
 		Quantity      float64            `json:"quantity"`
 		RewardCredits float64            `json:"rewardCredits"`
-		ProvenOnly    bool               `json:"provenOnly"`
+		LeastDone     float64            `json:"leastDone"`
+		LeastKept     float64            `json:"leastKept"`
 	}
 	if json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.RewardCredits, 1, maxContractCredits) || !isWholeInRange(c.Quantity, 1, maxContractQuantity) {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Choose how many to move, and a reward."}
+	}
+	if !isWholeInRange(c.LeastDone, 0, float64(catalog.Rules.Haul.MostAsked)) || !isWholeInRange(c.LeastKept, 0, 100) {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Choose what record haulers need."}
 	}
 	res, ok := catalog.Resources[c.ResourceID]
 	if !ok || c.ResourceID == catalog.ResourceRelic || c.ResourceID == catalog.ResourceHiveCore {
@@ -601,7 +641,7 @@ func (w *World) createMoveLocked(ctx context.Context, ps *PlayerSession, raw jso
 	ct := catalog.ContractItem{
 		ID: w.genID("ctr"), Kind: "move", IssuerID: ps.ID, IssuerCallsign: ps.Callsign,
 		OriginSystemID: c.From, TargetSystemID: c.To, ResourceID: c.ResourceID, Quantity: units,
-		RewardCredits: reward, Status: "open", ProvenOnly: c.ProvenOnly, CreatedAtMs: w.now().UnixMilli(),
+		RewardCredits: reward, Status: "open", LeastDone: int(c.LeastDone), LeastKept: int(c.LeastKept), CreatedAtMs: w.now().UnixMilli(),
 		// Made by the game, so that nobody has to check what players write here.
 		Title: fmt.Sprintf("%d %s to %s", units, res.Name, w.stars[c.To].Name),
 	}
@@ -611,9 +651,8 @@ func (w *World) createMoveLocked(ctx context.Context, ps *PlayerSession, raw jso
 }
 
 func (w *World) acceptMoveLocked(ctx context.Context, ps *PlayerSession, ct *catalog.ContractItem) *CmdError {
-	if ct.ProvenOnly && !proven(ps.Haul.Record) {
-		h := catalog.Rules.Haul
-		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("This job is for proven haulers: %d deliveries, and %.0f%% of jobs kept. Jobs from colonies count.", h.ProvenJobs, h.ProvenShare*100)}
+	if asksMore(ct, ps.Haul.Record) {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("This job asks for %d or more jobs delivered, and %d%% or more of all you took. Jobs from colonies count.", max(1, ct.LeastDone), ct.LeastKept)}
 	}
 	if err := w.roomForHaulLocked(ps); err != nil {
 		return err
