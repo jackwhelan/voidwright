@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. Then Jack asked for a bug hunt, and for piece 4, [defence and salvage](plans/what-is-left.md#4-defence-and-salvage). Pieces 1 to 4 are built, so [doctrines](plans/what-is-left.md#5-doctrines) are next in the plan, if Jack agrees. [Spaceports](plans/spaceports.md#what-was-built) are built.
+**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. Then Jack asked for a bug hunt, and for piece 4, [defence and salvage](plans/what-is-left.md#4-defence-and-salvage). Pieces 1 to 4 are built, and **[people, hunters and events](plans/people-and-events.md#the-order)** has the order from here on: active mining, then story characters. [Spaceports](plans/spaceports.md#what-was-built) are built.
 
 ## Open work
 
@@ -68,7 +68,8 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 2. A quicker tier III: built.
 3. Empires that run themselves: built.
 4. Defence research, wards for colonies, and salvage: built.
-5. Doctrines. 6. Landmarks and creatures. 7. An ending at the rim. 8. Public works.
+5. Active mining, in two ways. Jack tried both on 2 January 2027 and wants to keep both. Being built.
+6. Everything after that is in [the newer order](plans/people-and-events.md#the-order): characters, a comet and a supernova, other events, named Hive hunters, crew and captains, wings, doctrines, landmarks and creatures, an ending at the rim, companies. Jack picked the ideas on 2 January 2027, and chose characters first, five short stories for them, and a shared store and treasury for companies. The rest of the order and the details are proposals.
 
 These wait for nothing and can be done at any time:
 
