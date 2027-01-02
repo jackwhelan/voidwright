@@ -1602,7 +1602,7 @@ export interface BlueprintCopy {
 
 export interface ChatMessage {
   id: string;
-  channel: 'system' | 'global';
+  channel: 'system' | 'global' | 'wing';
   systemId: string;
   fromPlayerId: string;
   fromCallsign: string;
@@ -1651,6 +1651,12 @@ export interface MultiplayerSnapshotExt {
   friendAsks?: Friend[];
   /** Looks offline to friends. */
   hideWhere?: boolean;
+  /** Who flies with this pilot. Missing if nobody does. */
+  wing?: Wing;
+  /** What others wrote in wings that this pilot left in the last half hour, to report. */
+  wingPast?: ChatMessage[];
+  /** Who asks this pilot to fly along. Missing on a server older than wings. */
+  wingAsks?: WingAsk[];
   /** Has no password, so can only read what others write. Missing on an older server, like the next three. */
   guest?: boolean;
   /** Has to accept the rules before writing or naming anything. */
@@ -1664,6 +1670,57 @@ export interface MultiplayerSnapshotExt {
   push?: boolean;
   /** Until when a new guest can give others nothing. Missing for everyone else. */
   giftsFromMs?: number;
+}
+
+/** The part of it that wings need. */
+export type WingView = Pick<MultiplayerSnapshotExt, 'playerId' | 'callsign' | 'peers' | 'wing' | 'wingAsks' | 'friends' | 'blocked'>;
+
+export type WingCallKind = 'help' | 'target' | 'wait' | 'dock' | 'go' | 'thanks';
+
+/** Up to six pilots who fly together. The server never saves them. */
+export interface Wing {
+  id: string;
+  leaderId: string;
+  /** The longest in it first. */
+  members: WingMember[];
+  /** Where whoever leads is going, a system ID. */
+  course?: string;
+  calls: WingCall[];
+  /** Only what was said since this pilot joined. */
+  chat: ChatMessage[];
+}
+
+export interface WingMember {
+  playerId: string;
+  callsign: string;
+  online: boolean;
+  systemId: string;
+  hullId: HullId;
+  /** From 0 to 1, like the shield. */
+  hull: number;
+  shield: number;
+  /** The system they are jumping to. */
+  jumpTo?: string;
+  docked?: boolean;
+  fighting?: boolean;
+  follows?: boolean;
+  /** Why somebody who follows does not jump yet. */
+  waits?: 'docked' | 'fight' | 'ground';
+}
+
+export interface WingCall {
+  n: number;
+  playerId: string;
+  call: WingCallKind;
+  systemId: string;
+  targetId?: string;
+}
+
+export interface WingAsk {
+  playerId: string;
+  callsign: string;
+  /** Who else is in the wing. */
+  with: string[];
 }
 
 /** A message from the operator that the player has not read yet, oldest first. */
@@ -1835,6 +1892,8 @@ export interface SimStateSnapshot {
   /** The very rare veins the player knows of. Older servers do not send them. */
   readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
+  /** In solo, the pilots that the test tool brings. */
+  testWing?: WingView;
   /** In solo, the stations that the game runs. Online they are in `multiplayer.sharedStructures`. */
   gameStations?: SharedModularStructure[];
 }
@@ -2096,10 +2155,10 @@ export interface StoryView {
   unread?: boolean;
 }
 
-export type TestTool = 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+export type TestTool = 'wing' | 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
-  | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
+  | { type: 'SEND_CHAT'; channel: ChatMessage['channel']; text: string }
   | { type: 'REPORT_CHAT'; messageId: string; reason: ReportReason }
   | { type: 'REPORT'; kind: NameKind; id: string; reason: ReportReason }
   | { type: 'ACCEPT_RULES'; version: number }
@@ -2109,6 +2168,16 @@ export type MultiplayerCommand =
   | { type: 'ANSWER_FRIEND'; playerId: string; yes: boolean }
   | { type: 'DROP_FRIEND'; playerId: string }
   | { type: 'HIDE_WHERE'; on: boolean }
+  | { type: 'ASK_WING'; playerId: string }
+  | { type: 'ANSWER_WING'; playerId: string; yes: boolean }
+  | { type: 'LEAVE_WING' }
+  | { type: 'DROP_FROM_WING'; playerId: string }
+  | { type: 'LEAD_WING'; playerId: string }
+  /** Jump when the leader does. */
+  | { type: 'FOLLOW_WING'; on: boolean }
+  /** The stops to where the leader is going, for the others to see. */
+  | { type: 'WING_COURSE'; route: string[] }
+  | { type: 'WING_CALL'; call: WingCallKind; /** The selected one if missing. */ targetId?: string }
   /** What to send to this phone while the pilot is away. With nothing turned on, the server forgets it. */
   | { type: 'SET_PHONE'; token: string; colony: boolean; raid: boolean; done: boolean; quiet: boolean; zone: string; hour12: boolean }
   /** Send a message to the pilot's phones now. */

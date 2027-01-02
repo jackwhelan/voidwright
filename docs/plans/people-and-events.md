@@ -36,7 +36,7 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 | 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium, supernova built |
 | 9 | [Named hunters](#named-hive-hunters) | 6 | Medium |
 | 10 | [Crew with lives](#crew-with-lives) and [captains](#captains-for-ai-ships) | 6 | Medium |
-| 11 | [Wings](#wings) | The friends list, built | Medium |
+| 11 | [Wings](#wings) | The friends list, built | Medium, built |
 | 12 | Doctrines (5), then worlds worth the trip (6) | 11 helps Pathfinder | Large |
 | 13 | The Long Signal (7) | 6, whose scholar tells it | Large |
 | 14 | [Companies](#companies) | Players: about 20 a week | Large |
@@ -244,6 +244,18 @@ Up to **6 pilots who fly together for an evening**. Players only.
 - Wing chat goes through the same filter, reports and time limits as the other channels. The privacy policy and the assessments with Jack need a line about where members are.
 - **Solo:** escorts that fly with you already do this job.
 - **Tests:** a leader who disconnects in a jump, six ships with six ranges, and a follower in a fight. Three phones in one wing on a server.
+
+**As built** on 2 January 2027 ([for players](../wiki/wings.md)), this differs from the plan:
+
+- **Follow waits instead of ending** in a fight, at a station, or with a crew on the ground. It then catches up along the leader's way. Ending it each time would mean pressing the button after every fight.
+- **A fifth of the usual amount** is still needed for calls, nests and raids, so that a second account that only watches earns nothing. Any damage is enough for bounties.
+- **Strongholds** keep their own way of sharing.
+- **Follow never pays over 500 cr in tolls**, and never goes through a black hole.
+- **Each pilot who is offline for 15 minutes leaves**, and the lead passes on after one minute.
+- **What was said in a wing can be reported for 30 minutes after leaving it**, or a pilot could write something harmful and leave at once.
+- Wings are never saved, so a restart of the server ends them. Wing chat is stored like other chat, for reports, but never shown again after a restart.
+
+In the code a wing of pilots is a `party` (`sim/party.go`), because `wing.go` is about AI escorts. Numbers are under `wing` in `rules.json`.
 
 ## Companies
 

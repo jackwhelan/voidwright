@@ -104,7 +104,14 @@ func TestRecordedMessages(t *testing.T) {
 		case 30:
 			do(me, `{"type":"SAVE_BUILD","name":"A","chassis":"vesper","mounts":["",""],"bays":["",""]}`)
 			fitForTest(&mate.Player, "lance_t2")
+		case 40: // a wing, and what its pilots do
+			do(me, `{"type":"ASK_WING","playerId":"pilot-1"}`)
+			do(mate, `{"type":"ANSWER_WING","playerId":"pilot-0","yes":true}`)
+			me.party.id = "wing-1" // otherwise the time
+			do(mate, `{"type":"FOLLOW_WING","on":true}`)
+			do(mate, `{"type":"WING_CALL","call":"wait"}`)
 		case 50:
+			do(mate, `{"type":"LEAVE_WING"}`)
 			w.SetPlayerOnline("pilot-1", false) // leaves
 			addColony(t, w, me.ID, "core-0")
 			me.Outposts[0].Event = &catalog.ColonyEvent{ID: catalog.Planets.Events[0].ID, SecLeft: 999}
@@ -134,7 +141,7 @@ func TestRecordedMessages(t *testing.T) {
 		}
 		w.Step(0.05)
 		w.BeginFrame()
-		after := map[int]string{9: "the start", 19: "another ship joined", 39: "a refit and a saved build", 59: "a ship left and a colony came", 74: "an event and a build went",
+		after := map[int]string{9: "the start", 19: "another ship joined", 39: "a refit and a saved build", 45: "a wing", 59: "a ship left and a colony came", 74: "an event and a build went",
 			89: "a jump", 119: "a fight", 139: "a lost message", 164: "the colony went", 199: "the end"}[step]
 		if after != "" {
 			me.commands++ // sends all of the player's own

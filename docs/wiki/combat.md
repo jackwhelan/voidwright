@@ -191,7 +191,7 @@ The **Jobs** tab of any station lists three bounties from the game, two in the F
 | Hard, Frontier | 200 | 15 Combat Data, 10 Helion-3 |
 | Deep Void | 400 | 35–40 Combat Data, 8 Aetherite |
 
-There is nothing to accept or hand in. A drone counts if you did at least 20% of the damage it can take, so pilots who fight together all get credit. Ambushers and convoy attackers count too. Each bounty pays once a day, in the same way as a distress call.
+There is nothing to accept or hand in. A drone counts if you did at least 20% of the damage it can take, so pilots who fight together all get credit. In a [wing](wings.md#fighting-together) any damage counts. Ambushers and convoy attackers count too. Each bounty pays once a day, in the same way as a distress call.
 
 ## Hive nests
 

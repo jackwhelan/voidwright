@@ -737,8 +737,8 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 	}
 	ps.Raids.Reports = append([]catalog.RaidReport{rep}, ps.Raids.Reports[:min(len(ps.Raids.Reports), rules.MaxReports-1)]...)
 	if r.beaten() {
-		for _, id := range slices.Sorted(maps.Keys(r.Damage)) {
-			w.payRaiderLocked(w.players[id], r)
+		for _, helper := range w.earnedLocked(r.Damage, rules.MinDamage, catalog.Rules.Wing.LeastShare) {
+			w.payRaiderLocked(helper, r)
 		}
 	}
 	w.clueFromRaidLocked(ps, r)
@@ -747,9 +747,6 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 
 // payRaiderLocked rewards a pilot who helped to destroy a raid, each time.
 func (w *World) payRaiderLocked(ps *PlayerSession, r *raid) {
-	if ps == nil || r.Damage[ps.ID] < catalog.Encounters.Raid.MinDamage {
-		return
-	}
 	ps.did("raids")
 	w.rewardLocked(ps, r.level().Credits, r.level().Goods, "You helped to save "+r.Name)
 }
@@ -1060,7 +1057,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		}
 		one := catalog.Raid{ID: r.ID, HoldingID: r.HoldingID, Name: h.name, PlaceID: r.PlaceID, SystemID: r.SystemID, Owner: owner.Callsign, Mine: mine, Hazard: r.Hazard,
 			Need: r.strength(owner), Points: p[r.SystemID], Free: r.Free, Arrived: r.Arrived, SecLeft: math.Ceil(r.SecLeft), Wave: r.Wave, Waves: len(r.level().Waves),
-			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
+			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, DamageDone: math.Floor(w.countedLocked(r.Damage, ps, rules.MinDamage)), DamageNeed: rules.MinDamage}
 		if !r.Arrived && r.SecLeft > 120 {
 			one.SecLeft = about(r.SecLeft, 60)
 		}

@@ -106,8 +106,16 @@ type PlayerSession struct {
 	FriendAsks        []friendAsk // from others
 	ShowWhere         bool        // to friends, who otherwise see them as offline
 	askFreeAt         float64
-	MutedUntilMs      int64 // until when an operator keeps them out of chat
-	BannedUntilMs     int64 // the same for the whole game, or foreverMs
+	party             *party // the wing of pilots they fly with
+	partyAsks         []partyAsk
+	pastWings         []pastWing // the latest last
+	partyAskFreeAt    float64
+	callFreeAt        float64
+	pretendFor        float64 // seconds that one of them has been where the others are
+	pretend           bool    // one of the pilots that ToolWing makes, who are never saved
+	led               bool    // while a jump after the leader is worked out, which may go where they have no chart of
+	MutedUntilMs      int64   // until when an operator keeps them out of chat
+	BannedUntilMs     int64   // the same for the whole game, or foreverMs
 	BanReason         string
 	Notices           []catalog.Notice // from the operator, until they have read them
 	MustRename        bool             // an operator took their callsign, and they may choose another
@@ -221,6 +229,8 @@ type World struct {
 	nextProjID       int64
 	nextVisitID      int64
 	calls            []*distressCall
+	parties          []*party
+	partiesDue       float64 // simTime
 	nests            []*hiveNest
 	strongholds      []*stronghold
 	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
@@ -912,7 +922,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 
 func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 	ps.Dirty = false
-	if w.store == nil || w.simulated {
+	if w.store == nil || w.simulated || ps.pretend {
 		return
 	}
 	stateJS, transitJS, err := w.marshalPlayerState(ps)
@@ -1388,6 +1398,8 @@ func (w *World) Step(dt float64) {
 		w.stepCometHiveLocked(inst, sdt)
 		w.stepSwellingLocked(inst, sdt)
 	}
+
+	w.stepPartiesLocked()
 
 	// 1 Hz Tier-2 Macro loop
 	if w.macroAccum >= 1.0 {

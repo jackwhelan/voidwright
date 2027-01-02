@@ -204,6 +204,28 @@ try {
     console.log('✓ the map follows a finger and a pinch');
   });
 
+  await visit(browser, 'wing', PHONE, async (page) => {
+    await join(page, 'Mara');
+    await visit(browser, 'wing-2', PHONE, async (other) => {
+      const sent = await join(other, 'Jonas');
+      await page.locator('#btn-menu').tap();
+      await page.locator('[data-menu="chat"]').tap();
+      await page.locator('[data-comms-tab="wing"]').tap();
+      await page.locator('#comms-body .vw-line', { hasText: 'Jonas' }).locator('[data-wing-ask]').tap();
+      await other.locator('#wing-ask [data-yes]').tap();
+      await other.locator('#wing-strip', { hasText: 'Mara' }).locator('[data-wing-follow]').tap();
+      assert.equal((await sent('FOLLOW_WING')).on, true);
+      await page.locator('[data-wing-member]', { hasText: 'Follows' }).waitFor();
+      await other.locator('#wing-strip [data-wing-calls]').tap();
+      await other.locator('#wing-strip [data-wing-call="help"]').tap();
+      await page.locator('#mobile-toast', { hasText: 'Jonas: Help me!' }).waitFor();
+      await page.locator('[data-wing-leave]').tap(); // asks first
+      await page.locator('[data-wing-leave]').tap();
+      await other.locator('#wing-strip').waitFor({ state: 'hidden' });
+    });
+    console.log('✓ two pilots fly in a wing, one follows and calls, and it ends when one leaves');
+  });
+
   await visit(browser, 'mining', PHONE, async (page) => {
     const sent = await join(page, 'Miner');
     const cdp = await page.context().newCDPSession(page);

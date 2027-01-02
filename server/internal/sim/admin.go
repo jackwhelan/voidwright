@@ -146,4 +146,6 @@ func (w *World) SetSwitch(callsign, name string, on bool) (string, error) {
 }
 
 // knows reports whether a player can see a system on the map.
-func (ps *PlayerSession) knows(sysID string) bool { return ps.AllCharted || ps.Charted[sysID] }
+func (ps *PlayerSession) knows(sysID string) bool {
+	return ps.AllCharted || ps.Charted[sysID] || ps.led
+}

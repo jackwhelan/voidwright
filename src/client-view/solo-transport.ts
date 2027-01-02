@@ -150,13 +150,14 @@ export class SoloRulesTransport extends RemoteWsTransport {
   getSnapshot(): SimStateSnapshot {
     // There are no other players, so the screens for them stay away.
     const snap = super.getSnapshot();
-    const { playerId, sharedStructures } = snap.multiplayer ?? {};
+    const mp = snap.multiplayer;
+    const { playerId, sharedStructures } = mp ?? {};
     if (sharedStructures !== this.sharedFrom) {
       // The same list as long as nothing changed, as the map plans its route again with a new one.
       this.sharedFrom = sharedStructures;
       this.gameStations = sharedStructures?.filter((s) => s.ownerId !== playerId || s.planetId);
     }
-    return { ...snap, paused: this.paused, timeScale: this.timeScale, multiplayer: undefined, gameStations: this.gameStations };
+    return { ...snap, paused: this.paused, timeScale: this.timeScale, multiplayer: undefined, testWing: mp?.wing || mp?.wingAsks?.length ? mp : undefined, gameStations: this.gameStations };
   }
 
   save(): void {

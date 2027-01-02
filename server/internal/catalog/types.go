@@ -1584,6 +1584,9 @@ type BlueprintCopy struct {
 	MaxRuns         int                     `json:"maxRuns"`
 }
 
+// ChannelWing is for those who fly in a wing with the writer. Its messages are in Wing, never in the chat of a system.
+const ChannelWing = "wing"
+
 type ChatMessage struct {
 	ID           string `json:"id"`
 	Channel      string `json:"channel"`
@@ -1624,13 +1627,73 @@ type MultiplayerSnapshotExt struct {
 	Friends           []Friend                   `json:"friends"`
 	FriendAsks        []Friend                   `json:"friendAsks"` // who waits for an answer
 	HideWhere         bool                       `json:"hideWhere,omitempty"`
-	Guest             bool                       `json:"guest"`      // who can write and name nothing
-	MustAccept        bool                       `json:"mustAccept"` // the rules of conduct, before they write or name anything
+	Wing              *Wing                      `json:"wing,omitempty"`
+	WingPast          []ChatMessage              `json:"wingPast,omitempty"` // from wings that the pilot is no longer in, to report
+	WingAsks          []WingAsk                  `json:"wingAsks"`           // that wait for an answer
+	Guest             bool                       `json:"guest"`              // who can write and name nothing
+	MustAccept        bool                       `json:"mustAccept"`         // the rules of conduct, before they write or name anything
 	MustRename        bool                       `json:"mustRename"`
 	ChatClosed        bool                       `json:"chatClosed"`
 	Notices           []Notice                   `json:"notices"`
 	Push              bool                       `json:"push,omitempty"`        // the server can send messages to phones
 	GiftsFromMs       int64                      `json:"giftsFromMs,omitempty"` // until when a new guest can give nothing away
+}
+
+// Wing is a few pilots who fly together for an evening, as its members see it.
+type Wing struct {
+	ID       string        `json:"id"`
+	LeaderID string        `json:"leaderId"`
+	Members  []WingMember  `json:"members"` // the longest in it first
+	Course   string        `json:"course,omitempty"`
+	Calls    []WingCall    `json:"calls"`
+	Chat     []ChatMessage `json:"chat"`
+}
+
+type WingMember struct {
+	PlayerID  string  `json:"playerId"`
+	Callsign  string  `json:"callsign"`
+	Online    bool    `json:"online"`
+	SystemID  string  `json:"systemId"`
+	HullID    HullID  `json:"hullId"`
+	Hull      float64 `json:"hull"`             // from 0 to 1
+	Shield    float64 `json:"shield"`           // the same
+	JumpingTo string  `json:"jumpTo,omitempty"` // a system ID
+	Docked    bool    `json:"docked,omitempty"`
+	Fighting  bool    `json:"fighting,omitempty"`
+	Follows   bool    `json:"follows,omitempty"`
+	Waits     string  `json:"waits,omitempty"` // why a follower is still here: see the WingWaits
+}
+
+// The reasons why a pilot who follows does not jump yet.
+const (
+	WingWaitsDocked = "docked"
+	WingWaitsFight  = "fight"
+	WingWaitsGround = "ground" // for their crew or rover
+)
+
+// The calls that need no typing.
+const (
+	WingCallHelp   = "help"
+	WingCallTarget = "target" // "This one"
+	WingCallWait   = "wait"
+	WingCallDock   = "dock"
+	WingCallGo     = "go"
+	WingCallThanks = "thanks"
+)
+
+type WingCall struct {
+	N        int    `json:"n"`
+	PlayerID string `json:"playerId"`
+	Call     string `json:"call"`
+	SystemID string `json:"systemId"`
+	TargetID string `json:"targetId,omitempty"`
+}
+
+// WingAsk is somebody who asks a pilot to fly along.
+type WingAsk struct {
+	PlayerID string   `json:"playerId"`
+	Callsign string   `json:"callsign"`
+	With     []string `json:"with"` // who else is in the wing
 }
 
 // Notice is a message from the operator that a player has not read yet, such as why something of

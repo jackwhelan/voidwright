@@ -17,6 +17,7 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 | Chat | Can read it | Can write too |
 | Stations and contracts | Get a plain name | You name them |
 | Friends | No | [Up to 50](#friends) |
+| Fly in a [wing](wings.md) | Yes, without writing | Yes |
 | Give things to others | After the [first day](#your-first-day) | At once |
 
 Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, open the chat to do it before you write or name anything.
@@ -113,7 +114,7 @@ Open the chat and choose **Friends**. Type the name of a pilot and press **Ask**
 - You look offline to friends until you tick **Show friends when I am online, and where**. Each of you decides that for yourself, so a friend who seems offline may only not show it.
 - If you press **No**, they are not told. Asking you again within 30 days does nothing.
 - To end a friendship, tap the friend and press **Remove friend** twice. They are not told either. [Blocking](#reporting-and-blocking) someone ends it too.
-- There are no private messages. Friends talk in the chat, where everyone can read it.
+- There are no private messages. Friends talk in the chat, where everyone can read it, or in a [wing](wings.md), where only its pilots can.
 
 ## When the server is full
 

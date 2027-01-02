@@ -120,16 +120,14 @@ func stepVisitors(inst *SystemInstance, dt float64) {
 	}
 }
 
-// creditDroneHitsLocked counts a destroyed drone for every pilot who did enough of the damage.
+// creditDroneHitsLocked counts a destroyed drone for every pilot who did enough of the damage, by themselves or with their wing.
 func (w *World) creditDroneHitsLocked(dr *catalog.DroneEntity, star catalog.StarSystemDef) {
-	for id, dealt := range dr.HitBy {
-		if ps := w.players[id]; ps != nil && dealt >= (dr.MaxHull+dr.MaxShield)*catalog.Encounters.Board.KillShare {
-			if e := w.cometInLocked(star.ID); e != nil && dr.CallID == e.id() {
-				w.workAtCometLocked(ps, catalog.Sky.Comet.KillMin)
-			}
-			w.countBountyLocked(ps, dr.Variant, star.Security)
-			w.creditTrustKillLocked(ps, star)
+	for _, ps := range w.earnedLocked(dr.HitBy, (dr.MaxHull+dr.MaxShield)*catalog.Encounters.Board.KillShare, 0) {
+		if e := w.cometInLocked(star.ID); e != nil && dr.CallID == e.id() {
+			w.workAtCometLocked(ps, catalog.Sky.Comet.KillMin)
 		}
+		w.countBountyLocked(ps, dr.Variant, star.Security)
+		w.creditTrustKillLocked(ps, star)
 	}
 }
 
@@ -208,7 +206,7 @@ func (w *World) callsHeardLocked(ps *PlayerSession) []catalog.DistressCall {
 	for _, c := range w.calls {
 		if w.hearsLocked(ps, c) {
 			d := c.DistressCall
-			d.DamageDone = c.damage[ps.ID]
+			d.DamageDone = w.countedLocked(c.damage, ps, d.DamageNeed)
 			out = append(out, d)
 		}
 	}
@@ -390,11 +388,9 @@ func (w *World) stepCallsLocked(inst *SystemInstance, dt float64) {
 	if c.Wave == c.Waves {
 		w.calls = slices.Delete(w.calls, i, i+1)
 		reward := d.Levels[c.Hazard-1]
-		for id, dealt := range c.damage {
-			if ps := w.players[id]; ps != nil && dealt >= d.MinDamage {
-				ps.did("calls")
-				w.rewardLocked(ps, reward.Credits, reward.Goods, "Convoy "+c.Name+" is safe")
-			}
+		for _, ps := range w.earnedLocked(c.damage, d.MinDamage, catalog.Rules.Wing.LeastShare) {
+			ps.did("calls")
+			w.rewardLocked(ps, reward.Credits, reward.Goods, "Convoy "+c.Name+" is safe")
 		}
 		return
 	}

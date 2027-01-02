@@ -52,7 +52,7 @@
 - `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
 
 #### Chat
-- `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted, while chat is closed, or when the word filter objects (bad words, links, phone numbers, email addresses, accounts on other apps).
+- `SEND_CHAT { channel, text }`: `global`, `system` or `wing`, 1–280 characters. Refused with `FORBIDDEN` while muted, while chat is closed, or when the word filter objects (bad words, links, phone numbers, email addresses, accounts on other apps).
 - `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam`, `other` or `danger` (someone in danger, or harm to a child). Only for a message the player can still read. A second report of the same message is ignored, unless it makes the first one `danger`. One `danger` report or three others, not counting guests, take the message out of `multiplayer.chat` for everyone until the operator looks. With three such messages, reported by two pilots, its writer gets `FORBIDDEN` for `SEND_CHAT`, for 72 hours at most. 5 in a row, then one a minute.
 - `REPORT { kind, id, reason }`: the same for the name of a `station`, `contract` or `pilot`. Another name of the same thing can be reported again. Reports of both sorts share the limit.
 - `ACCEPT_RULES { version }`: the player is 13 or older and accepts the rules of conduct. `version` must be `conductVersion` from `rules.json`. `rulesAccepted` does the same at sign-up.
@@ -61,6 +61,14 @@
 - `TRY_PHONE {}`: sends one message to the pilot's phones now.
 - `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking. Clients also hide the names those pilots gave to stations and contracts. Blocking also ends a friendship.
 - `ASK_FRIEND { callsign }` asks a pilot, and `ANSWER_FRIEND { playerId, yes }` answers. Asking somebody who asked you is a yes. Whoever was refused or blocked gets the same answer as anyone else. Guests are refused. 10 requests in a row, then one a minute, and up to 50 friends. `DROP_FRIEND { playerId }` ends a friendship on both sides. `HIDE_WHERE { on }` makes a pilot look offline to friends, which everyone does until they send it with `false`. `snapshot.multiplayer.friends` lists `{ playerId, callsign, online?, systemId? }`, `friendAsks` who waits for an answer, and `hideWhere` the switch. A server without `friends` has none of this.
+- **Wings**, up to 6 pilots, held in memory only:
+  - `ASK_WING { playerId }` asks a pilot in the same system, or a friend who shows they are online. Anyone else is `NOT_FOUND`. Whoever refused or blocked the asker looks the same as anyone else. `ANSWER_WING { playerId, yes }` answers within 180 s.
+  - `LEAVE_WING {}`. Only the leader can send `DROP_FROM_WING { playerId }` and `LEAD_WING { playerId }`.
+  - `FOLLOW_WING { on }`: the server then jumps this pilot when the leader jumps, after at least 3 s of charging. Any steering or `CANCEL_JUMP` meanwhile ends it.
+  - `WING_COURSE { route }`: the leader's stops, up to 60 system IDs, and `[]` for none. The server warns the leader and followers whose ships can't make it.
+  - `WING_CALL { call, targetId? }`: `help`, `target`, `wait`, `dock`, `go` or `thanks`. `target` uses the selected target if none is given.
+  - `snapshot.multiplayer.wing` has `id`, `leaderId`, `members` (`hull` and `shield` from 0 to 1, `jumpTo`, `docked`, `fighting`, `follows`, and `waits`: `docked`, `fight` or `ground`), `course`, the latest `calls`, and `chat` since this pilot joined. `wingPast` has the messages of wings the pilot left in the last 30 minutes, which `REPORT_CHAT` still takes. `wingAsks` lists who asks, and is missing on a server without wings. `SEND_CHAT` with the channel `wing` writes to it.
+  - Damage of a wing counts together. Each member needs a fifth of the usual amount for calls, nests and raids, and any damage for bounties. Everyone gets the full reward.
 - `SET_RELAY_ACCESS { structureId, accessMode, tollCredits }`: who besides the owner may dock at a station and use its relay, `PUBLIC`, `FRIENDS` or `PRIVATE`. Friends of the owner never pay its toll. Others don't get a station in `sharedStructures` that they may not use.
 
 `snapshot.multiplayer` says what the player still has to do before they can write: `guest` (set a password), `mustAccept` (accept the rules) and `chatClosed` (nothing, as the operator closed chat). Until then the server refuses chat, and gives their stations and contracts plain names. A server without `guest` has none of this, and no `REPORT`.
@@ -239,7 +247,7 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 #### Test tools
-- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `project`, `hour`, `shift`, `day`, `away`, `cruiser`, `caravan`, `monolith`, `haven`, `leviathan`, `hunter`, `raid`, `stronghold`, `comet`, `nova`, `skyskip`, `skypart` and `skyturn`, described in `server/internal/sim/testing_tools.go`.
+- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `wing` (pretend pilots, which the client shows from `testWing`), `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `project`, `hour`, `shift`, `day`, `away`, `cruiser`, `caravan`, `monolith`, `haven`, `leviathan`, `hunter`, `raid`, `stronghold`, `comet`, `nova`, `skyskip`, `skypart` and `skyturn`, described in `server/internal/sim/testing_tools.go`.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
