@@ -2,6 +2,7 @@ package sim
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math"
 	"slices"
@@ -10,8 +11,8 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
 
-// What the burst of a star does to the places of pilots around it. Each pilot has a week to shield all of theirs at
-// once, for nothing, from anywhere. Without that, outposts are destroyed, colonies are lost as by neglect, and stations
+// What the burst of a star does to the places of pilots around it. Each pilot has a week to shield theirs for
+// credits, from anywhere. Without that, outposts are destroyed, colonies are lost as by neglect, and stations
 // are damaged. Ships, monuments, warehouses and everything in the Core are safe.
 
 // risksAtLocked are the places that a star would reach, by owner.
@@ -23,22 +24,42 @@ func (w *World) risksAtLocked(star catalog.StarSystemDef) map[string][]catalog.S
 		}
 	})
 	out := map[string][]catalog.SkyRisk{}
-	for id, ps := range w.players {
+	add := func(ps *PlayerSession, h holding, kind string) {
+		r := catalog.SkyRisk{ID: h.id, Name: h.name, SystemID: h.sysID, LY: near[h.sysID], Kind: kind, Cost: w.shieldPriceLocked(&h)}
+		if e := w.sky.Now; e != nil && e.Parts[ps.ID] != nil {
+			r.Shielded = slices.Contains(e.Parts[ps.ID].Shielded, h.id)
+		}
+		out[ps.ID] = append(out[ps.ID], r)
+	}
+	for _, ps := range w.players {
 		for i := range ps.Outposts {
-			op := &ps.Outposts[i]
-			if ly, ok := near[op.SystemID]; ok {
+			if op := &ps.Outposts[i]; near[op.SystemID] > 0 {
 				kind := "outpost"
 				if op.Hex != nil {
 					kind = "colony"
 				}
-				out[id] = append(out[id], catalog.SkyRisk{Name: op.PlanetName, SystemID: op.SystemID, LY: ly, Kind: kind})
+				add(ps, outpostHolding(op), kind)
 			}
 		}
 	}
 	for i := range w.sharedStructures {
-		st := &w.sharedStructures[i]
-		if ly, ok := near[st.SystemID]; ok && w.players[st.OwnerID] != nil {
-			out[st.OwnerID] = append(out[st.OwnerID], catalog.SkyRisk{Name: st.Name, SystemID: st.SystemID, LY: ly, Kind: "station"})
+		if st := &w.sharedStructures[i]; near[st.SystemID] > 0 && w.players[st.OwnerID] != nil {
+			add(w.players[st.OwnerID], stationHolding(st), "station")
+		}
+	}
+	return out
+}
+
+// shieldPriceLocked follows what a place cost, like repairs after a raid.
+func (w *World) shieldPriceLocked(h *holding) int64 {
+	b := &catalog.Sky.Nova.Blast
+	return int64(math.Ceil(math.Min(b.PriceMost, math.Max(b.PriceLeast, w.holdingWorthLocked(h)*b.PriceShare))/10) * 10)
+}
+
+func unshielded(at []catalog.SkyRisk) (out []catalog.SkyRisk) {
+	for _, r := range at {
+		if !r.Shielded {
+			out = append(out, r)
 		}
 	}
 	return out
@@ -75,33 +96,56 @@ func riskNames(at []catalog.SkyRisk) string {
 	return names[0]
 }
 
-// shieldPlacesLocked covers all that a pilot has near the star, also what they build there later.
-func (w *World) shieldPlacesLocked(ps *PlayerSession) *CmdError {
-	e := w.sky.Now
-	if e == nil || e.phase() != catalog.SkySwell || len(w.skyPlay.risks[ps.ID]) == 0 {
-		return &CmdError{Code: "INVALID_STATE", Message: "Nothing of yours is in danger from a star now."}
+// shieldPlacesLocked pays for the shields of some places at once. most is the price the pilot saw.
+func (w *World) shieldPlacesLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
+	var c struct {
+		IDs  []string `json:"ids"`
+		Most int64    `json:"most"`
 	}
-	if p := e.partOf(ps.ID); !p.Shielded {
-		p.Shielded = true
-		w.pushEvent(ps, "success", "Your places are shielded. They will stand when "+w.stars[e.sys()].Name+" bursts.")
-		w.saveSkyLocked()
+	_ = json.Unmarshal(raw, &c)
+	w.findRisksLocked() // with today's prices
+	var chosen []catalog.SkyRisk
+	cost := int64(0)
+	for _, r := range unshielded(w.skyPlay.risks[ps.ID]) {
+		if slices.Contains(c.IDs, r.ID) {
+			chosen, cost = append(chosen, r), cost+r.Cost
+		}
 	}
+	switch {
+	case len(chosen) == 0:
+		return &CmdError{Code: "INVALID_STATE", Message: "Nothing there needs a shield now."}
+	case cost > c.Most:
+		return &CmdError{Code: "PRICE_CHANGED", Message: fmt.Sprintf("The price has gone up to %s cr, as the place has grown. Look again.", commas(cost))}
+	case ps.Player.Credits < cost:
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %s cr for the shields.", commas(cost))}
+	}
+	ps.Player.Credits -= cost
+	w.recordLedger(context.Background(), "star_shield", moveEntries("player:"+ps.ID, "npc:treasury", "credits", cost))
+	p := w.sky.Now.partOf(ps.ID)
+	for _, r := range chosen {
+		p.Shielded = append(p.Shielded, r.ID)
+	}
+	w.findRisksLocked()
+	ps.Dirty = true
+	w.pushEvent(ps, "success", fmt.Sprintf("%s shielded for %s cr, and will stand when %s bursts.", riskNames(chosen)+map[bool]string{true: " are", false: " is"}[len(chosen) > 1], commas(cost), w.stars[w.sky.Now.sys()].Name))
+	w.saveSkyLocked()
+	w.savePlayerLocked(context.Background(), ps) // both, so that nobody pays for nothing
 	return nil
 }
 
 // inDangerLocked is what a pilot would lose, and in how many seconds.
 func (w *World) inDangerLocked(ps *PlayerSession) ([]catalog.SkyRisk, float64) {
 	e := w.sky.Now
-	if e == nil || e.phase() != catalog.SkySwell || e.Parts[ps.ID] != nil && e.Parts[ps.ID].Shielded {
+	if e == nil || e.phase() != catalog.SkySwell {
 		return nil, 0
 	}
-	return w.skyPlay.risks[ps.ID], float64(e.nextMs()-w.now().UnixMilli()) / 1000
+	return unshielded(w.skyPlay.risks[ps.ID]), float64(e.nextMs()-w.now().UnixMilli()) / 1000
 }
 
 // blastAheadLocked is what a phone says of a star while its pilot is away.
 func (w *World) blastAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	at, left := w.inDangerLocked(ps)
-	if len(at) == 0 || w.solo && left > catalog.Sky.SoloAwayHours*3600 { // a solo game stands still before then
+	if len(at) == 0 {
 		return nil
 	}
 	for _, days := range []float64{3, 1} {
@@ -141,18 +185,22 @@ func (w *World) strikePlacesLocked(e *skyEvent, star catalog.StarSystemDef) {
 	blast := &catalog.Sky.Nova.Blast
 	for id, at := range w.risksAtLocked(star) {
 		ps := w.players[id]
-		if p := e.Parts[id]; p != nil && p.Shielded {
-			w.pushEvent(ps, "success", fmt.Sprintf("%s burst. Your shields held, and nothing of yours was lost.", star.Name))
+		left := unshielded(at)
+		if len(left) < len(at) {
+			held := slices.DeleteFunc(slices.Clone(at), func(r catalog.SkyRisk) bool { return !r.Shielded })
+			w.pushEvent(ps, "success", fmt.Sprintf("%s burst. The shields of %s held.", star.Name, riskNames(held)))
+		}
+		if len(left) == 0 {
 			continue
 		}
 		reached := map[string]bool{}
-		for _, r := range at {
-			reached[r.SystemID] = true
+		for _, r := range left {
+			reached[r.ID] = true
 		}
 		for i := len(ps.Outposts) - 1; i >= 0; i-- {
 			op := ps.Outposts[i]
 			switch {
-			case !reached[op.SystemID]:
+			case !reached[op.ID]:
 			case op.Hex == nil:
 				ps.Outposts = slices.Delete(ps.Outposts, i, i+1)
 				if !slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == op.PlanetID }) {
@@ -170,7 +218,7 @@ func (w *World) strikePlacesLocked(e *skyEvent, star catalog.StarSystemDef) {
 		}
 		for i := range w.sharedStructures {
 			st := &w.sharedStructures[i]
-			if st.OwnerID != id || !reached[st.SystemID] {
+			if st.OwnerID != id || !reached[st.ID] {
 				continue
 			}
 			st.Raided = catalog.RaidDamage{Slower: max(st.Raided.Slower, blast.StationSlower), RepairSec: math.Max(st.Raided.RepairSec, blast.RepairHours*3600)}

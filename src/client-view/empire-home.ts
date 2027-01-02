@@ -55,7 +55,7 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
   if (risks.length) {
     out.push({
       id: 'star', icon: 'ui_shield', tone: 'bad', title: `A star bursts in ${longTime(skyEvent(snap)!.nextSec)}`,
-      text: `It destroys ${list(risks.map((r) => r.name))}, unless you shield ${risks.length > 1 ? 'them' : 'it'}. That is free.`, button: 'Shield', does: { 'data-open-sky': '1' },
+      text: `It destroys ${list(risks.map((r) => r.name))}, unless you shield ${risks.length > 1 ? 'them' : 'it'} for ${cr(risks.reduce((sum, r) => sum + r.cost, 0))}.`, button: 'Shield', does: { 'data-open-sky': '1' },
     });
   }
 

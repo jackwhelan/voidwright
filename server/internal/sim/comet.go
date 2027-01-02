@@ -32,7 +32,8 @@ func (w *World) skyBusyLocked() map[string]bool {
 	return busy
 }
 
-// placeCometLocked draws a comet's path, outwards from near Cradle. It starts where a first ship can go.
+// placeCometLocked draws a comet's path. Chance decides whether it shows up near Cradle and flies out, or far out and
+// comes in. One end is always where a first ship can go.
 func (w *World) placeCometLocked(e *skyEvent) bool {
 	c, rng, busy := &catalog.Sky.Comet, w.skyRng(1), w.skyBusyLocked()
 	for range 24 {
@@ -58,6 +59,9 @@ func (w *World) placeCometLocked(e *skyEvent) bool {
 		}
 		if len(path) < len(c.StopsLY) {
 			continue
+		}
+		if e.Inward = rng.Range(0, 1) < c.DeepShare; e.Inward {
+			slices.Reverse(path)
 		}
 		e.Path, e.Need = path, w.shellLocked()
 		e.Name = w.cometNameLocked(e, rng)
@@ -183,9 +187,8 @@ func (w *World) workAtCometLocked(ps *PlayerSession, minutes float64) {
 
 func (w *World) payHeartLocked(ps *PlayerSession) {
 	e := w.sky.Now
-	h := catalog.Sky.Comet.Hearts[min(e.Stop, len(catalog.Sky.Comet.Hearts)-1)]
-	w.paySkyLocked(ps, map[catalog.ResourceID]int{h.Ore: h.Units, catalog.ResourceDataPrecursor: catalog.Sky.Comet.Data},
-		fmt.Sprintf("From the heart of %s you have %d %s and %d Precursor Data.", e.Name, h.Units, catalog.Resources[h.Ore].Name, catalog.Sky.Comet.Data))
+	h := catalog.Sky.Comet.Hearts[e.reach()]
+	w.paySkyLocked(ps, "From the heart of "+e.Name+" you have", h.Ore, h.Units, catalog.Sky.Comet.Data)
 }
 
 func (w *World) breakCometLocked() {
@@ -232,7 +235,7 @@ func (w *World) shootCometLocked(owner string, damage float64) {
 // stepCometHiveLocked brings the Hive to a comet far from home, which wants it too.
 func (w *World) stepCometHiveLocked(inst *SystemInstance, dt float64) {
 	e, h := w.cometInLocked(inst.State.Star.ID), &catalog.Sky.Comet.Hive
-	if e == nil || e.phase() != catalog.SkyShell || e.Stop+1 < h.FromStop || w.skyPlay.iceIn != e.sys() {
+	if e == nil || e.phase() != catalog.SkyShell || e.reach()+1 < h.FromStop || w.skyPlay.iceIn != e.sys() {
 		return
 	}
 	x, y := w.skySpotLocked()

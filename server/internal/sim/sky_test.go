@@ -41,6 +41,7 @@ func newSkyWorld(t *testing.T) *skyWorld {
 		return s
 	}
 	s := make(at)
+	comesFrom(t, 0)
 	for _, id := range []string{"worker", "issuer"} {
 		js, err := s.RegisterNewPlayer(id, id)
 		if err != nil {
@@ -53,6 +54,13 @@ func newSkyWorld(t *testing.T) *skyWorld {
 		s.players[id].MilestonesFlags["m1"] = true
 	}
 	return s
+}
+
+// comesFrom sets the share of comets that start in deep space, for one test.
+func comesFrom(t *testing.T, deep float64) {
+	was := catalog.Sky.Comet.DeepShare
+	catalog.Sky.Comet.DeepShare = deep
+	t.Cleanup(func() { catalog.Sky.Comet.DeepShare = was })
 }
 
 func (s *skyWorld) online(ids ...string) {
@@ -84,13 +92,14 @@ func TestEventsComeOneAtATimeAndEndByThemselves(t *testing.T) {
 	}
 	s.online("worker")
 	var ends []int64
-	last, kinds := int32(0), ""
+	last, kinds, names, starts := int32(0), "", []string{}, []int64{}
 	for range 120 * 24 {
 		s.at = s.at.Add(time.Hour)
 		s.stepSkyLocked()
 		if e := s.sky.Now; e != nil && e.Number != last {
 			last = e.Number
 			kinds += string(e.Kind) + " "
+			names, starts = append(names, e.Name), append(starts, e.StartMs)
 			if n := len(ends); n > 0 && e.StartMs-ends[n-1] < 7*dayMs {
 				t.Errorf("only %d hours of quiet", (e.StartMs-ends[n-1])/hourMs)
 			}
@@ -99,40 +108,92 @@ func TestEventsComeOneAtATimeAndEndByThemselves(t *testing.T) {
 			ends = append(ends, s.sky.Chronicle[0].AtMs)
 		}
 	}
-	if !strings.HasPrefix(kinds, "comet nova comet nova ") || last > 6 {
+	if !strings.HasPrefix(kinds, "comet comet nova comet ") || last > 6 {
 		t.Errorf("in 120 days came %s", kinds)
 	}
-	if len(s.sky.Changes) != 0 || s.sky.Chronicle[0].End == catalog.SkyBroken || len(s.sky.Returning) == 0 {
+	if len(s.sky.Changes) != 0 || s.sky.Chronicle[0].End == catalog.SkyBroken {
 		t.Errorf("events without pilots left something: %+v %+v", s.sky.Changes, s.sky.Chronicle)
 	}
-	s.pass(370 - 120)
-	back := false
-	for range 90 * 24 {
-		s.at = s.at.Add(time.Hour)
-		s.stepSkyLocked()
-		back = back || s.sky.Now != nil && s.sky.Now.Back
-	}
-	if !back {
-		t.Error("a comet that left whole never came back")
+	// The comet that nobody opened came back once, about a month after it first came.
+	if days := (starts[1] - starts[0]) / dayMs; names[1] != names[0] || names[3] == names[0] || days < 24 || days > 32 {
+		t.Errorf("comets came as %v, the second after %d days", names, days)
 	}
 }
 
-func TestACometsPathIsOpenToNewPilots(t *testing.T) {
+func TestChanceDecidesWhereACometShowsUp(t *testing.T) {
 	s := newSkyWorld(t)
-	busy := s.skyBusyLocked()
-	for range 40 {
+	comesFrom(t, 0.5)
+	busy, deep := s.skyBusyLocked(), 0
+	for range 60 {
 		s.sky.Number++
 		e := &skyEvent{Number: s.sky.Number, Kind: catalog.SkyComet}
 		if !s.placeCometLocked(e) || len(e.Path) != 5 {
 			t.Fatal("no path")
 		}
-		was := 0.0
-		for i, id := range e.Path {
-			star := s.stars[id]
-			if star.HazardLevel > catalog.Sky.Comet.StopHazard[i] || busy[id] || star.HasCoreStation || star.DistanceLY < was || i == 0 && star.DistanceLY > 28 {
-				t.Errorf("stop %d is %s, %.0f LY out with hazard %d", i+1, id, star.DistanceLY, star.HazardLevel)
+		if e.Inward {
+			deep++
+		}
+		for e.Stop = range e.Path {
+			star, band := s.stars[e.sys()], catalog.Sky.Comet.StopsLY[e.reach()]
+			if star.HazardLevel > catalog.Sky.Comet.StopHazard[e.reach()] || busy[star.ID] || star.HasCoreStation || star.DistanceLY < band[0]-1 || star.DistanceLY > band[1]+1 {
+				t.Errorf("stop %d is %s, %.0f LY out with hazard %d", e.Stop+1, star.ID, star.DistanceLY, star.HazardLevel)
 			}
-			was = star.DistanceLY
+		}
+		e.Stop = 0
+		if first := s.stars[e.sys()]; e.Inward != (first.DistanceLY > 200) || (whereabouts(first) == "safe space") == e.Inward {
+			t.Errorf("starts %.0f LY out, in %s", first.DistanceLY, whereabouts(first))
+		}
+	}
+	if deep < 15 || deep > 45 {
+		t.Errorf("%d of 60 comets start in deep space", deep)
+	}
+}
+
+func TestACometFromDeepSpaceHasItsBestHeartFirst(t *testing.T) {
+	s := newSkyWorld(t)
+	comesFrom(t, 1)
+	s.online("worker")
+	s.startSkyLocked(catalog.SkyComet)
+	ps := s.players["worker"]
+	s.workAtCometLocked(ps, 99)
+	s.stepSkyLocked()
+	if ps.Player.Cargo["neutronium"] != 1 || !s.skyViewLocked(ps).Event.Inward {
+		t.Errorf("hold %v", ps.Player.Cargo)
+	}
+}
+
+func TestHalfAPartEarnsHalf(t *testing.T) {
+	s := newSkyWorld(t)
+	s.online("worker")
+	s.swelling(t)
+	ps := s.players["worker"]
+	had, data := ps.Player.Credits, catalog.Sky.Nova.Data
+	check := func(points float64, credits int64, clues int) {
+		t.Helper()
+		s.helpSettlersLocked(ps, points)
+		got := 0
+		if credits > 0 {
+			got = data
+		}
+		if ps.Player.Credits-had != credits || ps.Player.Cargo["data_precursor"] != got || len(ps.DeepNotes) != clues {
+			t.Errorf("after %v more: %d cr, hold %v, %d clues", points, ps.Player.Credits-had, ps.Player.Cargo, len(ps.DeepNotes))
+		}
+	}
+	check(14, 0, 0)
+	check(1, catalog.Sky.Credits/2, 0)
+	check(14, catalog.Sky.Credits/2, 0)
+	check(1, catalog.Sky.Credits, 1)
+	check(30, catalog.Sky.Credits, 1)
+	// The ore goes by the piece: of three, one comes first.
+	p := s.sky.Now.partOf("issuer")
+	for _, c := range []struct {
+		work float64
+		ore  int
+	}{{15, 1}, {30, 3}} {
+		p.Work = c.work
+		s.paySkyLocked(s.players["issuer"], "You have", "chronite", 3, 20)
+		if s.players["issuer"].Player.Cargo["chronite"] != c.ore {
+			t.Errorf("%v minutes earn %v", c.work, s.players["issuer"].Player.Cargo)
 		}
 	}
 }
@@ -335,12 +396,12 @@ func TestABurstSparesOnlyShieldedPlaces(t *testing.T) {
 	s.tellOfSkyLocked()
 	for _, id := range []string{"worker", "issuer"} {
 		v := s.skyViewLocked(s.players[id])
-		if v.Event == nil || len(v.Event.AtRisk) != 3 || v.Event.Shielded {
+		if v.Event == nil || len(v.Event.AtRisk) != 3 || len(unshielded(v.Event.AtRisk)) != 3 {
 			t.Fatalf("%s sees %+v", id, v.Event)
 		}
 	}
-	do(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`)
-	if v := s.skyViewLocked(s.players["worker"]); !v.Event.Shielded {
+	s.shieldAll(t, "worker")
+	if v := s.skyViewLocked(s.players["worker"]); len(unshielded(v.Event.AtRisk)) > 0 {
 		t.Error("the shields don't show")
 	}
 	s.at = time.UnixMilli(e.nextMs() - 1000)
@@ -365,15 +426,61 @@ func TestABurstSparesOnlyShieldedPlaces(t *testing.T) {
 			t.Errorf("the station of %s: %+v", id, h.damage)
 		}
 	}
-	refused(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`, "INVALID_STATE")
+	refused(t, s.World, "worker", `{"type":"SHIELD_PLACES","ids":["worker-camp"],"most":5000}`, "INVALID_STATE")
+}
+
+// shieldAll pays for every place that a pilot has in danger.
+func (s *skyWorld) shieldAll(t *testing.T, id string) {
+	t.Helper()
+	ps, cost := s.players[id], int64(0)
+	var ids []string
+	for _, r := range unshielded(s.skyPlay.risks[id]) {
+		ids, cost = append(ids, `"`+r.ID+`"`), cost+r.Cost
+	}
+	ps.Player.Credits = cost + 7
+	do(t, s.World, id, fmt.Sprintf(`{"type":"SHIELD_PLACES","ids":[%s],"most":%d}`, strings.Join(ids, ","), cost))
+	if ps.Player.Credits != 7 {
+		t.Errorf("paid %d of %d", cost+7-ps.Player.Credits, cost)
+	}
+}
+
+func TestEachPlaceHasItsOwnShield(t *testing.T) {
+	s, e, _ := besideAStar(t)
+	s.online("worker")
+	ps, camp := s.players["worker"], int64(0)
+	for _, r := range s.skyPlay.risks["worker"] {
+		if r.Cost < 200 || r.Cost > 3000 {
+			t.Errorf("%s costs %d", r.Name, r.Cost)
+		}
+		if r.ID == "worker-camp" {
+			camp = r.Cost
+		}
+	}
+	shield := func(most int64) string {
+		return fmt.Sprintf(`{"type":"SHIELD_PLACES","ids":["worker-camp","issuer-camp","worker-camp"],"most":%d}`, most)
+	}
+	ps.Player.Credits = camp - 1
+	refused(t, s.World, "worker", shield(camp), "INSUFFICIENT_FUNDS")
+	ps.Player.Credits = camp
+	refused(t, s.World, "worker", shield(camp-1), "PRICE_CHANGED")
+	do(t, s.World, "worker", shield(camp))
+	if ps.Player.Credits != 0 {
+		t.Errorf("%d cr left", ps.Player.Credits)
+	}
+	refused(t, s.World, "worker", shield(camp), "INVALID_STATE") // nobody pays twice
+	s.at = time.UnixMilli(e.nextMs() + 1000)
+	s.stepSkyLocked()
+	if ps.outpost("worker-camp") == nil || ps.outpost("worker-town") != nil || s.players["issuer"].outpost("issuer-camp") != nil {
+		t.Errorf("after the burst: %+v", ps.Outposts)
+	}
 }
 
 func TestShieldsSurviveARestart(t *testing.T) {
 	s, _, _ := besideAStar(t)
 	s.online("worker")
-	do(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`)
+	s.shieldAll(t, "worker")
 	again := s.again()
-	if p := again.sky.Now.Parts["worker"]; p == nil || !p.Shielded {
+	if p := again.sky.Now.Parts["worker"]; p == nil || len(p.Shielded) != 3 {
 		t.Error("the shields are gone after a restart")
 	}
 }
@@ -385,13 +492,13 @@ func TestPhonesWarnOfABurst(t *testing.T) {
 	if len(notes) != 2 || notes[0].InSec >= notes[1].InSec || notes[1].BySec-notes[1].InSec < daySec-1 {
 		t.Fatalf("notes: %+v", notes)
 	}
-	s.solo = true
-	if notes := s.blastAheadLocked(ps); len(notes) != 0 {
-		t.Errorf("a solo game stands still long before the burst, but says %+v", notes)
+	s.solo = true // as the star doesn't wait there either
+	if solo := s.workOutAheadLocked(ps); !slices.ContainsFunc(solo, func(n catalog.AheadNote) bool { return n.Text == notes[1].Text }) {
+		t.Errorf("a solo game says %+v", solo)
 	}
 	s.solo = false
 	s.online("worker")
-	do(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`)
+	s.shieldAll(t, "worker")
 	if notes := s.blastAheadLocked(ps); len(notes) != 0 {
 		t.Errorf("shielded, and still: %+v", notes)
 	}
@@ -611,17 +718,5 @@ func TestTheOperatorRunsEvents(t *testing.T) {
 	s.pass(1)
 	if s.sky.Now == nil {
 		t.Error("no event came after that")
-	}
-}
-
-func TestASoloPilotLosesAtMostADayOfAnEvent(t *testing.T) {
-	s := newSkyWorld(t)
-	s.online("worker")
-	s.startSkyLocked(catalog.SkyComet)
-	left := func() float64 { return float64(s.sky.Now.nextMs()-s.at.UnixMilli()) / hourMs }
-	s.at = s.at.Add(10 * 24 * time.Hour)
-	s.shiftSkyLocked(10 * 24 * 3600)
-	if got, want := left(), catalog.Sky.Comet.StopHours-24; math.Abs(got-want) > 0.01 {
-		t.Errorf("%v hours left, want %v", got, want)
 	}
 }

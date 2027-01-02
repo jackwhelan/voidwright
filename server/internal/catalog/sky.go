@@ -68,6 +68,9 @@ type ChronicleLine struct {
 
 // SkyRisk is a place of a pilot that the burst of a star would reach.
 type SkyRisk struct {
+	ID       string  `json:"id"`
+	Cost     int64   `json:"cost"` // of its shield
+	Shielded bool    `json:"shielded"`
 	Name     string  `json:"name"`
 	SystemID string  `json:"systemId"`
 	LY       float64 `json:"ly"`
@@ -83,6 +86,7 @@ type SkyEvent struct {
 	SystemID string   `json:"systemId"`
 	Path     []string `json:"path,omitempty"` // of the comet
 	Stop     int      `json:"stop"`           // where on it, from 0
+	Inward   bool     `json:"inward"`         // the comet comes from deep space, so its stops count from the far end
 	NextSec  int64    `json:"nextSec"`        // until it moves on, or the star bursts, or this phase ends, in whole minutes until the last two
 	EndsSec  int64    `json:"endsSec"`
 	X        float64  `json:"x"` // of the comet or the camp in its system
@@ -91,6 +95,7 @@ type SkyEvent struct {
 	Done     float64  `json:"done"`           // share of the shell that is gone
 	Need     float64  `json:"need"`           // minutes of work, for all pilots together
 	Part     float64  `json:"part"`           // of this pilot, of Sky.FullPart
+	Half     bool     `json:"half"`           // they have what half a part earns
 	Paid     bool     `json:"paid"`           // they have their reward
 	Pilots   int      `json:"pilots"`         // who took part
 	Seen     bool     `json:"seen"`           // they have opened the page
@@ -104,8 +109,7 @@ type SkyEvent struct {
 	Left     SkyEnd  `json:"left,omitempty"`
 	Colony   string  `json:"colony,omitempty"`
 	// Of this pilot, in reach of the burst.
-	AtRisk   []SkyRisk `json:"atRisk"`
-	Shielded bool      `json:"shielded"`
+	AtRisk []SkyRisk `json:"atRisk"`
 }
 
 type SkyView struct {
@@ -122,23 +126,24 @@ type SkyIceDef struct {
 }
 
 type skyRules struct {
-	FirstDays     float64    `json:"firstDays"`  // until the first event of a world
-	QuietDays     [2]float64 `json:"quietDays"`  // between two events
-	ActiveDays    float64    `json:"activeDays"` // a pilot who played within these counts towards how much is needed
-	SoloAwayHours float64    `json:"soloAwayHours"`
-	MostRemnants  int        `json:"mostRemnants"` // black holes and nebulae that events leave
-	FullPart      float64    `json:"fullPart"`     // minutes, or points, for the whole reward
-	UseRange      float64    `json:"useRange"`
-	Comet         struct {
+	FirstDays    float64    `json:"firstDays"`    // until the first event of a world
+	QuietDays    [2]float64 `json:"quietDays"`    // between two events
+	ActiveDays   float64    `json:"activeDays"`   // a pilot who played within these counts towards how much is needed
+	MostRemnants int        `json:"mostRemnants"` // black holes and nebulae that events leave
+	FullPart     float64    `json:"fullPart"`     // minutes, or points, for the whole reward
+	Credits      int64      `json:"credits"`      // for a full part, and half of it for half
+	UseRange     float64    `json:"useRange"`
+	Comet        struct {
 		Person     string       `json:"person"` // who tells pilots of it
 		StopHours  float64      `json:"stopHours"`
 		HeartHours float64      `json:"heartHours"`
 		StopsLY    [][2]float64 `json:"stopsLY"`    // from Cradle
 		StopHazard []int        `json:"stopHazard"` // the most hazard each stop may have
+		DeepShare  float64      `json:"deepShare"`  // of the comets that start far out and come inwards
 		Turn       float64      `json:"turn"`       // how far its path may bend
-		ReturnDays float64      `json:"returnDays"`
-		ShellMin   float64      `json:"shellMin"` // of work for one pilot
-		PilotMin   float64      `json:"pilotMin"` // more for each further one
+		ReturnDays float64      `json:"returnDays"` // the least until one that nobody opened is the next event
+		ShellMin   float64      `json:"shellMin"`   // of work for one pilot
+		PilotMin   float64      `json:"pilotMin"`   // more for each further one
 		MostMin    float64      `json:"mostMin"`
 		GunShare   float64      `json:"gunShare"` // worth of a second of fire, as guns have to cool
 		KillMin    float64      `json:"killMin"`  // worth of a drone
@@ -151,7 +156,7 @@ type skyRules struct {
 			Goods   []SkyIceDef `json:"goods"`
 		} `json:"ice"`
 		Hive struct {
-			FromStop int     `json:"fromStop"` // from 1
+			FromStop int     `json:"fromStop"` // from 1, outwards
 			FirstSec float64 `json:"firstSec"`
 			EverySec float64 `json:"everySec"`
 			Distance float64 `json:"distance"`
@@ -159,7 +164,7 @@ type skyRules struct {
 		Hearts []struct {
 			Ore   ResourceID `json:"ore"`
 			Units int        `json:"units"`
-		} `json:"hearts"` // by stop
+		} `json:"hearts"` // by stop, outwards
 		Data  int `json:"data"`
 		Field struct {
 			Share  float64            `json:"share"` // more of each ore than the belt had
@@ -179,6 +184,10 @@ type skyRules struct {
 			NearShare     float64 `json:"nearShare"` // how often it is a star near somebody's place, if there is one
 			StationSlower int     `json:"stationSlower"`
 			RepairHours   float64 `json:"repairHours"`
+			// What a shield costs, as a share of what the place cost.
+			PriceShare float64 `json:"priceShare"`
+			PriceLeast float64 `json:"priceLeast"`
+			PriceMost  float64 `json:"priceMost"`
 		} `json:"blast"`
 		WarnSec      float64                `json:"warnSec"`
 		HullLoss     float64                `json:"hullLoss"`
@@ -224,8 +233,8 @@ func validateSky() error {
 	if s.QuietDays[0] < 7 || s.QuietDays[1] < s.QuietDays[0] {
 		return fmt.Errorf("there must be a quiet week between two events")
 	}
-	if len(c.StopsLY) != len(c.Hearts) || len(c.StopHazard) != len(c.Hearts) || len(c.Names) == 0 || len(c.Ice.Goods) == 0 || c.StopsLY[0][1] > 60 || c.Hive.FromStop < 2 {
-		return fmt.Errorf("the comet needs a heart for each stop, and starts near Cradle without the Hive")
+	if len(c.StopsLY) != len(c.Hearts) || len(c.StopHazard) != len(c.Hearts) || len(c.Names) == 0 || len(c.Ice.Goods) == 0 || c.StopsLY[0][1] > 60 || c.Hive.FromStop < 2 || c.DeepShare < 0 || c.DeepShare > 1 {
+		return fmt.Errorf("the comet needs a heart for each stop, and one near Cradle without the Hive")
 	}
 	for _, h := range c.Hearts {
 		if !Resources[h.Ore].Hidden || h.Units < 1 {
@@ -253,7 +262,7 @@ func validateSky() error {
 		To   float64 `json:"to"`
 	}) bool {
 		return r.Name == "" || r.To <= r.From
-	}) || float64(len(n.Rings))*n.ProbePoints < s.FullPart || n.Blast.ReachLY <= 0 || n.SiteLY[0] < 60 || n.Blast.StationSlower >= 100 || n.HullLoss >= 1 || n.HeatShare >= 0.1 {
+	}) || float64(len(n.Rings))*n.ProbePoints < s.FullPart || n.Blast.ReachLY <= 0 || n.Blast.PriceShare <= 0 || n.Blast.PriceLeast > n.Blast.PriceMost || n.SiteLY[0] < 60 || n.Blast.StationSlower >= 100 || n.HullLoss >= 1 || n.HeatShare >= 0.1 {
 		return fmt.Errorf("the supernova's rings must be worth a full part, and its nebula must touch nobody")
 	}
 	return nil

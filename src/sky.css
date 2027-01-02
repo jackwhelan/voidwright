@@ -31,6 +31,16 @@
 .vw-chronicle li > * { display: block; }
 .vw-chronicle small { font-size: 13px; color: var(--text-secondary); }
 .vw-sky-hazard { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 14px; color: var(--accent-amber); }
-.vw-sky-risks { margin: 6px 0 12px; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.vw-sky-risks { margin: 8px 0 12px; padding: 0; list-style: none; font-size: 14px; }
+.vw-sky-risks li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+.vw-sky-risks .vw-btn { flex: none; min-height: 42px; }
 /* It opens over Empire and a station as well. */
 #sky-modal { z-index: 120; }
+.vw-sky-where { display: block; margin-top: 2px; color: var(--good, #5bbd86); font-size: 13px; font-style: normal; }
+.vw-sky-where.is-deep { color: #e5a445; }
+.vw-sky-pay { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; }
+.vw-sky-pay .is-done { color: #5bbd86; }
+.vw-sky-pay svg, .vw-sky-pay img { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+.vw-sky-path small { text-align: right; line-height: 1.35; }
+.vw-sky-path li { min-height: 46px; }
+.vw-sky-path .vw-sky-where { margin-top: 0; font-weight: 400; }

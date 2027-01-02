@@ -168,7 +168,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 24*3600)
 		said = "It is as if you had been away for a day."
 	case ToolAway:
-		w.ageSkyLocked(int64(catalog.Sky.SoloAwayHours * hourMs))
+		w.ageSkyLocked(30 * dayMs)
 		w.ageLostLocked(30)
 		w.ageHaulsLocked(ps, 30)
 		ageCrewLocked(ps, 30*24*3600)

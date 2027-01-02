@@ -28,10 +28,16 @@ export function longTime(sec: number): string {
   return sec > 120 ? `${Math.ceil(sec / 60)} min` : formatEta(sec);
 }
 
-const heartText = (stop: number): string => {
-  const h = SKY.comet.hearts[Math.min(stop, SKY.comet.hearts.length - 1)];
-  return `${h.units} ${RESOURCES[h.ore].name}`;
-};
+/** How far out a stop of the comet is, from 0. */
+const reach = (e: SkyEvent, stop = e.stop): number => (e.inward ? (e.path?.length ?? 1) - 1 - stop : stop);
+const heart = (e: SkyEvent, stop = e.stop) => SKY.comet.hearts[Math.max(0, Math.min(reach(e, stop), SKY.comet.hearts.length - 1))];
+const pieces = (units: number, ore: ResourceId): string => `${units} ${RESOURCES[ore].name}`;
+
+/** How safe a stop is, as the comet may show up anywhere. */
+function whereHtml(snap: SimStateSnapshot, id: string): string {
+  const star = starById(snap.knownStars, id);
+  return !star ? '' : star.hazardLevel ? `<em class="vw-sky-where is-deep">Deep space, hazard ${star.hazardLevel}</em>` : '<em class="vw-sky-where">Safe space</em>';
+}
 
 /** What the person who watches the sky says about it now. */
 function words(snap: SimStateSnapshot, e: SkyEvent): string {
@@ -130,16 +136,25 @@ export function skyBar(snap: SimStateSnapshot): { text: string; action: string; 
 
 const share = (e: SkyEvent): number => Math.min(100, Math.floor((e.part / SKY.fullPart) * 100));
 
+/** Half a part earns half. What can't be halved goes by the piece, as in paySkyLocked. */
 function partHtml(e: SkyEvent): string {
-  const reward = e.kind === 'comet' ? `${heartText(e.stop)} and ${SKY.comet.data} Precursor Data` : `${SKY.nova.data} Precursor Data and the place of a very rare ore`;
-  return `<div class="vw-sky-part ${e.paid ? 'is-done' : ''}"><div class="vw-give"><strong>Your part</strong><span>${e.paid ? 'Done' : `${share(e)}%`}</span></div>${meterHtml(e.part, SKY.fullPart, e.paid ? 'good' : '')}<small>${e.paid ? `You got ${reward}.` : e.kind === 'comet' && e.phase === 'shell' ? `When it breaks, a full part earns ${reward}.` : `A full part earns ${reward}.`}</small></div>`;
+  const cr = (n: number) => `${n.toLocaleString('en')} cr`;
+  const { ore, units } = heart(e);
+  const comet = e.kind === 'comet';
+  const half = Math.floor(units / 2);
+  const data = comet ? SKY.comet.data : SKY.nova.data;
+  const first = `${cr(SKY.credits / 2)}${comet && half ? `, ${pieces(half, ore)}` : ''} and ${data} Precursor Data`;
+  const rest = `${cr(SKY.credits / 2)} ${comet ? `and ${pieces(units - half, ore)}` : 'and the place of a very rare ore'}`;
+  const row = (done: boolean, name: string, text: string) => `<li class="${done ? 'is-done' : ''}">${done ? icon('ui_check') : ''}<b>${name}</b> ${text}</li>`;
+  return `<div class="vw-sky-part ${e.paid ? 'is-done' : ''}"><div class="vw-give"><strong>Your part</strong><span>${e.paid ? 'Done' : `${share(e)}%`}</span></div>${meterHtml(e.part, SKY.fullPart, e.paid ? 'good' : '')}
+    <ul class="vw-sky-pay">${row(e.half, 'Half:', first)}${row(e.paid, 'Full:', `${rest} more`)}</ul>${comet && e.phase === 'shell' ? '<small>You get it when the comet breaks.</small>' : ''}</div>`;
 }
 
 const step = (on: string, text: string, sub: string) => `<li>${icon(on)}<span><strong>${text}</strong><small>${sub}</small></span></li>`;
 
 function cometHtml(snap: SimStateSnapshot, e: SkyEvent): string {
   const stops = (e.path ?? [])
-    .map((id, i) => `<li class="${i < e.stop ? 'is-past' : i === e.stop ? 'is-now' : ''}"><i></i><span>${escapeHtml(starName(snap, id))}<small>${i < e.stop ? 'Passed' : heartText(i)}</small></span></li>`)
+    .map((id, i) => `<li class="${i < e.stop ? 'is-past' : i === e.stop ? 'is-now' : ''}"><i></i><span>${escapeHtml(starName(snap, id))}<small>${i < e.stop ? 'Passed' : `${pieces(heart(e, i).units, heart(e, i).ore)}${whereHtml(snap, id)}`}</small></span></li>`)
     .join('');
   const crew = e.pilots > 1 ? `${e.pilots} pilots are at it. ` : '';
   return `
@@ -149,9 +164,9 @@ function cometHtml(snap: SimStateSnapshot, e: SkyEvent): string {
     <ul class="vw-sky-steps">
       ${step('deuterium', 'Mine the ice around it', 'You keep what you mine. By hand it goes faster')}
       ${step('autocannon-1', 'Or shoot the comet', 'Tap Combat, and aim at it')}
-      ${e.stop + 1 >= SKY.comet.hive.fromStop ? step('ui_shield', 'Drive off the Hive', 'It wants the comet too, this far out') : ''}
+      ${reach(e) + 1 >= SKY.comet.hive.fromStop ? step('ui_shield', 'Drive off the Hive', 'It wants the comet too, this far out') : ''}
     </ul>`}
-    ${e.phase === 'shell' ? `<h3 class="vw-sub-head">Where to open it</h3><p class="vw-muted-note">Further out, the heart is rarer, and the Hive comes from stop ${SKY.comet.hive.fromStop} on. Where it breaks, the system keeps a field of ice for good.</p><ol class="vw-sky-path">${stops}</ol>` : ''}`;
+    ${e.phase === 'shell' ? `<h3 class="vw-sub-head">Where to open it</h3><p class="vw-muted-note">${e.inward ? 'It comes in from deep space.' : 'It flies out into deep space.'} The further out, the rarer its heart, and the Hive comes to the ${SKY.comet.hearts.length + 1 - SKY.comet.hive.fromStop} far stops. Where it breaks, the system keeps a field of ice for good.</p><ol class="vw-sky-path">${stops}</ol>` : ''}`;
 }
 
 /** What the pilot carries that the settlers can use, the best first. */
@@ -162,14 +177,23 @@ const useful = (snap: SimStateSnapshot): ResourceId[] => {
 
 const FATE = { outpost: 'is destroyed', colony: 'is lost to you', station: 'is badly damaged' } as const;
 
-/** The pilot's own places near the star, and the one button that saves them. */
-function riskHtml(e: SkyEvent): string {
+/** The pilot's own places near the star, each with the price of its shield. */
+function riskHtml(snap: SimStateSnapshot, e: SkyEvent): string {
   if (e.phase !== 'swell' || !e.atRisk.length) return '';
-  if (e.shielded) return `<div class="vw-callout is-good" data-testid="sky-shielded"><strong>Your places are shielded</strong><p>${e.atRisk.map((r) => escapeHtml(r.name)).join(', ')} will stand when the star bursts.</p></div>`;
-  return `<div class="vw-callout is-bad" data-testid="sky-risk"><strong>${e.atRisk.length > 1 ? `${e.atRisk.length} of your places are` : 'A place of yours is'} too close</strong>
-    <p>Without shields, this happens when the star bursts:</p>
-    <ul class="vw-sky-risks">${e.atRisk.map((r) => `<li><b>${escapeHtml(r.name)}</b> ${FATE[r.kind]}</li>`).join('')}</ul>
-    <div class="vw-callout-actions"><button type="button" class="vw-btn vw-btn-primary" data-sky="shield">Shield ${e.atRisk.length > 1 ? 'them all' : 'it'}</button></div><small>Free, and it works from anywhere.</small></div>`;
+  const open = unshielded(snap);
+  const safe = e.atRisk.filter((r) => r.shielded);
+  const held = safe.length ? `<p>${icon('ui_shield')} ${safe.map((r) => escapeHtml(r.name)).join(', ')} ${safe.length > 1 ? 'are' : 'is'} shielded.</p>` : '';
+  if (!open.length) return `<div class="vw-callout is-good" data-testid="sky-shielded"><strong>Your places will stand</strong>${held}</div>`;
+  const { credits } = snap.player;
+  const button = (ids: string[], cost: number, text: string, main: boolean) =>
+    `<button type="button" class="vw-btn ${main ? 'vw-btn-primary' : 'vw-btn-accent'}" data-sky="shield" data-ids="${ids.join(' ')}" data-cost="${cost}" ${credits < cost ? 'disabled' : ''}>${text}, ${cost.toLocaleString('en')} cr</button>`;
+  const all = open.reduce((sum, r) => sum + r.cost, 0);
+  const least = Math.min(...open.map((r) => r.cost));
+  return `<div class="vw-callout is-bad" data-testid="sky-risk"><strong>${open.length > 1 ? `${open.length} of your places are` : 'A place of yours is'} too close</strong>
+    <p>Without a shield, this happens when the star bursts:</p>
+    <ul class="vw-sky-risks">${open.map((r) => `<li><span><b>${escapeHtml(r.name)}</b> ${FATE[r.kind]}</span>${open.length > 1 ? button([r.id], r.cost, 'Shield', false) : ''}</li>`).join('')}</ul>
+    <div class="vw-callout-actions">${button(open.map((r) => r.id), all, open.length > 1 ? 'Shield all' : 'Shield it', true)}</div>
+    <small>${credits < least ? `You have ${Math.floor(credits).toLocaleString('en')} cr. There is time to earn the rest: it bursts in ${longTime(e.nextSec)}.` : 'You can do this from anywhere.'}</small>${held}</div>`;
 }
 
 function novaHtml(snap: SimStateSnapshot, e: SkyEvent): string {
@@ -219,7 +243,7 @@ function hazardHtml(snap: SimStateSnapshot, e: SkyEvent): string {
 
 const ENDS: Record<ChronicleLine['end'], (l: ChronicleLine, star: string) => string> = {
   broken: (_, star) => `Broken open in ${star}, which has a field of ice since`,
-  away: () => 'Left whole. It will be back in a year',
+  away: () => 'Left whole, as nobody opened it in time',
   saved: (l, star) => `${star} burst, and left a nebula. Its people founded ${l.colony ? escapeHtml(l.colony) : 'a colony'}`,
   seen: (_, star) => `${star} burst, and left a black hole`,
   quiet: (_, star) => `${star} burst, with nobody there`,
@@ -245,8 +269,8 @@ export function skyPageHtml(snap: SimStateSnapshot): string {
   const here = skyHere(snap);
   return `
     <div class="vw-sky-head">${portraitHtml(who)}<div><p>${words(snap, e)}</p><small>${who.name}</small></div></div>
-    <div class="vw-callout ${e.nextSec < 24 * 3600 && e.phase !== 'light' ? 'is-warn' : ''}"><strong>${nowText(snap, e)}</strong>${here || e.phase === 'light' ? '' : '<div class="vw-callout-actions"><button type="button" class="vw-btn vw-btn-primary" data-sky="map">Show on map</button></div>'}</div>
-    ${riskHtml(e)}
+    <div class="vw-callout ${e.nextSec < 24 * 3600 && e.phase !== 'light' ? 'is-warn' : ''}"><strong>${nowText(snap, e)}</strong>${e.kind === 'comet' ? whereHtml(snap, e.systemId) : ''}${here || e.phase === 'light' ? '' : '<div class="vw-callout-actions"><button type="button" class="vw-btn vw-btn-primary" data-sky="map">Show on map</button></div>'}</div>
+    ${riskHtml(snap, e)}
     ${hazardHtml(snap, e)}
     ${e.kind === 'comet' ? cometHtml(snap, e) : novaHtml(snap, e)}
     ${history}`;
@@ -336,7 +360,7 @@ export class Sky {
     const e = snap && skyEvent(snap);
     if (!b || !snap || !e) return;
     if (b.dataset.sky === 'take') return this.dispatch({ type: 'TAKE_SETTLERS' });
-    if (b.dataset.sky === 'shield') return this.dispatch({ type: 'SHIELD_PLACES' });
+    if (b.dataset.sky === 'shield') return this.dispatch({ type: 'SHIELD_PLACES', ids: b.dataset.ids!.split(' '), most: Number(b.dataset.cost) });
     if (b.dataset.sky === 'give') return this.dispatch({ type: 'GIVE_SUPPLIES', resourceId: b.dataset.good as ResourceId });
     this.close();
     if (b.dataset.sky === 'map') this.go({ do: 'map', systemId: e.systemId });

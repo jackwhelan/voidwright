@@ -12,32 +12,37 @@ You can ignore most of it. Only one thing needs you: [a star that bursts close t
 
 ## Your part
 
-You earn a reward by doing a full part, which takes 30 to 45 minutes. The page shows how far you are. You can stop and come back, and in online games everybody's work adds up.
+A full part is 30 minutes of work, and half of it earns about half the reward. The page shows how far you are. You can stop and come back, and in online games everybody's work adds up.
 
-If you play offline, an event stands still while you are away for more than a day. Nobody comes back to "you missed it".
+| Your part | Comet | Star about to burst |
+|---|---|---|
+| Half | 1,500 cr, 20 Precursor Data, and half the ore, rounded down | 1,500 cr and 30 Precursor Data |
+| Full | 1,500 cr more, and the rest of the ore | 1,500 cr more, and a reading of where something [very rare](mining.md#very-rare-ore) is |
+
+Events run on while you are away, offline too. So you can miss one, and a star can burst before you are back.
 
 ## A comet
 
-A comet passes five systems in seven days, and stays 33 hours in each. The map shows its path. The first stop is in safe space, so any ship can go. The later ones are far out, and need a better [shield](travel.md#hazards).
+A comet passes five systems in seven days, and stays 33 hours in each. The map shows its path. **Chance decides where it shows up**: in safe space near Cradle, from where it flies out, or in deep space, from where it comes in. The news and the page say which, for each stop. Any ship can go to a stop in safe space. Those in deep space need a better [shield](travel.md#hazards), and destroy a first ship within seconds.
 
 **Open its shell.** For one pilot that is about 45 minutes of work, and more with many pilots. What you did is not lost when it moves on.
 
 - **Mine the ice around it.** You keep what you mine: Deuterium Ice, Helion-3 and some Aetherite. Mining [by hand](mining.md) goes faster, and new ice drifts in all the time.
 - **Shoot the comet itself.** Tap **Combat**, or **Helm** in a big ship, and aim at it.
 
-From the third stop on, **the Hive wants it too** and sends drones every five minutes. Each that you destroy counts as work.
+At the three stops furthest out, **the Hive wants it too** and sends drones every five minutes. Each that you destroy counts as work.
 
-When the shell breaks, its **heart** lies open for one day. Everybody with a full part gets [very rare ore](mining.md#very-rare-ore) and 20 Precursor Data. If you come late, you can still do your part that day. The further out it breaks, the better the ore:
+When the shell breaks, its **heart** lies open for one day. Everybody who did their part takes [very rare ore](mining.md#very-rare-ore) from it. If you come late, you can still do your part that day. The further out it breaks, the better the ore:
 
-| Stop | In its heart, for each pilot |
+| Light years from Cradle | In its heart, for a full part |
 |---|---|
-| 1 | 1 Voidglass |
-| 2 | 2 Voidglass |
-| 3 | 2 Chronite |
-| 4 | 3 Chronite |
-| 5 | 1 Neutronium |
+| Up to 28 | 1 Voidglass |
+| 26 to 50 | 2 Voidglass |
+| 100 to 160 | 2 Chronite |
+| 165 to 240 | 3 Chronite |
+| 245 and more | 1 Neutronium |
 
-**What stays:** the system where it broke has a field of ice for good, with half as much Deuterium and Helion-3 again. If nobody breaks it, the comet leaves, and comes back a year later under the same name.
+**What stays:** the system where it broke has a field of ice for good, with half as much Deuterium and Helion-3 again. If nobody breaks it, the comet leaves, and comes back once, about a month after it first came.
 
 ## A star about to burst
 
@@ -45,11 +50,11 @@ A star in the Deep Void swells for seven days, and then bursts. Nobody can build
 
 ### Shield your places
 
-**If you own something within 15 light years of the star, you have a week to shield it.** You are told when the star begins to swell. The places are on the page of the supernova, under **Needs you** in Empire, and in a line at the top of the flight screen. The phone app can [warn you](solo-and-app.md#notifications) too.
+**If you own something within 15 light years of the star, you have a week to shield it.** You are told when the star begins to swell. The places are on the page of the supernova, under **Needs you** in Empire, and in a line at the top of the flight screen. The phone app can [warn you](solo-and-app.md#notifications) too while the game is closed, three days and one day before, online and offline.
 
-Press **Shield**. It is free, works from anywhere, and covers everything you have near this star, also what you build there later.
+Press **Shield** and pay. It works from anywhere. Each place has its own price, a tenth of what it cost you, from 200 to 3,000 cr, and you see it before you pay. Shield them all at once, or only the ones you want to keep. What you build there later needs a shield of its own.
 
-Without it, this happens when the star bursts:
+Without a shield, this happens when the star bursts:
 
 | Your | Without shields |
 |---|---|
@@ -69,8 +74,6 @@ Fly there, and choose. You can do both, and what was done more of **decides what
 | **Leaves for good** | A [nebula](travel.md#nebulae), and a new colony nearby with the helpers' names on it | A [black hole](travel.md#black-holes) |
 
 If you lose your ship, the people aboard get away in escape pods and wait at the camp again.
-
-A full part earns 30 Precursor Data, and a reading of where something very rare is.
 
 ### The burst
 

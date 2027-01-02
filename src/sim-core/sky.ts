@@ -13,7 +13,7 @@ export const skyEvent = (snap: SimStateSnapshot): SkyEvent | null => snap.sky?.e
 /** What the pilot will lose unless they shield it. */
 export const unshielded = (snap: SimStateSnapshot): SkyRisk[] => {
   const e = skyEvent(snap);
-  return e?.phase === 'swell' && !e.shielded ? e.atRisk : [];
+  return e?.phase === 'swell' ? e.atRisk.filter((r) => !r.shielded) : [];
 };
 
 /** The event, if it is in the system the pilot is in. */

@@ -75,7 +75,6 @@ func (w *World) EnterSolo(id, callsign string) error {
 				w.reserves = st.Reserves
 			}
 			away := float64(w.now().UnixMilli()-st.SavedAtMs) / 1000
-			w.shiftSkyLocked(away)
 			w.catchUpSoloLocked(w.players[id], away)
 			w.mu.Unlock()
 		}
@@ -125,7 +124,6 @@ func (w *World) ResumeSolo(id string, sec float64) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if ps := w.players[id]; ps != nil {
-		w.shiftSkyLocked(sec)
 		sec = min(sec, soloMostAwaySec)
 		w.stepResearchLocked(ps, sec)
 		w.stepJobsLocked(ps, sec)

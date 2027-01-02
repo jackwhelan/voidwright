@@ -52,6 +52,7 @@ type skyEvent struct {
 	TurnMs   int64               `json:"turnMs,omitempty"` // when the comet broke, or the star burst
 	Path     []string            `json:"path"`             // of a supernova, only its star
 	Stop     int                 `json:"stop"`
+	Inward   bool                `json:"inward,omitempty"` // it came from deep space
 	Back     bool                `json:"back,omitempty"`
 	Need     float64             `json:"need"`
 	Done     float64             `json:"done"`
@@ -68,13 +69,14 @@ type skyEvent struct {
 
 // skyPart is what one pilot did.
 type skyPart struct {
-	Work     float64 `json:"work,omitempty"` // minutes at a comet
-	Helped   float64 `json:"helped,omitempty"`
-	Measured float64 `json:"measured,omitempty"`
-	Probes   []int   `json:"probes,omitempty"`
-	Paid     bool    `json:"paid,omitempty"`
-	Seen     bool    `json:"seen,omitempty"`
-	Shielded bool    `json:"shielded,omitempty"` // their places will stand when the star bursts
+	Work     float64  `json:"work,omitempty"` // minutes at a comet
+	Helped   float64  `json:"helped,omitempty"`
+	Measured float64  `json:"measured,omitempty"`
+	Probes   []int    `json:"probes,omitempty"`
+	Half     bool     `json:"half,omitempty"` // has what half a part earns
+	Paid     bool     `json:"paid,omitempty"`
+	Seen     bool     `json:"seen,omitempty"`
+	Shielded []string `json:"shielded,omitempty"` // places that will stand when the star bursts
 }
 
 func (p *skyPart) total() float64 { return p.Work + p.Helped + p.Measured }
@@ -92,6 +94,15 @@ type skyReturn struct {
 
 func (e *skyEvent) id() string  { return fmt.Sprintf("%s-%d", e.Kind, e.Number) }
 func (e *skyEvent) sys() string { return e.Path[min(e.Stop, len(e.Path)-1)] }
+
+// reach is how far out the comet is, from 0.
+func (e *skyEvent) reach() int {
+	at := min(e.Stop, len(e.Path)-1)
+	if e.Inward {
+		return len(e.Path) - 1 - at
+	}
+	return at
+}
 
 func (e *skyEvent) phase() catalog.SkyPhase {
 	switch {
@@ -277,9 +288,12 @@ func (w *World) stepSkyLocked() {
 	}
 }
 
-// nextKindLocked takes turns. Once the galaxy has enough new nebulae and black holes, only comets come.
+// nextKindLocked takes turns. A comet that nobody opened goes first, so it is back about a month after it came. Once
+// the galaxy has enough new nebulae and black holes, only comets come.
 func (w *World) nextKindLocked() catalog.SkyKind {
-	if w.sky.Number%2 == 0 || w.remnantsLocked() >= catalog.Sky.MostRemnants {
+	s := &w.sky
+	back := slices.ContainsFunc(s.Returning, func(r skyReturn) bool { return w.now().UnixMilli() >= r.AtMs })
+	if back || len(s.Chronicle) == 0 || s.Chronicle[0].Kind == catalog.SkyNova || w.remnantsLocked() >= catalog.Sky.MostRemnants {
 		return catalog.SkyComet
 	}
 	return catalog.SkyNova
@@ -327,14 +341,16 @@ func (w *World) advanceSkyLocked() bool {
 		w.clearCometLocked()
 		if e.Stop++; e.Stop >= len(e.Path) {
 			e.Stop = len(e.Path) - 1
-			w.sky.Returning = append(w.sky.Returning, skyReturn{e.Name, w.now().UnixMilli() + int64(catalog.Sky.Comet.ReturnDays*dayMs)})
+			if !e.Back { // it comes back once, or a galaxy where nobody cares would see nothing else
+				w.sky.Returning = append(w.sky.Returning, skyReturn{e.Name, w.now().UnixMilli() + int64(catalog.Sky.Comet.ReturnDays*dayMs)})
+			}
 			w.endSkyLocked(catalog.SkyAway)
 			return false
 		}
 		e.Need = math.Max(e.Need, w.shellLocked())
 		for id, p := range e.Parts {
 			if ps := w.players[id]; ps != nil && ps.Online && p.total() > 0 {
-				w.pushEvent(ps, "info", fmt.Sprintf("The comet %s has moved on to %s.", e.Name, w.stars[e.sys()].Name))
+				w.pushEvent(ps, "info", fmt.Sprintf("The comet %s has moved on to %s, in %s.", e.Name, w.stars[e.sys()].Name, whereabouts(w.stars[e.sys()])))
 			}
 		}
 	case catalog.SkyHeart:
@@ -406,9 +422,9 @@ func (w *World) tellOneOfSkyLocked(ps *PlayerSession, stage int) {
 	msg := ""
 	switch e.phase() {
 	case catalog.SkyShell:
-		msg = fmt.Sprintf("The comet %s is passing %s. Look under Jobs.", e.Name, star.Name)
+		msg = fmt.Sprintf("The comet %s is passing %s, in %s. Look under Jobs.", e.Name, star.Name, whereabouts(star))
 		if e.Back {
-			msg = fmt.Sprintf("The comet %s is back, and passes %s. Look under Jobs.", e.Name, star.Name)
+			msg = fmt.Sprintf("The comet %s is back, and passes %s, in %s. Look under Jobs.", e.Name, star.Name, whereabouts(star))
 		}
 	case catalog.SkyHeart:
 		msg = fmt.Sprintf("The comet %s has broken open in %s. Its heart stays open for a day.", e.Name, star.Name)
@@ -423,34 +439,49 @@ func (w *World) tellOneOfSkyLocked(ps *PlayerSession, stage int) {
 			msg += " It left a black hole."
 		}
 	}
-	if at := w.skyPlay.risks[ps.ID]; e.phase() == catalog.SkySwell && len(at) > 0 {
+	if at := unshielded(w.skyPlay.risks[ps.ID]); e.phase() == catalog.SkySwell && len(at) > 0 {
 		w.pushEvent(ps, "danger", fmt.Sprintf("The star %s will burst in %s, and would destroy %s. Shield your places under Jobs or Empire.", star.Name, awayText(float64(e.nextMs()-w.now().UnixMilli())/1000), riskNames(at)))
 		return
 	}
 	w.pushEvent(ps, "info", msg)
 }
 
-// paySkyLocked rewards a pilot who has done a full part. It reports whether it just did.
-func (w *World) paySkyLocked(ps *PlayerSession, goods map[catalog.ResourceID]int, said string) bool {
-	p := w.sky.Now.partOf(ps.ID)
-	if p.Paid || p.total() < catalog.Sky.FullPart-1e-6 {
+// paySkyLocked rewards a pilot for half a part, and for the rest of it. What cannot be halved goes by the whole piece:
+// all the data comes with the first half, and an odd piece of ore with the second. It reports whether the part just
+// became full.
+func (w *World) paySkyLocked(ps *PlayerSession, from string, ore catalog.ResourceID, units, data int) bool {
+	p, full := w.sky.Now.partOf(ps.ID), catalog.Sky.FullPart-1e-6
+	if p.Paid || p.total() < full/2 || p.Half && p.total() < full {
 		return false
 	}
-	p.Paid = true
-	w.pushEvent(ps, "success", said)
+	goods, credits, pieces := map[catalog.ResourceID]int{}, int64(0), 0
+	if !p.Half {
+		credits, pieces, goods[catalog.ResourceDataPrecursor] = catalog.Sky.Credits/2, units/2, data
+	}
+	if p.Half, p.Paid = true, p.total() >= full; p.Paid {
+		credits, pieces = credits+catalog.Sky.Credits-catalog.Sky.Credits/2, pieces+units-units/2
+	}
+	said := fmt.Sprintf("%s %s cr", from, commas(credits))
+	if pieces > 0 {
+		goods[ore] = pieces
+		said += fmt.Sprintf(", %d %s", pieces, catalog.Resources[ore].Name)
+	}
+	if goods[catalog.ResourceDataPrecursor] > 0 {
+		said += fmt.Sprintf(", %d Precursor Data", data)
+	}
+	if !p.Paid {
+		said += ". The rest comes with a full part"
+	} else if units == 0 {
+		said += ", and a reading of something very rare"
+	}
+	w.pushEvent(ps, "success", said+".")
+	ps.Player.Credits += credits
+	w.recordLedger(context.Background(), "sky_reward", moveEntries("npc:treasury", "player:"+ps.ID, "credits", credits))
 	w.landFindsLocked(ps, goods)
+	ps.Dirty = true
 	w.saveSkyLocked()
 	w.savePlayerLocked(context.Background(), ps) // both, so that nobody is paid twice
-	return true
-}
-
-// shiftSkyLocked gives a solo pilot back the time they were away for, beyond what an absence may cost them.
-func (w *World) shiftSkyLocked(awaySec float64) {
-	e, over := w.sky.Now, awaySec-catalog.Sky.SoloAwayHours*3600
-	if e == nil || over <= 0 {
-		return
-	}
-	w.ageSkyLocked(-int64(over * 1000))
+	return p.Paid
 }
 
 // ageSkyLocked makes an event further along by some time.
@@ -512,10 +543,10 @@ func (w *World) skyViewLocked(ps *PlayerSession) catalog.SkyView {
 		return sec
 	}
 	v.Event = &catalog.SkyEvent{
-		ID: e.id(), Kind: e.Kind, Name: e.Name, Phase: e.phase(), SystemID: e.sys(), Path: e.Path, Stop: e.Stop, NextSec: left(e.nextMs()), EndsSec: left(e.endsMs()),
-		X: math.Round(x), Y: math.Round(y), Back: e.Back, Need: e.Need, Part: roundTo(part.total(), 10), Paid: part.Paid, Pilots: e.pilots(), Seen: part.Seen,
+		ID: e.id(), Kind: e.Kind, Name: e.Name, Phase: e.phase(), SystemID: e.sys(), Path: e.Path, Stop: e.Stop, Inward: e.Inward, NextSec: left(e.nextMs()), EndsSec: left(e.endsMs()),
+		X: math.Round(x), Y: math.Round(y), Back: e.Back, Need: e.Need, Part: roundTo(part.total(), 10), Half: part.Half, Paid: part.Paid, Pilots: e.pilots(), Seen: part.Seen,
 		People: e.People, Saved: roundTo(e.Saved, 10), Measured: roundTo(e.Measured, 10), Helped: roundTo(part.Helped, 10), Probes: append([]int{}, part.Probes...), Left: e.Left, Colony: e.Colony,
-		AtRisk: append([]catalog.SkyRisk{}, w.skyPlay.risks[ps.ID]...), Shielded: part.Shielded,
+		AtRisk: append([]catalog.SkyRisk{}, w.skyPlay.risks[ps.ID]...),
 	}
 	if e.Need > 0 {
 		v.Event.Done = math.Floor(math.Min(1, e.Done/e.Need)*1000) / 1000
@@ -549,7 +580,7 @@ func (w *World) skyCommandLocked(ps *PlayerSession, command string, raw json.Raw
 	case "GIVE_SUPPLIES":
 		return w.giveSuppliesLocked(ps, raw)
 	case "SHIELD_PLACES":
-		return w.shieldPlacesLocked(ps)
+		return w.shieldPlacesLocked(ps, raw)
 	}
 	return w.placeProbeLocked(ps)
 }
@@ -670,7 +701,7 @@ func (w *World) skyForTestLocked(ps *PlayerSession, kind catalog.SkyKind) (strin
 		w.tellOneOfSkyLocked(ps, skyToldStart)
 	}
 	if kind == catalog.SkyComet {
-		return "A comet has come. It is under Jobs, and on your map. Turn on instant jumps to get there at once.", nil
+		return fmt.Sprintf("A comet has come, in %s. It is under Jobs, and on your map. Turn on instant jumps to get there at once.", whereabouts(w.stars[e.sys()])), nil
 	}
 	if len(w.skyPlay.risks[ps.ID]) > 0 {
 		return "A star near your places is about to burst. Shield them under Empire, or see what happens without. It is under Jobs, and on your map.", nil
@@ -698,7 +729,7 @@ func (w *World) skySkipForTestLocked() (string, *CmdError) {
 	case was == catalog.SkySwell:
 		return "The star has burst.", nil
 	}
-	return "The comet is at its next stop, " + w.stars[e.sys()].Name + ".", nil
+	return "The comet is at its next stop, " + w.stars[e.sys()].Name + ", in " + whereabouts(w.stars[e.sys()]) + ".", nil
 }
 
 // skyPartForTestLocked does nearly all of a pilot's part.
@@ -721,4 +752,12 @@ func (w *World) skyPartForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		return "", &CmdError{Code: "FORBIDDEN", Message: "The star has burst already."}
 	}
 	return "Your part is done.", nil
+}
+
+// whereabouts says how safe a system is, so that nobody flies a first ship to its end.
+func whereabouts(star catalog.StarSystemDef) string {
+	if star.HazardLevel == 0 {
+		return "safe space"
+	}
+	return fmt.Sprintf("deep space at hazard %d", star.HazardLevel)
 }

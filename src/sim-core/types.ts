@@ -1842,8 +1842,8 @@ export type SimCommand =
   | { type: 'TAKE_SETTLERS' }
   | { type: 'GIVE_SUPPLIES'; resourceId: ResourceId }
   | { type: 'PLACE_PROBE' }
-  /** Covers all that the pilot has near a star that is about to burst. */
-  | { type: 'SHIELD_PLACES' }
+  /** Pays for shields against a star that is about to burst. `most` is the price the pilot saw. */
+  | { type: 'SHIELD_PLACES'; ids: string[]; most: number }
   | { type: 'TAKE_HAUL'; jobId: string }
   /** The next three are for jobs of colonies and of players. A player's job is named by its contract id. */
   | { type: 'LOAD_HAUL'; jobId: string }
@@ -1984,6 +1984,10 @@ export interface SkyChange {
 }
 
 export interface SkyRisk {
+  id: string;
+  /** Credits for its shield. */
+  cost: number;
+  shielded: boolean;
   name: string;
   systemId: string;
   ly: number;
@@ -2000,6 +2004,8 @@ export interface SkyEvent {
   systemId: string;
   path?: string[];
   stop: number;
+  /** The comet comes from deep space, so its stops count from the far end. */
+  inward: boolean;
   /** Until the comet moves on, the star bursts, or it is over. In whole minutes until the last two. */
   nextSec: number;
   endsSec: number;
@@ -2013,6 +2019,8 @@ export interface SkyEvent {
   need: number;
   /** What this pilot did, of `fullPart` in sky.json. */
   part: number;
+  /** They have what half a part earns. */
+  half: boolean;
   paid: boolean;
   pilots: number;
   seen: boolean;
@@ -2025,9 +2033,8 @@ export interface SkyEvent {
   probing: number;
   left?: SkyEnd;
   colony?: string;
-  /** What the burst would reach of this pilot's, and whether it is shielded. */
+  /** What the burst would reach of this pilot's. */
   atRisk: SkyRisk[];
-  shielded: boolean;
 }
 
 /** An event that is over. */

@@ -160,8 +160,7 @@ func (w *World) helpSettlersLocked(ps *PlayerSession, points float64) {
 }
 
 func (w *World) payNovaLocked(ps *PlayerSession) {
-	data := catalog.Sky.Nova.Data
-	if w.paySkyLocked(ps, map[catalog.ResourceID]int{catalog.ResourceDataPrecursor: data}, fmt.Sprintf("You have done your part. Dr. Sethi sends you %d Precursor Data, and a reading of something very rare.", data)) {
+	if w.paySkyLocked(ps, "Dr. Sethi sends you", "", 0, catalog.Sky.Nova.Data) {
 		w.tellOfVeinLocked(ps)
 	}
 }

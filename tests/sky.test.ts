@@ -9,15 +9,15 @@ import type { SimStateSnapshot, SkyEvent, SkyView } from '../src/sim-core/types'
 import { systemScale } from '../src/sim-core/universe';
 
 const event = (e: Partial<SkyEvent>): SkyEvent => ({
-  id: 'x-1', kind: 'nova', name: 'Vela', phase: 'swell', systemId: 'core-0', path: ['core-0'], stop: 0, nextSec: 3 * 86400, endsSec: 3 * 86400, x: 900, y: 0, done: 0, need: 0,
-  part: 0, paid: false, pilots: 0, seen: true, people: 10, saved: 0, measured: 0, helped: 0, probes: [], probing: 0, atRisk: [], shielded: false, ...e,
+  id: 'x-1', kind: 'nova', name: 'Vela', phase: 'swell', systemId: 'core-0', path: ['core-0'], stop: 0, inward: false, nextSec: 3 * 86400, endsSec: 3 * 86400, x: 900, y: 0, done: 0, need: 0,
+  part: 0, half: false, paid: false, pilots: 0, seen: true, people: 10, saved: 0, measured: 0, helped: 0, probes: [], probing: 0, atRisk: [], ...e,
 });
 const game = (sky?: Partial<SkyView>): SimStateSnapshot => {
   const snap = newGameSnapshot(42077);
   snap.player.dockedStationId = null;
   return { ...snap, sky: sky && { event: null, changes: [], chronicle: [], ...sky } };
 };
-const risk = { name: 'Tern I', systemId: 'core-1', ly: 9, kind: 'colony' as const };
+const risk = { id: 'op-1', cost: 250, shielded: false, name: 'Tern I', systemId: 'core-1', ly: 9, kind: 'colony' as const };
 
 describe('comets and supernovas', () => {
   it('say nothing while nothing happens, or on an older server', () => {
@@ -38,12 +38,28 @@ describe('comets and supernovas', () => {
     expect(skyBar(snap)).toMatchObject({ action: 'Fly there' });
   });
 
+  it('say how safe a comet is, and what each half of the work earns', () => {
+    const star = game().knownStars.find((s) => s.hazardLevel === 3)!.id;
+    const comet = { kind: 'comet' as const, phase: 'shell' as const, path: [star, 'core-1', 'core-2', 'core-3', 'core-4'], systemId: star, need: 45, inward: true } satisfies Partial<SkyEvent>;
+    const html = skyPageHtml(game({ event: event(comet) }));
+    expect(html).toContain('Deep space, hazard 3');
+    expect(html).toContain('Safe space');
+    expect(html).toContain('1,500 cr and 20 Precursor Data');
+    expect(html).toContain('1,500 cr and 1 Neutronium more');
+    expect(html).toContain('Drive off the Hive');
+    expect(skyPageHtml(game({ event: event({ ...comet, stop: 1, systemId: 'core-1' }) }))).toContain('1,500 cr, 1 Chronite and 20 Precursor Data');
+  });
+
   it('warn about places that a burst would reach, until they are shielded', () => {
     const snap = game({ event: event({ systemId: 'core-3', atRisk: [risk] }) });
     expect(skyBar(snap)).toMatchObject({ action: 'Shield', step: { do: 'page' } });
-    expect(skyPageHtml(snap)).toContain('data-sky="shield"');
+    snap.player.credits = 1000;
+    const two = game({ event: event({ systemId: 'core-3', atRisk: [risk, { ...risk, id: 'op-2', cost: 900 }] }) });
+    two.player.credits = 1000;
+    expect(skyPageHtml(snap)).toMatch(/data-ids="op-1" data-cost="250" >Shield it, 250 cr/);
+    expect(skyPageHtml(two)).toMatch(/data-ids="op-1 op-2" data-cost="1150" disabled>Shield all, 1,150 cr/);
     expect(getNeeds(snap)[0]).toMatchObject({ id: 'star', button: 'Shield' });
-    const safe = game({ event: event({ systemId: 'core-3', atRisk: [risk], shielded: true }) });
+    const safe = game({ event: event({ systemId: 'core-3', atRisk: [{ ...risk, shielded: true }] }) });
     expect(skyBar(safe)).toBeNull();
     expect(skyPageHtml(safe)).not.toContain('data-sky="shield"');
     expect(getNeeds(safe).some((n) => n.id === 'star')).toBe(false);

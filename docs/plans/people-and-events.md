@@ -107,7 +107,7 @@ Jack likes them if they mean something. So each **leaves something lasting, asks
 1. **Ice and dust.** Around it drift pieces of ice with Deuterium, Helion-3 and some Aetherite. It is the best place for [active mining](#active-mining).
 2. **The shell.** Mining and shooting at the comet itself wear down its shell. Everyone's work counts for one shared bar. How much is needed follows how many pilots took part, as with nests, so one pilot alone can do it in about 45 minutes.
 3. **The Hive wants it too.** From the third system on, waves come as at a distress call.
-4. **The end depends on you.** If the shell breaks, its heart lies open for the last day: everyone who did their part, about 30 minutes of work, takes one piece of very rare ore and some Precursor Data. If it doesn't, the comet leaves, and comes back a year later under the same name.
+4. **The end depends on you.** If the shell breaks, its heart lies open for the last day: everyone who did their part, about 30 minutes of work, takes one piece of very rare ore and some Precursor Data. If it doesn't, the comet leaves, and comes back once, about a month after it first came. Jack found a year far too long.
 
 **What stays:** a broken comet becomes a **field of ice** in the system where it broke, for good, with half as much Deuterium and Helion-3 again. It carries the comet's name, and the Chronicle lists who opened it.
 
@@ -115,7 +115,7 @@ Jack likes them if they mean something. So each **leaves something lasting, asks
 
 **Ten days, of which seven are a warning.** A star in the Deep Void or beyond begins to swell. Nobody has built at the star itself, and no station or relay, stronghold, nest or deep site is there. From then on nobody can build there.
 
-**It can destroy what players have within 15 LY.** Jack chose this on 2 January 2027: "yes after a weeks warning and there must be a way to prevent it by logging in and taking some action". One free button shields all of a pilot's places near the star. Without it, outposts are destroyed, colonies are lost as by neglect, and stations are damaged. Ships, warehouses, monuments and the Core are safe.
+**It can destroy what players have within 15 LY.** Jack chose this on 2 January 2027: "yes after a weeks warning and there must be a way to prevent it by logging in and taking some action". The owner presses Shield and pays for each place, as Jack chose the same day over a free button: a tenth of what it cost, from 200 to 3,000 cr. Without it, outposts are destroyed, colonies are lost as by neglect, and stations are damaged. Ships, warehouses, monuments and the Core are safe.
 
 | Before it bursts, you can | How |
 |---|---|
@@ -135,10 +135,10 @@ Everyone can do both, and what the galaxy did more of decides **what it leaves**
 
 **As built** on 2 January 2027 ([for players](../wiki/sky-events.md)), this differs from the plan:
 
-- A comet stays 33.6 hours at each stop, so five fill the week. The first is in safe space, where a first ship can go.
+- A comet stays 33.6 hours at each stop, so five fill the week. Chance decides whether it starts in safe space and flies out, or far out and comes in, as Jack chose. So a first ship can always go to one end, and the page says how safe each stop is.
 - Half of the supernovas pick a star near somebody's place, if there is one that fits. Otherwise the danger would hardly ever come up. Everything closer than 65 LY to Cradle is out of reach.
-- A full part pays at once at a supernova. Ties favour saving people.
-- In solo an event stands still once the pilot has been away for a day.
+- 15 minutes of work earn half the reward, and 30 all of it, which includes 3,000 cr. A supernova pays at once. Ties favour saving people.
+- In solo an event runs on in real time while the pilot is away, as Jack chose, and the phone warns of a place in danger there too.
 - The numbers are in `sky.json`, the rules in `sim/sky.go`, `comet.go`, `nova.go` and `blast.go`. The economy simulator runs without events.
 
 ### In the code
