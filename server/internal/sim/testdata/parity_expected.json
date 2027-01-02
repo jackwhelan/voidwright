@@ -129,7 +129,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -138,7 +138,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -2033,7 +2033,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -2042,7 +2042,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -13953,7 +13953,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -13962,7 +13962,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -15682,7 +15682,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 47399,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -17032,7 +17032,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -17041,7 +17041,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -17897,7 +17897,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 433.255556,
+      "left": 451.255556,
       "max": 500
      }
     },
@@ -18058,7 +18058,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 85199,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -18224,7 +18224,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -18233,7 +18233,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -19070,7 +19070,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 433.255556,
+      "left": 451.255556,
       "max": 500
      }
     },
@@ -19231,7 +19231,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 85199,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -19398,7 +19398,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -19407,7 +19407,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -21296,7 +21296,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -21305,7 +21305,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -22147,7 +22147,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 453.255556,
+      "left": 471.255556,
       "max": 500
      }
     },
@@ -22308,7 +22308,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 83399,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -22476,7 +22476,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -22485,7 +22485,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -23322,7 +23322,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 453.255556,
+      "left": 471.255556,
       "max": 500
      }
     },
@@ -23483,7 +23483,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 83399,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -26602,7 +26602,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -26611,7 +26611,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -27452,7 +27452,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 433.255556,
+      "left": 451.255556,
       "max": 500
      }
     },
@@ -27613,7 +27613,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 85199,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -27780,7 +27780,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -27789,7 +27789,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -28626,7 +28626,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 453.255556,
+      "left": 471.255556,
       "max": 500
      }
     },
@@ -28787,7 +28787,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 83399,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -30242,7 +30242,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -30251,7 +30251,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -36053,7 +36053,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.111111,
+     "cycleProgress": 0.666667,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -36062,7 +36062,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -61596,7 +61596,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -61605,7 +61605,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -62446,7 +62446,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 453.255556,
+      "left": 471.255556,
       "max": 500
      }
     },
@@ -62607,7 +62607,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 83399,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
@@ -66476,7 +66476,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.111111,
+     "cycleProgress": 0.666667,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -66485,7 +66485,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -82902,7 +82902,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.444444,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -82911,7 +82911,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2841
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -84399,7 +84399,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 453.255556,
+      "left": 471.255556,
       "max": 500
      }
     },
@@ -84560,7 +84560,7 @@
      "name": "Smelter",
      "raided": {
       "repairSec": 83399,
-      "slower": 50
+      "slower": 25
      },
      "storage": {
       "deuterium": 120
