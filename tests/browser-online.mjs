@@ -229,6 +229,8 @@ try {
     await page.locator('#dig-head').waitFor({ state: 'hidden' });
     await page.locator('#tap-break').tap();
     assert.equal((await sent('MINE')).way, 'break');
+    await page.locator('#dig-head').waitFor();
+    await page.locator('#dig-aim').waitFor(); // the strip is drawn, so the sticks are there
     await touch('touchStart', [{ x: view.x + 76, y: view.y + view.height - 130 }]);
     await touch('touchMove', [{ x: view.x + 120, y: view.y + view.height - 130 }]);
     assert((await sent('MANUAL_THRUST')).x > 0.5);
