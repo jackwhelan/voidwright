@@ -115,6 +115,33 @@ func TestMoveContractsThatFail(t *testing.T) {
 			w.now = func() time.Time { return start.Add(49 * time.Hour) }
 			w.expireHaulsLocked(t.Context())
 		}, 695, 1300, 90, 60, catalog.HaulRecord{Missed: 1}, false, false},
+		"delivered when time was up": {func(w *World, job func(string) string) {
+			do(t, w, "worker", job("LOAD_HAUL"))
+			dockAt(w, "worker", frontierSys, "st-far")
+			worker := w.players["worker"]
+			worker.Player.Cargo[ferrite] = 20
+			do(t, w, "worker", job("DELIVER_HAUL"))
+			worker.Player.Cargo[ferrite] = 40
+			w.now = func() time.Time { return start.Add(48 * time.Hour) }
+			late := job("DELIVER_HAUL")
+			for range 2 { // before any sweep
+				if err := w.Dispatch("worker", []byte(late)); err == nil {
+					t.Error("delivered too late")
+				}
+			}
+			w.expireHaulsLocked(t.Context())
+		}, 895, 1100, 90, 20, catalog.HaulRecord{Missed: 1}, false, false},
+		"withdrawn when time was up": {func(w *World, job func(string) string) {
+			w.now = func() time.Time { return start.Add(48 * time.Hour) }
+			if err := w.Dispatch("issuer", []byte(job("CANCEL_CONTRACT"))); err == nil {
+				t.Error("withdrew a job that had ended")
+			}
+		}, 995, 1000, 150, 0, catalog.HaulRecord{Missed: 1}, false, false},
+		"taken after a week": {func(w *World, job func(string) string) {
+			do(t, w, "worker", job("DROP_HAUL"))
+			w.now = func() time.Time { return start.Add(7 * 24 * time.Hour) }
+			refuse(t, w, "worker", job("ACCEPT_CONTRACT"))
+		}, 995, 1000, 150, 0, catalog.HaulRecord{}, false, false},
 		"not late yet": {func(w *World, job func(string) string) {
 			w.now = func() time.Time { return start.Add(47 * time.Hour) }
 			w.expireHaulsLocked(t.Context())
@@ -464,4 +491,70 @@ func TestGoodsOfJobsGoLast(t *testing.T) {
 	hold(50 + need)
 	do(t, w, "worker", `{"type":"REPAIR_RELAY"}`)
 	left(60, 0)
+}
+
+// Solo games open paused, so commands come before the first sweep.
+func TestOverdueJobsAfterReload(t *testing.T) {
+	for _, what := range []string{"DELIVER_HAUL", "DROP_HAUL"} {
+		w, _ := NewWorld(42077, 20, nil)
+		w.PlaceNPCs()
+		if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
+			t.Fatal(err)
+		}
+		ps, now := w.players["p"], time.UnixMilli(20_000*dayMs)
+		w.now = func() time.Time { return now }
+		dockAt(w, "p", "core-0", cradleDock)
+		j := w.haulOffersLocked(ps)[0]
+		do(t, w, "p", fmt.Sprintf(`{"type":"TAKE_HAUL","jobId":%q}`, j.ID))
+		if what == "DELIVER_HAUL" {
+			ps.Haul.Taken[0].Loaded = j.Quantity
+			ps.Player.Cargo = map[catalog.ResourceID]int{j.ResourceID: j.Quantity}
+			ps.CurrentSystemID = j.ToSystemID
+		}
+		now = time.UnixMilli(ps.Haul.Taken[0].DueAtMs)
+		before := ps.Player.Credits
+		for range 2 {
+			refuse(t, w, "p", fmt.Sprintf(`{"type":%q,"jobId":%q}`, what, j.ID))
+		}
+		w.expireHaulsLocked(t.Context())
+		if ps.Haul.Record != (catalog.HaulRecord{Missed: 1}) || ps.Player.Credits != before || ps.Haul.BarredUntilMs != now.UnixMilli()+catalog.Rules.Haul.Colonies.BarDays*dayMs {
+			t.Errorf("%s: %+v, paid %d", what, ps.Haul, ps.Player.Credits-before)
+		}
+	}
+}
+
+func TestManyHaulsExpireAtOnce(t *testing.T) {
+	w, issuer, worker, _ := newHaulWorld(t)
+	now := time.UnixMilli(20_000 * dayMs)
+	w.now = func() time.Time { return now }
+	w.contracts = nil
+	had := issuer.Player.Credits
+	for i := range 300 {
+		ct := catalog.ContractItem{ID: fmt.Sprint("c", i), Kind: "move", IssuerID: "issuer", OriginSystemID: "core-0", TargetSystemID: frontierSys,
+			ResourceID: ferrite, Quantity: 1, RewardCredits: 1, Status: "open", CreatedAtMs: now.UnixMilli()}
+		if i%3 > 0 { // two in a row that run out, and one that stays
+			ct.Status, ct.AssigneeID, ct.DueAtMs = "accepted", &worker.ID, now.UnixMilli()+int64(i%3-1)
+		}
+		w.contracts = append(w.contracts, ct)
+	}
+	now = now.Add(time.Millisecond)
+	w.expireHaulsLocked(t.Context())
+	w.expireHaulsLocked(t.Context())
+	if len(w.contracts) != 100 || issuer.Player.Credits != had+200 || worker.Haul.Record.Missed != 200 {
+		t.Errorf("%d left, %d cr back, %d missed", len(w.contracts), issuer.Player.Credits-had, worker.Haul.Record.Missed)
+	}
+}
+
+func BenchmarkExpireHauls(b *testing.B) {
+	for _, n := range []int{100, 1000, 10_000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			w, _ := NewWorld(42077, 20, nil)
+			for i := range n {
+				w.contracts = append(w.contracts, catalog.ContractItem{ID: fmt.Sprint(i), Kind: "move", Status: "open", CreatedAtMs: w.now().UnixMilli()})
+			}
+			for b.Loop() {
+				w.expireHaulsLocked(b.Context())
+			}
+		})
+	}
 }

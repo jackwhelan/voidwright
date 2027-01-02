@@ -90,6 +90,7 @@ type PlayerSession struct {
 	aheadAt           float64
 	aheadCommands     int
 	Phones            []phone
+	absence           int                 // counts the plans made, for PhoneTold
 	AwayPlan          []catalog.AheadNote // what they are told while away, in seconds since they left; nil if not worked out
 	phoneTryAt        float64             // simTime from which they may try their phones again
 	trades            int                 // counts market orders placed or cancelled

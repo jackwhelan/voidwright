@@ -798,6 +798,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 			w.closeOrderLocked(ctx, i)
 		}
 	}
+	w.expireHaulsLocked(ctx)
 	for _, ct := range slices.Clone(w.contracts) {
 		if ct.Kind == "move" {
 			w.leaveMoveLocked(ctx, id, ct.ID)

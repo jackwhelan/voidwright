@@ -28,6 +28,7 @@ Choose **Name your price** to post an offer of your own. Say what you want for e
 - If a better offer is already there, you trade with it at once, at the price of the offer that was waiting.
 - Whatever is left waits for up to **7 days**, also while you are away. Any pilot or colony can accept it, or a part of it.
 - What you offer is set aside: the goods, or the credits.
+- One trade or offer is for 100,000 units at most.
 - You never trade with yourself. If your own offer is next in line, cancel it first.
 - You can have **20** offers waiting (40 with Brokerage). **Your offers**, at the top of the list, shows them.
 - **Cancel** works from any market. You get everything back except the 1% for making the offer. Goods return to your warehouse in the system where you offered them.

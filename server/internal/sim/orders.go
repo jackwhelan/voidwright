@@ -193,8 +193,11 @@ func (w *World) bookLocked(side string, rid catalog.ResourceID, sysID string) []
 		}
 		book = append(book, e)
 	}
+	now := w.now().UnixMilli()
 	for i := range w.orders {
-		add(&w.orders[i], false)
+		if !orderExpired(&w.orders[i], now) {
+			add(&w.orders[i], false)
+		}
 	}
 	for _, o := range w.colonyOffersLocked()[rid] {
 		add(o, true)
@@ -430,10 +433,14 @@ func (w *World) closeOrderLocked(ctx context.Context, i int) {
 	w.saveOrderLocked(ctx, o, "closed")
 }
 
+func orderExpired(o *catalog.MarketOrder, now int64) bool {
+	return now-o.CreatedAtMs >= catalog.Rules.Market.OrderDays*dayMs
+}
+
 func (w *World) expireOrdersLocked(ctx context.Context, now int64) {
 	for i := len(w.orders) - 1; i >= 0; i-- {
 		o := w.orders[i]
-		if now-o.CreatedAtMs < catalog.Rules.Market.OrderDays*dayMs {
+		if !orderExpired(&o, now) {
 			continue
 		}
 		if ps := w.players[o.OwnerID]; ps != nil {
