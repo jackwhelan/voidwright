@@ -79,7 +79,7 @@ func TestReplenishSystemAsteroidsFrontierAndSkipMining(t *testing.T) {
 	// Remove depleted asteroid
 	h.Asteroids = h.Asteroids[1:]
 
-	changed, _ := ReplenishSystemAsteroids(&h, map[string]bool{minedID: true}, 1)
+	changed, _ := ReplenishSystemAsteroids(&h, HydrateStarSystem(h.Star, nil).Asteroids, map[string]bool{minedID: true}, 1)
 	if !changed {
 		t.Fatalf("expected ReplenishSystemAsteroids to report changed=true")
 	}
@@ -184,7 +184,7 @@ func TestRareVeinsGrowBackInADay(t *testing.T) {
 	}
 	sys := HydrateStarSystem(star, emptied())
 	for cycle := 1; cycle <= 2900; cycle++ {
-		ReplenishSystemAsteroids(&sys, nil, cycle)
+		ReplenishSystemAsteroids(&sys, HydrateStarSystem(sys.Star, nil).Asteroids, nil, cycle)
 		if cycle == 1440 {
 			check("watched for half a day", sys, 0.5)
 		}

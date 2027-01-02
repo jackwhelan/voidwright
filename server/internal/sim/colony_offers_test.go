@@ -101,7 +101,7 @@ func TestPilotsComeBeforeColonies(t *testing.T) {
 	// A pilot at Cradle who offers the same, or a little more, is first.
 	price := int64(math.Ceil(best.price))
 	w.players["issuer"].Player.Credits = 1_000_000
-	w.orders = append(w.orders, catalog.MarketOrder{ID: "mine", SystemID: catalog.CoreHomeSystemID, OwnerID: "issuer", Side: "buy", ResourceID: rid, Price: price, Quantity: 1, Remaining: 1})
+	w.orders = append(w.orders, catalog.MarketOrder{ID: "mine", SystemID: catalog.CoreHomeSystemID, OwnerID: "issuer", Side: "buy", ResourceID: rid, Price: price, Quantity: 1, Remaining: 1, CreatedAtMs: w.now().UnixMilli()})
 	if first := w.bookLocked("sell", rid, catalog.CoreHomeSystemID)[0]; first.npc {
 		t.Fatalf("%+v comes before a pilot at %d", first.order, price)
 	}
@@ -340,5 +340,36 @@ func TestSalesToColoniesCountForGoals(t *testing.T) {
 	do(t, w, "worker", tradeCmd("sell", "helion3", 1, 1, true))
 	if !ps.MilestonesFlags["m1"] || !ps.MilestonesFlags["m5"] {
 		t.Errorf("sold Helion-3 to a colony, goals %v", ps.MilestonesFlags)
+	}
+}
+
+// Pilots can't accept their own offers, so those must not hide the ones they can.
+func TestOwnOffersHideNoOthers(t *testing.T) {
+	for _, side := range []string{"sell", "buy"} {
+		w := exchangeWorld(t, false)
+		issuer, worker := w.players["issuer"], w.players["worker"]
+		dockAt(w, "issuer", catalog.CoreHomeSystemID, cradleDock)
+		dockAt(w, "worker", catalog.CoreHomeSystemID, cradleDock)
+		setCargo(w, "issuer", 10)
+		setCargo(w, "worker", 10)
+		for range offersShown {
+			do(t, w, "issuer", order(side, 20, 1, ""))
+		}
+		worse := map[string]int{"sell": 21, "buy": 19}[side]
+		do(t, w, "worker", order(side, worse, 1, ""))
+		seen := func(ps *PlayerSession) []catalog.ExchangeOffer {
+			b := w.offersSeenLocked(ps).offers[ferrite]
+			return map[string][]catalog.ExchangeOffer{"sell": b.Sell, "buy": b.Buy}[side]
+		}
+		if o := seen(issuer); len(o) != 1 || o[0].OwnerID != "worker" {
+			t.Errorf("%s: the owner of the best offers sees %+v", side, o)
+		}
+		if o := seen(worker); len(o) != offersShown || o[0].OwnerID != "issuer" {
+			t.Errorf("%s: another pilot sees %+v", side, o)
+		}
+		do(t, w, "issuer", fmt.Sprintf(`{"type":"CANCEL_MARKET_ORDER","orderId":%q}`, w.orders[0].ID))
+		if a, b := seen(issuer), seen(worker); len(a) != 1 || len(b) != offersShown-1 {
+			t.Errorf("%s: after removing one, %d and %d offers", side, len(a), len(b))
+		}
 	}
 }

@@ -20,7 +20,7 @@ const (
 	callsign = "Pilot"
 	tickHz   = 20
 	step     = 1.0 / tickHz
-	sleepSec = 600.0 // without a Tick, after which the pilot counts as having been away
+	sleepSec = 600.0 // without a Tick or a command, after which the pilot counts as having been away
 	maxTick  = 1.0   // seconds of game that one call may play
 	saveSec  = 10    // between full saves
 )
@@ -43,7 +43,7 @@ type Game struct {
 	feed      sim.Feed
 	owed      float64 // time not yet played
 	sinceSave float64
-	ticked    time.Time // when Tick last ran
+	ticked    time.Time // when Tick last ran, or a command came
 	seq       int64
 	out       []string
 }
@@ -117,6 +117,7 @@ func (g *Game) Message(raw string) {
 	if json.Unmarshal(env.Payload, &p) != nil || json.Unmarshal(p.Command, &cmd) != nil || slices.Contains(notInSolo, cmd.Type) {
 		return
 	}
+	g.catchUp() // first, or what this starts would get the time before it too
 	var err *sim.CmdError
 	if cmd.Type == "TEST_TOOL" { // only here, never on a server
 		err = g.world.UseTestTool(pilotID, cmd.Tool)
@@ -129,16 +130,21 @@ func (g *Game) Message(raw string) {
 	g.frame()
 }
 
-// Tick plays some seconds of game.
-func (g *Game) Tick(sec float64) {
-	if !(sec > 0) {
-		return
-	}
+// catchUp plays the time since the last tick or command, if it was long enough to count as being away.
+func (g *Game) catchUp() {
 	now := time.Now().Round(0) // the wall clock, as others stop while a device sleeps
 	if gap := now.Sub(g.ticked).Seconds(); !g.ticked.IsZero() && gap >= sleepSec {
 		g.world.ResumeSolo(pilotID, gap)
 	}
 	g.ticked = now
+}
+
+// Tick plays some seconds of game.
+func (g *Game) Tick(sec float64) {
+	if !(sec > 0) {
+		return
+	}
+	g.catchUp()
 	g.owed += min(sec, maxTick)
 	played := false
 	for ; g.owed >= step; g.owed -= step {

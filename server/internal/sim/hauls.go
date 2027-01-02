@@ -631,9 +631,16 @@ func (w *World) withdrawMoveLocked(ctx context.Context, ct *catalog.ContractItem
 	w.finishMoveLocked(ctx, ct, nil, false)
 }
 
-// finishMoveLocked ends a job: the hauler is paid for the share they delivered, and the issuer gets
-// the rest of the reward and what was never loaded. Goods that were loaded and not delivered are gone.
+// finishMoveLocked ends a job and takes it off the board.
 func (w *World) finishMoveLocked(ctx context.Context, ct *catalog.ContractItem, hauler *PlayerSession, late bool) {
+	w.settleMoveLocked(ctx, ct, hauler, late)
+	w.dropFinishedContractsLocked()
+}
+
+// settleMoveLocked ends a job, and leaves it to the caller to take it off the board. The hauler is paid for the
+// share they delivered, and the issuer gets the rest of the reward and what was never loaded. Goods that were
+// loaded and not delivered are gone.
+func (w *World) settleMoveLocked(ctx context.Context, ct *catalog.ContractItem, hauler *PlayerSession, late bool) {
 	issuer := w.players[ct.IssuerID]
 	name := catalog.Resources[ct.ResourceID].Name
 	paid := int64(0)
@@ -681,7 +688,6 @@ func (w *World) finishMoveLocked(ctx context.Context, ct *catalog.ContractItem, 
 		w.savePlayerLocked(ctx, hauler)
 	}
 	w.saveContractLocked(ctx, ct)
-	w.dropFinishedContractsLocked()
 }
 
 // leaveMoveLocked settles a job when a player who posted or took it deletes their account. A hauler
@@ -718,17 +724,21 @@ func (w *World) leaveMoveLocked(ctx context.Context, playerID, contractID string
 // expireHaulsLocked ends jobs whose time is up.
 func (w *World) expireHaulsLocked(ctx context.Context) {
 	now := w.now().UnixMilli()
-	for _, c := range slices.Clone(w.contracts) {
-		if c.Kind != "move" {
-			continue
-		}
-		i := slices.IndexFunc(w.contracts, func(o catalog.ContractItem) bool { return o.ID == c.ID })
+	ended := false
+	for i := range w.contracts {
 		ct := &w.contracts[i]
-		if ct.Status == "open" && now-ct.CreatedAtMs >= catalog.Rules.Haul.OpenDays*dayMs {
-			w.withdrawMoveLocked(ctx, ct)
-		} else if ct.Status == "accepted" && now >= ct.DueAtMs {
-			w.finishMoveLocked(ctx, ct, w.players[*ct.AssigneeID], true)
+		switch {
+		case ct.Kind != "move":
+		case ct.Status == "open" && now-ct.CreatedAtMs >= catalog.Rules.Haul.OpenDays*dayMs:
+			w.settleMoveLocked(ctx, ct, nil, false)
+			ended = true
+		case ct.Status == "accepted" && now >= ct.DueAtMs:
+			w.settleMoveLocked(ctx, ct, w.players[*ct.AssigneeID], true)
+			ended = true
 		}
+	}
+	if ended {
+		w.dropFinishedContractsLocked()
 	}
 	for _, ps := range w.players {
 		for _, j := range slices.Clone(ps.Haul.Taken) {

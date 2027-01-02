@@ -859,7 +859,7 @@ func (s *simulation) system(id string) *SystemInstance {
 		s.w.placeDeepLocked(inst) // very rare ore grows back too
 	}
 	for i := s.refilled[id]; i < cycle; i++ {
-		if _, full := universe.ReplenishSystemAsteroids(&inst.State, nil, i+1); full {
+		if _, full := universe.ReplenishSystemAsteroids(&inst.State, inst.untouchedBelt(), nil, i+1); full {
 			break
 		}
 	}

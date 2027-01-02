@@ -447,3 +447,38 @@ func TestOutpostProducesBothResources(t *testing.T) {
 		t.Fatalf("storage = %d, want it full at 100", total)
 	}
 }
+
+// Orders that are too old don't trade, also when the sweep that returns them has not come yet.
+func TestExpiredOrdersDoNotTrade(t *testing.T) {
+	for _, side := range []string{"buy", "sell"} {
+		w := marketWorld(t)
+		now := time.UnixMilli(20_000 * dayMs)
+		w.now = func() time.Time { return now }
+		other := map[string]string{"buy": "sell", "sell": "buy"}[side]
+		setCargo(w, "worker", 10)
+		setCargo(w, "issuer", 10)
+		had, goods := w.players["worker"].Player.Credits, 10
+		if side == "buy" {
+			goods = 0 // bought units come back as credits
+		}
+		do(t, w, "worker", order(side, 20, 10, ""))
+		do(t, w, "issuer", order(other, 20, 4, `,"immediate":true`))
+		fee := feeOn(200, catalog.Rules.Market.ListingFeeShare)
+		now = now.Add(time.Duration(catalog.Rules.Market.OrderDays) * 24 * time.Hour)
+		if len(w.bookLocked(other, ferrite, catalog.CoreHomeSystemID)) != 0 {
+			t.Error("an expired order is shown")
+		}
+		if err := w.Dispatch("issuer", []byte(order(other, 20, 6, `,"immediate":true`))); err == nil {
+			t.Error("traded with an expired order")
+		}
+		w.expireOrdersLocked(t.Context(), now.UnixMilli())
+		ps := w.players["worker"]
+		want, stored := had-fee-80, 4
+		if side == "sell" {
+			want, stored = had-fee+80-feeOn(80, catalog.Rules.Market.SaleFeeShare), goods-4
+		}
+		if ps.Player.Credits != want || ps.Warehouses[catalog.CoreHomeSystemID][ferrite] != stored || len(w.orders) != 0 {
+			t.Errorf("%s: %d cr, want %d; %v stored, want %d; %d orders", side, ps.Player.Credits, want, ps.Warehouses, stored, len(w.orders))
+		}
+	}
+}
