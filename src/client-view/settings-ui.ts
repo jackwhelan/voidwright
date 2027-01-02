@@ -44,7 +44,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
   ]],
   ['The sky', [
     ['comet', 'Bring a comet', 'To a system near Cradle, at once. What is going on now ends first. Your menu, In the sky, says where it is'],
-    ['nova', 'Make a star swell', 'It bursts in 7 days. What is going on now ends first'],
+    ['nova', 'Make a star swell', 'It bursts in 7 days. If you have a colony or outpost outside the Core, the star is close to it. What is going on now ends first'],
     ['skypart', 'Do my part', 'Opens the comet, or saves people and measures the star for you. Tap it where the event is'],
     ['skyskip', 'Skip ahead', 'The comet flies on to its next stop, or the star bursts one minute from now. Tap again to go on'],
   ]],

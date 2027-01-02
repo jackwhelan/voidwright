@@ -454,7 +454,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if err := w.attackStrongholdLocked(ps); err != nil {
 			return err
 		}
-	case "TAKE_SETTLERS", "GIVE_SUPPLIES", "PLACE_PROBE":
+	case "TAKE_SETTLERS", "GIVE_SUPPLIES", "PLACE_PROBE", "SHIELD_PLACES":
 		if err := w.skyCommandLocked(ps, head.Type, raw); err != nil {
 			return err
 		}

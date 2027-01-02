@@ -91,9 +91,16 @@ export function drawComet(at: SkyPainter, e: SkyEvent): void {
     light(at, '#ffffff', 0, 0, r * 0.55, r * 0.55, 0.9);
   } else {
     if (!at.ice(r, 0.6)) {
-      ctx.fillStyle = '#29485c';
+      const ice = ctx.createRadialGradient(-Math.cos(Math.atan2(e.y, e.x)) * r * 0.5, -Math.sin(Math.atan2(e.y, e.x)) * r * 0.5, r * 0.1, 0, 0, r);
+      ice.addColorStop(0, '#bfe6f5');
+      ice.addColorStop(0.5, '#5a8ba4');
+      ice.addColorStop(1, '#1d3646');
+      ctx.fillStyle = ice;
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      for (let i = 0; i < 11; i++) {
+        const far = r * (0.9 + 0.1 * Math.sin(i * 4.7));
+        ctx.lineTo(Math.cos((i * Math.PI) / 5.5) * far, Math.sin((i * Math.PI) / 5.5) * far);
+      }
       ctx.fill();
     }
     // Cracks, from the edge inwards, as many as the work that is done.
@@ -309,6 +316,16 @@ export function drawSkyOnMap(at: MapPainter, snap: SimStateSnapshot): void {
     return;
   }
   const burst = e.phase === 'light';
+  if (!burst) { // how far the burst reaches
+    ctx.strokeStyle = 'rgba(255, 120, 80, 0.75)';
+    ctx.fillStyle = 'rgba(255, 110, 70, 0.07)';
+    ctx.setLineDash([6 / zoom, 5 / zoom]);
+    ctx.beginPath();
+    ctx.arc(now.x, now.y, SKY.nova.blast.reachLY, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.globalCompositeOperation = 'lighter';
   const beat = at.calm ? 0.5 : 0.5 + 0.5 * Math.sin(at.time * 2);
   const r = (burst ? 74 : 24 + 8 * beat) / zoom;

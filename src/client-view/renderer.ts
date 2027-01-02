@@ -667,7 +667,7 @@ export class TacticalRenderer {
       this.drawBlackHole(starR, snap.simTime);
     } else if (!this.art.drawSun(ctx, look.color, starR, snap.simTime, cam.sysZoom * this.dpr)) {
       const starGlow = ctx.createRadialGradient(0, 0, starR * 0.4, 0, 0, starR * 4.5);
-      starGlow.addColorStop(0, sys.star.starColor);
+      starGlow.addColorStop(0, look.color);
       starGlow.addColorStop(0.28, 'rgba(244, 213, 141, 0.28)');
       starGlow.addColorStop(1, 'rgba(244, 213, 141, 0)');
       ctx.fillStyle = starGlow;
@@ -675,7 +675,7 @@ export class TacticalRenderer {
       ctx.arc(0, 0, starR * 4.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = sys.star.starColor;
+      ctx.fillStyle = look.color;
       ctx.beginPath();
       ctx.arc(0, 0, starR, 0, Math.PI * 2);
       ctx.fill();

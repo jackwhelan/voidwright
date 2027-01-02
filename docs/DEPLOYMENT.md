@@ -392,6 +392,15 @@ Let a player jump to any system on their map at once, however far, without fuel 
 docker compose exec voidwright-server /app/voidwright-server instant-jump <callsign> [on|off]
 ```
 
+### Comets and Supernovas
+
+They come by themselves, about one a month, and only while a pilot is online. See what goes on, or step in:
+```bash
+docker compose exec voidwright-server /app/voidwright-server sky [start comet|start nova|stop|pause|resume]
+```
+
+`stop` ends an event as if it had never come, and `pause` keeps new ones away until `resume`. A supernova destroys places that players have within 15 light years and did not shield, a week after it began. So don't start one that players can't be told of.
+
 ### Reports, Bans and Names
 
 Players are promised an answer within 24 hours. With [alerts](#alerts) set up, a message tells you when reports are waiting, and again once one is 20 hours old. See what is open, newest first, with the command that deals with each:

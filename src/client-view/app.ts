@@ -87,6 +87,7 @@ import { starRowsHtml } from './star-list';
 import { shipSheetHtml, shipSheetTitle } from './ship-sheet';
 import { bindMapLegend } from './map-legend';
 import { hazardText } from './banner-text';
+import { skyHere } from '../sim-core/sky';
 import { Sky, skyBar, skyMenuHtml, skyNote, type SkyStep } from './sky-ui';
 import { People, peopleWrite, setPeopleWrite, unreadCount } from './people-ui';
 import { Mood, Music, musicSays, musicSettingHtml } from './music';
@@ -1738,7 +1739,7 @@ export class VoidwrightApp {
     } else if (haul?.action && haul.step.what !== 'go' && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet' && !this.combat.active) {
       ({ text, action } = haul); // before anything else that can wait
       next = { kind: 'haul', to: haul.haul, step: haul.step };
-    } else if (sky && !here && !this.combat.active && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet') {
+    } else if (sky && !here && !raidHere && !this.combat.active && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet') {
       ({ text, action } = sky);
       if (sky.step) next = { kind: 'sky', to: { systemId: snap.currentSystemId }, step: sky.step };
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
@@ -1869,6 +1870,7 @@ export class VoidwrightApp {
 
   private followSky(step: SkyStep | { do: 'map'; systemId: string }): void {
     if (step.do === 'page') return this.sky.open();
+    if (step.do !== 'send') this.closeEmpireModal();
     if (step.do === 'map') this.showOnMap(step.systemId);
     else if (step.do === 'send') this.dispatch(step.cmd);
     else {
@@ -2020,7 +2022,7 @@ export class VoidwrightApp {
     const drones = snap.activeSystem.drones;
     const usable = this.mode === 'system' && !p.dockedStationId && !p.jumpTransit && !this.mobileSheet && !this.empireModalOpen;
     const heavy = isHeavy(p.hullId); // which is steered from there without a fight too
-    btn.classList.toggle('hidden', !this.combat.active && !(usable && (heavy || drones.length > 0)));
+    btn.classList.toggle('hidden', !this.combat.active && !(usable && (heavy || drones.length > 0 || skyHere(snap)?.phase === 'shell')));
     const hunted = drones.some((d) => Math.hypot(d.x - p.x, d.y - p.y) <= d.aggroRange);
     btn.classList.toggle('alert', !this.combat.active && (hunted || p.hitDelay > 0));
     const key = window.matchMedia('(pointer: coarse)').matches ? '' : ' [F]';
@@ -3034,7 +3036,8 @@ export class VoidwrightApp {
 
     let extra = '';
     if (star) {
-      extra = (snap.readings ?? [])
+      const event = skyNote(snap, star.id);
+      extra = (event ? `<div class="vw-tap-note"><span style="color:${event.color}">${escapeHtml(event.label)}</span>. ${event.text}</div>` : '') + (snap.readings ?? [])
         .filter((r) => r.systemId === star.id)
         .map((r) => `<div class="vw-tap-note" data-testid="deep-reading" style="color:${readingColor(r)}">${escapeHtml(readingText(r))}${r.resourceId ? '' : '. Fly there to see what it is.'}</div>`)
         .join('') + this.coloniesAt(snap, star, 'vw-tap-note');

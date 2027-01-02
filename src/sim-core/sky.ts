@@ -1,6 +1,6 @@
 /** Comets and supernovas. The rules for them are in server/internal/sim/sky.go, comet.go and nova.go. */
 import data from '../../server/internal/catalog/data/sky.json';
-import type { ResourceId, SimStateSnapshot, SkyEvent, StarSystemDef } from './types';
+import type { ResourceId, SimStateSnapshot, SkyEvent, SkyRisk, StarSystemDef } from './types';
 import { systemScale } from './universe';
 
 export const SKY = data as unknown as Omit<typeof data, 'comet' | 'nova'> & {
@@ -9,6 +9,12 @@ export const SKY = data as unknown as Omit<typeof data, 'comet' | 'nova'> & {
 };
 
 export const skyEvent = (snap: SimStateSnapshot): SkyEvent | null => snap.sky?.event ?? null;
+
+/** What the pilot will lose unless they shield it. */
+export const unshielded = (snap: SimStateSnapshot): SkyRisk[] => {
+  const e = skyEvent(snap);
+  return e?.phase === 'swell' && !e.shielded ? e.atRisk : [];
+};
 
 /** The event, if it is in the system the pilot is in. */
 export const skyHere = (snap: SimStateSnapshot): SkyEvent | null => {

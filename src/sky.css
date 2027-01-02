@@ -23,10 +23,14 @@
 .vw-sky-side { margin: 12px 0; padding: 14px; background: #121c28; border: 1px solid var(--border-hairline); border-radius: 14px; }
 .vw-sky-side p { margin: 10px 0; font-size: 14px; line-height: 1.45; }
 .vw-sky-side .vw-action-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.vw-sky-side .vw-action-row .vw-btn { flex: 1 1 130px; min-height: 46px; }
+.vw-sky-side .vw-action-row .vw-btn { flex: 1 1 130px; min-height: 46px; font-size: 15px; }
 .vw-sky-side .vw-sky-aboard { display: flex; align-items: center; gap: 8px; color: var(--accent-amber); }
 
 .vw-chronicle li { padding: 10px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; line-height: 1.45; }
 .vw-chronicle li:first-child { border-top: 0; }
 .vw-chronicle li > * { display: block; }
 .vw-chronicle small { font-size: 13px; color: var(--text-secondary); }
+.vw-sky-hazard { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 14px; color: var(--accent-amber); }
+.vw-sky-risks { margin: 6px 0 12px; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+/* It opens over Empire and a station as well. */
+#sky-modal { z-index: 120; }

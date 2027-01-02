@@ -32,19 +32,19 @@ func (w *World) skyBusyLocked() map[string]bool {
 	return busy
 }
 
-// placeCometLocked draws a comet's path, outwards from near Cradle.
+// placeCometLocked draws a comet's path, outwards from near Cradle. It starts where a first ship can go.
 func (w *World) placeCometLocked(e *skyEvent) bool {
 	c, rng, busy := &catalog.Sky.Comet, w.skyRng(1), w.skyBusyLocked()
 	for range 24 {
 		heading, path := rng.Range(0, math.Pi*2), []string{}
-		for _, band := range c.StopsLY {
+		for i, band := range c.StopsLY {
 			heading += rng.Range(-c.Turn, c.Turn) / 2
 			best, off := "", math.Inf(1)
 			mid := (band[0] + band[1]) / 2
 			x, y := math.Cos(heading)*mid, math.Sin(heading)*mid
 			for _, s := range w.starList {
 				ly := math.Hypot(s.X, s.Y)
-				if ly < band[0] || ly > band[1] || s.Security == catalog.SecurityCore || s.HazardLevel > 3 || busy[s.ID] || slices.Contains(path, s.ID) {
+				if ly < band[0] || ly > band[1] || s.HasCoreStation || s.HazardLevel > c.StopHazard[i] || busy[s.ID] || slices.Contains(path, s.ID) {
 					continue
 				}
 				if d := math.Hypot(s.X-x, s.Y-y); d < off || d == off && s.ID < best {

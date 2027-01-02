@@ -32,8 +32,8 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 | 4 | Defence and salvage (4) | – | Small, built |
 | 5 | [Active mining](#active-mining) | – | Medium, built |
 | 6 | [Story characters](#story-characters) | – | Medium, built |
-| 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium |
-| 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium |
+| 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium, built |
+| 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium, supernova built |
 | 9 | [Named hunters](#named-hive-hunters) | 6 | Medium |
 | 10 | [Crew with lives](#crew-with-lives) and [captains](#captains-for-ai-ships) | 6 | Medium |
 | 11 | [Wings](#wings) | The friends list, built | Medium |
@@ -113,7 +113,9 @@ Jack likes them if they mean something. So each **leaves something lasting, asks
 
 ### A supernova
 
-**Ten days, of which seven are a warning.** A star in the Deep Void or beyond begins to swell. Chosen so that nobody loses anything: no player owns anything within 15 LY, no station or relay stands there, and no stronghold, nest or deep site. From then on nobody can build there.
+**Ten days, of which seven are a warning.** A star in the Deep Void or beyond begins to swell. Nobody has built at the star itself, and no station or relay, stronghold, nest or deep site is there. From then on nobody can build there.
+
+**It can destroy what players have within 15 LY.** Jack chose this on 2 January 2027: "yes after a weeks warning and there must be a way to prevent it by logging in and taking some action". One free button shields all of a pilot's places near the star. Without it, outposts are destroyed, colonies are lost as by neglect, and stations are damaged. Ships, warehouses, monuments and the Core are safe.
 
 | Before it bursts, you can | How |
 |---|---|
@@ -130,6 +132,14 @@ Everyone can do both, and what the galaxy did more of decides **what it leaves**
 - **The burst** can be watched from any system within 200 LY: a second light in the sky for three days. Whoever is still in the system gets a minute's warning and is carried out by the wave. The ship arrives damaged, but is never lost.
 - **Limits:** at most 4 remnants of supernovas in a galaxy. After that, stars only flare.
 - **Voidglass and Chronite** are more common near nebulae and black holes, so their clues lead there from the next week on.
+
+**As built** on 2 January 2027 ([for players](../wiki/sky-events.md)), this differs from the plan:
+
+- A comet stays 33.6 hours at each stop, so five fill the week. The first is in safe space, where a first ship can go.
+- Half of the supernovas pick a star near somebody's place, if there is one that fits. Otherwise the danger would hardly ever come up. Everything closer than 65 LY to Cradle is out of reach.
+- A full part pays at once at a supernova. Ties favour saving people.
+- In solo an event stands still once the pilot has been away for a day.
+- The numbers are in `sky.json`, the rules in `sim/sky.go`, `comet.go`, `nova.go` and `blast.go`. The economy simulator runs without events.
 
 ### In the code
 

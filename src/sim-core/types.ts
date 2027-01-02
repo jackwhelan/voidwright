@@ -1842,6 +1842,8 @@ export type SimCommand =
   | { type: 'TAKE_SETTLERS' }
   | { type: 'GIVE_SUPPLIES'; resourceId: ResourceId }
   | { type: 'PLACE_PROBE' }
+  /** Covers all that the pilot has near a star that is about to burst. */
+  | { type: 'SHIELD_PLACES' }
   | { type: 'TAKE_HAUL'; jobId: string }
   /** The next three are for jobs of colonies and of players. A player's job is named by its contract id. */
   | { type: 'LOAD_HAUL'; jobId: string }
@@ -1981,6 +1983,13 @@ export interface SkyChange {
   atMs: number;
 }
 
+export interface SkyRisk {
+  name: string;
+  systemId: string;
+  ly: number;
+  kind: 'outpost' | 'colony' | 'station';
+}
+
 /** A comet or a supernova that is going on, as this pilot sees it. */
 export interface SkyEvent {
   id: string;
@@ -2016,6 +2025,9 @@ export interface SkyEvent {
   probing: number;
   left?: SkyEnd;
   colony?: string;
+  /** What the burst would reach of this pilot's, and whether it is shielded. */
+  atRisk: SkyRisk[];
+  shielded: boolean;
 }
 
 /** An event that is over. */

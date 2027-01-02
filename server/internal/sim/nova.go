@@ -13,7 +13,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
-// A star far from everything of a player swells for a week, and bursts. Pilots can save the people who live beside it,
+// A star in the wilds swells for a week, and bursts. Pilots can save the people who live beside it,
 // or measure it from up close. What more of them did decides what is left of the star.
 
 type skyProbe struct {
@@ -46,7 +46,7 @@ func (w *World) builtLocked() map[string]bool {
 	return out
 }
 
-// novaSitesLocked are the stars that may burst: wild ones, with nothing of a player near.
+// novaSitesLocked are the stars that may burst: wild ones, where no player has built. What stands near is in blast.go.
 func (w *World) novaSitesLocked() (sites []string) {
 	n, busy, built := &catalog.Sky.Nova, w.skyBusyLocked(), w.builtLocked()
 	for i := range w.sharedStructures {
@@ -60,14 +60,10 @@ func (w *World) novaSitesLocked() (sites []string) {
 	}
 	for _, s := range w.starList {
 		ly := math.Hypot(s.X, s.Y)
-		if _, clouded := w.landmarks.Clouded[s.ID]; clouded || busy[s.ID] || s.Security != catalog.SecurityDeepVoid || s.HazardLevel > 3 || ly < n.SiteLY[0] || ly > n.SiteLY[1] {
+		if _, clouded := w.landmarks.Clouded[s.ID]; clouded || busy[s.ID] || built[s.ID] || s.Security != catalog.SecurityDeepVoid || s.HazardLevel > 3 || ly < n.SiteLY[0] || ly > n.SiteLY[1] {
 			continue
 		}
-		free := true
-		w.starIndex.Near(s.X, s.Y, n.ClearLY, func(o catalog.StarSystemDef, _ float64) { free = free && !built[o.ID] })
-		if free {
-			sites = append(sites, s.ID)
-		}
+		sites = append(sites, s.ID)
 	}
 	slices.Sort(sites)
 	return sites
@@ -78,7 +74,24 @@ func (w *World) placeNovaLocked(e *skyEvent) bool {
 	if len(sites) == 0 {
 		return false
 	}
-	star := w.stars[sites[w.skyRng(2).Int(0, len(sites)-1)]]
+	rng := w.skyRng(2)
+	if near := w.nearPlacesLocked(sites); len(near) > 0 && rng.Chance(n.Blast.NearShare) {
+		sites = near
+	}
+	if w.skyPlay.close {
+		busy, built := w.skyBusyLocked(), w.builtLocked()
+		var all []string
+		for _, s := range w.starList {
+			if s.Security != catalog.SecurityCore && !busy[s.ID] && !built[s.ID] {
+				all = append(all, s.ID)
+			}
+		}
+		if near := w.nearPlacesLocked(all); len(near) > 0 {
+			slices.Sort(near)
+			sites = near
+		}
+	}
+	star := w.stars[sites[rng.Int(0, len(sites)-1)]]
 	e.Path, e.Name = []string{star.ID}, star.Name
 	e.Camp = min(n.MostPeople, n.People+n.PilotPeople*(w.activePilotsLocked()-1))
 	e.People = e.Camp
@@ -283,6 +296,7 @@ func (w *World) burstLocked() {
 	e, now, n := w.sky.Now, w.now().UnixMilli(), &catalog.Sky.Nova
 	star := w.stars[e.sys()]
 	w.throwOutLocked(star)
+	w.strikePlacesLocked(e, star)
 	e.TurnMs, e.Left = e.nextMs(), catalog.SkyQuiet
 	change := catalog.SkyChange{SystemID: star.ID, Name: star.Name, AtMs: now}
 	switch {

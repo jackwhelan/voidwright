@@ -74,6 +74,7 @@ type skyPart struct {
 	Probes   []int   `json:"probes,omitempty"`
 	Paid     bool    `json:"paid,omitempty"`
 	Seen     bool    `json:"seen,omitempty"`
+	Shielded bool    `json:"shielded,omitempty"` // their places will stand when the star bursts
 }
 
 func (p *skyPart) total() float64 { return p.Work + p.Helped + p.Measured }
@@ -154,10 +155,12 @@ type skyPlay struct {
 	ice     []float64 // when each piece is back, by simTime
 	iceNo   int
 	waveIn  float64
-	shared  []catalog.ChronicleLine // for every pilot's snapshot
-	probes  map[string]*skyProbe    // that are out now, by pilot
-	x, y    float64                 // of the comet or the camp
-	placed  string                  // the event and system that x and y are for
+	shared  []catalog.ChronicleLine      // for every pilot's snapshot
+	probes  map[string]*skyProbe         // that are out now, by pilot
+	x, y    float64                      // of the comet or the camp
+	risks   map[string][]catalog.SkyRisk // what the star would reach, by owner
+	close   bool                         // a Test tool wants a star near places of the pilot
+	placed  string                       // the event and system that x and y are for
 }
 
 func (w *World) loadSkyLocked(ctx context.Context) error {
@@ -262,6 +265,7 @@ func (w *World) stepSkyLocked() {
 	if s.Now == nil {
 		return
 	}
+	w.findRisksLocked()
 	w.tellOfSkyLocked()
 	if s.Now.Kind == catalog.SkyComet {
 		w.stepCometLocked()
@@ -308,7 +312,9 @@ func (w *World) startSkyLocked(kind catalog.SkyKind) bool {
 	}
 	s.Now = e
 	w.skyPlay = skyPlay{}
+	w.findRisksLocked()
 	w.tellOfSkyLocked()
+	w.warnAwayLocked()
 	w.saveSkyLocked()
 	return true
 }
@@ -377,7 +383,7 @@ func (w *World) tellOfSkyLocked() {
 		stage = skyToldTurn
 	}
 	for _, ps := range w.players {
-		if ps.Online && readyForSky(ps) && e.Told[ps.ID] < stage {
+		if ps.Online && (readyForSky(ps) || len(w.skyPlay.risks[ps.ID]) > 0) && e.Told[ps.ID] < stage {
 			w.tellOneOfSkyLocked(ps, stage)
 		}
 	}
@@ -416,6 +422,10 @@ func (w *World) tellOneOfSkyLocked(ps *PlayerSession, stage int) {
 		case catalog.SkySeen:
 			msg += " It left a black hole."
 		}
+	}
+	if at := w.skyPlay.risks[ps.ID]; e.phase() == catalog.SkySwell && len(at) > 0 {
+		w.pushEvent(ps, "danger", fmt.Sprintf("The star %s will burst in %s, and would destroy %s. Shield your places under Jobs or Empire.", star.Name, awayText(float64(e.nextMs()-w.now().UnixMilli())/1000), riskNames(at)))
+		return
 	}
 	w.pushEvent(ps, "info", msg)
 }
@@ -505,6 +515,7 @@ func (w *World) skyViewLocked(ps *PlayerSession) catalog.SkyView {
 		ID: e.id(), Kind: e.Kind, Name: e.Name, Phase: e.phase(), SystemID: e.sys(), Path: e.Path, Stop: e.Stop, NextSec: left(e.nextMs()), EndsSec: left(e.endsMs()),
 		X: math.Round(x), Y: math.Round(y), Back: e.Back, Need: e.Need, Part: roundTo(part.total(), 10), Paid: part.Paid, Pilots: e.pilots(), Seen: part.Seen,
 		People: e.People, Saved: roundTo(e.Saved, 10), Measured: roundTo(e.Measured, 10), Helped: roundTo(part.Helped, 10), Probes: append([]int{}, part.Probes...), Left: e.Left, Colony: e.Colony,
+		AtRisk: append([]catalog.SkyRisk{}, w.skyPlay.risks[ps.ID]...), Shielded: part.Shielded,
 	}
 	if e.Need > 0 {
 		v.Event.Done = math.Floor(math.Min(1, e.Done/e.Need)*1000) / 1000
@@ -537,6 +548,8 @@ func (w *World) skyCommandLocked(ps *PlayerSession, command string, raw json.Raw
 		return w.takeSettlersLocked(ps)
 	case "GIVE_SUPPLIES":
 		return w.giveSuppliesLocked(ps, raw)
+	case "SHIELD_PLACES":
+		return w.shieldPlacesLocked(ps)
 	}
 	return w.placeProbeLocked(ps)
 }
@@ -648,6 +661,7 @@ func (w *World) skyForTestLocked(ps *PlayerSession, kind catalog.SkyKind) (strin
 	if w.sky.Now != nil {
 		w.dropSkyLocked()
 	}
+	w.skyPlay.close = true
 	if !w.startSkyLocked(kind) || w.sky.Now.Kind != kind {
 		return "", &CmdError{Code: "FORBIDDEN", Message: "The galaxy has no place for it now."}
 	}
@@ -657,6 +671,9 @@ func (w *World) skyForTestLocked(ps *PlayerSession, kind catalog.SkyKind) (strin
 	}
 	if kind == catalog.SkyComet {
 		return "A comet has come. It is under Jobs, and on your map. Turn on instant jumps to get there at once.", nil
+	}
+	if len(w.skyPlay.risks[ps.ID]) > 0 {
+		return "A star near your places is about to burst. Shield them under Empire, or see what happens without. It is under Jobs, and on your map.", nil
 	}
 	return "A star is about to burst. It is under Jobs, and on your map. Turn on instant jumps to get there at once.", nil
 }
@@ -693,7 +710,7 @@ func (w *World) skyPartForTestLocked(ps *PlayerSession) (string, *CmdError) {
 	case e.phase() == catalog.SkyShell:
 		p := e.partOf(ps.ID)
 		p.Work = math.Max(p.Work, catalog.Sky.FullPart)
-		e.Done = math.Max(e.Done, e.Need-0.5)
+		e.Done = math.Max(e.Done, e.Need-0.1)
 		w.saveSkyLocked()
 		return "Your part is done, and the comet is about to break. Mine its ice or shoot it once more.", nil
 	case e.phase() == catalog.SkyHeart:

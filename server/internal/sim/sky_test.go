@@ -129,7 +129,7 @@ func TestACometsPathIsOpenToNewPilots(t *testing.T) {
 		was := 0.0
 		for i, id := range e.Path {
 			star := s.stars[id]
-			if star.HazardLevel > 3 || busy[id] || star.Security == catalog.SecurityCore || star.DistanceLY < was || i == 0 && star.DistanceLY > 45 {
+			if star.HazardLevel > catalog.Sky.Comet.StopHazard[i] || busy[id] || star.HasCoreStation || star.DistanceLY < was || i == 0 && star.DistanceLY > 28 {
 				t.Errorf("stop %d is %s, %.0f LY out with hazard %d", i+1, id, star.DistanceLY, star.HazardLevel)
 			}
 			was = star.DistanceLY
@@ -282,24 +282,137 @@ func (s *skyWorld) swelling(t *testing.T) *skyEvent {
 	return s.sky.Now
 }
 
-func TestAStarIsNeverNearWhatAPlayerBuilt(t *testing.T) {
+func TestAStarNeverBurstsWhereAPlayerBuilt(t *testing.T) {
 	s := newSkyWorld(t)
 	sites := s.novaSitesLocked()
 	if len(sites) < 20 {
 		t.Fatalf("only %d stars can burst", len(sites))
 	}
-	star := s.stars[sites[0]]
-	s.players["worker"].Monuments = []catalog.SpaceMonument{{SystemID: star.ID}}
-	for _, id := range s.novaSitesLocked() {
-		if starDist(star, s.stars[id]) < catalog.Sky.Nova.ClearLY {
-			t.Errorf("%s may burst %.0f LY from a monument", id, starDist(star, s.stars[id]))
-		}
+	s.players["worker"].Monuments = []catalog.SpaceMonument{{SystemID: sites[0]}}
+	if slices.Contains(s.novaSitesLocked(), sites[0]) {
+		t.Error("a star with a monument may burst")
 	}
 	for _, other := range s.starList {
 		s.players["worker"].Monuments = append(s.players["worker"].Monuments, catalog.SpaceMonument{SystemID: other.ID})
 	}
 	if !s.startSkyLocked(catalog.SkyNova) || s.sky.Now.Kind != catalog.SkyComet {
 		t.Error("without a place for a supernova, a comet must come")
+	}
+}
+
+// besideAStar gives two pilots an outpost and a colony, and one of them a station, near a star that swells.
+func besideAStar(t *testing.T) (s *skyWorld, e *skyEvent, station string) {
+	s = newSkyWorld(t)
+	e = s.swelling(t)
+	star := s.stars[e.sys()]
+	var near []string
+	s.starIndex.Near(star.X, star.Y, catalog.Sky.Nova.Blast.ReachLY, func(o catalog.StarSystemDef, _ float64) {
+		if o.ID != star.ID && len(s.ensureSystem(o.ID).State.Planets) > 1 {
+			near = append(near, o.ID)
+		}
+	})
+	if len(near) == 0 {
+		t.Fatal("no system near the star")
+	}
+	planets := s.ensureSystem(near[0]).State.Planets
+	hex := 40
+	for _, id := range []string{"worker", "issuer"} {
+		s.players[id].Outposts = []catalog.OutpostState{
+			{ID: id + "-far", PlanetID: "core-0-planet-0", PlanetName: "Home", SystemID: "core-0", Tier: catalog.OutpostTierOutpost},
+			{ID: id + "-camp", PlanetID: planets[0].ID, PlanetName: planets[0].Name, SystemID: near[0], Tier: catalog.OutpostTierOutpost},
+			{ID: id + "-town", PlanetID: planets[1].ID, PlanetName: planets[1].Name, SystemID: near[0], Tier: catalog.OutpostTierColony, Hex: &hex, Population: 5},
+		}
+		s.sharedStructures = append(s.sharedStructures, catalog.SharedModularStructure{ModularStructure: catalog.ModularStructure{ID: "st-" + id, Name: "Post " + id, SystemID: near[0]}, OwnerID: id})
+	}
+	s.findRisksLocked()
+	return s, e, "st-"
+}
+
+func TestABurstSparesOnlyShieldedPlaces(t *testing.T) {
+	s, e, station := besideAStar(t)
+	s.online("worker", "issuer")
+	s.players["issuer"].MilestonesFlags = map[string]bool{} // has sold nothing yet, and must still hear of it
+	s.tellOfSkyLocked()
+	for _, id := range []string{"worker", "issuer"} {
+		v := s.skyViewLocked(s.players[id])
+		if v.Event == nil || len(v.Event.AtRisk) != 3 || v.Event.Shielded {
+			t.Fatalf("%s sees %+v", id, v.Event)
+		}
+	}
+	do(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`)
+	if v := s.skyViewLocked(s.players["worker"]); !v.Event.Shielded {
+		t.Error("the shields don't show")
+	}
+	s.at = time.UnixMilli(e.nextMs() - 1000)
+	s.stepSkyLocked()
+	if len(s.players["issuer"].Outposts) != 3 {
+		t.Fatal("something was lost before the burst")
+	}
+	s.at = s.at.Add(2 * time.Second)
+	s.stepSkyLocked()
+	if n := len(s.players["worker"].Outposts); n != 3 {
+		t.Errorf("shielded places: %d of 3 stand", n)
+	}
+	if left := s.players["issuer"].Outposts; len(left) != 1 || left[0].SystemID != "core-0" {
+		t.Errorf("unshielded places: %+v stand", left)
+	}
+	if lost := s.lostByLocked(s.players["issuer"]); len(lost) != 1 {
+		t.Errorf("the colony can't be won back: %+v", lost)
+	}
+	for _, id := range []string{"worker", "issuer"} {
+		h := s.holdingLocked(s.players[id], station+id)
+		if hit := h.damage.Slower > 0; hit != (id == "issuer") {
+			t.Errorf("the station of %s: %+v", id, h.damage)
+		}
+	}
+	refused(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`, "INVALID_STATE")
+}
+
+func TestShieldsSurviveARestart(t *testing.T) {
+	s, _, _ := besideAStar(t)
+	s.online("worker")
+	do(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`)
+	again := s.again()
+	if p := again.sky.Now.Parts["worker"]; p == nil || !p.Shielded {
+		t.Error("the shields are gone after a restart")
+	}
+}
+
+func TestPhonesWarnOfABurst(t *testing.T) {
+	s, _, _ := besideAStar(t)
+	ps := s.players["worker"]
+	notes := s.blastAheadLocked(ps)
+	if len(notes) != 2 || notes[0].InSec >= notes[1].InSec || notes[1].BySec-notes[1].InSec < daySec-1 {
+		t.Fatalf("notes: %+v", notes)
+	}
+	s.solo = true
+	if notes := s.blastAheadLocked(ps); len(notes) != 0 {
+		t.Errorf("a solo game stands still long before the burst, but says %+v", notes)
+	}
+	s.solo = false
+	s.online("worker")
+	do(t, s.World, "worker", `{"type":"SHIELD_PLACES"}`)
+	if notes := s.blastAheadLocked(ps); len(notes) != 0 {
+		t.Errorf("shielded, and still: %+v", notes)
+	}
+}
+
+func TestSomeStarsBurstNearPlaces(t *testing.T) {
+	s, e, _ := besideAStar(t)
+	first := e.sys()
+	hits := 0
+	for range 40 {
+		s.sky.Number++
+		e := &skyEvent{Number: s.sky.Number, Kind: catalog.SkyNova}
+		if !s.placeNovaLocked(e) {
+			t.Fatal("no star")
+		}
+		if len(s.risksAtLocked(s.stars[e.sys()])) > 0 {
+			hits++
+		}
+	}
+	if hits < 10 || hits > 32 {
+		t.Errorf("%d of 40 stars burst near a place such as %s", hits, first)
 	}
 }
 
