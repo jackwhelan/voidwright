@@ -98,22 +98,24 @@ type HivePhase struct {
 
 // StrongholdLevel is one of the strongholds in the world.
 type StrongholdLevel struct {
-	Label     string             `json:"label"`
-	Look      string             `json:"look"`
-	Hazard    int                `json:"hazard"` // of the systems it may be in
-	MinLY     float64            `json:"minLY"`  // from the centre of the Core
-	MaxLY     float64            `json:"maxLY"`
-	Pilots    float64            `json:"pilots"`    // it is built for this many, and grows with more
-	MinDamage float64            `json:"minDamage"` // to earn a share
-	Strength  float64            `json:"strength"`  // times the hull and shield of its parts in drones.json
-	Credits   int64              `json:"credits"`   // for every pilot who helped, as are the rest
-	Cores     int                `json:"cores"`
-	Relics    int                `json:"relics"`
-	Goods     map[ResourceID]int `json:"goods"`
-	PylonAt   [][2]float64       `json:"pylonAt"` // in shares of Size, where its picture shows them
-	HangarAt  [][2]float64       `json:"hangarAt"`
-	Extra     []string           `json:"extra"` // join each launch when more pilots come, in turn
-	Phases    []HivePhase        `json:"phases"`
+	Label      string             `json:"label"`
+	Look       string             `json:"look"`
+	Hazard     int                `json:"hazard"` // of the systems it may be in
+	MinLY      float64            `json:"minLY"`  // from the centre of the Core
+	MaxLY      float64            `json:"maxLY"`
+	Pilots     float64            `json:"pilots"`               // it is built for this many, and grows with more
+	MinDamage  float64            `json:"minDamage"`            // to earn a share
+	Strength   float64            `json:"strength"`             // times the hull and shield of its parts in drones.json
+	Seal       float64            `json:"seal,omitempty"`       // shield of each pylon that only capital ships can break
+	AloneShare float64            `json:"aloneShare,omitempty"` // of the drones that come to one pilot alone on a shared server
+	Credits    int64              `json:"credits"`              // one reward, as are the rest. Those who helped share as many as they earned together
+	Cores      int                `json:"cores"`
+	Relics     int                `json:"relics"`
+	Goods      map[ResourceID]int `json:"goods"`
+	PylonAt    [][2]float64       `json:"pylonAt"` // in shares of Size, where its picture shows them
+	HangarAt   [][2]float64       `json:"hangarAt"`
+	Extra      []string           `json:"extra"` // join each launch when more pilots come, in turn
+	Phases     []HivePhase        `json:"phases"`
 }
 
 type strongholdRules struct {
@@ -129,6 +131,9 @@ type strongholdRules struct {
 	MaxPilots   float64           `json:"maxPilots"`
 	MaxLaunched int               `json:"maxLaunched"` // drones around it at once
 	FewShare    float64           `json:"fewShare"`    // of the drones that come at least, however few pilots there are
+	AloneBelow  float64           `json:"aloneBelow"`  // ships that count as this many pilots never fight alone
+	FixedShare  float64           `json:"fixedShare"`  // of the reward is split evenly, and the rest by damage
+	FullDamage  float64           `json:"fullDamage"`  // a pilot who does or repairs this much adds a whole reward to what is shared, and others less
 	Growth      float64           `json:"growth"`      // share of its heart's hull it gains for each pilot above Pilots
 	Size        float64           `json:"size"`        // from its middle to its edge
 	Outside     float64           `json:"outside"`     // from the last planet's path to its middle

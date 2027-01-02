@@ -43,7 +43,7 @@ func (s *scriptedPilot) act(t *testing.T, w *World, inst *SystemInstance, sec fl
 	var target *catalog.DroneEntity
 	for i := range inst.State.Drones {
 		d := &inst.State.Drones[i]
-		if d.Covered {
+		if closedTo(ps, d) {
 			continue
 		}
 		if target == nil || order[d.Variant] > order[target.Variant] || order[d.Variant] == order[target.Variant] && away(d) < away(target) {

@@ -1,6 +1,7 @@
 import { HULLS } from '../sim-core/catalog';
 import { isHeavy } from '../sim-core/ships';
 import type { DroneEntity, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import { closedTo } from './strongholds-ui';
 
 /** Commands are spaced out, because the server limits how many a player may send. */
 const SEND_EVERY_MS = 90;
@@ -237,7 +238,7 @@ export class CombatControls {
   private nearest(): DroneEntity | undefined {
     if (!this.snap) return undefined;
     const p = this.snap.player;
-    return this.snap.activeSystem.drones.filter((d) => !d.covered).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    return this.snap.activeSystem.drones.filter((d) => !closedTo(d, p.hullId)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
   }
 
   /** While the Fire button is held, guns that follow nothing, or something out of their reach, take the nearest drone they can hit. */
@@ -254,7 +255,7 @@ export class CombatControls {
     const at = this.toWorld(clientX, clientY);
     let [id, best] = ['', TAP_REACH_PX / this.zoom()];
     for (const d of this.snap?.activeSystem.drones ?? []) {
-      if (d.covered) continue;
+      if (closedTo(d, this.snap!.player.hullId)) continue;
       const away = Math.hypot(d.x - at.x, d.y - at.y);
       if (away < best) [id, best] = [d.id, away];
     }

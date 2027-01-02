@@ -400,9 +400,27 @@ A helper has done 100 damage. Each pilot is paid for **every raid** they help to
 | Who gets the peace? | **Only those who fought**, not every owner nearby, as the plan had proposed |
 | Which of three looks? | All three, so there is a third stronghold between near and far |
 
+**Changed by Jack, 2027-01-02, after the decision report**
+
+| Question | Jack's choice |
+|---|---|
+| Who can beat the far one? | **Only with a capital ship there** |
+| The reward? | **Twice the goods, the same credits**, with **a fixed part for everyone and the rest by damage**, instead of the same for everyone. Jack first chose twice as much of everything, and took back the credits when they [were measured](#effect-on-the-economy) |
+| When is it whole again? | After **5 minutes** without a pilot, not 2 |
+| When does the next one appear? | After **3 days**, not 7, still somewhere else |
+
+How that works, chosen by Claude:
+
+- **Each pylon of the far one has a shield that only capital ships break** (`seal` in `encounters.json`). So the big ship has a job that nobody else can do, and its friends are needed afterwards. It is **as strong as before**, as Jack chose, although the capital ship counts as four pilots and makes it harder by being there.
+- **More pilots, more rewards, but only for real work.** Each adds one reward to what is shared with 20,000 damage, about half of what each does in the group it is built for, and less with less. Before, a second account earned a whole reward with 3,000 to 5,000 damage.
+- **Hive cores and relics** are split by largest remainder. The 7 days without raids are for everyone who did the least needed, whatever their part.
+- **The fixed part is 30%** (`fixedShare`). With seven Aegis, a Haven gets 14% and so as much as they do.
+- **On a shared server, more drones come for one pilot alone at the far one.** Jack wants a fully equipped Monolith, well flown, to win alone in solo, but ideally not online, to encourage playing together. So up to 8 drones are around it instead of 5, and groups are 55% of their full size instead of 35% (`aloneShare`). A heart that heals was built first, and Jack chose drones instead. Any damage makes another pilot company, as Jack chose. Two pilots never meet this, so a group's fight stays as it was. Escorts are no company. A Leviathan counts as six pilots and is exempt (`aloneBelow`), also Jack's choice.
+- **Damage done, damage taken and repairs all count as taking part**, as Jack chose, and only damage done counts for the other 70%. Damage taken adds nothing to what is shared. A ship left without orders keeps earning, also Jack's choice: a parked big ship did 5,300 to 11,600 damage in 15 minutes with its small guns, enough for the fixed part.
+
 **Chosen by Claude**
 
-- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for [capital ships](capital-ships.md#step-9-in-detail): a Monolith can take it alone, and three Ramparts together.
+- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for [capital ships](capital-ships.md#step-9-in-detail): a Monolith can take it alone in solo, and should have company on a shared server.
 - **Smaller than planned.** With "in one go", a fight must fit in one sitting, so the parts have 156,000 to 343,000 hull and shield in all instead of 238,000 to 570,000. The heart grows by 25% for each pilot beyond the intended number.
 - **Covered parts do not shoot.** All parts shooting at once did several times what a cruiser can take.
 - **Fewer pilots, fewer drones**, down to 35%, and the worst drones of each group stay away first.
@@ -413,8 +431,22 @@ A helper has done 100 damage. Each pilot is paid for **every raid** they help to
 
 | | Near | Middle | Far |
 |---|---|---|---|
-| The intended pilots in tier III Aegis | 4: 7 min | 6: 6 min | 8: 7 min |
-| Ramparts | 1: 15 min | 2: 11 min | 3: 11 min |
+| The intended pilots in tier III Aegis | 4: 7 min | 6: 6 min | 7 with a Monolith: 9 min, with a Haven: 14 min |
+| A capital ship alone | Monolith: 5 min | Monolith: 8 min | Monolith: 12 min in solo. Leviathan: 10 min |
+| A Monolith and one Aegis | | | 10 min |
+| Ramparts | 1: 16 min | 2: 11 min | 2 with a Haven: 18 min |
+
+With ships that can be destroyed, from 12 starting places around the far one, with all research, tier III parts and three Siege Batteries:
+
+| One pilot alone | Wins | Lowest hull in a win |
+|---|---|---|
+| Monolith in solo, braces and steers out of the beams | 12 of 12, in 11 min | 8% to 34% |
+| Monolith in solo, sits still and never braces | 9 of 12, in 10 min | 1% to 48% |
+| Monolith online, careful or not | 0 of 24 | |
+| Monolith online, careful, with 6 escorts | 1 of 12 | 12% |
+| Leviathan online, careful or not | 24 of 24, in 8 min | 100% |
+
+Without research the careful Monolith lost in solo too. `TestCapitalShipsAloneAtTheFarStronghold` repeats four starts of the first, third and last.
 
 A Rampart alone takes about 2,800 damage a minute at the near one, and its shield brings back up to 2,700. One Aegis alone would need 28 minutes for the near one.
 
@@ -474,12 +506,23 @@ A phone notification for a raid warning would help, but only if the player turns
 | | Effect for each active player in a week |
 |---|---|
 | Raid rewards | No limit, as Jack decided. Worked out for 2 hours of play a day: 2 to 4 raids a week on up to 12 places, 660 to 7,100 cr, and about 7 on 30 places. Pilots who also fight each other's raids earn more. |
-| Strongholds | At most 22,500 cr, for the strongest pilots only |
+| Strongholds | On average at most 52,500 cr, if a pilot helps to beat all three as often as they return. It was 22,500 cr until 2 January 2027 |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
 | Repairs | A sink of 250 to 10,000 cr a raid, and a steady use for maintenance parts |
 | Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
 
-A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even all three strongholds add no more than 9%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
+A 2-hour player sells for up to 252,000 cr a week at the normal limit. Since 2 January 2027 all three strongholds together can add up to 21% to that, for pilots who already have the largest costs. They added at most 9% before.
+
+**Measured on 2 January 2027** with `simulate-economy`, 10 players for 90 days. For this test only, every scripted pilot with an Aegis won an average reward from the near and the middle stronghold each time they returned, for an hour and a half of play and no fuel. Only the credits were counted: selling the goods of both would add about 6,000 cr to each 12,500, but they are worth more for research and modules. So this is close to the most the credits can do:
+
+| Strongholds | Runs | Growth a week over 28 days | Credits for each pilot at the end |
+|---|---|---|---|
+| None | 6 | 1.5 to 20.4%, 7.7% on average | 15,500 |
+| 12,500 cr every 7 days, as before | 3 | 2.3 to 8.2%, 5.2% on average | 14,500 |
+| 12,500 cr every 3 days, **as now** | 6 | -0.2 to 14.5%, **9.1% on average** | **18,200** |
+| 25,000 cr every 3 days, not built | 6 | 9.1 to 21.0%, 15.0% on average | 29,200 |
+
+They now bring in 7% of all new credits instead of 4%. The target is under 5%. Chance alone moves single runs by up to 14 points, so the difference from no strongholds at all is too small to be sure of. If real players show too much growth, a longer wait for the next one is the next thing to try.
 
 **Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses at most about 650 cr of ore to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 

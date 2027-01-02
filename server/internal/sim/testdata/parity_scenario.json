@@ -661,6 +661,7 @@
     {"do": "check", "name": "a monument in a colony"},
     {"do": "raid", "name": "raids lost, weakened and beaten", "systemId": "cluster-vela-1", "seconds": 10},
     {"do": "stronghold", "name": "a stronghold taken apart", "slot": 2, "seconds": 20},
+    {"do": "stronghold", "name": "the far stronghold, in a capital ship", "slot": 3, "seconds": 20},
     {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
     {"do": "tool", "tool": "empire"},
     {"do": "setCredits", "credits": 300000},

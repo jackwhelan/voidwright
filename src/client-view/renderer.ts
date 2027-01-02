@@ -2181,6 +2181,18 @@ export class TacticalRenderer {
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = (awake ? 0.3 : 0.1) + glow * (awake ? 0.35 : 0.1);
     ctx.drawImage(this.art.glow('#ff7a4a'), s.x - r, s.y - r, r * 2, r * 2);
+    // The shields of pylons that only a capital ship breaks.
+    for (const d of drones) {
+      if (!d.sealed) continue;
+      const reach = size * 0.19;
+      ctx.globalAlpha = 0.35 + 0.25 * glow;
+      ctx.drawImage(this.art.glow('#4cc9c0'), d.x - reach * 1.5, d.y - reach * 1.5, reach * 3, reach * 3);
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#4cc9c0';
+      ctx.lineWidth = 3 / zoom;
+      this.drawPolygon(d.x, d.y, reach, 6);
+      ctx.stroke();
+    }
     if (s.state === 'fight' && s.phase < 3) {
       const open = parts.filter((p) => p.stands && p.pylon === (s.phase === 1));
       const covered = [{ x: s.x, y: s.y, reach: size * 0.29 }, ...(s.phase === 1 ? parts.filter((p) => !p.pylon).map((p) => ({ ...p, reach: size * 0.215 })) : [])];

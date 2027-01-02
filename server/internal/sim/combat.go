@@ -104,7 +104,7 @@ func hullDistance(p *catalog.PlayerState, ax, ay, bx, by float64) float64 {
 // damageDrone hurts one of a system's drones. The multipliers are the weapon's against shields
 // and hull, and pierce is the share of armour it ignores. A Warden's cover keeps out part of it.
 func damageDrone(drones []catalog.DroneEntity, dr *catalog.DroneEntity, amt, shieldMult, hullMult, pierce float64) {
-	if dr.Covered {
+	if dr.Covered || dr.Sealed {
 		return
 	}
 	dr.HitDelay = catalog.Rules.Combat.HitDelaySec
@@ -117,6 +117,20 @@ func damageDrone(drones []catalog.DroneEntity, dr *catalog.DroneEntity, amt, shi
 		amt -= a / shieldMult
 	}
 	dr.Hull -= amt * hullMult * (1 - catalog.DroneTypes[dr.Variant].Armour*(1-pierce))
+}
+
+// closedTo says whether a pilot's shots can't harm a part of a stronghold now, so that their guns look for something else.
+func closedTo(ps *PlayerSession, dr *catalog.DroneEntity) bool {
+	return dr.Covered || dr.Sealed && !flyingCapital(ps)
+}
+
+// flyingCapital says whether a pilot is in a ship that only a Great Slip builds.
+func flyingCapital(ps *PlayerSession) bool {
+	if ps == nil {
+		return false
+	}
+	yard := catalog.Hulls[ps.Player.HullID].Yard
+	return yard != nil && yard.At == catalog.TileSlip
 }
 
 // wardenOver is a Warden whose shield still holds and covers a drone. It never covers a Warden.
@@ -225,7 +239,7 @@ func (w *World) returnTargetLocked(ps *PlayerSession, inst *SystemInstance, reac
 	for i := range inst.State.Drones {
 		dr := &inst.State.Drones[i]
 		d := math.Hypot(dr.X-p.X, dr.Y-p.Y)
-		if d > reach || dr.Covered {
+		if d > reach || closedTo(ps, dr) {
 			continue
 		}
 		if p.Order.Type == "ATTACK" && p.Order.TargetID == dr.ID {
@@ -309,8 +323,10 @@ func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, g catalog.G
 // hitDroneLocked is damage from a player's weapon, which draws the attention of the whole group.
 func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weapon catalog.WeaponType, amt, shieldMult, hullMult float64) {
 	dr := &inst.State.Drones[idx]
-	before := dr.Hull + dr.Shield
+	before, sealed := dr.Hull+dr.Shield, dr.Sealed
+	dr.Sealed = sealed && !flyingCapital(w.players[owner])
 	damageDrone(inst.State.Drones, dr, amt, shieldMult, hullMult, catalog.Rules.Combat.Pierce[weapon])
+	dr.Sealed = sealed && dr.Shield > 0
 	w.recordHitLocked(dr, owner, before-math.Max(0, dr.Hull)-dr.Shield)
 	for i := range inst.State.Drones {
 		if o := &inst.State.Drones[i]; o.AnchorX == dr.AnchorX && o.AnchorY == dr.AnchorY {
@@ -332,12 +348,12 @@ func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weap
 }
 
 // steerMissile turns a missile towards the nearest drone ahead of it.
-func steerMissile(pr *catalog.ProjectileEntity, drones []catalog.DroneEntity, dt float64) {
+func steerMissile(pr *catalog.ProjectileEntity, owner *PlayerSession, drones []catalog.DroneEntity, dt float64) {
 	r := catalog.Rules.Combat.Missile
 	best, want := r.SeekRange, math.NaN()
 	for i := range drones {
 		dx, dy := drones[i].X-pr.X, drones[i].Y-pr.Y
-		if d := math.Hypot(dx, dy); d <= best && !drones[i].Covered && dx*pr.VX+dy*pr.VY > 0 {
+		if d := math.Hypot(dx, dy); d <= best && !closedTo(owner, &drones[i]) && dx*pr.VX+dy*pr.VY > 0 {
 			best, want = d, math.Atan2(dy, dx)
 		}
 	}
@@ -412,13 +428,17 @@ func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
 	if ps.Player.Brace > 0 {
 		damage *= catalog.Rules.Combat.Heavy.BraceShare
 	}
-	w.damagePlayerLocked(ps, damage*w.nestHarmLocked(ps)*ps.effect("damageTaken"), "Rogue Drone fire")
+	damage *= w.nestHarmLocked(ps) * ps.effect("damageTaken")
+	if h := w.strongholdInLocked(ps.CurrentSystemID); h != nil && h.State == catalog.StrongholdFight {
+		h.soaked[ps.ID] += math.Min(damage, ps.Player.Shield+ps.Player.Hull)
+	}
+	w.damagePlayerLocked(ps, damage, "Rogue Drone fire")
 }
 
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
 	best, bestDist := -1, maxRange
 	for i := range sys.Drones {
-		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist && !sys.Drones[i].Covered {
+		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist && !sys.Drones[i].Covered && !sys.Drones[i].Sealed {
 			best, bestDist = i, d
 		}
 	}
@@ -729,7 +749,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 	rem := inst.State.Projectiles[:0]
 	for _, pr := range inst.State.Projectiles {
 		if pr.Kind == catalog.WeaponMissiles {
-			steerMissile(&pr, inst.State.Drones, dt)
+			steerMissile(&pr, w.players[pr.OwnerID], inst.State.Drones, dt)
 		}
 		ox, oy := pr.X, pr.Y
 		pr.X += pr.VX * dt
