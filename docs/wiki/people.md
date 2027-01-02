@@ -24,7 +24,7 @@ You don't have to look for them. They write about things you do anyway.
 |---|---|
 | **Maren Oyelowo**, dockmaster at Cradle Exchange | sell your first ore, deliver [haul jobs](hauling.md), cross the gulf and earn credits |
 | **Rook**, a prospector | mine, and find [very rare ore](mining.md#very-rare-ore) |
-| **Ilse Vantongeren**, a convoy leader | destroy drones, beat [raids](raids.md), answer [distress calls](combat.md#distress-calls) and clear [Hive nests](combat.md#hive-nests) |
+| **Ilse Vantongeren**, a convoy leader | destroy drones, beat [raids](raids.md), answer [distress calls](combat.md#distress-calls) and clear [Hive nests](combat.md#hive-nests). Ilse also keeps the list of [Hive hunters](hunters.md) |
 | **Dr. Sethi**, a scholar | send out [expeditions](crew.md) and recover relics |
 | **Tully of the Far Lanterns**, a settler | build outposts, and found and grow [colonies](colonies.md) |
 

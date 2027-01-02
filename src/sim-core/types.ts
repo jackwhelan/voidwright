@@ -326,6 +326,70 @@ export interface DroneBeam {
   secLeft: number;
 }
 
+/** What others see of a named hunter. */
+export interface HunterMark {
+  look: string;
+  scar?: boolean;
+  /** Hard to see. */
+  veil?: boolean;
+  /** About to charge, and then charging. */
+  glow?: boolean;
+  rush?: boolean;
+  /** Out of breath or stunned. */
+  still?: boolean;
+  /** Was just hit where it hurts. */
+  weak?: boolean;
+  flees?: boolean;
+}
+
+/** A named hunter as this pilot knows it. */
+export interface HunterView {
+  id: string;
+  name: string;
+  /** Empty until they know. */
+  look: string;
+  hazard: number;
+  state: 'roams' | 'lair' | 'gone';
+  /** The middle of its region. */
+  aroundId: string;
+  traces: number;
+  /** They did their part in its first fight. */
+  fought?: boolean;
+  /** Those they know of. */
+  habits: string[];
+  weakness?: string;
+  /** Where it is, once they know. */
+  systemId?: string;
+  x: number;
+  y: number;
+  scarBy?: string[];
+  /** It is awake where they are. */
+  fights?: boolean;
+  /** Share of its hull. */
+  hull: number;
+  /** Of what earns a share in this fight, up to 1. */
+  part: number;
+  /** They have earned it. */
+  sure?: boolean;
+  backSec?: number;
+}
+
+export interface Trophy {
+  name: string;
+  look: string;
+  hazard: number;
+  ship: HullId;
+  atMs: number;
+}
+
+export interface HuntView {
+  /** They have opened the page. */
+  seen: boolean;
+  /** None until they hear of them. */
+  hunters: HunterView[];
+  trophies: Trophy[];
+}
+
 export interface DroneEntity {
   id: string;
   name: string;
@@ -370,6 +434,8 @@ export interface DroneEntity {
   callId?: string;
   /** Part of a stronghold that can't be harmed until others are gone. */
   covered?: boolean;
+  /** It is a named hunter, or the image of one. */
+  hunter?: HunterMark;
   /** By a Hive carrier or stronghold. There is nothing to salvage. */
   launched?: boolean;
 }
@@ -1819,6 +1885,8 @@ export interface SimStateSnapshot {
   ahead?: AheadNote[];
   /** Comets and supernovas, and what they left. Older servers don't send it. */
   sky?: SkyView;
+  /** The named hunters of the Hive. Older servers don't send it. */
+  hunt?: HuntView;
   /** Of the current system. */
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
@@ -1865,6 +1933,8 @@ export type SimCommand =
   | { type: 'REPAIR_RELAY' }
   /** Marks the news of the event in the sky as read. */
   | { type: 'READ_SKY' }
+  /** Marks the page about hunters as read. */
+  | { type: 'READ_HUNTERS' }
   | { type: 'TAKE_SETTLERS' }
   | { type: 'GIVE_SUPPLIES'; resourceId: ResourceId }
   | { type: 'PLACE_PROBE' }
@@ -2100,7 +2170,7 @@ export interface StoryView {
   unread?: boolean;
 }
 
-export type TestTool = 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+export type TestTool = 'named' | 'trace' | 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

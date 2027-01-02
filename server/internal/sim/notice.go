@@ -69,10 +69,11 @@ func (w *World) warnOfHunterLocked(ps *PlayerSession) {
 	w.pushEvent(ps, "danger", fmt.Sprintf("The Hive has found your %s! A carrier arrives in %.0f seconds. Dock, jump or get ready.", catalog.Hulls[ps.Player.HullID].Name, r.WarnSec))
 }
 
-// hiveAwakeLocked says whether pilots fight a nest or a stronghold in a system.
+// hiveAwakeLocked says whether pilots fight a nest, a stronghold or a named hunter in a system.
 func (w *World) hiveAwakeLocked(sysID string) bool {
 	n := w.nestInLocked(sysID)
-	return n != nil && n.awake() || slices.ContainsFunc(w.strongholds, func(h *stronghold) bool { return h.SystemID == sysID && h.awake() })
+	return n != nil && n.awake() || slices.ContainsFunc(w.strongholds, func(h *stronghold) bool { return h.SystemID == sysID && h.awake() }) ||
+		slices.ContainsFunc(w.named, func(h *namedHunter) bool { return h.fight != nil && h.fight.sysID == sysID })
 }
 
 // sendHunterLocked brings a Hive carrier with escorts, as strong as the pilots who are there.

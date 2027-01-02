@@ -223,7 +223,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps), Ahead: w.aheadLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Hunt: w.huntViewLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Stories: ps.storiesView(), Sky: w.skyViewLocked(ps), Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps), HostHull: w.hostHullLocked(ps), GuestsAboard: w.guestsAboardLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -319,6 +319,13 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		return err
 	}
 
+	if head.Type == "READ_HUNTERS" {
+		if !ps.HuntSeen && ps.hearsOfHunters() {
+			ps.HuntSeen = true
+			w.savePlayerLocked(context.Background(), ps)
+		}
+		return nil
+	}
 	if head.Type == "READ_SKY" {
 		return w.skyCommandLocked(ps, head.Type, raw)
 	}
@@ -969,6 +976,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.reportRelicSignalsLocked(ps, cur, rangeLY)
 	w.scanForNestsLocked(ps, cur, rangeLY)
 	w.scanForStrongholdsLocked(ps, cur, rangeLY)
+	w.scanForHuntersLocked(ps)
 	w.deepPingLocked(ps, cur, rangeLY)
 }
 

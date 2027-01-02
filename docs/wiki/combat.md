@@ -155,6 +155,7 @@ Inside a [nebula](travel.md#nebulae) the risk rises at half the speed, and all d
 - Pilots of [capital ships](capital-ships.md#the-hive-comes-looking) are also hunted for the size of their ship.
 - Ambushers leave 45 seconds after they lose you. If you destroy them, they leave wrecks as usual.
 - About half of all ambushes bring a **Snare**, and the message says so. You can't [jump away or dock](#drones) until you destroy it or leave its circle. In a small ship, turn and run straight away from it: you are out within 3 to 8 seconds, if you don't wait. Docking or jumping during the 20 second warning still avoids it.
+- If you have found two traces of a [Hive hunter](hunters.md), it may come in place of an ambush in its region.
 - Your AI miners and haulers are never ambushed.
 
 ## Distress calls
@@ -236,7 +237,7 @@ A beaten nest returns after **3 days**, in another system. It has to be found ag
 
 ### Hive cores
 
-Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. A Hive carrier's [wreck](#wrecks) hides a finished Hive Lance IV about once in a hundred. You can trade cores with other players.
+Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. The [wreck](#wrecks) of a [named hunter](hunters.md) hides a finished Hive Lance IV about once in fifty. You can trade cores with other players.
 
 ## Wrecks
 
@@ -258,7 +259,8 @@ How likely a part is, and of which tier, depends on the **class** of the Hive sh
 | **Light** | Patrol drone, Mender, Minelayer, Marksman | 12% | 9% | 2% | 1% | – | – |
 | **Heavy** | Warden, Snare | 30% | 20% | 5% | 5% | – | – |
 | **Elite** | Sentinel | 45% | 33% | 4% | 8% | – | – |
-| **Capital** | Hive carrier | 100% | 75% | – | 20% | 4% | 1% |
+| **Capital** | Hive carrier | 100% | 75% | – | 20% | 5% | – |
+| **Hunter** | A [hunter with a name](hunters.md) | 100% | 42% | – | 38% | 18% | 2% |
 
 Each ship has parts of its own, the likeliest first:
 
@@ -272,7 +274,8 @@ Each ship has parts of its own, the likeliest first:
 | Warden | Heavy Frame, Power Unit | Plate Armour I, Rad-Hardened Aegis II |
 | Snare | Power Unit, Reactor Cell | Side Thrusters I, Phase-Slip Drive II |
 | Sentinel | Power Unit, Reactor Cell, Grav Coil | Plate Armour I, Rail-Pulse Turret II |
-| Hive carrier | Reactor Cell, Grav Coil | Seeker Rack II, Bulwark Armour III, Lattice Booster III, Hive Lance IV |
+| Hive carrier | Reactor Cell, Grav Coil | Seeker Rack II, Bulwark Armour III, Lattice Booster III |
+| Hive hunter | Reactor Cell, Grav Coil | Seeker Rack II, Rad-Hardened Aegis II, Rail-Pulse Turret II, Bulwark Armour III, Lattice Booster III, Grav Thrusters III, Hive Lance IV |
 
 The game does not show these numbers on the ships or their wrecks.
 

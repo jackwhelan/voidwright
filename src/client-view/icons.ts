@@ -3,6 +3,7 @@ import { GRID_TILE_LIST } from '../sim-core/phase1-catalog';
 import type { GridTileType, ModuleDef } from '../sim-core/types';
 import type { Art } from './art/art';
 import type { ObjectKind } from './art/shaders';
+import { HUNTER_KINDS } from './art/hunter-hulls';
 
 /** Line drawings in a 24 by 24 box. The same strings serve as icons and, for ore and hulls, stand in for the pictures. */
 const LINES: Record<string, string> = {
@@ -110,6 +111,7 @@ const SIGNS: Record<string, [string, string?]> = {
   tune: ['<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/><circle cx="18" cy="8" r="2.2"/>', '#b79ae8'],
   check: ['<path d="M5 12.500l4.5 4.500L19 7.5"/>', '#5bbd86'],
   lock: ['<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', '#7f93a8'],
+  hunter: ['<path d="M12 4c-5 0-8 3.500-8 8 0 2.500 1.500 4 3 5v3h10v-3c1.500-1 3-2.500 3-5 0-4.500-3-8-8-8z"/><path d="M7.5 10.500l3 2M16.500 10.500l-3 2M10 20v-2.500M14 20v-2.500"/>', '#ff8a5c'],
   comet: ['<circle cx="8" cy="16" r="4"/><path d="M11.5 12.5L20 4M8 9l6-6M15 16l6-6"/>', '#a8e6ff'],
   next: ['<path d="M9 6l6 6-6 6"/>', '#7f93a8'],
   down: ['<path d="M6 9l6 6 6-6"/>', '#7f93a8'],
@@ -147,6 +149,8 @@ export class IconSheet {
   private waiting = Object.keys(PORTRAITS);
   /** Drawn only once the station builder is open, as most sessions never need them. */
   private tiles = [...GRID_TILE_LIST];
+  /** The same for hunters, each once it is on a page. */
+  private hunters = [...HUNTER_KINDS];
 
   constructor() {
     const lines = document.createElement('style');
@@ -162,6 +166,13 @@ export class IconSheet {
   update(art: Art): void {
     if (!art.works) return;
     const name = this.waiting[0];
+    const hunter = this.hunters.find((kind) => document.querySelector(`.vw-ico-${kind}`));
+    if (hunter) {
+      const picture = art.portrait(hunter, '#e05a4f', -0.5, 0.4, 1.5, 256);
+      if (!picture) return;
+      this.hunters.splice(this.hunters.indexOf(hunter), 1);
+      return this.pictures.append(rule(hunter, picture.toDataURL()), '\n');
+    }
     if (!name) return this.updateTiles(art);
     const picture = art.portrait(...PORTRAITS[name]);
     if (!picture) return;

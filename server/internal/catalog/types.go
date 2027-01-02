@@ -516,6 +516,7 @@ type DroneEntity struct {
 	LeaveIn         float64            `json:"-"`                 // for visitors with nobody to hunt
 	CallID          string             `json:"-"`                 // belongs to this distress call or nest, and stays until it ends
 	Covered         bool               `json:"covered,omitempty"` // nothing harms it, as other parts of its stronghold still stand
+	Hunter          *HunterMark        `json:"hunter,omitempty"`  // it is a named hunter, or the double of one
 	Launched        bool               `json:"-"`                 // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
@@ -1720,6 +1721,7 @@ type SimStateSnapshot struct {
 	Distress    []DistressCall        `json:"distress"` // calls the player can hear
 	Nests       []HiveNest            `json:"nests"`
 	Strongholds []Stronghold          `json:"strongholds"`
+	Hunt        HuntView              `json:"hunt"`
 	Raids       RaidsView             `json:"raids"`
 	Ahead       []AheadNote           `json:"ahead"`
 	Board       BountyBoard           `json:"board"`

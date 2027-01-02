@@ -77,10 +77,13 @@ type DroneDef struct {
 		Max int        `json:"max"`
 	} `json:"loot"`
 	// What may be hidden in its wreck. Its class says how often there is one of each tier, and the weight counts within a tier.
-	Parts []struct {
-		ID     ResourceID `json:"id"`
-		Weight int        `json:"weight"`
-	} `json:"parts"`
+	Parts []DronePart `json:"parts"`
+}
+
+// DronePart is what may be hidden in a wreck.
+type DronePart struct {
+	ID     ResourceID `json:"id"`
+	Weight int        `json:"weight"`
 }
 
 // DroneGroup is a set of drones that guard one place together.
@@ -152,6 +155,23 @@ func GuardGroups(hazard int) []DroneGroup {
 	return out
 }
 
+// validateParts checks that there is a part of each tier that a class has a chance of, and no other.
+func validateParts(of string, class DroneClass, parts []DronePart) error {
+	has := [PartTiers]bool{}
+	for _, p := range parts {
+		if _, ok := Resources[p.ID]; !ok || p.Weight <= 0 {
+			return fmt.Errorf("%s has bad part %q", of, p.ID)
+		}
+		has[PartTier(p.ID)] = true
+	}
+	for tier, chance := range class.Chance {
+		if (chance > 0) != has[tier] {
+			return fmt.Errorf("%s and its class do not agree on parts of tier %d", of, tier)
+		}
+	}
+	return nil
+}
+
 func validateDrones() error {
 	if Drones.WreckMergeRange <= 0 || Drones.CoverDistance <= 0 {
 		return fmt.Errorf("drones need a wreck merge range and a cover distance")
@@ -177,17 +197,8 @@ func validateDrones() error {
 		if DroneClasses[d.Class].ID != d.Class || (d.Class == "") != d.Fixed || d.Fixed != (len(d.Parts) == 0) {
 			return fmt.Errorf("drone %q needs a class and parts, unless it is fixed", id)
 		}
-		has := [PartTiers]bool{}
-		for _, p := range d.Parts {
-			if _, ok := Resources[p.ID]; !ok || p.Weight <= 0 {
-				return fmt.Errorf("drone %q has bad part %q", id, p.ID)
-			}
-			has[PartTier(p.ID)] = true
-		}
-		for tier, chance := range DroneClasses[d.Class].Chance {
-			if (chance > 0) != has[tier] {
-				return fmt.Errorf("drone %q and its class do not agree on parts of tier %d", id, tier)
-			}
+		if err := validateParts(fmt.Sprintf("drone %q", id), DroneClasses[d.Class], d.Parts); err != nil {
+			return err
 		}
 		if d.Armour < 0 || d.Armour >= 1 || (d.DPS > 0) != (d.FireInterval > 0) || (d.DPS > 0) != (d.ShotSpeed > 0) || (d.DPS <= 0 && d.Beam == nil) {
 			return fmt.Errorf("drone %q needs armour below 1 and a way to attack", id)

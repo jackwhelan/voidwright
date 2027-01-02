@@ -89,6 +89,8 @@ import { shipSheetHtml, shipSheetTitle } from './ship-sheet';
 import { bindMapLegend } from './map-legend';
 import { hazardText } from './banner-text';
 import { skyHere } from '../sim-core/sky';
+import { HUNTERS } from '../sim-core/hunters';
+import { hunterBar, Hunters, huntersMenuHtml } from './hunters-ui';
 import { Sky, skyBar, skyMenuHtml, skyNote, type SkyStep } from './sky-ui';
 import { People, peopleWrite, setPeopleWrite, unreadCount } from './people-ui';
 import { Mood, Music, musicSays, musicSettingHtml } from './music';
@@ -270,6 +272,7 @@ export class VoidwrightApp {
   private routesPlanned = 0;
   private route: { key: string; inputs: unknown[]; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', inputs: [], legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
+  private hunters = new Hunters((cmd) => this.dispatch(cmd), () => this.clearForPeople(), (id) => this.showRegion(id));
   private sky = new Sky((cmd) => this.dispatch(cmd), () => this.clearForPeople(), (step) => this.followSky(step));
   private people = new People((cmd) => this.dispatch(cmd), () => this.clearForPeople());
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
@@ -1079,6 +1082,7 @@ export class VoidwrightApp {
     if (this.flightMenuOpen) this.toggleFlightMenu(false);
     else if (this.people.isOpen) this.people.back();
     else if (this.sky.isOpen) this.sky.close();
+    else if (this.hunters.isOpen) this.hunters.close();
     else if (this.guide.isOpen) this.guide.close();
     else if (this.combat.active) this.combat.leave();
     else if (this.dig.active && !this.mpModalOpen && !this.empireModalOpen) this.dig.stop();
@@ -1657,9 +1661,10 @@ export class VoidwrightApp {
 
   /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
   private closePages(): boolean {
-    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.hunters.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
     this.people.close();
     this.sky.close();
+    this.hunters.close();
     this.planetScreen.close();
     this.guide.close();
     if (this.mpModalOpen) this.closeMpModal();
@@ -1717,6 +1722,7 @@ export class VoidwrightApp {
     const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : !p.dockedStationId && p.notice >= 0.5 ? ` The Hive is on your trail: ${Math.floor(p.notice * 100)}%.` : '';
     const canBegin = !this.combat.active || isHeavy(p.hullId); // a big ship is flown there from the helm
     const sky = skyBar(snap);
+    const hunter = hunterBar(snap);
     let next: EncounterAction = null;
     let text = '';
     let action = '';
@@ -1735,6 +1741,9 @@ export class VoidwrightApp {
     } else if (sky?.danger) {
       ({ text } = sky);
       danger = true;
+    } else if (hunter?.danger) {
+      ({ text } = hunter);
+      danger = true;
     } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
       danger = true;
@@ -1744,6 +1753,12 @@ export class VoidwrightApp {
     } else if (sky && !here && !raidHere && !this.combat.active && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet') {
       ({ text, action } = sky);
       if (sky.step) next = { kind: 'sky', to: { systemId: snap.currentSystemId }, step: sky.step };
+    } else if (hunter && !here && !raidHere && !this.combat.active) {
+      ({ text } = hunter);
+      if (hunter.to) {
+        action = 'Fly there';
+        next = { kind: 'fly', to: hunter.to };
+      }
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
@@ -1880,6 +1895,15 @@ export class VoidwrightApp {
       this.cameraFollow = true;
       this.dispatch(step.do === 'mine' ? { type: 'MINE', targetId: step.id } : { type: 'MOVE_TO', x: step.x, y: step.y });
     }
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  /** The map over the region of a hunter, with the circle in full. */
+  private showRegion(systemId: string): void {
+    this.closeEmpireModal();
+    this.showOnMap(systemId);
+    const { width, height } = this.renderer.getSize();
+    this.cam.mapZoom = Math.max(this.renderer.minMapZoom, Math.min(this.cam.mapZoom, (Math.min(width, height) * 0.4) / HUNTERS.regionLY));
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
@@ -2132,7 +2156,7 @@ export class VoidwrightApp {
   }
 
   private renderFlightMenu(snap: SimStateSnapshot): void {
-    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap) };
+    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap), hunters: huntersMenuHtml(snap) };
     this.setText('menu-badge', menuBadge(state));
     if (!this.flightMenuOpen) return;
     const html = flightMenuHtml(state);
@@ -2670,9 +2694,11 @@ export class VoidwrightApp {
     const playing = !this.start.open && !(this.transport instanceof MenuTransport);
     const flying = playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen();
     this.guide.update(snap, flying, forceLists);
-    const quiet = flying && !this.people.isOpen && !this.sky.isOpen && this.combatSecondsLeft() === 0;
+    const quiet = flying && !this.people.isOpen && !this.sky.isOpen && !this.hunters.isOpen && this.combatSecondsLeft() === 0;
     this.people.update(snap, quiet);
     this.sky.update(snap, quiet);
+    this.hunters.update(snap, quiet);
+    this.renderer.hunterShown = this.hunters.shown;
   }
 
   /** The page with the goals lies over the flight screen alone. */

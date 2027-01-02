@@ -1,4 +1,4 @@
-import { DRONE_TYPES } from '../../sim-core/drones';
+import { radiusOf } from '../../sim-core/drones';
 import type { SimStateSnapshot } from '../../sim-core/types';
 import type { Art } from './art';
 import { sizeOf } from './ship-hulls';
@@ -110,7 +110,7 @@ export class Effects {
     };
 
     for (const d of sys.drones) {
-      watch(d.id, { x: d.x, y: d.y, hull: d.hull, shield: d.shield, maxHull: d.maxHull, radius: DRONE_TYPES[d.variant].radius });
+      watch(d.id, { x: d.x, y: d.y, hull: d.hull, shield: d.shield, maxHull: d.maxHull, radius: radiusOf(d) });
       this.follow(d.id, d.x, d.y, d.vx, d.vy, DRONE_ENGINE, d.variant === 'carrier' ? 14 : 5, now);
     }
     if (!p.dockedStationId && !p.jumpTransit) {

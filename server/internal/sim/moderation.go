@@ -668,6 +668,7 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 		w.saveLandmarksLocked()
 	}
 	w.renameSkyLocked(id, id, to)
+	w.renameHunterPilotLocked(id, id, to)
 	w.renameProjectHelperLocked(id, id, to)
 	w.renameYardHelperLocked(id, id, to)
 	for _, t := range w.towns {
@@ -905,6 +906,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	w.dropRaidLocked(ps)
 	w.forgetProjectHelperLocked(id)
 	w.forgetSkyLocked(id)
+	w.forgetHunterPilotLocked(id)
 	w.renameYardHelperLocked(id, "", store.FormerPilot)
 	w.releaseHoldingsLocked(id)
 	w.forgetFormerLocked(id)

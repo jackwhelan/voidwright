@@ -478,7 +478,9 @@ export class RemoteWsTransport implements SimTransport {
     const aliveDrones = new Set<string>();
     for (const d of snap.activeSystem.drones) {
       aliveDrones.add(d.id);
-      if (!this.droneDisplay.has(d.id)) {
+      const shown = this.droneDisplay.get(d.id);
+      // Some hunters vanish and appear elsewhere, and would slide there.
+      if (!shown || Math.hypot(d.x - shown.x, d.y - shown.y) > SNAP_DISTANCE) {
         this.droneDisplay.set(d.id, { x: d.x, y: d.y, angle: d.angle });
       }
     }

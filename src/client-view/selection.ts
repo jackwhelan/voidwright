@@ -1,6 +1,7 @@
 import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, DRONES, isHeld, wardenOver } from '../sim-core/drones';
 import { coverOf } from './strongholds-ui';
+import { habitOf, huntOf, lookOf, weaknessOf } from '../sim-core/hunters';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { sellEverything } from './exchange-plan';
 import { haulGoods } from '../sim-core/hauls';
@@ -384,26 +385,27 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   const dr = sys.drones.find((x) => x.id === tid);
   if (dr) {
     const def = DRONE_TYPES[dr.variant];
-    const cover = dr.covered ? coverOf(dr) : null;
+    const cover = dr.covered && !dr.hunter ? coverOf(dr) : null;
+    const hunter = dr.hunter && huntOf(snap).hunters.find((h) => h.fights && h.name === dr.name);
     return {
       id: tid,
       kind: 'drone',
-      type: def.label,
-      icon: 'ui_shield',
+      type: dr.hunter ? 'Hive hunter' : def.label,
+      icon: dr.hunter ? 'ui_hunter' : 'ui_shield',
       title: dr.name,
       line: `Shield ${Math.ceil(dr.shield)} · hull ${Math.ceil(dr.hull)}`,
       tone: 'bad',
       facts: [
         { label: 'Shield', value: `${Math.ceil(dr.shield)} / ${Math.round(dr.maxShield)}` },
         { label: 'Hull', value: `${Math.ceil(dr.hull)} / ${Math.round(dr.maxHull)}` },
-        { label: 'Damage', value: [def.dps ? `${def.dps} a second` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ') },
+        { label: 'Damage', value: [dr.dps ? `${Math.round(dr.dps)} a second` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ') },
         { label: 'Armour', value: def.armour ? `${Math.round(def.armour * 100)}%` : 'None' },
         { label: 'Cover', value: cover ?? (wardenOver(sys.drones, dr) ? 'By a Warden' : 'None') },
         distance(dr),
       ],
-      note: def.tip,
+      note: hunter ? [lookOf(hunter.look)?.what, ...hunter.habits.map((id) => habitOf(id)?.text), weaknessOf(hunter.weakness ?? '')?.text].filter(Boolean).join(' ') : def.tip,
       warnings: [],
-      actions: [{ id: 'attack', label: 'Attack', enabled: !cover, reason: cover ? `Covered ${cover.toLowerCase()}. Destroy those first.` : undefined, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
+      actions: [{ id: 'attack', label: 'Attack', enabled: !dr.covered, reason: cover ? `Covered ${cover.toLowerCase()}. Destroy those first.` : undefined, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
     };
   }
 

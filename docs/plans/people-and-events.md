@@ -34,7 +34,7 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 | 6 | [Story characters](#story-characters) | – | Medium, built |
 | 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium, built |
 | 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium, supernova built |
-| 9 | [Named hunters](#named-hive-hunters) | 6 | Medium |
+| 9 | [Named hunters](#named-hive-hunters) | 6 | Medium, built |
 | 10 | [Crew with lives](#crew-with-lives) and [captains](#captains-for-ai-ships) | 6 | Medium |
 | 11 | [Wings](#wings) | The friends list, built | Medium |
 | 12 | Doctrines (5), then worlds worth the trip (6) | 11 helps Pathfinder | Large |
@@ -194,6 +194,18 @@ The Hive has a few hunters with a name of their own. There are **five in the gal
 - **A new one** takes the place of a dead one after 5 days, put together from 12 looks, 14 habits and 10 weaknesses, so few are ever alike. Names come from a list that was read through first.
 - **In the code:** a drone with changed numbers and up to two habits. Habits are small rules in the step of a drone, each with its own test. Saved like nests, but with the scar and the known traces for each pilot.
 - **Tests:** scripted pilots in the recommended ship win 6 to 8 fights in 10 when they use the weakness, and 3 to 5 when they don't. No pair of habits makes a fight that can't be won or escaped.
+
+### As built
+
+Built on 2 January 2027. [The wiki page](../wiki/hunters.md) has the rules and the numbers, `hunters.json` the data, `sim/named_hunters.go` the hunt and `sim/hunter_fights.go` the fights. What differs from the plan above:
+
+- **The page is under Menu → Hive hunters**, and a row on the Jobs tab leads to it.
+- **Traces come from wrecks.** A scan gives only the first one. An ambush gives none, but the hunter itself may come in its place.
+- **Its place and its weakness come with the third trace.** The first fight shows the habits and the lair, but not the weakness, which a pilot can also find by trying.
+- **It remembers who gave it the scar, not the ship they flew.** It says nothing new about you.
+- **Hunters have a class of their own, and tier IV parts moved there** from the Hive carrier, whose 1% went to tier III.
+- **No credits**, so hunters add nothing to how fast money grows.
+- **Fights are somewhat shorter than planned.** In `TestMeasuredNamedHunters`, 180 fights with scripted pilots in the suggested ships, the second fight takes 80 to 160 seconds. Pilots lose 6 to 28% of them when they use the weakness, and 22 to 61% when they don't. No pair of habits can't be beaten.
 
 ## Crew with lives
 
