@@ -16,7 +16,7 @@
     "planetWeights": [12, 24, 26, 16, 10, 5, 3, 2, 1.2, 0.8],
     "arrivalRadius": 430,
     "relicChance": { "FRONTIER": 0.4, "DEEP_VOID": 0.04 },
-    "relicsPerPlayerWeek": 1,
+    "relicsPerPlayerWeek": 2,
     "droneReturnHours": 24,
     "regionRelicChance": { "ruins": 0.06, "other": 0.01 },
     "richVeinMult": 1.5,

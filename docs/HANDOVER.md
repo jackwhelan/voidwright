@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. Piece 1 is built, so the quicker tier III is next. [Spaceports](plans/spaceports.md#what-was-built) are built.
+**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. Pieces 1 and 2 are built, so empires that run themselves are next. [Spaceports](plans/spaceports.md#what-was-built) are built.
 
 ## Open work
 
@@ -61,7 +61,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 [What is left, and in which order](plans/what-is-left.md). In short:
 
 1. Before strangers join: built.
-2. A quicker tier III, which is two numbers and measured.
+2. A quicker tier III: built.
 3. Empires that run themselves: one governor for several colonies, what a colony is for, and building plans.
 4. Defence research, wards for colonies, and salvage.
 5. Doctrines. 6. Landmarks and creatures. 7. An ending at the rim. 8. Public works.
@@ -95,7 +95,7 @@ Said by Jack, and not on the plan pages as such:
 - **No wear on ships that players fly** (31 December 2026): "I feel like it'd be frustrating as a player". AI ships, colonies and raid repairs still use [maintenance parts](plans/wear-and-wards.md#maintenance-parts).
 - **The exchange does not buy less from pilots who hold a lot** (31 December 2026). It was built and brought growth with pilots who stop spending down to 1.6 to 2.8% a week, but Jack chose to leave income alone. The code is in pull request 85, closed.
 - Players need no warning before changes, because the game is still in development.
-- Making the Meridian quicker to reach was agreed. The tier III drive is still slower than planned, and its fix is [planned, not built](plans/ledger.md#relics-and-grav-forging).
+- Making the Meridian quicker to reach was agreed. The tier III drive followed on 2 January 2027: [what changed](plans/what-is-left.md#2-a-quicker-tier-iii).
 
 Easily mistaken for decisions, but chosen by Claude:
 
