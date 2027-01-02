@@ -18,7 +18,8 @@ import (
 // Each problem gives one message when it starts and one when it is over, however often it is looked at.
 func TestWatchTellsOnce(t *testing.T) {
 	fine := reading{updates: 20, disk: 0.5}
-	failing, stalled, slow, full := fine, fine, fine, fine
+	failing, refused, stalled, slow, full := fine, fine, fine, fine, fine
+	refused.saves.Failing, refused.saves.Refused = true, true
 	failing.saves.Failing = true
 	stalled.stalled, stalled.updates = true, 0
 	slow.updates = 14.9
@@ -31,6 +32,7 @@ func TestWatchTellsOnce(t *testing.T) {
 		trouble    string
 	}{
 		{"saves", failing, time.Minute, "cannot save", "saves again", "the game cannot save"},
+		{"refused trade", refused, 0, "refuses part of a trade", "took the trade", "the game cannot save"},
 		{"freeze", stalled, 0, "frozen", "runs again", "the game has stopped"},
 		{"speed", slow, 2 * time.Minute, "slowly", "full speed", ""},
 		{"disk", full, 0, "80% full", "room again", ""},
@@ -65,6 +67,16 @@ func TestWatchTellsOnce(t *testing.T) {
 		}
 	}
 	w, now := newWatch(20), time.Unix(1_800_000_000, 0)
+	w.check(now, failing)
+	w.check(now.Add(saveTime), failing)
+	for i := range 100 {
+		for _, m := range w.check(now.Add(saveTime+time.Duration(i)*watchEvery), refused) {
+			if strings.Contains(m, "saves again") {
+				t.Errorf("%q while a trade is refused", m)
+			}
+		}
+	}
+	w = newWatch(20)
 	lost := fine
 	lost.saves.Lost = 3
 	if got := w.check(now, lost); len(got) != 1 || !strings.Contains(got[0], "refused 3 changes") {

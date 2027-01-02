@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -217,4 +218,58 @@ func TestQueueSaysWhenTooMuchWaits(t *testing.T) {
 
 func chatMessage(id string) catalog.ChatMessage {
 	return catalog.ChatMessage{ID: id, Channel: "global", FromPlayerID: "p", FromCallsign: "P", Text: "hi", TS: 1}
+}
+
+// refusing takes everything but market orders, as long as it is told to.
+type refusing struct {
+	store.Store
+	orders *atomic.Bool
+}
+
+func (s refusing) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	return s.Store.Atomically(ctx, func(tx store.Store) error { return fn(refusing{tx, s.orders}) })
+}
+
+func (s refusing) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
+	if s.orders.Load() {
+		return errors.New("refused")
+	}
+	return s.Store.SaveMarketOrder(ctx, o, status)
+}
+
+// A trade is saved whole or not at all, and nothing that came after it is saved before it.
+func TestQueueHoldsARefusedTrade(t *testing.T) {
+	st := refusing{storetest.Open(t), &atomic.Bool{}}
+	st.orders.Store(true)
+	q := store.NewQueue(st)
+	_ = q.AppendChat(t.Context(), chatMessage("m1"))
+	pay(t, q, "tx-1")
+	_ = q.SaveMarketOrder(t.Context(), catalog.MarketOrder{ID: "o1", SystemID: "core-0", OwnerID: "p", Side: "buy", ResourceID: "ferrite", Price: 1, Quantity: 1, Remaining: 1}, "open")
+	_ = q.SaveWorldState(t.Context(), "k", "with the trade")
+	q.Commit()
+	_ = q.SaveWorldState(t.Context(), "k", "later")
+	q.Commit()
+	for start := time.Now(); !q.State().Refused; time.Sleep(5 * time.Millisecond) {
+		if time.Since(start) > 20*time.Second {
+			t.Fatal("never said that a trade is refused")
+		}
+	}
+	got, _ := st.LoadRecentChat(t.Context(), 10)
+	k, _ := st.LoadWorldState(t.Context(), "k")
+	if n := ledgerCount(t, st); n != 0 || k != "" || len(got) != 1 {
+		t.Errorf("saved %d ledger entries, %q and %d messages, want only the message", n, k, len(got))
+	}
+	if s := q.State(); !s.Failing || s.Lost != 0 || s.Waiting == 0 {
+		t.Errorf("state %+v", s)
+	}
+
+	st.orders.Store(false) // repaired
+	if err := q.WaitAtMost(20 * time.Second); err != nil {
+		t.Fatal(err)
+	}
+	k, _ = st.LoadWorldState(t.Context(), "k")
+	orders, _ := st.LoadOpenMarketOrders(t.Context())
+	if n := ledgerCount(t, st); n != 2 || k != "later" || len(orders) != 1 || q.State().Refused {
+		t.Errorf("after the repair: %d ledger entries, %q, %d orders, %+v", n, k, len(orders), q.State())
+	}
 }

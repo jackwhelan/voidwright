@@ -15,6 +15,9 @@ import (
 func TestColoniesRevolt(t *testing.T) {
 	w, ps, op, s := town(t)
 	st := store.NewLocalStore(nil)
+	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p", Callsign: "P", CurrentSystemID: "core-0", StateJSON: "{}"}); err != nil {
+		t.Fatal(err)
+	}
 	w.store = store.NewQueue(st)
 	planetID, hub := op.PlanetID, *op.Hex
 	op.Population, op.Stage, op.Neglect, op.NoParts = 400, 1, 99.9, true
