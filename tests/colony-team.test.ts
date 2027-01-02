@@ -66,6 +66,12 @@ describe('what a colony is for, and what is built there', () => {
     expect(page(world([set], { player: { ...base.player, credits: 10 } }), 'c', { page: 'speciality', kind: 'trade' })).toMatch(/You need 5,000 cr\.[^]*data-kind="trade" disabled/);
   });
 
+  it('leads from a colony to the page that finds a place for a Spaceport', () => {
+    const here = { ...a, systemId: base.currentSystemId };
+    expect(page(world([here]), 'a', { page: 'port' })).toContain('data-planet-page="port"');
+    expect(page(world([{ ...here, port: { hex: 90, level: 1 } } as OutpostState]), 'a', { page: 'port' })).not.toContain('data-planet-page');
+  });
+
   it('starts with a budget of nothing, and says what the plan waits for', () => {
     expect(page(world([a]), 'a', { page: 'plan' })).toMatch(/nothing is built[^]*data-budget="0" disabled/);
     expect(page(world([a]), 'a', { page: 'plan', budget: 2500 })).toMatch(/data-budget="2500" >Start, up to 2,500 cr a day/);

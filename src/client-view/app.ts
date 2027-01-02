@@ -67,7 +67,7 @@ import {
 import { bindAccountEvents, newAccountUiState, renderRecoveryCodeHtml } from './account-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { type AlertGame, PhoneAlerts } from './phone-alerts';
-import { openHolding } from './colony-ui';
+import { openHolding, type ColonyPage } from './colony-ui';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { paintTownPicture } from './town-picture';
 import { icon, IconSheet } from './icons';
@@ -1716,7 +1716,7 @@ export class VoidwrightApp {
       const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
-      text = strongholdText(fortHere, true);
+      text = strongholdText(fortHere, true, !snap.multiplayer);
       if (!p.dockedStationId && canBegin) {
         const to = { id: fortHere.id, systemId: snap.currentSystemId };
         if (dist > ENCOUNTERS.stronghold.wakeRange * 0.8) {
@@ -1730,7 +1730,7 @@ export class VoidwrightApp {
     } else if (fortAway?.systemId && !here && !this.combat.active) {
       const target = starById(snap.knownStars, fortAway.systemId);
       if (target) {
-        text = `${strongholdText(fortAway, false)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
+        text = `${strongholdText(fortAway, false, !snap.multiplayer)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
         action = 'Show on map';
         next = { kind: 'map', to: { id: fortAway.id, systemId: target.id, x: 0, y: 0 } };
       }
@@ -2018,10 +2018,10 @@ export class VoidwrightApp {
 
   private modelsWait = false; // pictures of monuments are still to be drawn
 
-  private openPlanet(planetId: string, monument?: string): void {
+  private openPlanet(planetId: string, monument?: string, page?: ColonyPage): void {
     this.closeEmpireModal();
     this.closeMobileSheet();
-    this.planetScreen.open(planetId, monument);
+    this.planetScreen.open(planetId, monument, page);
   }
 
   private openMpModal(): void {
@@ -2637,7 +2637,7 @@ export class VoidwrightApp {
         this.renderEmpireModal(this.transport.getSnapshot(), true);
         this.renderHud(this.transport.getSnapshot(), true);
       },
-      (planetId, monument) => this.openPlanet(planetId, monument),
+      (planetId, monument, page) => this.openPlanet(planetId, monument, page),
       {
         showOnMap: (systemId) => {
           this.closeEmpireModal();

@@ -384,8 +384,20 @@ func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) bool {
 }
 
 // parkedHold is the room for goods on a ship that waits somewhere.
-func parkedHold(s *catalog.Ship) float64 {
-	return math.Round((catalog.Hulls[s.Chassis].CargoCapacity + s.BayEffects().Cargo) * tuneBy(s.Tuning, "cargo"))
+func parkedHold(s *catalog.Ship) float64 { return wholeHold(s, s.Tuning) }
+
+// wholeHold is the room on a ship, with that which passengers take. The tuning of the ship that is flown is in
+// PlayerState.
+func wholeHold(s *catalog.Ship, tuning map[string]string) float64 {
+	return math.Round((catalog.Hulls[s.Chassis].CargoCapacity + s.BayEffects().Cargo) * tuneBy(tuning, "cargo"))
+}
+
+// passengersFitErr says why a ship with this hold is too small for a pilot's passengers, or nil.
+func passengersFitErr(ps *PlayerSession, hold float64) *CmdError {
+	if room := passengerRoom(ps); room > hold+1e-9 {
+		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Your passengers need %.0f m³, and that hold has %.0f m³. Take them where they want to go first.", room, hold)}
+	}
+	return nil
 }
 
 // refitLocked changes a pilot's ships and spares, and then brings the rest in line. Everything is put back
@@ -400,8 +412,16 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 		s.Carries = slices.Clone(s.Carries)
 		s.Core, s.Mounts, s.Bays, s.Tuning = maps.Clone(s.Core), slices.Clone(s.Mounts), slices.Clone(s.Bays), maps.Clone(s.Tuning)
 	}
+	before := wholeHold(p.Flown(), p.Tuning)
 	change()
 	now := w.computeStats(ps)
+	if hold := wholeHold(p.Flown(), p.Tuning); hold < before || p.ShipID != flown {
+		if err := passengersFitErr(ps, hold); err != nil {
+			p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
+			p.InsuranceTier, p.InsuredFor = tier, insured
+			return err
+		}
+	}
 	if hold := now.CargoCapacity; modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 && (hold < was.CargoCapacity || p.ShipID != flown) {
 		p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
 		p.InsuranceTier, p.InsuredFor = tier, insured

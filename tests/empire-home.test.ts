@@ -70,6 +70,10 @@ describe('what needs the player', () => {
     expect(worn(0).button).toBe('Open');
   });
 
+  it('leaves a colony in peace that is still in order', () => {
+    expect(getNeeds(view({ outposts: [place('Hope', { neglect: 6 })] })).find((n) => n.id === 'worn')).toBeUndefined();
+  });
+
   it('shows five, and the rest when asked', () => {
     const snap = view({ outposts: Array.from({ length: 8 }, (_, i) => place(`C${i}`, { noParts: true })) });
     const html = (st: Partial<EmpireUiState>) => renderEmpireBodyHtml(snap, { ...createInitialEmpireState(), ...st });

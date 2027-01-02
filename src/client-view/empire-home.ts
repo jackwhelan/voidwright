@@ -118,7 +118,7 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
     });
   }
 
-  const worn = towns.filter((o) => repairCost(o) > 0 && !falling.includes(o)).sort((a, b) => condition(a) - condition(b));
+  const worn = towns.filter((o) => condition(o) < CARE.stages[0].least && repairCost(o) > 0 && !falling.includes(o)).sort((a, b) => condition(a) - condition(b));
   if (worn.length) {
     const fixable = worn.filter((o) => partsAt(snap, o) > 0);
     const parts = worn.reduce((sum, o) => sum + repairCost(o), 0);

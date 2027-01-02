@@ -1,4 +1,4 @@
-import { bindColonyAmounts, bindColonyEvents, colonyKey, newColonyState, openHolding, renderHoldingsHtml, type ColonyUiState } from './colony-ui';
+import { bindColonyAmounts, bindColonyEvents, colonyKey, newColonyState, openHolding, renderHoldingsHtml, type ColonyPage, type ColonyUiState } from './colony-ui';
 import { monumentsHtml } from './monument-ui';
 import { renderRaidsHtml } from './raids-ui';
 import { renderHomeHtml, homeKey } from './empire-home';
@@ -171,7 +171,7 @@ export function bindEmpireEvents(
   st: EmpireUiState,
   dispatch: (cmd: SimCommand | MultiplayerCommand) => void,
   rerender: () => void,
-  openPlanet: (planetId: string, monument?: string) => void,
+  openPlanet: (planetId: string, monument?: string, page?: ColonyPage) => void,
   leave: { showOnMap: (systemId: string) => void; close: () => void } = { showOnMap: () => {}, close: () => {} },
 ): void {
   container.querySelectorAll<HTMLButtonElement>('[data-monument-space]').forEach((btn) => {

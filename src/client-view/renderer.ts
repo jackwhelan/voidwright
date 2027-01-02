@@ -2206,10 +2206,12 @@ export class TacticalRenderer {
       ctx.arc(p.x, p.y, 29 * sizeOf(p.hullId), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
       ctx.stroke();
     }
-    let line = 44 * sizeOf(p.hullId);
+    // Above a ship with a helm: below it, the text of the largest would lie behind the buttons.
+    const side = heavy ? -1 : 1;
+    let line = side * 44 * sizeOf(p.hullId);
     const say = (text: string, col: string) => {
       this.drawName(p.x, p.y + line, text, col, zoom);
-      line += 16 / zoom;
+      line += (side * 16) / zoom;
     };
     if (p.overheated) say('Overheated', '#e05a4f');
 

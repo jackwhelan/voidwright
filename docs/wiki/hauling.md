@@ -24,7 +24,7 @@ People wait at every [Spaceport](colonies.md#spaceport) for a ship to take them 
 1. Land at a Spaceport and open **Jobs**. Tap a group, then **Take them along**. They board at once.
 2. Fly to where they want to go and **land** there. They get off by themselves, and you are paid.
 
-- Each of them takes **5 m³** of your hold until they get off.
+- Each of them takes **5 m³** of your hold until they get off. While they are aboard, you can't change to a ship, parts or tuning that leaves them no room.
 - They pay as much as goods that fill the same room, without the 2% for the value: 150 cr and 12 cr a light year for every 135 m³, which is 27 people.
 - The pay comes out of the same 2,500 cr a day as other jobs from colonies, and they count towards how many jobs you can have at once.
 - **Settlers** stay if you bring them to a colony of yours that has homes and supplies for them.

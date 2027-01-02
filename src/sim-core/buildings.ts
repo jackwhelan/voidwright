@@ -145,9 +145,19 @@ export const comfort = (op: OutpostState, what: 'work' | 'wages'): number => 1 +
 export function collectable(op: OutpostState, id: ResourceId): number {
   const n = Math.floor(op.storage[id] ?? 0);
   if (op.tier !== 'colony') return n;
-  const need = [...needs(op), ...comforts(op)].find((x) => x.id === id);
-  return id === PART ? 0 : Math.max(0, n - (need ? Math.ceil(need.perHour * data.supplyHours) : 0));
+  return id === PART ? 0 : Math.max(0, n - reserve(op, id));
 }
+
+/** What a colony's people keep of a supply for the next days, and parts for repairs. There is room for it even in a full store. */
+function reserve(op: OutpostState, id: ResourceId): number {
+  if (id === PART) return Math.ceil(partsPerDay(op) * CARE.firstDays);
+  const need = [...needs(op), ...comforts(op)].find((x) => x.id === id);
+  return need ? Math.ceil(need.perHour * data.supplyHours) : 0;
+}
+
+/** How many more units of a good a colony takes, given the room that is free, in m³. As roomFor on the server. */
+export const roomFor = (op: OutpostState, id: ResourceId, free: number): number =>
+  Math.max(0, Math.floor((free + 1e-9) / RESOURCES[id].volumePerUnit), reserve(op, id) - Math.floor(op.storage[id] ?? 0));
 
 /** What going without a supply does to a colony. */
 export function shortText(op: OutpostState, id: ResourceId): string {

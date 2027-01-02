@@ -195,6 +195,10 @@ func (w *World) tuneShipLocked(ps *PlayerSession, inst *SystemInstance, slot, id
 	}
 	setTuning(&ps.Player, slot, id)
 	ns := w.computeStats(ps)
+	if err := passengersFitErr(ps, wholeHold(ps.Player.Flown(), ps.Player.Tuning)); err != nil {
+		setTuning(&ps.Player, slot, old)
+		return err
+	}
 	if modular.ComputeStorageVolume(ps.Player.Cargo) > ns.CargoCapacity+1e-9 {
 		setTuning(&ps.Player, slot, old)
 		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Empty your hold to %.0f m³ first.", ns.CargoCapacity)}
