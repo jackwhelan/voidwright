@@ -2,6 +2,7 @@ package sim
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -333,7 +334,18 @@ func TestPortIsSaved(t *testing.T) {
 // Who lands in a city sees it, without having scanned the planet, but not what lies in the ground.
 func TestLandingShowsTheCity(t *testing.T) {
 	w, _, friend, op, id := portCity(t)
+	// Their game opens the planet on the way down, before they know anything of it.
+	var shown *catalog.SurfaceChange
+	w.broadcastFn = func(ev BroadcastEvent) {
+		if c, ok := ev.Payload.(*catalog.SurfaceChange); ok && ev.Recipients["q"] {
+			shown = c
+		}
+	}
+	do(t, w, "q", fmt.Sprintf(`{"type":"VIEW_PLANET","planetId":%q}`, op.PlanetID))
 	landAt(t, w, "q", id)
+	if shown == nil || len(shown.Hexes) == 0 || shown.Settlements[0].Port == nil {
+		t.Errorf("the open planet stays dark: %+v", shown)
+	}
 	g := w.groundLocked(friend, op.PlanetID, false)
 	if g == nil {
 		t.Fatal("knows nothing of the planet")

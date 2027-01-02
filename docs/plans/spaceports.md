@@ -32,7 +32,7 @@ All of the rules below, in one go. The rules are in `server/internal/sim/ports.g
 - **Anything in the city's storage** can be moved to the warehouse and back.
 - **Test tools → Build a Spaceport** builds one, and raises its level.
 
-**Left to do:** trying it on a real phone, above all how smooth a full City with a port is. Landing online with many pilots at once has only been tested in the rules, not looked at.
+**Left to do:** trying it on a real phone, above all how smooth a full City with a port is. Online it has been looked at with two pilots in one port, and not with a full one.
 
 ## Rules
 

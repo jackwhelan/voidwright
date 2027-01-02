@@ -152,6 +152,11 @@ func (w *World) landLocked(ps *PlayerSession, held bool, dt float64, stats catal
 	w.pushEvent(ps, "success", "Landed at "+st.Name+".")
 	if _, op := w.colonyOfPortLocked(st.ID); op != nil {
 		planet.SeeTown(w.groundLocked(ps, op.PlanetID, true), *op.Hex)
+		for _, v := range ps.views { // the game opens the planet on the way down
+			if v.planetID == op.PlanetID {
+				w.sendSurfaceLocked(ps, v)
+			}
+		}
 	}
 	w.dropOffLocked(ps, st)
 	ps.Dirty = true
