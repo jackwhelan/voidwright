@@ -266,10 +266,6 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	if at < 0 {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Colony not found."}
 	}
-	if own := &ps.Outposts[at]; own.Ward != "" {
-		w.takeWardLocked(ps, own)
-		planet.Rebuild(own, w.surfaceLocked(w.planetLocked(own.PlanetID)))
-	}
 	op := ps.Outposts[at]
 	back := map[catalog.ResourceID]int{}
 	for _, b := range op.Buildings {

@@ -132,7 +132,7 @@ Everyone can do both, and what the galaxy did more of decides **what it leaves**
 | Measuring | A **black hole** that flings ships up to 150 LY, in a place the galaxy had none |
 
 - **The burst** can be watched from any system within 200 LY: a second light in the sky for three days. Whoever is still in the system gets a minute's warning and is carried out by the wave. The ship arrives damaged, but is never lost.
-- **Limits:** at most 4 remnants of supernovas in a galaxy. After that, stars only flare.
+- **The sky goes round.** There is no limit on what stars leave, as Jack wants the universe to feel alive and to cycle. Each nebula or black hole from a supernova lasts about three months (75 to 105 days), as Jack chose, and then is a star again, with a week's notice and a line in the Chronicle. That endangers places within 15 LY like the burst, and their owners can buy shields, as Jack chose. The week always runs in full, also if a solo game was closed. One or two exist at a time. The settlers' colony stays. What the seed put there never changes. The rules are in `sim/remnants.go`.
 - **Voidglass and Chronite** are more common near nebulae and black holes, so their clues lead there from the next week on.
 
 **As built** on 2 January 2027 ([for players](../wiki/sky-events.md)), this differs from the plan:
@@ -187,6 +187,7 @@ The Hive has a few hunters with a name of their own. There are **five in the gal
 4. **Second fight**, in its lair: no more running. It says something new about you, in the way the Hive does: by what it sends ahead.
 5. **The end.** Everyone who did 20% of the damage in either fight gets 1 Hive core, 2 at hazard 4 and 5, Combat Data, and its **trophy** in their hangar, such as the broken horn, with the date and the ship.
 
+- **Its wreck:** hunters are the top [class](../wiki/combat.md#wrecks) of Hive ships, above Capital. Add `hunter` to `classes` in `drones.json`, with a percentage for each tier of part that adds up to 100, and parts of its own. Jack wants the highest tier, IV, only as a tiny chance from the highest class. `validateDrones` allows it only in the last class, so decide whether the carrier keeps its 1%.
 - **For one pilot** in a ship that suits the hazard, in 3 to 5 minutes. A second pilot makes it half as strong again.
 - **They don't hunt beginners:** a hunter comes to you only after you fought it or took its second trace, never in the Core, and you can always flee.
 - **They gain nothing from beating you.** There are no ranks among them, none is born from your defeat, and none grows stronger because it won.

@@ -291,6 +291,16 @@ func TestAnUnpackedWeaponWithoutAMountBecomesASpare(t *testing.T) {
 	}
 }
 
+func TestATierFourLanceFromAWreckUnpacks(t *testing.T) {
+	w, ps := docked(t)
+	ps.Player.Cargo["packed_lance_t4"] = 1
+	do(t, w, "worker", `{"type":"UNPACK_GEAR","resourceId":"packed_lance_t4"}`)
+	if !containsStr(ps.Player.OwnedModules, "lance_t4") || ps.Player.Cargo["packed_lance_t4"] != 0 {
+		t.Fatalf("owns %v", ps.Player.OwnedModules)
+	}
+	refuse(t, w, "worker", `{"type":"START_JOB","makes":"packed_lance_t4","count":1}`)
+}
+
 func TestSavesFromOtherVersionsAreSafe(t *testing.T) {
 	w, ps := docked(t)
 	p := &ps.Player

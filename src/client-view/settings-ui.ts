@@ -17,7 +17,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
     ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
     ['repair', 'Repair and refuel', 'Works anywhere'],
-    ['wreck', 'Leave a drone wreck here', 'With a part hidden in it. Press Salvage, and stay until the ring is full. Undock first'],
+    ['wreck', 'Leave a Hive wreck here', 'With a part hidden in it, from a stronger ship each time you tap. Press Salvage, and stay until the ring is full. Undock first'],
     ['loseship', 'Destroy my ship', 'To see what you keep. You lose what you fly, so board a small ship first, and undock outside the Core'],
     ['cruiser', 'Fly the Rampart', 'The first cruiser, with heavy parts, where you are now. Tap Helm to steer it'],
     ['caravan', 'Fly the Caravan', 'The flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
@@ -47,6 +47,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['nova', 'Make a star swell', 'It bursts in 7 days. If you have a colony or outpost outside the Core, the star is close to it. What is going on now ends first'],
     ['skypart', 'Do my part', 'Opens the comet, or saves people and measures the star for you. Tap it where the event is'],
     ['skyskip', 'Skip ahead', 'The comet flies on to its next stop, or the star bursts one minute from now. Tap again to go on'],
+    ['skyturn', 'Change a nebula or black hole back', 'One that a star left becomes a star again in a week. Tap again to see it happen'],
   ]],
   ['Time', [
     ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
@@ -59,7 +60,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
   everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
-  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skypart: 'ui_check',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skyturn: 'ui_comet', skypart: 'ui_check',
 };
 
 const foldHtml = (id: string, title: string, sub: string, body: string) =>
