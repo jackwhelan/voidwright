@@ -517,6 +517,7 @@ type DroneEntity struct {
 	CallID          string             `json:"-"`                 // belongs to this distress call or nest, and stays until it ends
 	Covered         bool               `json:"covered,omitempty"` // nothing harms it, as other parts of its stronghold still stand
 	Hunter          *HunterMark        `json:"hunter,omitempty"`  // it is a named hunter, or the double of one
+	Sealed          bool               `json:"sealed,omitempty"`  // only the guns of a capital ship harm it, until its shield breaks
 	Launched        bool               `json:"-"`                 // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
@@ -1123,13 +1124,15 @@ type Stronghold struct {
 	X          float64         `json:"x"`
 	Y          float64         `json:"y"`
 	State      StrongholdState `json:"state"`
-	SecLeft    float64         `json:"secLeft"` // until the fight, or until a quiet one can be attacked
-	Phase      int             `json:"phase"`   // 1 pylons, 2 hangars, 3 the heart
-	Left       int             `json:"left"`    // parts left to destroy in this phase
-	Hull       float64         `json:"hull"`    // of all parts together, a share from 0 to 1
-	Helpers    int             `json:"helpers"` // pilots who have earned a share
-	DamageDone float64         `json:"damageDone"`
+	SecLeft    float64         `json:"secLeft"`    // until the fight, or until a quiet one can be attacked
+	Phase      int             `json:"phase"`      // 1 pylons, 2 hangars, 3 the heart
+	Left       int             `json:"left"`       // parts left to destroy in this phase
+	Hull       float64         `json:"hull"`       // of all parts together, a share from 0 to 1
+	Helpers    int             `json:"helpers"`    // pilots who have earned a share
+	DamageDone float64         `json:"damageDone"` // and repaired, for friends who fight and came aboard
 	DamageNeed float64         `json:"damageNeed"`
+	Alone      bool            `json:"alone"` // more drones come, as one pilot fights without company
+	Share      float64         `json:"share"` // of the reward that would be the pilot's now, from 0 to 1
 }
 
 // BountyProgress is a job on the game's board as one player sees it.

@@ -60,11 +60,13 @@ export const ENCOUNTERS = encounters as unknown as {
   };
   stronghold: {
     wakeRange: number;
+    /** Ships that count as this many pilots need no company where `aloneShare` is set. */
+    aloneBelow: number;
     peaceHours: number;
     clues: number;
     /** World units to one of `pylonAt` and `hangarAt`. */
     size: number;
-    levels: { label: string; look: 'comb' | 'husk' | 'crown'; pilots: number; pylonAt: [number, number][]; hangarAt: [number, number][] }[];
+    levels: { label: string; look: 'comb' | 'husk' | 'crown'; pilots: number; /** Shield of each pylon, which only capital ships can break. */ seal?: number; /** Of its drones come to one pilot alone on a shared server, more than to two. */ aloneShare?: number; pylonAt: [number, number][]; hangarAt: [number, number][] }[];
   };
   raid: {
     points: { turret: number; shield: number; defence: number; escort: number; wards: Record<string, number> };

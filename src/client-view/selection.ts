@@ -1,6 +1,6 @@
 import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, DRONES, isHeld, wardenOver } from '../sim-core/drones';
-import { coverOf } from './strongholds-ui';
+import { closedTo, coverOf } from './strongholds-ui';
 import { habitOf, huntOf, lookOf, weaknessOf } from '../sim-core/hunters';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { sellEverything } from './exchange-plan';
@@ -385,7 +385,8 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   const dr = sys.drones.find((x) => x.id === tid);
   if (dr) {
     const def = DRONE_TYPES[dr.variant];
-    const cover = dr.covered && !dr.hunter ? coverOf(dr) : null;
+    const cover = (dr.covered || dr.sealed) && !dr.hunter ? coverOf(dr) : null;
+    const closed = closedTo(dr, snap.player.hullId);
     const hunter = dr.hunter && huntOf(snap).hunters.find((h) => h.fights && h.name === dr.name);
     return {
       id: tid,
@@ -405,7 +406,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       ],
       note: hunter ? [lookOf(hunter.look)?.what, ...hunter.habits.map((id) => habitOf(id)?.text), weaknessOf(hunter.weakness ?? '')?.text].filter(Boolean).join(' ') : def.tip,
       warnings: [],
-      actions: [{ id: 'attack', label: 'Attack', enabled: !dr.covered, reason: cover ? `Covered ${cover.toLowerCase()}. Destroy those first.` : undefined, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
+      actions: [{ id: 'attack', label: 'Attack', enabled: !closed, reason: !closed ? undefined : dr.sealed ? 'Only a capital ship breaks its shield.' : cover ? `Covered ${cover.toLowerCase()}. Destroy those first.` : undefined, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
     };
   }
 

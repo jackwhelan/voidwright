@@ -137,7 +137,7 @@ func wingTarget(ps *PlayerSession, sys *catalog.ActiveSystemState, ship *catalog
 	for i := range sys.Drones {
 		dr := &sys.Drones[i]
 		hx, hy := nearestOnHull(p, dr.X, dr.Y)
-		if dr.Hull <= 0 || dr.Covered || math.Hypot(hx-dr.X, hy-dr.Y) > catalog.Rules.Fleet.WingReach {
+		if dr.Hull <= 0 || closedTo(ps, dr) || math.Hypot(hx-dr.X, hy-dr.Y) > catalog.Rules.Fleet.WingReach {
 			continue
 		}
 		if dr.ID == chosen {

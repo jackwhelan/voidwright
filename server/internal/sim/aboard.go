@@ -178,8 +178,10 @@ func (w *World) rideLocked(ps *PlayerSession, dt float64) bool {
 	}
 	stats := w.computeStats(ps)
 	p.X, p.Y, p.VX, p.VY, p.Angle = c.X, c.Y, 0, 0, c.Angle
+	before := p.Shield + p.Hull
 	p.Shield = math.Min(stats.MaxShield, p.Shield+stats.ShieldRegen*4*dt)
 	p.Hull = math.Min(stats.MaxHull, p.Hull+stats.MaxHull*aboardRepair*dt)
+	w.mendedLocked(captain, ps, p.Shield+p.Hull-before)
 	p.Missiles, p.HazardDamageRate = stats.Magazine, 0
 	return true
 }

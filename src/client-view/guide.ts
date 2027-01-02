@@ -632,7 +632,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         id: 'capital', title: 'Build a capital ship', icon: 'monolith',
-        why: 'The Monolith can beat any Hive stronghold, and the Haven is a home for you and six friends.',
+        why: 'The Monolith can break the shields of the strongest Hive stronghold, and the Haven is a home for you and six friends.',
         done: (v) => hulls(v).some((h) => HULLS[h]?.yard?.at === 'great_slip'),
         ready: (v) => canResearch(v, 'capital_keels'),
         step: (v) => {

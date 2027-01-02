@@ -509,7 +509,7 @@ Not built: the scripted captain of the simulator does not use the game's own Dry
 | Middle | 7.6 min | | 2 Ramparts 5.3 min with Siege Batteries |
 | Far | 11.0 min | 9.3 min | 3 Ramparts 4.9 min with Siege Batteries |
 
-Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
+Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. Since 2 January 2027 [more drones come for one pilot on a shared server](late-game.md#hive-strongholds). `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
 
 Not tried: a real phone, and two Havens with 30 pilots in one system.
 
