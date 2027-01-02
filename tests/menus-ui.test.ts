@@ -82,11 +82,11 @@ describe('the main menu', () => {
 });
 
 describe('settings', () => {
-  const view: SettingsView = { mode: 'solo', connState: 'local', rttMs: null, onlineCount: 1, muted: false, canInstall: false, native: true, session: null, mustRename: false, updateUrl: null, music: '', graphics: '' };
+  const view: SettingsView = { mode: 'solo', connState: 'local', rttMs: null, onlineCount: 1, muted: false, canInstall: false, native: true, session: null, mustRename: false, updateUrl: null, music: '', graphics: '', people: true };
   const st = createInitialMpUiState();
 
   it('keeps the test tools to the offline game, and asks before it erases anything', () => {
-    expect(renderSettingsHtml(view, st).match(/data-test-tool=/g)).toHaveLength(27);
+    expect(renderSettingsHtml(view, st).match(/data-test-tool=/g)).toHaveLength(28);
     expect(renderSettingsHtml(view, st)).not.toContain('btn-reset-cancel');
     expect(renderSettingsHtml(view, { ...st, resetArmed: true })).toContain('btn-reset-cancel');
     const online = renderSettingsHtml({ ...view, mode: 'multiplayer', connState: 'connected' }, st);

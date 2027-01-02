@@ -709,6 +709,12 @@
     {"do": "salvage", "name": "a wreck searched to the end", "seconds": 21},
     {"do": "setCargo", "cargo": {"ferrite": 41, "relic": 1}},
     {"do": "loseShip"},
-    {"do": "check", "name": "Shielded Holds save a quarter"}
+    {"do": "check", "name": "Shielded Holds save a quarter"},
+    {"do": "tool", "tool": "story"},
+    {"do": "command", "command": {"type": "READ_STORY", "person": "maren", "chapter": 0}},
+    {"do": "command", "command": {"type": "ANSWER_STORY", "person": "maren", "chapter": 1, "answer": 0}, "refused": true},
+    {"do": "command", "command": {"type": "ANSWER_STORY", "person": "maren", "chapter": 0, "answer": 1}},
+    {"do": "command", "command": {"type": "ANSWER_STORY", "person": "maren", "chapter": 0, "answer": 0}, "refused": true},
+    {"do": "check", "name": "a message from Maren answered"}
   ]
 }

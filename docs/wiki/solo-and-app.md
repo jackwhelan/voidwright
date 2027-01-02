@@ -74,6 +74,7 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |
 | **Skip 1 hour**, **Skip 8 hours** | Your colonies, outposts, AI ships, research and workshops work on for that long, and your crew rests |
+| **Bring the next message** | One of the five [people](people.md) writes to you at once. Each further tap brings another, until all five wait for an answer. Answer one to bring its next |
 | **Be away for a day** | As if you had closed the game for one day. Stations have new [haul jobs](hauling.md), and those you took have a day less. A colony that [left you](colonies.md#winning-a-colony-back) then has a new job for you |
 | **Be away for 30 days** | As if you had closed the game for 30 days: eight hours of work, and then your colonies [wear down](colonies.md#condition-and-maintenance) and governors wait for you. Use it again straight away for another 30. A colony left alone for long enough is [lost](colonies.md#losing-a-colony) |
 | **Show my notifications** | Only in the phone app. Tap it, then leave the app: the next 8 [notifications](#notifications) that this game would give you over the coming months come within a few minutes, at night too. Found a colony first |

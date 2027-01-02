@@ -74,6 +74,8 @@ Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much a
 
 All but the haul jobs keep working for **8 hours** after you leave. Research never stops.
 
+After your first sale a dockmaster may write to you. Tap the face on the flight screen to read it, or leave it: [messages from people](people.md) are there for the story.
+
 ## The next step, and your chapters
 
 A card at the top of the flight screen always says what to do next, and why. Its button does it for you: it mines the nearest asteroid, docks, or opens the right page. While you save up for something, the card shows how far you are.

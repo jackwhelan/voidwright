@@ -386,6 +386,7 @@ func (w *World) stepCallsLocked(inst *SystemInstance, dt float64) {
 		reward := d.Levels[c.Hazard-1]
 		for id, dealt := range c.damage {
 			if ps := w.players[id]; ps != nil && dealt >= d.MinDamage {
+				ps.did("calls")
 				w.rewardLocked(ps, reward.Credits, reward.Goods, "Convoy "+c.Name+" is safe")
 			}
 		}

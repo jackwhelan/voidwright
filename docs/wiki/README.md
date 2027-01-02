@@ -26,6 +26,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
 | The fortresses the raids come from, and how to destroy them | [Hive strongholds](strongholds.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
+| The five people who write to you, and their stories | [Messages from people](people.md) |
 | Hiring a crew, packing, camps, caves and Precursor halls | [Expeditions with a crew](crew.md) |
 | Outposts, colonies, morale, Spaceports, grand projects, monuments and the colonies that are already there | [Outposts and colonies](colonies.md) |
 | Building stations and jump relays | [Stations](stations.md) |

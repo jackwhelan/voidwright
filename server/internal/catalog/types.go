@@ -1629,6 +1629,7 @@ type SimStateSnapshot struct {
 	Orders       []MarketOrder             `json:"orders"`
 	TradeHistory map[ResourceID][]TradeDay `json:"tradeHistory"`
 	Hauls        HaulView                  `json:"hauls"`
+	Stories      map[string]StoryView      `json:"stories"`        // by person, in people.json
 	Landmark     *LandmarkView             `json:"landmark"`       // of the current system
 	Readings     []DeepReading             `json:"readings"`       // very rare veins they know of
 	OpenRelays   []string                  `json:"repairedRelays"` // system IDs of repaired Precursor relays

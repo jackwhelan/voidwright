@@ -45,6 +45,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
   ['Time', [
     ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
     ['shift', 'Skip 8 hours', 'The same, for longer'],
+    ['story', 'Bring the next message', 'One of five people writes to you at once, without waiting for what you would have to do. Each further tap brings another'],
     ['day', 'Be away for a day', 'New haul jobs at stations. A colony that left you has a new job, and trusts you for more supplies'],
     ['away', 'Be away for 30 days', 'Your colonies are left alone, so you can see them wear down'],
   ]],
@@ -52,7 +53,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
   everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
-  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people',
 };
 
 const foldHtml = (id: string, title: string, sub: string, body: string) =>
@@ -157,6 +158,8 @@ export interface SettingsView {
   muted: boolean;
   /** The part about music, from music.ts. */
   music: string;
+  /** People from the game may write to the player. */
+  people: boolean;
   /** The browser offers to install the game. */
   canInstall: boolean;
   native: boolean;
@@ -183,6 +186,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
     <div class="vw-settings">
       ${switchHtml('btn-toggle-audio', 'Sound', '', !v.muted)}
       ${v.music}
+      ${switchHtml('people-write', 'Messages from people', 'Five people in the game write to you now and then', v.people)}
       ${v.graphics}
       ${v.alerts ? alertsHtml(v.alerts, online) : ''}
       <h3 class="vw-sub-head">${online ? 'Online' : 'Offline'}</h3>

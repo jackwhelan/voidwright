@@ -496,7 +496,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		drop(j, "place")
 	}
 	return object{
-		"fuel": ps.Player.Fuel, "spool": spool, "transit": transit, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark,
+		"fuel": ps.Player.Fuel, "spool": spool, "transit": transit, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark, "stories": ps.storiesView(),
 		"relays": w.relayLinksLocked(ps.ID), "repairedRelays": w.repairedRelaysLocked(),
 		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition, "crew": ps.Crew,
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),

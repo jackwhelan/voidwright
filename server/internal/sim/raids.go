@@ -420,6 +420,7 @@ func (w *World) payRaiderLocked(ps *PlayerSession, r *raid) {
 	if ps == nil || r.Damage[ps.ID] < catalog.Encounters.Raid.MinDamage {
 		return
 	}
+	ps.did("raids")
 	if w.raidPaidLocked(ps) {
 		w.pushEvent(ps, "info", "You were already paid for a raid today. Wrecks are still yours to salvage.")
 		return

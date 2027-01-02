@@ -684,6 +684,9 @@ func validate() error {
 	if err := validateColonies(); err != nil {
 		return err
 	}
+	if err := validatePeople(); err != nil {
+		return err
+	}
 	if err := validateGovernors(); err != nil {
 		return err
 	}

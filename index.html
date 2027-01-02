@@ -134,6 +134,9 @@
           </div>
         </section>
 
+        <!-- The face of whoever wrote, while it is unread -->
+        <button id="btn-people" class="vw-people-btn hidden" type="button"></button>
+
         <!-- Mobile Floating Action Buttons (Ping above Re-center) -->
         <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Scan for new star systems">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -353,6 +356,17 @@
               </nav>
               <div id="modal-tab-content" class="vw-modal-body"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Messages from people -->
+        <div id="people-modal" data-testid="people-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="people-title">
+          <div class="vw-modal vw-modal-narrow">
+            <div class="vw-modal-header">
+              <h2 id="people-title" class="vw-modal-title">Messages</h2>
+              <button id="btn-close-people" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-modal-body" id="people-body"></div>
           </div>
         </div>
       </main>
