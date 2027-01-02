@@ -9,7 +9,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 | Phase | Built | Left |
 |---|---|---|
 | 0 to 4, 4A, 4B, 4C, 5A, 9 | All of it | One salvage idea from 4A, and what lies at the rim from 4B |
-| **5. Production** | All but one step, now [dropped](#2-a-quicker-tier-iii) | A cheaper Grav-Forging |
+| **5. Production** | All but one step, which Claude [proposes to drop](#2-a-quicker-tier-iii) | A cheaper Grav-Forging |
 | **6. Living colonies** | Most | Spaceports (designed in a plan of their own), [colonies that run themselves](#3-empires-that-run-themselves), [landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
 | **7. Late game** | Raids, strongholds, all big ships | [Defence research and salvage](#4-defence-and-salvage), [doctrines](#5-doctrines), relay passes |
 | **8. Launch** | Moderation, alerts, accounts, notifications, a load test on a development machine | [Gaps to close](#1-before-strangers-join), then the stages in the [launch plan](launch.md#step-6-letting-people-in) |
@@ -89,7 +89,7 @@ The [ledger](ledger.md#relics-and-grav-forging) planned this fix in December, an
 | With both, AI ships at 60 cr (parts not counted) | 13.0, 14.7, 17.5 and 18.4% | 16% |
 
 - The quicker tier III does no harm to growth, and may help.
-- Cheaper AI ships make it worse, and nobody asked for them. So this last step of production is dropped.
+- Cheaper AI ships make it worse, and nobody asked for them. So Claude proposes to drop this last step of production. Jack's [decision 22](README.md#decisions-made) says that AI ships use parts, so it is only dropped once Jack agrees (Q11 in the report).
 - All three miss the target of 5%. Jack [chose on 1 January](README.md#growth-with-projects-monuments-and-wards) to leave income alone and measure again with real players.
 
 ## 3. Empires that run themselves
@@ -278,7 +278,7 @@ Jack liked pictures before building for cities, ships and the Hive. Landmarks ne
 
 ## Dropped
 
-Nobody needs to come back to these. Each was planned before something else did its job:
+Proposed, and in the report as Q13. Each was planned before something else did its job:
 
 | Idea | Why not |
 |---|---|
@@ -290,7 +290,7 @@ Nobody needs to come back to these. Each was planned before something else did i
 | The Orbital Berth | The Great Slip builds the largest ships. This settles the question that was open. |
 | Convoy Doctrine | Escorts have their own research |
 | A Factory in colonies, and industry as a speciality | Stations and the Caravan make things |
-| Maintenance parts for AI ships | They came with cheaper upkeep, which makes credits grow faster |
+| Maintenance parts for AI ships (if Jack agrees) | They came with cheaper upkeep, which makes credits grow faster |
 | A Market Hall | The Spaceport and the trade speciality |
 | A store of supplies shared by a province | Deliveries do it from any warehouse |
 

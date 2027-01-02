@@ -169,7 +169,7 @@ Each step is playable and released by itself.
 
 1. (Done) **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel. Lattice, heavy frames, reactor cells and grav coils come with step 2, and maintenance parts with step 3, because nothing uses them before. Finished modules and ships are crates, so pilots can trade them.
 2. (Done) **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance. The four tier III weapons have recipes of their own, close to the one above.
-3. (Dropped, [measured on 2 January 2027](what-is-left.md#2-a-quicker-tier-iii)) **Maintenance parts** for AI fleets, with cheaper AI ship upkeep. [Plan](wear-and-wards.md#build-steps).
+3. (Claude proposes to drop this, [measured on 2 January 2027](what-is-left.md#2-a-quicker-tier-iii)) **Maintenance parts** for AI fleets, with cheaper AI ship upkeep. [Plan](wear-and-wards.md#build-steps).
 4. (Done) **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [What was built](wear-and-wards.md#what-was-built).
 5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
 
