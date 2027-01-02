@@ -46,9 +46,12 @@ describe('named hunters', () => {
   });
 
   it('keep the scar, and who gave it', () => {
-    const html = page({ state: 'lair', look: 'widow', fought: true, scarBy: ['<i>Ada', 'Bo'], systemId: 'core-2' });
+    const scarred = { state: 'lair' as const, look: 'widow', fought: true, scarBy: ['<i>Ada', 'Bo'], systemId: 'core-2' };
+    const online = { ...game({ hunters: [hunter(scarred)] }), multiplayer: { callsign: 'Bo' } } as SimStateSnapshot;
+    const html = huntersPageHtml(online, 'hunter-1');
+    expect(page({ ...scarred, scarBy: ['Pilot'] })).toContain('from you.');
     expect(html).toContain('hunter_widow_scar');
-    expect(html).toContain('&lt;i&gt;Ada, Bo');
+    expect(html).toContain('&lt;i&gt;Ada, you');
     expect(html).toContain('Finish it in its lair');
     expect(html).not.toContain('traces"');
   });

@@ -92,7 +92,7 @@ function nextHtml(snap: SimStateSnapshot, h: HunterView): string {
 function bodyHtml(snap: SimStateSnapshot, h: HunterView): string {
   const look = lookOf(h.look);
   const slot = slotOf(h);
-  const scar = h.scarBy?.length ? `<p class="vw-hunt-scar">Its scar is from ${h.scarBy.map(escapeHtml).join(', ')}.</p>` : '';
+  const scar = h.scarBy?.length ? `<p class="vw-hunt-scar">Its scar is from ${h.scarBy.map((n) => (!snap.multiplayer || n === snap.multiplayer.callsign ? 'you' : escapeHtml(n))).join(', ')}.</p>` : '';
   if (h.state === 'gone') return `<p class="vw-muted-note">${look ? `${look.what}. ` : ''}Another takes its place, with another name and other habits.</p>${scar}`;
   const rating = Math.floor(snap.stats.hazardRating);
   const hazard = rating < h.hazard ? `<p class="vw-sky-hazard">${icon('ui_shield')}<span>Hazard ${h.hazard} there, and your ship is made for ${rating}. Fit a better ward or shield before you go.</span></p>` : '';

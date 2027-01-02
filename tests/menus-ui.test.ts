@@ -86,7 +86,7 @@ describe('settings', () => {
   const st = createInitialMpUiState();
 
   it('keeps the test tools to the offline game, and asks before it erases anything', () => {
-    expect(renderSettingsHtml(view, st).match(/data-test-tool=/g)).toHaveLength(33);
+    expect(renderSettingsHtml(view, st).match(/data-test-tool=/g)).toHaveLength(35);
     expect(renderSettingsHtml(view, st)).not.toContain('btn-reset-cancel');
     expect(renderSettingsHtml(view, { ...st, resetArmed: true })).toContain('btn-reset-cancel');
     const online = renderSettingsHtml({ ...view, mode: 'multiplayer', connState: 'connected' }, st);
