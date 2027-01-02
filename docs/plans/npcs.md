@@ -92,7 +92,7 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 | **Sell** | 60 units a day of their main ore at 160% of its value. In the Core and Frontier also life support, food and consumer goods at 200%. |
 | **Building goods** | Each asks for one delivery a week, such as 30 plate and 10 circuitry, at 130%. |
 
-- **The limit:** NPC colonies and [simulated traders](markets.md#simulated-traders) together pay each player at most **2,500 cr a day**, moving with the [automatic allowance](economy.md#1-cap-the-money-supply). That is new money, so the figure comes from the production plan's shared ledger, and is one number to change. It is a limit for each player, not a shared pot, for the reason the exchange has one: nobody can empty it before others log in.
+- **The limit:** NPC colonies and [simulated traders](markets.md#simulated-traders) together pay each player at most **5,000 cr a day** (2,500 until 2 January 2027, when Jack [doubled it](markets.md#does-hauling-pay)), moving with the [automatic allowance](economy.md#1-cap-the-money-supply). That is new money, so the figure comes from the production plan's shared ledger, and is one number to change. It is a limit for each player, not a shared pot, for the reason the exchange has one: nobody can empty it before others log in.
 - What NPCs sell takes credits out of the game. Selling at 200% keeps players the better source.
 - Medicine and luxuries are never sold by NPCs, so those must come from players. Towns and Cities buy them on the exchange at 90 to 110% of their value.
 - They earn no wages, do no research, and don't count towards anyone's number of colonies. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
@@ -109,13 +109,13 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 - **Their turrets shoot drones**, and leave a wreck only if a pilot helped.
 - In a world that was already played, one keeps 6 hexes from every colony there, or takes the next best place.
 
-In the [simulator](simulator.md), as an upper bound, 10 pilots were given the full 2,500 cr on each day they played, for nothing. Over 4 runs of 30 days, credits grew by between -5 and 1% in the last week, where 4 runs without it gave between 0 and 26%, because the automatic allowance shrank to make up for it. It was 15 to 16% of all new credits, within the 20% this page allows. Real pilots will get less, as they must make and carry the goods.
+In the [simulator](simulator.md), as an upper bound, 10 pilots were given the full 2,500 cr of that time on each day they played, for nothing. Over 4 runs of 30 days, credits grew by between -5 and 1% in the last week, where 4 runs without it gave between 0 and 26%, because the automatic allowance shrank to make up for it. It was 15 to 16% of all new credits, within the 20% this page allows. Real pilots will get less, as they must make and carry the goods.
 
 ### Growth, as built
 
 Built on 31 December 2026, in `server/internal/sim/towns.go`, with its numbers under `growth` in `npcs.json`. Jack decided that they grow up to City, only onto free land, that helpers are named as founders and get no credits, and that a deleted player's colony stays with the NPCs. Claude chose the rest:
 
-- **Growth is 4% a day, not 1%.** At 1%, a Town takes four months to fill, and no pilot would see what their deliveries did. A full City uses about 3,800 cr of supplies a day beyond what it makes, more than the 2,500 cr that one pilot can sell, so it takes two pilots to fill one. A Settlement of 200 becomes a Town in about two weeks, if it never runs out.
+- **Growth is 4% a day, not 1%.** At 1%, a Town takes four months to fill, and no pilot would see what their deliveries did. A full City uses about 3,800 cr of supplies a day beyond what it makes, which one pilot can sell since the limit is 5,000 cr. A Settlement of 200 becomes a Town in about two weeks, if it never runs out.
 - **A stage needs 14 supplied days and 60% of its people.** Waiting for a full colony would stop those that have little free land.
 - **Supplied means some of everything.** Half a day without one supply is half a day of shrinking, not a new start: the 14 days are added up.
 - **Founders** are up to 5 pilots who brought at least a tenth of the total by worth since the last stage. What a pilot bought from the same colony doesn't count until the server restarts.
@@ -132,7 +132,7 @@ In a test, 38 of 39 colonies that were always supplied became Cities within 240 
 Built on 1 January 2027, in `server/internal/sim/town_works.go`, with its numbers under `works` in `npcs.json`. Claude chose all of it:
 
 - **Two goods a week for something with a name**, such as a school. The seed decides what, and each colony starts its week at its own time. Only what pilots brought is saved.
-- **120% of the value, not 130%.** Nothing a colony or station sells may be cheaper than what another pays. It comes out of the daily 2,500 cr, so no new credits come into the game.
+- **120% of the value, not 130%.** Nothing a colony or station sells may be cheaper than what another pays. It comes out of the daily 5,000 cr, so no new credits come into the game.
 - **A full list counts as 3 supplied days.** It can't replace supplies: a stage also needs 60% of its people, and they only come while there is some of everything.
 - **Everyone's map shows the colonies** they have visited, in `snapshot.settled`, with what each wants. The filter for colonies short of supplies is not built.
 - **Selling ore** came with [the exchange](markets.md): colonies post offers for ore there.

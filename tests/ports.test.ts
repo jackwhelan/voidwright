@@ -124,7 +124,7 @@ describe('passengers', () => {
   const trip: HaulJob = { id: 'trip:1', fromSystemId: 'core-9', toSystemId: 'core-0', from: 'Long Bridge Spaceport', to: 'Salt Hearth Spaceport', quantity: 6, loaded: 6, delivered: 0, rewardCredits: 227, group: 'A wedding party' };
   const aboard = (at: string, toStationId: string) => {
     const { snap } = game(false);
-    return { ...snap, currentSystemId: at, hauls: { offers: [], taken: [{ ...trip, toStationId }], record: { done: 0, missed: 0 }, proven: false, atOnce: 1 } } as SimStateSnapshot;
+    return { ...snap, currentSystemId: at, hauls: { offers: [], taken: [{ ...trip, toStationId }], record: { done: 0, missed: 0 }, atOnce: 3 } } as SimStateSnapshot;
   };
   const { id, snap: start } = game(false);
 
@@ -145,7 +145,7 @@ describe('passengers', () => {
 
   it('are offered only to a ship with room for them', () => {
     const { snap } = game(false);
-    snap.hauls = { offers: [trip], taken: [], record: { done: 0, missed: 0 }, proven: false, atOnce: 1 };
+    snap.hauls = { offers: [trip], taken: [], record: { done: 0, missed: 0 }, atOnce: 3 };
     const html = (used: number) => renderHaulsHtml({ ...snap, npcTradePaid: 0, cargoUsed: used }, { ...newHaulUiState(), open: trip.id });
     expect(html(0)).toContain('A wedding party (6)');
     expect(html(0)).toContain('data-haul-take="trip:1"');

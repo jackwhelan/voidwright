@@ -45,8 +45,8 @@ it('knows what people need, and what a farm grows on good ground', () => {
 });
 
 it('prices trade with NPC colonies as the server does', () => {
-  expect(priceColonySale(208, 8, 1000, 9000)).toEqual({ sold: 7, total: 1459 }); // as in npc_trade_test.go
-  expect(priceColonySale(208, 8, 2500, 9000).sold).toBe(0);
+  expect(priceColonySale(208, 8, 3500, 9000)).toEqual({ sold: 7, total: 1388 }); // as in npc_trade_test.go
+  expect(priceColonySale(208, 8, 5000, 9000).sold).toBe(0);
   expect(priceColonySale(208, 8, 0, 100).sold).toBe(0);
   expect(colonySells(25)).toBe(50);
 });

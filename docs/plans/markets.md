@@ -39,18 +39,20 @@ The simulated pilots hardly trade with each other, so what real players add is n
 
 ### Does hauling pay?
 
-Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board offers on 60 days, in three worlds, each done alone and ending back at Cradle, after fuel and tolls. Mining is what the simulator's pilots dig near Cradle, while the exchange still buys it. In credits an hour:
+Measured on 2 January 2027 with the server's rules: the jobs that Cradle's board offers on 60 days, in three worlds, after fuel and tolls, ending back at Cradle. Landing at each stop is included. Mining is what the simulator's pilots dig near Cradle and sell. In credits an hour, with each job done alone, and with a day's three jobs taken together:
 
-| Ship | Mining | NPC jobs at 6 cr a light year | At 12, as chosen | At 15 |
-| --- | --- | --- | --- | --- |
-| New Vesper | 9,100 to 10,800 | 1,500 to 6,200 | 3,500 to 8,300 | 4,500 to 9,300 |
-| Kestrel, tier III | 27,000 to 30,900 | 300 to 900 | 7,400 to 8,700 | 10,600 to 12,000 |
-| Freighter, tier III | 9,300 to 9,700 | 700 to 1,800 | 8,000 to 9,200 | 11,100 to 12,500 |
-| Auger, tier III | 30,000 to 34,600 | A loss | 2,800 to 4,300 | 6,100 to 7,700 |
+| Ship | Mining | At 12 cr a light year, alone | Together | At 15, alone | Together |
+| --- | --- | --- | --- | --- | --- |
+| New Vesper | 3,000 to 4,900 | 2,200 to 4,400 | 2,900 to 5,300 | 2,800 to 4,900 | 3,600 to 6,000 |
+| Kestrel, tier III | 14,100 to 14,800 | 4,800 to 6,000 | 9,200 to 11,700 | 7,100 to 8,800 | 12,000 to 15,400 |
+| Freighter, tier III | 4,700 to 5,700 | 5,300 to 5,900 | 7,700 to 9,900 | 7,500 to 8,200 | 10,300 to 13,000 |
+| Auger, tier III | 13,800 to 16,800 | 200 to 2,100 | 5,300 to 7,500 | 2,600 to 4,900 | 8,300 to 11,300 |
 
-- **The first pay, 6 cr a light year, did not cover fuel**, which costs 7 to 11, also on the way to the pick-up and back. About a third of a Kestrel's jobs and four in five of an Auger's cost more than they paid. At 12 only an Auger still loses, on 13 to 20% of jobs.
-- **At 12 every ship stays below mining in all three worlds**, with one exception: all of a day's jobs taken together, in the best order. A Freighter then earns 11,600 to 14,600 an hour, and a new Vesper 10,800 against 9,100 from mining in one of the worlds.
-- **That does not speed up income much.** The jobs at Cradle take 4 to 7 minutes a day and pay at most 1,650 cr on average, before fuel. All colonies together pay a pilot 2,500 cr a day, which also counts towards the exchange's allowance.
+- **The pay is 15 cr a light year, as Jack chose.** The first pay, 6, did not cover fuel, which costs 7 to 11 and is also burned on the way to the pick-up and back. Since stations pay half for ore, mining earns half of what it did.
+- **An Auger** loses money on 17 to 32% of jobs at 12, and on 6 to 20% at 15. The others lose on none.
+- **Landing costs time.** Without it, a Freighter earned 8,000 to 9,200 an hour at 12.
+- **The daily limit is 5,000 cr**, up from 2,500, as Jack chose, so that new jobs every four hours are worth taking. Measured at 12 cr, an upgraded ship reaches it after about 20 to 25 minutes of hauling, and a new one after 50.
+- **What that does to the growth of credits** was simulated as a worst case, with 10 pilots who all haul up to the limit on every day they play, over 56 days with 3 runs each. Credits grew by 6 to 13% a week in the last 28 days without hauling, 10 to 15% with a limit of 2,500, and 13 to 19% with 5,000. The target is under 5%, which is missed without hauling too. The runs differ so much that the step from 2,500 to 5,000 is uncertain. Jack chose to measure with real players.
 - **Jobs from other pilots can pay more than mining, if somebody posts them**, above all for ships with a big hold. Those credits come from the other pilot, so none are added to the game.
 
 ## What players do, and why
@@ -66,16 +68,16 @@ Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board off
 
 | Rule | Number |
 |---|---|
-| Suggested reward | For each full load of 135 m³: 150 cr + 12 cr a light year, times 1 + a quarter for each hazard level, plus 2% of the goods' value |
+| Suggested reward | For each full load of 135 m³: 150 cr + 15 cr a light year, times 1 + a quarter for each hazard level, plus 2% of the goods' value |
 | Collateral | None. A hauler can load more only when what they took is delivered or in their hold, so at most one hold full can go missing. |
-| Record | Jobs delivered and missed. **Proven** from 5 delivered and 90% kept. An issuer can ask for proven haulers only. |
+| Record | Jobs delivered and missed. An issuer can ask for a number delivered, a share of all they took, or both. There was a label for proven haulers, which Jack dropped: people read the numbers. |
 | Goods | Everything except relics and Hive cores, also crates and research data |
 | Biggest contract | What a warehouse holds, 2,000 m³ |
-| Time | Open for 7 days, then 48 hours from accepting, or 7 days past 350 LY |
+| Time | Open for 7 days, then 24 hours from accepting, or 48 past 350 LY |
 | Listing fee | 1% of the reward, as for orders |
-| How many | 10 posted, all kinds together. 3 accepted at once, 1 until proven |
+| How many | 10 posted, all kinds together. 3 accepted at once |
 
-**Example.** 200 m³ of Cobalt over 30 LY at hazard 1: two loads at 412 cr each and 2% of 7,300 cr, about 970 cr.
+**Example.** 200 m³ of Cobalt over 30 LY at hazard 1: two loads at 750 cr each and 2% of 7,300 cr, about 1,650 cr.
 
 **If it goes wrong**
 
@@ -87,7 +89,7 @@ Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board off
 | Either market closes | Delivery goes to the issuer's warehouse there all the same |
 | Either account is deleted | The issuer's: a hauler who has loaded gets the full reward. The hauler's: as if they gave up. |
 
-- **Theft can pay**, which Jack accepted to make it easier for new players. What limits it is one hold full, the record, and jobs for proven haulers only. A pilot can still build up a record with tiny jobs from a second account.
+- **Theft can pay**, which Jack accepted to make it easier for new players. What limits it is one hold full, the record, and what issuers ask of it. A pilot can still build up a record with tiny jobs from a second account.
 - **Titles** are made by the game, such as "200 Cobalt to Vela", so nobody has to check them and guests can post jobs.
 - The old kind stays under a clearer name, **Supply**: "bring me 600 Cobalt, from wherever".
 - AI haulers can't take contracts.
@@ -95,12 +97,12 @@ Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board off
 
 ## Jobs from NPC colonies
 
-- **Three jobs a day at each station**, the same for everyone who knows the same systems, between NPC colonies within 100 LY of each other. The seed and the day decide them, so nothing is saved until someone takes one.
+- **Three jobs at each station, and new ones every 4 hours**, the same for everyone who knows the same systems, between NPC colonies within 100 LY of each other. The seed and the time decide them, so nothing is saved until someone takes one.
 - **What they ask for:** the first two bring the supply that a colony is shortest of, up to what it uses in 7 days. The last goes further and brings goods to build with. No more than 120 m³ or 2,000 cr of goods, so that a small ship can do it and running off gains little.
-- **Pay** follows the same formula. It comes out of the 2,500 cr a day that NPC colonies pay each pilot and out of the exchange's allowance, so jobs add no new income on top of selling supplies. It is set aside when the job is taken, and given back if the pilot gives up the same day.
+- **Pay** follows the same formula. It comes out of the 5,000 cr a day that NPC colonies pay each pilot and out of the exchange's allowance. It is set aside when the job is taken, and given back if the pilot gives up the same day.
 - **Growth:** delivered supplies count in full towards [growth](npcs.md#growth-as-built) and the founders' names. Building goods don't.
 - **A missed job:** no colony gives the pilot another for 3 days.
-- They load and unload any ship in the system, since most have no station nearby.
+- **The ship must dock or land to load and unload**, as Jack chose: at the colony's Spaceport, or at any station in the system. A colony without a Spaceport sends a shuttle to a ship beside its planet, which Jack asked to see flying. So no colony and no ship is shut out. The shuttle is only a picture (`src/client-view/shuttle.ts`): the goods move when the pilot presses the button. Other pilots don't see it.
 
 
 ## On a phone
@@ -170,7 +172,7 @@ A dozen named traders fly between Cradle and the NPC markets, buying and selling
 | Tier III crates, ships | 80%, one a day at most | One tier III module a week, 250%. **Never a ship or a ward.** |
 | Very rare ore, relics, data, medicine, luxuries | Never | Never |
 
-- **They cannot flood the game with credits.** What they pay comes out of [one pot shared with NPC colonies](ledger.md#money-coming-in): 2,500 cr a day for each pilot. What they are paid leaves the game.
+- **They cannot flood the game with credits.** What they pay comes out of [one pot shared with NPC colonies](ledger.md#money-coming-in): 5,000 cr a day for each pilot. What they are paid leaves the game.
 - **They cannot be milked:** they never sell below 130% or buy above 110%.
 - They react to prices. If nobody sells them Cobalt, they offer a little more each day, up to their limit.
 - The first tier III parts and every ship must still be built. A trader's module at 250% saves time for a lone player, at a price.
@@ -183,7 +185,7 @@ A dozen named traders fly between Cradle and the NPC markets, buying and selling
 
 | Part | Data | Commands |
 |---|---|---|
-| Haul contracts (built) | A contract gained `loaded`, `delivered`, `dueAtMs` and `provenOnly`, and pilots a record. Goods not loaded yet sit in the ledger's contract account. | [In the protocol](../PROTOCOL.md#haul-jobs) |
+| Haul contracts (built) | A contract gained `loaded`, `delivered`, `dueAtMs`, `leastDone` and `leastKept`, and pilots a record. Goods not loaded yet sit in the ledger's contract account. | [In the protocol](../PROTOCOL.md#haul-jobs) |
 | Prices | `seenPrices` in the pilot's save | `SEND_PRICES { targetCallsign }` |
 | Traders | A small world state: stock, mood and pot | – |
 

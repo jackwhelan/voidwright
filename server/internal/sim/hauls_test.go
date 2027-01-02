@@ -3,7 +3,9 @@ package sim
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math/rand"
+	"slices"
 	"testing"
 	"time"
 
@@ -112,7 +114,7 @@ func TestMoveContractsThatFail(t *testing.T) {
 			do(t, w, "worker", job("LOAD_HAUL"))
 			dockAt(w, "worker", frontierSys, "st-far")
 			do(t, w, "worker", job("DELIVER_HAUL"))
-			w.now = func() time.Time { return start.Add(49 * time.Hour) }
+			w.now = func() time.Time { return start.Add(25 * time.Hour) }
 			w.expireHaulsLocked(t.Context())
 		}, 695, 1300, 90, 60, catalog.HaulRecord{Missed: 1}, false, false},
 		"delivered when time was up": {func(w *World, job func(string) string) {
@@ -122,7 +124,7 @@ func TestMoveContractsThatFail(t *testing.T) {
 			worker.Player.Cargo[ferrite] = 20
 			do(t, w, "worker", job("DELIVER_HAUL"))
 			worker.Player.Cargo[ferrite] = 40
-			w.now = func() time.Time { return start.Add(48 * time.Hour) }
+			w.now = func() time.Time { return start.Add(24 * time.Hour) }
 			late := job("DELIVER_HAUL")
 			for range 2 { // before any sweep
 				if err := w.Dispatch("worker", []byte(late)); err == nil {
@@ -132,7 +134,7 @@ func TestMoveContractsThatFail(t *testing.T) {
 			w.expireHaulsLocked(t.Context())
 		}, 895, 1100, 90, 20, catalog.HaulRecord{Missed: 1}, false, false},
 		"withdrawn when time was up": {func(w *World, job func(string) string) {
-			w.now = func() time.Time { return start.Add(48 * time.Hour) }
+			w.now = func() time.Time { return start.Add(24 * time.Hour) }
 			if err := w.Dispatch("issuer", []byte(job("CANCEL_CONTRACT"))); err == nil {
 				t.Error("withdrew a job that had ended")
 			}
@@ -143,7 +145,7 @@ func TestMoveContractsThatFail(t *testing.T) {
 			refuse(t, w, "worker", job("ACCEPT_CONTRACT"))
 		}, 995, 1000, 150, 0, catalog.HaulRecord{}, false, false},
 		"not late yet": {func(w *World, job func(string) string) {
-			w.now = func() time.Time { return start.Add(47 * time.Hour) }
+			w.now = func() time.Time { return start.Add(23 * time.Hour) }
 			w.expireHaulsLocked(t.Context())
 		}, 495, 1000, 50, 0, catalog.HaulRecord{}, false, true},
 		"nobody came": {func(w *World, job func(string) string) {
@@ -194,23 +196,78 @@ func TestSellingEverythingKeepsTheGoodsOfJobs(t *testing.T) {
 	}
 }
 
-func TestProvenHaulers(t *testing.T) {
+func TestJobsThatAskForARecord(t *testing.T) {
 	w, _, worker, job := newHaulWorld(t)
-	do(t, w, "issuer", postMove(`{"quantity":1,"rewardCredits":10,"provenOnly":true}`))
-	do(t, w, "issuer", postMove(`{"quantity":1,"rewardCredits":10}`))
-	refuse(t, w, "worker", job("ACCEPT_CONTRACT"))
-	worker.Haul.Record = catalog.HaulRecord{Done: 8, Missed: 1}
-	refuse(t, w, "worker", job("ACCEPT_CONTRACT"))
-	worker.Haul.Record.Done = 9
+	for _, bad := range []string{`{"leastDone":-1}`, `{"leastDone":2.5}`, `{"leastDone":1001}`, `{"leastKept":101}`} {
+		refuse(t, w, "issuer", postMove(bad))
+	}
+	do(t, w, "issuer", postMove(`{"quantity":1,"rewardCredits":10,"leastDone":9,"leastKept":90}`))
+	for range 3 {
+		do(t, w, "issuer", postMove(`{"quantity":1,"rewardCredits":10}`))
+	}
+	do(t, w, "issuer", postMove(`{"quantity":1,"rewardCredits":10,"leastKept":80}`))
+	for _, r := range []catalog.HaulRecord{{}, {Done: 8}, {Done: 9, Missed: 2}} {
+		worker.Haul.Record = r
+		refuse(t, w, "worker", job("ACCEPT_CONTRACT"))
+	}
+	worker.Haul.Record = catalog.HaulRecord{Done: 9, Missed: 1}
 	do(t, w, "worker", job("ACCEPT_CONTRACT"))
 	if r := w.contracts[0].AssigneeRecord; r == nil || r.Done != 9 {
 		t.Errorf("others see %+v", r)
 	}
-	worker.Haul.Record.Missed = 5
-	other := fmt.Sprintf(`{"type":"ACCEPT_CONTRACT","contractId":%q}`, w.contracts[1].ID)
-	refuse(t, w, "worker", other) // one at a time for those who are not proven
-	worker.Haul.Record.Missed = 0
-	do(t, w, "worker", other)
+	accept := func(i int) string {
+		return fmt.Sprintf(`{"type":"ACCEPT_CONTRACT","contractId":%q}`, w.contracts[i].ID)
+	}
+	worker.Haul.Record = catalog.HaulRecord{}
+	refuse(t, w, "worker", accept(4)) // no record is not a good one
+	do(t, w, "worker", accept(1))     // three at once for everyone
+	do(t, w, "worker", accept(2))
+	refuse(t, w, "worker", accept(3))
+}
+
+// Goods of a colony change hands where the ship can get to: its spaceport, or beside its planet without one.
+func TestWhereColoniesLoad(t *testing.T) {
+	w, _ := NewWorld(42077, 20, nil)
+	w.PlaceNPCs()
+	if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
+		t.Fatal(err)
+	}
+	ps := w.players["p"]
+	ps.AllCharted = true
+	ports, camps := 0, 0
+	for _, id := range slices.Sorted(maps.Keys(w.npcColonies)) {
+		w.ensureSystem(id)
+		op := w.colonyThereLocked(id)
+		if op == nil {
+			continue
+		}
+		job := catalog.HaulJob{ID: "job:x", FromSystemID: id, ToSystemID: "core-0", ResourceID: ferrite, Quantity: 1, RewardCredits: 1, DueAtMs: 1 << 60}
+		ps.Haul.Taken, ps.Player.Cargo = []catalog.HaulJob{job}, map[catalog.ResourceID]int{}
+		ps.CurrentSystemID, ps.Player.DockedStationID, ps.Player.X, ps.Player.Y = id, nil, 1e5, 0
+		load := `{"type":"LOAD_HAUL","jobId":"job:x"}`
+		refuse(t, w, "p", load)
+		stop := w.haulStopLocked(ps)
+		if stop == nil || stop.Ready || stop.PlanetID != op.PlanetID || (stop.StationID != "") != (op.Port != nil) {
+			t.Fatalf("%s: %+v", id, stop)
+		}
+		x, y, r, _ := w.planetNowLocked(id, op.PlanetID)
+		ps.Player.X, ps.Player.Y = x+r*catalog.Rules.Map.PlanetSize+28, y // as "Fly into orbit" does
+		if op.Port != nil {
+			ports++
+			refuse(t, w, "p", load)
+			ps.Player.DockedStationID = &stop.StationID
+		} else {
+			camps++
+		}
+		if !w.haulStopLocked(ps).Ready {
+			t.Errorf("%s: not ready", id)
+		}
+		do(t, w, "p", load)
+	}
+	if ports == 0 || camps == 0 {
+		t.Errorf("%d spaceports and %d colonies without", ports, camps)
+	}
+	t.Logf("%d spaceports, %d without", ports, camps)
 }
 
 func TestDeletedPlayersLeaveNoHauls(t *testing.T) {
@@ -360,9 +417,10 @@ func TestJobsOfNPCColonies(t *testing.T) {
 	send := func(kind, id string) *CmdError {
 		return w.Dispatch("p", []byte(fmt.Sprintf(`{"type":%q,"jobId":%q}`, kind, id)))
 	}
+	dock := "any"
 	run := func(j catalog.HaulJob) {
 		t.Helper()
-		ps.CurrentSystemID, ps.Player.DockedStationID = j.FromSystemID, nil
+		ps.CurrentSystemID, ps.Player.DockedStationID = j.FromSystemID, &dock
 		for ps.Haul.Taken[0].Loaded < j.Quantity {
 			if err := send("LOAD_HAUL", j.ID); err != nil {
 				t.Fatal(err)
@@ -382,6 +440,17 @@ func TestJobsOfNPCColonies(t *testing.T) {
 	for day := range 12 {
 		dockAt(w, "p", "core-0", cradleDock)
 		now = now.Add(24 * time.Hour)
+		if day == 0 {
+			first := w.haulOffersLocked(ps)
+			now = now.Add(2 * time.Hour) // 3 in the morning
+			if !slices.Equal(first, w.haulOffersLocked(ps)) {
+				t.Error("new jobs before it is time")
+			}
+			now = now.Add(time.Hour)
+			if slices.Equal(first, w.haulOffersLocked(ps)) {
+				t.Error("no new jobs after four hours")
+			}
+		}
 		ps.ExchangeAllowance = catalog.Rules.Market.AllowanceMax
 		offers := w.haulOffersLocked(ps)
 		if len(offers) != 3 {
@@ -424,7 +493,7 @@ func TestJobsOfNPCColonies(t *testing.T) {
 	// Pay fits inside what colonies pay in a day.
 	dockAt(w, "p", "core-0", cradleDock)
 	now = now.Add(24 * time.Hour)
-	ps.NPCTrade = npcTrade{Day: now.UnixMilli() / dayMs, Paid: 2499}
+	ps.NPCTrade = npcTrade{Day: now.UnixMilli() / dayMs, Paid: catalog.NPCs.Trade.CreditsPerDay - 1}
 	j := w.haulOffersLocked(ps)[0]
 	if send("TAKE_HAUL", j.ID) == nil {
 		t.Error("took a job that colonies cannot pay today")
@@ -442,11 +511,11 @@ func TestJobsOfNPCColonies(t *testing.T) {
 	if err := send("TAKE_HAUL", j.ID); err != nil {
 		t.Fatal(err)
 	}
-	ps.CurrentSystemID, ps.Player.DockedStationID = j.FromSystemID, nil
+	ps.CurrentSystemID, ps.Player.DockedStationID = j.FromSystemID, &dock
 	if err := send("LOAD_HAUL", j.ID); err != nil {
 		t.Fatal(err)
 	}
-	now = now.Add(48 * time.Hour)
+	now = now.Add(24 * time.Hour)
 	w.expireHaulsLocked(t.Context())
 	dockAt(w, "p", "core-0", cradleDock)
 	if ps.Haul.Record.Missed != 1 || len(ps.Haul.Taken) != 0 || send("TAKE_HAUL", w.haulOffersLocked(ps)[0].ID) == nil {

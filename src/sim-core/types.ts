@@ -1548,7 +1548,9 @@ export interface ContractItem {
   loaded?: number;
   delivered?: number;
   dueAtMs?: number;
-  provenOnly?: boolean;
+  /** What a hauler's record must show: jobs delivered, and the percentage of all they took. */
+  leastDone?: number;
+  leastKept?: number;
   assigneeRecord?: HaulRecord;
 }
 
@@ -1584,8 +1586,9 @@ export interface HaulView {
   offers: HaulJob[];
   taken: HaulJob[];
   record: HaulRecord;
-  proven: boolean;
   atOnce: number;
+  /** Where to load or unload in this system, for jobs of colonies. `ready` once the ship is there. */
+  stop?: { planetId: string; stationId?: string; ready: boolean };
   /** Colonies give the pilot no jobs until then. */
   barredUntilMs?: number;
 }
@@ -2127,7 +2130,7 @@ export type MultiplayerCommand =
       quantity?: number;
       title: string;
     }
-  | { type: 'CREATE_CONTRACT'; kind: 'move'; fromSystemId: string; targetSystemId: string; resourceId: ResourceId; quantity: number; rewardCredits: number; provenOnly?: boolean }
+  | { type: 'CREATE_CONTRACT'; kind: 'move'; fromSystemId: string; targetSystemId: string; resourceId: ResourceId; quantity: number; rewardCredits: number; leastDone?: number; leastKept?: number }
   | { type: 'ACCEPT_CONTRACT'; contractId: string }
   | { type: 'COMPLETE_CONTRACT'; contractId: string }
   | { type: 'CANCEL_CONTRACT'; contractId: string }

@@ -299,21 +299,21 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 
 - A Settlement buys Life Support and Food. A Town also buys Consumer Goods.
 - They pay **120% of what a supply is worth**, falling to 90% as you sell more that day: about 250 cr down to 187 cr for a Life Support, and 306 cr down to 230 cr for Consumer Goods.
-- Together they pay you up to **2,500 cr a day**. The day starts at midnight UTC.
+- Together they pay you up to **5,000 cr a day**. The day starts at midnight UTC.
 - It also counts towards [what the exchange pays you](trading.md), so they pay nothing while that is used up.
 
 **They build something new each week.** A school, a water works, new docks: whatever it is, they ask for two kinds of building goods, such as Ferrite Plate and Circuitry. **Trade with** shows what is still missing and how long it is wanted.
 
-- They pay **120% of the value**, and the price doesn't fall as you deliver more. It comes out of the same 2,500 cr a day.
+- They pay **120% of the value**, and the price doesn't fall as you deliver more. It comes out of the same 5,000 cr a day.
 - All pilots fill the same list. What you bring also counts towards your name as a founder.
 - Once the list is full, the colony is **3 supplied days** closer to its next stage.
 - Bigger colonies ask for more: about 1,400 cr of goods for a Settlement, and three times that for a City.
 
 **They are on your map.** A small grey house marks each system you have visited that has one. Select the system to read its name and what it wants this week.
 
-**They trade on the exchange.** They also [buy and sell there](trading.md#what-colonies-trade), at any market, with delivery. That has nothing to do with the 2,500 cr a day.
+**They trade on the exchange.** They also [buy and sell there](trading.md#what-colonies-trade), at any market, with delivery. That has nothing to do with the 5,000 cr a day.
 
-**They pay for transport.** Stations have [jobs](hauling.md) to bring goods from one colony to another. The pay comes out of the same 2,500 cr.
+**They pay for transport.** Stations have [jobs](hauling.md) to bring goods from one colony to another. The pay comes out of the same 5,000 cr.
 
 **Near the Core they also sell supplies.** Colonies in the Core and Frontier sell all three and [Maintenance Parts](#condition-and-maintenance), at twice what they are worth. That helps a first colony along, but making your own is much cheaper.
 

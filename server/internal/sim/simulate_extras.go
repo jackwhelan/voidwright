@@ -110,6 +110,7 @@ func (s *simulation) haulJob(b *simPlayer) bool {
 	for _, stop := range []struct{ system, what string }{{best.FromSystemID, "LOAD_HAUL"}, {best.ToSystemID, "DELIVER_HAUL"}} {
 		there := b.ps.CurrentSystemID == stop.system || s.jump(b, stop.system)
 		b.spend(simApproachSec)
+		b.dock() // wherever the colony loads: pilots here do not fly within a system
 		if !there || !s.do(b, stop.what, job) {
 			s.do(b, "DROP_HAUL", job)
 			break

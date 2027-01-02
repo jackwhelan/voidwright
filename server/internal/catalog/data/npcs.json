@@ -13,7 +13,7 @@
     { "share": 0.002, "town": 0 }
   ],
   "colonyPeople": [[80, 100], [150, 450], [800, 1400]],
-  "trade": { "creditsPerDay": 2500, "paysMost": 1.2, "paysLeast": 0.9, "sellsAt": 2 },
+  "trade": { "creditsPerDay": 5000, "paysMost": 1.2, "paysLeast": 0.9, "sellsAt": 2 },
   "offers": {
     "slots": [
       { "side": "buy", "what": "supply", "pays": [0.9, 1.1], "worth": [500, 2000], "chance": 1 },

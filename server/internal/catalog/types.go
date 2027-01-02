@@ -1533,8 +1533,9 @@ type ContractItem struct {
 	// Only of kind "move": goods to take from the origin to the target.
 	Loaded         int         `json:"loaded,omitempty"`
 	Delivered      int         `json:"delivered,omitempty"`
-	DueAtMs        int64       `json:"dueAtMs,omitempty"` // once accepted
-	ProvenOnly     bool        `json:"provenOnly,omitempty"`
+	DueAtMs        int64       `json:"dueAtMs,omitempty"`        // once accepted
+	LeastDone      int         `json:"leastDone,omitempty"`      // what the hauler's record must show: jobs delivered,
+	LeastKept      int         `json:"leastKept,omitempty"`      // and the percentage of all they took
 	AssigneeRecord *HaulRecord `json:"assigneeRecord,omitempty"` // as it is now, not saved
 }
 
@@ -1564,13 +1565,20 @@ type HaulJob struct {
 	ToStationID string `json:"toStationId,omitempty"`
 }
 
+// HaulStop is where a pilot loads or unloads in the system they are in, and whether they are there.
+type HaulStop struct {
+	PlanetID  string `json:"planetId"`
+	StationID string `json:"stationId,omitempty"` // the spaceport of the colony, if it has one
+	Ready     bool   `json:"ready"`
+}
+
 // HaulView is what a pilot sees of hauling, apart from jobs of other players.
 type HaulView struct {
 	Offers      []HaulJob  `json:"offers"` // where they are docked
 	Taken       []HaulJob  `json:"taken"`
 	Record      HaulRecord `json:"record"`
-	Proven      bool       `json:"proven"`
 	AtOnce      int        `json:"atOnce"`
+	Stop        *HaulStop  `json:"stop,omitempty"` // in this system, for a job of a colony
 	BarredUntil int64      `json:"barredUntilMs,omitempty"`
 }
 

@@ -20,6 +20,7 @@ import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
 import { isPort, PORTS } from '../sim-core/ports';
 import { CityView } from './city-view';
+import { Shuttle } from './shuttle';
 import { planetName } from '../sim-core/universe';
 import {
   assessJumpFromSnapshot,
@@ -339,6 +340,7 @@ export class VoidwrightApp {
       },
     );
     this.renderer.dig = this.digView;
+    this.renderer.shuttle = new Shuttle();
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
@@ -1844,7 +1846,7 @@ export class VoidwrightApp {
     const next = this.encounterAction;
     if (!next) return;
     if (next.kind === 'haul') {
-      doStep(next.to, next.step, (cmd) => this.dispatch(cmd), (id) => this.showOnMap(id));
+      doStep(next.to, next.step, (cmd) => this.dispatch(cmd), (id) => this.showOnMap(id), this.transport.getSnapshot());
     } else if (next.kind === 'sky') {
       this.followSky(next.step);
     } else if (next.kind === 'panel') {

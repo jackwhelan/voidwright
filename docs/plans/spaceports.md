@@ -78,7 +78,7 @@ Random spots where a full Town or City could not fit at all were left out. **Not
 
 - A Spaceport's **Jobs** also lists people who want to go to another Spaceport: settlers, a doctor, a band on tour.
 - They take room in the hold, 5 m³ each, and have a time limit. They need no new part or ship.
-- **Pay** follows the rates of [haul jobs](markets.md#haul-contracts-between-warehouses) and comes out of the same 2,500 cr a day that colonies pay each pilot. So no more credits can come into the game than today.
+- **Pay** follows the rates of [haul jobs](markets.md#haul-contracts-between-warehouses) and comes out of the same daily limit that colonies pay each pilot, 5,000 cr since 2 January 2027. So no more credits can come into the game than today.
 - Settlers who reach a colony of yours join its people, if it has homes for them.
 - **If the ship is lost,** they get away in pods: no pay, and a mark on your delivery record. Nobody dies.
 

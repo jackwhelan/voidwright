@@ -252,9 +252,6 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	}
 	ps.ResearchQueue = ps.ResearchQueue[:0]
 	ps.AllCharted = true
-	if !proven(ps.Haul.Record) { // to take several haul jobs at once
-		ps.Haul.Record = catalog.HaulRecord{Done: catalog.Rules.Haul.ProvenJobs}
-	}
 	for id := range catalog.Modules {
 		if !catalog.IsStarter(id) {
 			p.Parts[id] = max(p.Parts[id], toolSpares)

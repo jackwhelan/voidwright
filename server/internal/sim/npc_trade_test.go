@@ -11,7 +11,7 @@ import (
 func TestTradeWithNPCColonies(t *testing.T) {
 	t.Parallel() // long, and only reads the rules
 	// tests/buildings.test.ts expects the same.
-	if n, total := colonyPays("life_support", 8, 1000, 1500); n != 7 || total != 1459 {
+	if n, total := colonyPays("life_support", 8, 3500, 1500); n != 7 || total != 1388 {
 		t.Errorf("%d sold for %d", n, total)
 	}
 
@@ -33,7 +33,7 @@ func TestTradeWithNPCColonies(t *testing.T) {
 	send := func(kind string, op catalog.OutpostState, rid string, units int) *CmdError {
 		return w.Dispatch("p", []byte(fmt.Sprintf(`{"type":%q,"planetId":%q,"resourceId":%q,"units":%d}`, kind, op.PlanetID, rid, units)))
 	}
-	ps.Player.Cargo = map[catalog.ResourceID]int{"life_support": 20}
+	ps.Player.Cargo = map[catalog.ResourceID]int{"life_support": 40}
 	if send("SELL_TO_COLONY", town, "life_support", 0) == nil {
 		t.Fatal("sold from another system")
 	}
@@ -43,7 +43,7 @@ func TestTradeWithNPCColonies(t *testing.T) {
 		t.Fatal(err)
 	}
 	earned := ps.Player.Credits - before
-	if left := ps.Player.Cargo["life_support"]; earned < 2200 || earned > 2500 || left == 0 || float64(earned) != w.paidTodayLocked(ps) {
+	if left := ps.Player.Cargo["life_support"]; earned < 4700 || earned > 5000 || left == 0 || float64(earned) != w.paidTodayLocked(ps) {
 		t.Errorf("earned %d with %d left over", earned, left)
 	}
 	if ps.ExchangeAllowance > catalog.Rules.Market.AllowanceMax-float64(earned) {
