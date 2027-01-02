@@ -218,7 +218,7 @@ Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that 
 - **The Hive carrier.** It is slow, but its beam reaches 700. It launches swarm drones every 30 seconds. At two thirds and at one third of its hull it launches more, faster, with a Mender and later a Marksman among them. No more than 14 are around it at once.
 - What it launches leaves no wrecks and counts for no bounty, so go for the carrier.
 - The carrier shoots down a missile every 8 seconds.
-- In the Deep and the Far nest, the drones hit the biggest warships harder: a [Monolith](capital-ships.md) takes 1.4 times the damage, and a [Leviathan](capital-ships.md#the-leviathan) 2.2 times. Alone and well flown, a Leviathan loses about a third of its hull there. All other ships take the usual damage.
+- In the Deep and the Far nest, the drones hit the biggest warships harder: a [Monolith](capital-ships.md) takes 1.4 times the damage, and a [Leviathan](capital-ships.md#the-leviathan) 1.8 times. Alone and well flown, a Leviathan loses about a quarter of its hull there and a Monolith about half. If you sit still and never brace, expect to lose about 40% and 70%. All other ships take the usual damage.
 
 If no pilot is in space there for 2 minutes, the nest goes back to sleep at full strength, and nobody can wake it for another 2 minutes. Solo works the same way.
 

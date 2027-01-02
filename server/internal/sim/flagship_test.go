@@ -416,8 +416,8 @@ func TestMeasuredHunters(t *testing.T) {
 			sec, left = sec+s/starts, left+l/starts
 		}
 		t.Logf("deep nest, %-9s alone %5.0f s, %3.0f%% hull left", tool, sec, left*100)
-		if left < 0.35 || left > 0.7 {
-			t.Errorf("a deep nest should cost a big ship about half of its hull")
+		if least := map[string]float64{ToolMonolith: 0.35, ToolLeviathan: 0.6}[tool]; left < least || left > least+0.3 {
+			t.Errorf("a deep nest should cost a Monolith about half of its hull, and a Leviathan a quarter")
 		}
 	}
 }
