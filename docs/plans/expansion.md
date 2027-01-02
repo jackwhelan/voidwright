@@ -101,6 +101,8 @@ The same colony further away would only be a dearer copy. Each zone therefore ad
 
 ## Provinces
 
+> Replaced by [one governor for several colonies](what-is-left.md#one-governor-several-colonies), which does most of this with less to learn.
+
 A **province** is a City or Town chosen as capital, with every colony of yours within 150 LY that is joined to it by relays. You need one from the third colony on, and the game suggests it.
 
 - **One store of supplies.** Colonies in a province share food and supplies by themselves, carried by your AI haulers. You keep one stock level for the province, not for each colony.

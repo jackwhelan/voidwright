@@ -19,7 +19,7 @@ On 31 December 2026, with the numbers below. All of these are Claude's choices:
 
 Measured in today's simulator, 10 pilots for 90 days, 8 runs each: credits grew by 1.9% a week with governors (from -3 to 15%) and by -2.6% without (from -16 to 6%). The target is under 5%. Runs differ so much by chance that the difference is not certain. Mayors gave their third and later colonies to Tycoons and kept them at +30%.
 
-Still to come: provinces, "I'm going away", a face, a strength and a flaw for each governor, haggling, reminders, and 6 more questions.
+Still to come: [several colonies for one governor, what a colony is for, and building plans](what-is-left.md#3-empires-that-run-themselves). "I'm going away" is built. A face, a strength and a flaw for each governor, haggling and reminders are not planned any more.
 
 ## What players do
 

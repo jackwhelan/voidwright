@@ -1,6 +1,6 @@
 # Expansion plans
 
-**Picking up the work?** The [handover page](../HANDOVER.md) says what is open and what comes next.
+**Picking up the work?** The [handover page](../HANDOVER.md) says what is open. **[What is left, and in which order](what-is-left.md)** plans everything that is not built yet, and goes before the older pages where they differ.
 
 Plans that are really one system, and one for publishing the game. Indented pages belong to the plan above them.
 
@@ -10,11 +10,11 @@ Plans that are really one system, and one for publishing the game. Indented page
 - [Production](production.md): refining, components and player-built gear. Steps 1 and 2 are built.
   - [Maintenance parts, wards and very rare ores](wear-and-wards.md): upkeep for AI ships, and protection for the outer galaxy.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
-- [Research](research.md): what is built, 32 projects so far. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) takes the tree to about 62.
+- [Research](research.md): what is built, 32 projects so far. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) takes the tree to about 62, with [changes](what-is-left.md#what-it-does-to-the-research-tree).
 - **[The next ten builds](next-ten.md)**: what Jack wants next, in order, with the answers to the design questions.
 - [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Slots, the shipyard screen, parts that show, several guns, bay parts, wards, the Freighter and saved builds are built.
   - [Bigger ships](capital-ships.md): frigates, cruisers, capital ships and a flagship 340 units long. All of them are built.
-- [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other. Phase 6 is planned on these pages, and not built:
+- [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other. Most of phase 6 is built. What is left is on [one page](what-is-left.md#3-empires-that-run-themselves):
   - [Living colonies](living-colonies.md): buildings on the ground, supplies, and growing from camp to city.
   - [Planets](planets.md): sizes, regions, creatures and landmarks.
   - [Expeditions](expeditions.md): crew, equipment, camps and going underground.
@@ -24,7 +24,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind.
 - [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. Built.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
-- [Late game](late-game.md): drone raids and Hive strongholds, which are built, and doctrines and how long everything takes.
+- [Late game](late-game.md): drone raids and Hive strongholds, which are built, and how long everything takes. [Doctrines](what-is-left.md#5-doctrines) have newer rules.
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 - [Getting ready for strangers](launch.md): backups, load tests, moderation, privacy and older phones. Not built.
@@ -88,7 +88,7 @@ Each phase is playable by itself and can be released separately. The rows are in
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
-| **5. Production** (steps 1, 2 and 4 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits, and [wards](wear-and-wards.md#what-was-built) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Left: [maintenance parts](wear-and-wards.md#maintenance-parts) for AI ships. Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
+| **5. Production** (steps 1, 2 and 4 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits, and [wards](wear-and-wards.md#what-was-built) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Maintenance parts for AI ships are [dropped](what-is-left.md#dropped). Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
 | **5A. Ship building** ([plan](shipyard.md#steps)) | Steps 1 to 3, slots, the shipyard screen and parts that show on the ship, are built, and several guns, bay parts and the Freighter from step 4, and saved builds from step 5. Wards are built too. Step 6, the first two frigates, is built. Steps 7 and 8: [ships with a place, and cruisers](capital-ships.md#steps), and step 9, [capital ships](capital-ships.md#step-9-in-detail), are built. | Large |
 | **6. Living colonies** ([plan](colonisation.md#build-order)) | Bigger planets, building on the ground, supplies, maintenance, governors, expeditions with a crew, and [NPC colonies and relays](npcs.md). **Starts a new world**, solo too. | Large |
 | **8. Launch and app stores** ([plan](launch.md), [stores](app-stores.md#build-order)) | A server to rely on, load tests, moderation, privacy, older phones, then Google Play and Apple's App Store. Launch steps 1, 3 and 4 wait for no other phase and **can start now**. | Large |
@@ -96,18 +96,13 @@ Each phase is playable by itself and can be released separately. The rows are in
 | **7. Late game** ([plan](late-game.md#build-order)) | Updates to the live world: raids, Hive strongholds, the rest of the research tree, doctrines, salvage choices, relay passes, and [capital ships and the flagship](capital-ships.md#steps) (steps 9 and 10). | Large |
 | **9. A friendlier interface** ([list](#a-friendlier-interface)) | One pass over every screen of the game, to make it easier to use. Built on 1 January 2027. | Done |
 
-Simulated traders, the last step of production, and prices that show their age can come after launch. So can public works, monuments and other [extras](ledger.md#optional-extras).
+Simulated traders and prices that show their age are [dropped](what-is-left.md#dropped), because the exchange does their job. Public works can come after launch.
 
 Phase 1 put the data in JSON files that both the client and the server load. The rules themselves are [written once](one-engine.md), in Go.
 
 ### Still to settle
 
-The plans disagree here, or leave a gap:
-
-| Question | What the pages say |
-|---|---|
-| What is the Orbital Berth for? | [Living colonies](living-colonies.md#grand-projects) offers it for building the largest ships. [Bigger ships](capital-ships.md#building-one) uses a Great Slip and never mentions it. |
-| What does the Prototype Bureau doctrine allow? | The [late game](late-game.md#doctrines) leaves its rules to the ship plan, which has none |
+Both gaps that stood here have a proposed answer. The [Orbital Berth](what-is-left.md#dropped) is dropped, because the Great Slip builds the largest ships. The Prototype Bureau [changes one slot of a ship](what-is-left.md#5-doctrines).
 
 ## Where the rules live
 
