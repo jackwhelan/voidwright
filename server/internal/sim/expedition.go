@@ -426,7 +426,7 @@ func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError
 		w.saveSystemDeltaLocked(context.Background(), ps.CurrentSystemID)
 	}
 	if len(r.Dead) > 0 {
-		ps.buryCrew(r.Dead, w.planetLocked(e.PlanetID).body.Name)
+		w.buryCrewLocked(ps, r.Dead, w.planetLocked(e.PlanetID).body.Name)
 	}
 	if r.Message != "" {
 		w.pushEvent(ps, r.Severity, r.Message)

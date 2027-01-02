@@ -39,6 +39,9 @@ const (
 	ToolShift      = "shift"      // the same for eight hours
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
 	ToolStory      = "story"      // brings the next message from one of the people who write
+	ToolWord       = "word"       // a captain asks something; with no AI ship, the pilot gets one first
+	ToolOldHands   = "oldhands"   // the crew are friends with 20 trips and a wish each, and every captain is a veteran
+	ToolWish       = "wish"       // the next wish of somebody in the crew comes true
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
 
 	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
@@ -185,6 +188,19 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolStory:
 		var err *CmdError
 		if said, err = w.storyForTestLocked(ps); err != nil {
+			return err
+		}
+	case ToolWord, ToolOldHands, ToolWish:
+		var err *CmdError
+		switch tool {
+		case ToolWord:
+			said, err = w.wordForTestLocked(ps)
+		case ToolOldHands:
+			said = w.oldHandsForTestLocked(ps)
+		default:
+			said, err = w.wishForTestLocked(ps)
+		}
+		if err != nil {
 			return err
 		}
 	case ToolWreck:

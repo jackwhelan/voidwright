@@ -251,6 +251,7 @@ func enterCave(g *Ground, e *catalog.Expedition, kind string) Result {
 	reach(e, catalog.GoalSites, 1)
 	if len(u.Levels) == 1 {
 		reach(e, catalog.GoalUnder, 1)
+		e.Deep = u.Kind
 	}
 	e.Log = "One after the other, you climb down."
 	return Result{}
@@ -350,6 +351,7 @@ func MoveCrew(g *Ground, e *catalog.Expedition, hex int, hallEmpty bool) Result 
 		e.Log = "Further down."
 		if u.Level == len(u.Levels)-1 {
 			reach(e, catalog.GoalUnder, 1)
+			e.Deep = u.Kind
 		}
 		return surfaceIfOutOfAir(g, e, Result{})
 	case 'c':

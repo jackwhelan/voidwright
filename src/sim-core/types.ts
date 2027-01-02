@@ -5,6 +5,7 @@
 
 import type { DroneVariant } from './drones';
 import type { CrewView } from './crew';
+import type { Captain, Letter, Settler } from './lives';
 import type { Expedition, PlanetInfo, SurfaceView, SurveyFocus } from './expedition';
 import type { VaultAction } from './planets';
 
@@ -1210,6 +1211,8 @@ export interface OutpostState {
   short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
   delivery?: { own: boolean; buy: boolean; keep: number };
   morale: number; // 0..100
+  /** How many from the owner's crew live there. */
+  settled?: number;
   boostPercent: number; // a temporary change in output
   boostSec: number;
   eventCount: number;
@@ -1910,6 +1913,14 @@ export interface SimStateSnapshot {
   hauls?: HaulView;
   /** How far the pilot is with each person who writes. Missing on a server older than them. */
   stories?: Record<string, StoryView>;
+  /** Of the AI ships, and those who wait for one. This and the next three are missing on a server older than captains. */
+  captains?: Captain[];
+  /** Credits an hour for all AI ships. */
+  fleetUpkeep?: number;
+  /** From the crew and captains, oldest first. */
+  letters?: Letter[];
+  /** Those of the crew who live in the player's colonies now. */
+  crewSettled?: Settler[];
   /** The very rare veins the player knows of. Older servers do not send them. */
   readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
@@ -2070,6 +2081,10 @@ export type SimCommand =
   | { type: 'TOGGLE_PAUSE' }
   | { type: 'READ_STORY'; person: string; chapter: number }
   | { type: 'ANSWER_STORY'; person: string; chapter: number; answer: number }
+  | { type: 'READ_LETTER'; id: number }
+  | { type: 'ANSWER_LETTER'; id: number; answer: number }
+  /** Puts somebody from the crew in command of an AI ship, or brings them back to the crew with no ship. */
+  | { type: 'CREW_CAPTAIN'; crewId: number; shipId: string }
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
@@ -2176,7 +2191,7 @@ export interface StoryView {
   unread?: boolean;
 }
 
-export type TestTool = 'named' | 'trace' | 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+export type TestTool = 'named' | 'trace' | 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'word' | 'oldhands' | 'wish' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -252,7 +252,7 @@ func TestHunterHabits(t *testing.T) {
 				t.Fatal("it is still easy to see")
 			}
 			missile := catalog.ProjectileEntity{X: ship().X - 100, Y: ship().Y + 50, VX: 400}
-			if steerMissile(&missile, inst.State.Drones, 0.05); missile.VY != 0 {
+			if steerMissile(&missile, ps, inst.State.Drones, 0.05); missile.VY != 0 {
 				t.Fatal("a missile still follows it")
 			}
 			seen(t, w, 4, func() bool { return !ship().Hunter.Veil })

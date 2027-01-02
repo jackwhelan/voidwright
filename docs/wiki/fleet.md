@@ -11,11 +11,34 @@ AI ships work without you. Buy them at a shipyard, under **Ship**, **Change or b
 ## Limits and upkeep
 
 - You can run **3** ships. Research raises this to 12: Closed-Loop Colony Domes (+2), Cryo-Catalytic Refining (+3) and Precursor Slipstream Matrix (+4).
-- Each costs **150 cr an hour**. If you cannot pay, the whole fleet stops until you can. You never go into debt.
+- Each costs **150 cr an hour**, or up to 10% less with a [captain](#captains) who is careful with money. If you cannot pay, the whole fleet stops until you can. You never go into debt.
 - **New job** changes where a ship works and for what, at any time. A hauler, or a miner with ore aboard, first has to fly there from where it is, so its cargo never arrives at once.
 - The lists of systems show the 150 nearest to you, and those where you own something. Fly closer to choose another.
 - They work for 8 hours after you leave.
 - Past 350 LY from Cradle, both the system they work in and their home must be joined to Cradle by [relays](travel.md#jump-relays).
+
+## Captains
+
+Every AI ship has a captain, for free. Tap a ship in **Empire → AI ships** to see who it is, what they are good at and what they have to say. Ships you had before there were captains have one too.
+
+Each captain is good at **one thing**, which depends on them and on the kind of ship. It grows with the hours the ship works:
+
+| The captain is | After | Strength |
+|---|---|---|
+| New | 0 hours | A third |
+| Steady | 50 hours | Two thirds |
+| A veteran | 200 hours | All of it |
+
+| Good at | On | A veteran gives |
+|---|---|---|
+| **In a hurry** | Miners and haulers | Miners dig 6% faster, and a hauler's trips take 6% less time |
+| **Packs well** | Haulers | 6% more room |
+| **Careful with money** | Every kind | 10% less upkeep |
+| **Hard to kill** | Escorts | 15% more hull while the escort flies with you |
+
+- If you scrap a ship, or drones destroy an escort, the captain is safe. They **wait for the next ship you buy**, and keep what they have learned. You can have up to 12 captains.
+- Now and then a captain [asks you something](people.md#messages-from-your-crew-and-captains). Your answer can bring a few goods or some experience, or make the ship late. It never costs you the ship.
+- **Your own crew can be captains.** Somebody with skill 3 takes a ship over when you press **Put one of your crew in command**. They start as a veteran, and what they did in the crew decides what they are good at. They leave your crew, and the captain who was there waits for the next ship. **Back to the crew** brings them back while there is room.
 
 ## Calling a ship home, and scrapping it
 
@@ -66,7 +89,7 @@ A big ship also works with less research: with Escort Wing alone, 2 escorts fly 
 
 - It flies to you first, and its page says how long that takes. From then on it follows you through every jump.
 - It attacks what you attack, or else the nearest drone that hunts you. Its kills count as yours, for bounties and loot too. It never starts a fight.
-- **Drones can destroy it.** About one drone in three aims at your escorts, and mines do them no harm. An escort has 350 hull, shown on its page, and as a bar above it once it is damaged. A destroyed one is gone for good, and a new one costs 4,200 cr.
+- **Drones can destroy it.** About one drone in three aims at your escorts, and mines do them no harm. An escort has 350 hull, or up to 15% more with the right captain, shown on its page, and as a bar above it once it is damaged. A destroyed one is gone for good, and a new one costs 4,200 cr. Its [captain](#captains) gets out.
 - It repairs itself for free, from 5 seconds after the last hit, and fully within 2 minutes. You get a message when one is badly damaged. Press **Call it home** to save it.
 - While it guards a system or waits at home, nothing can hurt it.
 - It guards no system meanwhile, so your outposts there lose its protection.

@@ -321,7 +321,7 @@ func (w *World) payFleetUpkeepLocked(ps *PlayerSession, dt float64) bool {
 	if ps.UpkeepAccum < f.UpkeepIntervalSec {
 		return !ps.FleetUnpaid
 	}
-	fee := int64(math.Round(float64(len(ps.FleetShips)) * f.UpkeepPerShipHour * f.UpkeepIntervalSec / 3600))
+	fee := int64(math.Round(fleetUpkeep(ps) * f.UpkeepIntervalSec / 3600))
 	if ps.Player.Credits < fee {
 		if !ps.FleetUnpaid {
 			w.pushEvent(ps, "warn", fmt.Sprintf("Your AI fleet has stopped: %d cr of upkeep is due.", fee))

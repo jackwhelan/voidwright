@@ -1,6 +1,9 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { type Chapter, PEOPLE, peopleMet, type Person, storyOf, textOf, unreadFrom } from '../sim-core/people';
+import { isOpenLetter, type Letter, unreadLetters } from '../sim-core/lives';
 import type { ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import { escapeHtml } from './empire-ui';
+import { faceSvg } from './crew-ui';
 import { bindFolds, foldHtml } from './open-row';
 import { pageHeadHtml, rowHtml } from './ui-kit';
 import { icon } from './icons';
@@ -41,7 +44,7 @@ export function setPeopleWrite(on: boolean): void {
 }
 
 /** How many wait to be read, or 0 if the player wants none. */
-export const unreadCount = (snap: SimStateSnapshot): number => (peopleWrite() ? unreadFrom(snap).length : 0);
+export const unreadCount = (snap: SimStateSnapshot): number => (peopleWrite() ? unreadFrom(snap).length + unreadLetters(snap).length : 0);
 
 /** Opens the messages from any screen. A button with `data-open-people` does the same. */
 const OPEN = 'vw-open-people';
@@ -51,6 +54,16 @@ const personRow = (snap: SimStateSnapshot, p: Person): string => {
   const s = storyOf(snap, p.id);
   const now = s.unread ? 'Wrote to you' : s.waiting ? 'Waits for your answer' : p.role;
   return `<button type="button" class="vw-row ${s.unread ? 'is-warn' : ''}" data-open-people="${p.id}">${portraitHtml(p)}<span class="vw-row-text"><strong>${p.name}</strong><small>${now}</small></span>${s.unread ? '<em class="vw-new-dot" aria-label="New"></em>' : ''}${icon('ui_next')}</button>`;
+};
+
+/** One from the crew or a captain, in the same place as those from people. */
+const letterId = (l: Letter): string => `letter:${l.id}`;
+const letterRow = (l: Letter): string =>
+  `<button type="button" class="vw-row ${l.unread ? 'is-warn' : ''}" data-open-people="${letterId(l)}">${faceSvg(l)}<span class="vw-row-text"><strong>${escapeHtml(l.from)}</strong><small>${l.unread ? 'Wrote to you' : isOpenLetter(l) ? 'Waits for your answer' : escapeHtml(l.title)}</small></span>${l.unread ? '<em class="vw-new-dot" aria-label="New"></em>' : ''}${icon('ui_next')}</button>`;
+/** New ones first, then those with a question, then the newest. */
+const lettersInOrder = (snap: SimStateSnapshot): Letter[] => {
+  const rank = (l: Letter) => (l.unread ? 0 : isOpenLetter(l) ? 1 : 2);
+  return [...(snap.letters ?? [])].sort((a, b) => rank(a) - rank(b) || b.id - a.id);
 };
 
 /** People first who wrote, then those who wait for an answer. */
@@ -63,12 +76,16 @@ const inOrder = (snap: SimStateSnapshot): Person[] => {
 export function peopleJobsHtml(snap: SimStateSnapshot): string {
   const met = peopleWrite() ? inOrder(snap) : [];
   const rows = met.filter((p) => storyOf(snap, p.id).waiting);
-  const all = rowHtml({ icon: 'ui_crew', title: 'All messages', sub: `From ${met.length} ${met.length === 1 ? 'person' : 'people'}`, attrs: 'data-open-people=""' });
-  return met.length ? `<div class="vw-group" data-testid="people-jobs"><div class="vw-group-head"><h3>Messages</h3></div><div class="vw-rows">${rows.map((p) => personRow(snap, p)).join('')}${all}</div></div>` : '';
+  const letters = peopleWrite() ? lettersInOrder(snap) : [];
+  const from = met.length + new Set(letters.map((l) => l.from)).size;
+  const all = rowHtml({ icon: 'ui_crew', title: 'All messages', sub: `From ${from} ${from === 1 ? 'person' : 'people'}`, attrs: 'data-open-people=""' });
+  return from ? `<div class="vw-group" data-testid="people-jobs"><div class="vw-group-head"><h3>Messages</h3></div><div class="vw-rows">${rows.map((p) => personRow(snap, p)).join('')}${letters.filter((l) => l.unread || isOpenLetter(l)).map(letterRow).join('')}${all}</div></div>` : '';
 }
 
 /** What is in the texts: plain words, and `*this*` for what was written by hand. They are the game's own, never a player's. */
 const spoken = (text: string): string => text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+/** The same for what can hold a name that a player chose. */
+export const spokenSafe = (text: string): string => spoken(escapeHtml(text));
 const linesHtml = (lines: string[]): string => lines.map((t) => `<p>${spoken(t)}</p>`).join('');
 
 export function giftText(c: Chapter): string {
@@ -89,9 +106,13 @@ const answeredHtml = (p: Person, chapter: number, answers: readonly number[]): s
 /** Everybody who has written so far. */
 export function peopleListHtml(snap: SimStateSnapshot): string {
   const met = inOrder(snap);
-  if (!met.length) return '<p class="vw-muted-note">Nobody has written to you yet. People will, as you get around.</p>';
+  const letters = lettersInOrder(snap);
+  if (!met.length && !letters.length) return '<p class="vw-muted-note">Nobody has written to you yet. People will, as you get around.</p>';
   const more = PEOPLE.length - met.length;
-  return `<div class="vw-rows" data-testid="people-list">${met.map((p) => personRow(snap, p)).join('')}</div>${more ? `<p class="vw-muted-note">${more === 1 ? 'One more person' : `${more} more people`} may write to you one day.</p>` : ''}`;
+  const people = met.length ? `<div class="vw-rows" data-testid="people-list">${met.map((p) => personRow(snap, p)).join('')}</div>` : '';
+  const crew = letters.length ? `<h3 class="vw-sub-head">Crew and captains</h3><div class="vw-rows" data-testid="letter-list">${letters.map(letterRow).join('')}</div>` : '';
+  const first = letters.some((l) => l.unread) && !met.some((p) => storyOf(snap, p.id).unread);
+  return `${first ? crew + people : people + crew}${more ? `<p class="vw-muted-note">${more === 1 ? 'One more person' : `${more} more people`} may write to you one day.</p>` : ''}`;
 }
 
 /** One person. `just` is the chapter that was answered a moment ago, whose reply is still to be read. */
@@ -111,12 +132,24 @@ export function personHtml(snap: SimStateSnapshot, p: Person, just: number | nul
   return `${head}${now}${before.length ? `<h3 class="vw-sub-head">Before</h3>${before.map((i) => foldHtml(`talk-${p.id}-${i}`, p.chapters[i].title, answeredHtml(p, i, s.answers))).join('')}` : ''}`;
 }
 
+/** One letter, with its answers or what came of the one that was given. */
+export function letterHtml(l: Letter): string {
+  const given = l.answers?.[l.chosen ?? -1];
+  const reply = given !== undefined
+    ? `<p class="vw-talk-you"><small>${l.alone ? 'You didn\'t answer, so they chose' : 'You'}</small>${escapeHtml(given)}</p>${l.reply ? `<p>${spokenSafe(l.reply)}</p>` : ''}${l.got ? `<p class="vw-talk-got">${escapeHtml(l.got)}</p>` : ''}`
+    : '';
+  const answers = isOpenLetter(l) ? `<div class="vw-answers">${l.answers!.map((a, i) => `<button type="button" class="vw-btn vw-answer" data-letter="${l.id}" data-answer="${i}">${escapeHtml(a)}</button>`).join('')}</div>` : '';
+  return `<div class="vw-person-head">${faceSvg(l, 96)}<div><strong>${escapeHtml(l.from)}</strong><small>${escapeHtml(l.line)}</small></div></div>
+    <section class="vw-letter" data-testid="letter"><strong class="vw-letter-title">${escapeHtml(l.title)}</strong><div class="vw-talk">${l.text.map((t) => `<p>${spokenSafe(t)}</p>`).join('')}${reply}</div>${answers}</section>`;
+}
+
 /** The face on the flight screen, and the page behind it. */
 export class People {
   isOpen = false;
   private who: string | null = null;
   private fromList = false;
   private just: number | null = null;
+  private read = 0;
   private last = '';
   private lastFace = '';
   private snap: SimStateSnapshot | null = null;
@@ -132,8 +165,8 @@ export class People {
       if (at) openPeople(at.dataset.openPeople ?? '');
     });
     document.getElementById('btn-people')?.addEventListener('click', () => {
-      const [first, ...rest] = this.snap ? unreadFrom(this.snap) : [];
-      openPeople(first && !rest.length ? first.id : '');
+      const ids = this.snap ? [...unreadFrom(this.snap).map((p) => p.id), ...unreadLetters(this.snap).map(letterId)] : [];
+      openPeople(ids.length === 1 ? ids[0] : '');
     });
     document.getElementById('btn-close-people')?.addEventListener('click', () => this.close());
     document.getElementById('people-modal')?.addEventListener('click', (e) => {
@@ -170,12 +203,12 @@ export class People {
   update(snap: SimStateSnapshot, show: boolean): void {
     this.snap = snap;
     const face = document.getElementById('btn-people');
-    const unread = show && peopleWrite() ? unreadFrom(snap) : [];
-    const html = unread.length ? `${portraitHtml(unread[0])}<em class="vw-new-dot">${unread.length > 1 ? unread.length : ''}</em>` : '';
+    const unread = show && peopleWrite() ? [...unreadFrom(snap).map((p) => ({ from: p.name, html: portraitHtml(p) })), ...unreadLetters(snap).map((l) => ({ from: l.from, html: `<span class="vw-portrait">${faceSvg(l, 52)}</span>` }))] : [];
+    const html = unread.length ? `${unread[0].html}<em class="vw-new-dot">${unread.length > 1 ? unread.length : ''}</em>` : '';
     if (face && html !== this.lastFace) {
       this.lastFace = html;
       face.innerHTML = html;
-      face.setAttribute('aria-label', unread.length > 1 ? `${unread.length} new messages` : unread.length ? `A message from ${unread[0].name}` : '');
+      face.setAttribute('aria-label', unread.length > 1 ? `${unread.length} new messages` : unread.length ? `A message from ${unread[0].from}` : '');
       face.classList.toggle('hidden', !html);
     }
     if (this.isOpen) this.draw();
@@ -187,19 +220,31 @@ export class People {
     if (!body || !snap) return;
     const p = PEOPLE.find((x) => x.id === this.who);
     if (p && storyOf(snap, p.id).unread && this.just === null) this.dispatch({ type: 'READ_STORY', person: p.id, chapter: storyOf(snap, p.id).answers.length });
-    const html = p ? (this.fromList ? pageHeadHtml('All messages', '', 'data-people-back') : '') + personHtml(snap, p, this.just) : peopleListHtml(snap);
+    const letter = p ? undefined : snap.letters?.find((l) => letterId(l) === this.who);
+    if (letter?.unread && this.read !== letter.id) {
+      this.read = letter.id;
+      this.dispatch({ type: 'READ_LETTER', id: letter.id });
+    }
+    const top = this.fromList ? pageHeadHtml('All messages', '', 'data-people-back') : '';
+    const html = letter ? top + letterHtml(letter) : p ? top + personHtml(snap, p, this.just) : peopleListHtml(snap);
     if (html === this.last || body.querySelector(':active')) return;
     this.last = html;
     body.innerHTML = html;
     bindFolds(body);
     // Right after an answer, the reply and the gift must not hide below the screen.
-    if (p && this.just !== null) body.querySelector('.vw-letter')?.scrollIntoView({ block: 'end' });
+    if ((p || letter) && this.just !== null) body.querySelector('.vw-letter')?.scrollIntoView({ block: 'end' });
   }
 
   private onPage(at: Element): void {
     if (at.closest('[data-people-back]')) return this.open();
     const b = at.closest<HTMLButtonElement>('[data-answer]');
     if (!b || !this.who) return;
+    if (b.dataset.letter) {
+      b.parentElement!.querySelectorAll('button').forEach((x) => (x.disabled = true));
+      b.classList.add('is-chosen');
+      this.just = 0; // to show the reply
+      return this.dispatch({ type: 'ANSWER_LETTER', id: Number(b.dataset.letter), answer: Number(b.dataset.answer) });
+    }
     const chapter = Number(b.dataset.chapter);
     b.parentElement!.querySelectorAll('button').forEach((x) => (x.disabled = true)); // until the server has heard it
     b.classList.add('is-chosen');

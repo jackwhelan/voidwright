@@ -53,6 +53,8 @@ type SimulateOptions struct {
 	NoWards bool
 	// NoPorts has nobody build a spaceport.
 	NoPorts bool
+	// Veterans gives every AI ship a captain who knows everything.
+	Veterans bool
 	// Run gives another set of dice and other hours of play in the same galaxy.
 	Run int
 	// Plan makes the pilots live by the prices in docs/plans/. Only SimulatePlans sets it, because the rules must match.
@@ -250,7 +252,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	w.simulated = true
+	w.simulated, w.veterans = true, opts.Veterans
 	// Nobody in a simulation goes past the Deep Void, and looking through the whole galaxy is slow.
 	w.starList = slices.DeleteFunc(slices.Clone(w.starList), func(st catalog.StarSystemDef) bool { return st.DistanceLY > catalog.Rules.Galaxy.OuterLY })
 	w.PlaceNPCs()

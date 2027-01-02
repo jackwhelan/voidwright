@@ -1,6 +1,6 @@
 # Plan: people, hunters and events
 
-[Back to overview](README.md). Written on 2 January 2027. **[Active mining](#active-mining) and [story characters](#story-characters) are built, and nothing else on this page.**
+[Back to overview](README.md). Written on 2 January 2027. **[Active mining](#active-mining), [story characters](#story-characters), [comets and supernovas](#comets-and-supernovas), and [crew with lives](#crew-with-lives) with [captains](#captains-for-ai-ships) are built. The order below says what is not.**
 
 Jack chose these from a list of 15 ideas on 2 January 2027: active mining, named Hive hunters, comets and supernovas that mean something, story characters, crew with lives of their own, captains for AI ships, wings, companies, and galaxy events. Jack chose the ideas, and on cards the same day: characters come first after active mining, they get five short stories with one choice each, and companies get a shared store and treasury. How the rest works, every number and the rest of the order are proposals. It adds to [what is left](what-is-left.md), and the order below puts both together.
 
@@ -35,7 +35,7 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 | 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium, built |
 | 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium, supernova built |
 | 9 | [Named hunters](#named-hive-hunters) | 6 | Medium, built |
-| 10 | [Crew with lives](#crew-with-lives) and [captains](#captains-for-ai-ships) | 6 | Medium |
+| 10 | [Crew with lives](#crew-with-lives) and [captains](#captains-for-ai-ships) | 6 | Medium, built |
 | 11 | [Wings](#wings) | The friends list, built | Medium |
 | 12 | Doctrines (5), then worlds worth the trip (6) | 11 helps Pathfinder | Large |
 | 13 | The Long Signal (7) | 6, whose scholar tells it | Large |
@@ -234,6 +234,18 @@ Every AI ship gets a captain, at no cost: a name, a face, one strength and one w
 - **If an escort is destroyed**, its captain gets out, and waits for the next ship you buy.
 - **Scrapping or changing ships** keeps the captain. There are never more captains than ships.
 - **Tests:** four economy runs of 90 days with veterans on every ship, within one point of growth of today. 12 captains never send more than one message a day.
+
+**As built** on 2 January 2027 ([crew](../wiki/crew.md#their-lives), [captains](../wiki/fleet.md#captains), [their messages](../wiki/people.md#messages-from-your-crew-and-captains)). Jack chose captains for every ship for free, crew who can take a ship, and no moods, pay or quarrels. What the plan left open, or what differs:
+
+- What a captain is good at depends on the kind of ship. A captain who changes to another kind learns something else there, the same each time, and keeps their experience. Miners dig faster where haulers fly faster. Experience counts only while the ship works.
+- There can be more captains than ships, up to 12, as those without one wait for the next.
+- A captain who gets no answer within a day does the safe thing. The safe answer is always the second. Goods from a word are worth a few hundred credits at most.
+- The 5% of friends count once for a trip, and only while both are on their feet. A second habit from a wish is never one with a bad side.
+- One of the friends of somebody who died asks what the memorial should say, out of two lines.
+- Crew and captains have the faces that the crew already had, drawn in code.
+- **Growth** of credits did not rise measurably. With a veteran on every ship, 12 simulated runs of 90 days grew by 8.1% a week on average, against 8.0% today, while single runs differ by up to 15 points. Pilots paid 7% less upkeep.
+
+The texts and numbers are in `lives.json`, the rules in `sim/captains.go`, `sim/crew_lives.go` and `sim/letters.go`.
 
 ## Wings
 

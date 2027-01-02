@@ -326,7 +326,7 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     snap.activeMarketPrices, snap.warehouses, cityHere(snap)?.storage, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
-    snap.stories, snap.hunt?.seen, snap.hunt?.hunters.map((h) => [h.id, h.state, h.traces, h.systemId]), skyEvent(snap) && [snap.sky!.event!.id, snap.sky!.event!.phase, snap.sky!.event!.seen, Math.ceil(snap.sky!.event!.nextSec / 600)], peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
+    snap.stories, snap.hunt?.seen, snap.hunt?.hunters.map((h) => [h.id, h.state, h.traces, h.systemId]), snap.letters, snap.captains, snap.fleetUpkeep, skyEvent(snap) && [snap.sky!.event!.id, snap.sky!.event!.phase, snap.sky!.event!.seen, Math.ceil(snap.sky!.event!.nextSec / 600)], peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
     mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.giftsFromMs, mp.mustAccept],
   ]);
 }

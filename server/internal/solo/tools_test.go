@@ -350,3 +350,38 @@ func TestSkyTools(t *testing.T) {
 		t.Errorf("still there: %+v", v)
 	}
 }
+
+// What the crew and the captains say can be tried at once.
+func TestLivesTools(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func() (s catalog.SimStateSnapshot) {
+		_ = g.world.WithSnapshot(pilotID, true, func(now *catalog.SimStateSnapshot) { s = *now })
+		return s
+	}
+	for _, tool := range []string{sim.ToolOldHands, sim.ToolWord, sim.ToolWord, sim.ToolWish} {
+		g.TakeMessages()
+		command(g, `{"type":"TEST_TOOL","tool":"`+tool+`"}`)
+		if out := strings.Join(g.TakeMessages(), ""); strings.Contains(out, "cmd_error") {
+			t.Fatal(tool, out)
+		}
+	}
+	s := snapshot()
+	if len(s.Captains) == 0 || len(s.Captains) < len(s.FleetShips) || len(s.Letters) < 2 || s.FleetUpkeep <= 0 {
+		t.Fatalf("%d captains, %d ships, %d letters", len(s.Captains), len(s.FleetShips), len(s.Letters))
+	}
+	done := 0
+	for _, m := range s.Crew.Members {
+		if m.Skill < 3 || m.Wish == "" || len(m.Friends) == 0 {
+			t.Errorf("%+v", m)
+		}
+		if m.WishDone {
+			done++
+		}
+	}
+	if done != 1 {
+		t.Errorf("%d wishes came true", done)
+	}
+}

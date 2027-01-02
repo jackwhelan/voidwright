@@ -32,6 +32,8 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['port', 'Build a Spaceport', 'In your Town or City here, at once. Each further tap raises its level. Then open the planet and tap Land'],
     ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
+    ['oldhands', 'Make my crew old hands', 'Everybody has 20 trips, a friend, a wish and the skill to run an AI ship, and your captains are veterans. Without a crew, you get one. See Empire, Crew'],
+    ['wish', 'Make a wish come true', 'The next one in your crew, without the journey. Each further tap does the next'],
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
     ['fortify', 'Make my colony here ready for a ward', 'A level 3 Storm Shield, and a spare ward of each kind. Put one in under Empire, the colony, All details'],
     ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart can take the near one alone, and a well-flown Monolith any of them'],
@@ -55,6 +57,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
     ['shift', 'Skip 8 hours', 'The same, for longer'],
     ['story', 'Bring the next message', 'One of five people writes to you at once, without waiting for what you would have to do. Each further tap brings another'],
+    ['word', 'Bring a word from a captain', 'One of your captains asks you something. Without an AI ship, you get one first. Each further tap brings another'],
     ['day', 'Be away for a day', 'New haul jobs at stations. A colony that left you has a new job, and trusts you for more supplies'],
     ['away', 'Be away for 30 days', 'Your colonies are left alone, so you can see them wear down'],
   ]],
@@ -62,7 +65,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
   everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', named: 'ui_hunter', trace: 'ui_hunter', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
-  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skyturn: 'ui_comet', skypart: 'ui_check',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people', word: 'ui_fleet', oldhands: 'ui_crew', wish: 'ui_check', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skyturn: 'ui_comet', skypart: 'ui_check',
 };
 
 const foldHtml = (id: string, title: string, sub: string, body: string) =>
@@ -195,7 +198,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
     <div class="vw-settings">
       ${switchHtml('btn-toggle-audio', 'Sound', '', !v.muted)}
       ${v.music}
-      ${switchHtml('people-write', 'Messages from people', 'Five people in the game write to you now and then', v.people)}
+      ${switchHtml('people-write', 'Messages from people', 'Five people in the game, your crew and your captains write to you now and then', v.people)}
       ${v.graphics}
       ${v.alerts ? alertsHtml(v.alerts, online) : ''}
       <h3 class="vw-sub-head">${online ? 'Online' : 'Offline'}</h3>

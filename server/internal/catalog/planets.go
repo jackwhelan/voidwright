@@ -362,6 +362,7 @@ type Expedition struct {
 	Turn     int                `json:"turn,omitempty"` // counts what was left to luck
 	Steps    int                `json:"steps,omitempty"`
 	Under    *CaveState         `json:"under,omitempty"`
+	Deep     string             `json:"deep,omitempty"`    // the kind of way down whose bottom they reached
 	UntilMs  int64              `json:"untilMs,omitempty"` // how long they wait for a ship that has left
 }
 
