@@ -283,19 +283,25 @@ func (w *World) bringCrewHomeLocked(ps *PlayerSession, fee int64) {
 	w.landFindsLocked(ps, e.Stored)
 }
 
+// landingSystem is where a pilot is, or where the jump they are in ends.
+func (ps *PlayerSession) landingSystem() string {
+	jt := ps.Player.JumpTransit
+	if jt == nil {
+		return ps.CurrentSystemID
+	}
+	if n := len(jt.Stops); n > 0 {
+		return jt.Stops[n-1].SystemID
+	}
+	return jt.TargetSystemID
+}
+
 // landFindsLocked puts goods in the hold, and what does not fit in the pilot's warehouse in the system.
 func (w *World) landFindsLocked(ps *PlayerSession, goods map[catalog.ResourceID]int) {
 	w.transferLootLocked(ps, w.computeStats(ps), goods)
 	if modular.ComputeStorageVolume(goods) == 0 {
 		return
 	}
-	at := ps.CurrentSystemID
-	if jt := ps.Player.JumpTransit; jt != nil {
-		at = jt.TargetSystemID
-		if n := len(jt.Stops); n > 0 {
-			at = jt.Stops[n-1].SystemID
-		}
-	}
+	at := ps.landingSystem()
 	for _, rid := range catalog.ResourceOrder {
 		if n := goods[rid]; n > 0 {
 			ps.addToWarehouse(at, rid, n)
