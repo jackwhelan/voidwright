@@ -316,6 +316,46 @@ type GameRules struct {
 		TuneCredits    int64   `json:"tuneCredits"`
 		RelicSignals   int     `json:"relicSignals"` // systems a ping names before research
 	} `json:"research"`
+	// Digging is mining by hand. Amounts are in seconds of the ship's plain mining, so a better laser counts for both ways.
+	Digging struct {
+		PartSec    float64 `json:"partSec"`    // dug before a core lies open
+		CoreSec    float64 `json:"coreSec"`    // in the core
+		HiddenCore float64 `json:"hiddenCore"` // how much more is in the core of a very rare ore
+		Crack      struct {
+			HoldMult    float64 `json:"holdMult"` // while the pilot aims, and on a bright spot
+			VeinMult    float64 `json:"veinMult"`
+			SpotReach   float64 `json:"spotReach"` // in radii of the asteroid
+			HeatSec     float64 `json:"heatSec"`   // to overheat
+			VeinHeatSec float64 `json:"veinHeatSec"`
+			CoolSec     float64 `json:"coolSec"`
+			CutSec      float64 `json:"cutSec"`
+			RingFrom    float64 `json:"ringFrom"`
+			RingAt      float64 `json:"ringAt"` // where a tap is right, and how far off it may be
+			RingOff     float64 `json:"ringOff"`
+			RingSpeed   float64 `json:"ringSpeed"`
+			RingLate    float64 `json:"ringLate"` // seconds a tap may be under way
+			MissShare   float64 `json:"missShare"`
+		} `json:"crack"`
+		Break struct {
+			Share      float64 `json:"share"` // how much less one asteroid breaks into, as pieces near the ship come in fast
+			Near       float64 `json:"near"`  // from here the pilot has the helm
+			Far        float64 `json:"far"`   // further out the work is over
+			MaxSpeed   float64 `json:"maxSpeed"`
+			Reach      float64 `json:"reach"`
+			AimOff     float64 `json:"aimOff"` // radians
+			BurnSec    float64 `json:"burnSec"`
+			PieceSec   float64 `json:"pieceSec"`
+			Pieces     int     `json:"pieces"`
+			Bits       int     `json:"bits"` // from each piece
+			PieceSpeed float64 `json:"pieceSpeed"`
+			BitSpeed   float64 `json:"bitSpeed"`
+			CoreSpeed  float64 `json:"coreSpeed"`
+			BitSec     float64 `json:"bitSec"`
+			PullRange  float64 `json:"pullRange"`
+			Pull       float64 `json:"pull"`
+			Scoop      float64 `json:"scoop"`
+		} `json:"break"`
+	} `json:"digging"`
 	// DeepVeins are the veins of hidden ores.
 	DeepVeins struct {
 		MineShare     float64 `json:"mineShare"`  // of the usual mining speed

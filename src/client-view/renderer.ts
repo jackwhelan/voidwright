@@ -1,3 +1,4 @@
+import type { DigView, Painter } from './dig-view';
 import { readingColor, readingText } from './deep-ui';
 import { HULLS, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, DRONES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
@@ -262,6 +263,36 @@ export class TacticalRenderer {
   /** Draws a thing as a finished picture. False means its plain shape has to do. */
   private picture(kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, zoom: number, tilt = 0, damage = 0, look = ''): boolean {
     return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt, damage, look);
+  }
+
+  /** What a pilot who mines by hand sees, if anything. */
+  dig: DigView | null = null;
+
+  private digPainter(snap: SimStateSnapshot, cam: CameraState): Painter {
+    const ore = snap.activeSystem.asteroids.find((a) => a.id === this.dig?.hides)?.resourceId ?? 'ferrite';
+    const color = RESOURCES[ore].color;
+    const own = idNumber(this.dig?.hides ?? '') * Math.PI * 2;
+    return {
+      ctx: this.ctx,
+      zoom: cam.sysZoom,
+      rock: (x, y, radius, turn) => {
+        // One picture is turned, as another for each angle would stay blurred this close.
+        this.ctx.save();
+        this.ctx.translate(x, y);
+        this.ctx.rotate(turn);
+        const drawn = this.picture(ore as ObjectKind, 0, 0, radius * 1.12, own, color, cam.sysZoom, TILT);
+        this.ctx.restore();
+        if (drawn) return;
+        this.ctx.fillStyle = '#18212b';
+        this.ctx.strokeStyle = color;
+        this.ctx.lineWidth = 1.4 / cam.sysZoom;
+        this.ctx.beginPath();
+        this.ctx.arc(x, y, radius, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.stroke();
+      },
+      glow: (c) => this.art.glow(c),
+    };
   }
 
   /** The gas of a nebula, seen from inside. */
@@ -580,7 +611,8 @@ export class TacticalRenderer {
     ctx.translate(this.width * 0.5, this.height * 0.5);
     ctx.scale(cam.sysZoom, cam.sysZoom);
     const knock = this.effects.offset(performance.now());
-    ctx.translate(-cam.sysX + knock.x, -cam.sysY + knock.y);
+    const [dugX, dugY] = this.dig?.offset() ?? [0, 0];
+    ctx.translate(-cam.sysX + knock.x + dugX, -cam.sysY + knock.y + dugY);
 
     const reach = systemReach(snap);
     // Subtle hazard tint across outer frontier space
@@ -806,6 +838,7 @@ export class TacticalRenderer {
     for (const ast of sys.asteroids) {
       const res = RESOURCES[ast.resourceId];
       const selected = p.selectedTargetId === ast.id;
+      if (this.dig?.hides === ast.id) continue; // drawn below, as the pilot takes it apart
       ctx.save();
       ctx.translate(ast.x, ast.y);
       if (!this.picture(ast.resourceId as ObjectKind, 0, 0, ast.radius * 1.12, idNumber(ast.id) * Math.PI * 2, res.color, cam.sysZoom, TILT)) {
@@ -830,7 +863,8 @@ export class TacticalRenderer {
       if (selected) this.drawSelectionBrackets(ast.x, ast.y, ast.radius + 10, res.color, cam.sysZoom);
       if (selected) this.nameAsteroid(ast, cam.sysZoom, true);
     }
-    for (const ast of sys.asteroids) if (ast.id !== p.selectedTargetId) this.nameAsteroid(ast, cam.sysZoom, false);
+    if (this.dig) this.dig.draw(snap, this.digPainter(snap, cam));
+    for (const ast of sys.asteroids) if (ast.id !== p.selectedTargetId && ast.id !== this.dig?.hides) this.nameAsteroid(ast, cam.sysZoom, false);
 
     // Derelict Megastructures
     for (const der of sys.derelicts) {
@@ -979,6 +1013,7 @@ export class TacticalRenderer {
 
     // Active Mining & Salvage Beams
     for (const beam of sys.beams) {
+      if (this.dig?.state?.way === 'crack' && beam.kind === 'mining' && Math.hypot(beam.x1 - p.x, beam.y1 - p.y) < 14) continue; // drawn with the finger
       ctx.save();
       ctx.strokeStyle = beam.color;
       ctx.lineWidth = (beam.kind === 'mining' ? 2.4 : beam.kind === 'lance' ? 4.5 : 2.8) / cam.sysZoom;
@@ -1024,6 +1059,7 @@ export class TacticalRenderer {
 
     // Explosions and hits, under the player's own ship
     if (this.art.works) this.effects.drawSparks(ctx, this.art);
+    this.dig?.drawWords(this.digPainter(snap, cam));
 
     // Local Scan Pulse ring
     if (snap.scanPulse) {
@@ -2268,7 +2304,7 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     const p = snap.player;
     const order = p.order;
-    if (order.type === 'IDLE') return;
+    if (order.type === 'IDLE' || (order.type === 'MINE' && order.way && this.dig?.state)) return;
 
     ctx.save();
     ctx.setLineDash([5 / zoom, 5 / zoom]);

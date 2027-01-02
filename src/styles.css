@@ -2499,6 +2499,65 @@ body {
   }
 }
 
+/* Mining by hand */
+.vw-dig-layer .vw-stick { display: none; }
+.vw-dig-layer .vw-stick-aim { border-color: rgba(229, 164, 69, 0.6); background: rgba(229, 164, 69, 0.08); }
+.vw-dig-layer .vw-stick-aim span { background: rgba(229, 164, 69, 0.65); }
+@media (pointer: coarse) {
+  .vw-dig-layer.is-break .vw-stick-steer,
+  .vw-dig-layer.is-break.is-manual .vw-stick-aim { display: block; }
+}
+.vw-dig-tip {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--text-primary);
+  text-shadow: 0 1px 4px #05080c, 0 0 10px #05080c;
+  pointer-events: none;
+}
+.vw-dig-layer.is-break .vw-dig-tip { top: 124px; bottom: auto; }
+.vw-dig-head {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(400px, calc(100% - 20px));
+  box-sizing: border-box;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--border-subtle, rgba(120, 150, 180, 0.3));
+  border-radius: 8px;
+  background: var(--bg-panel);
+  font-size: 13px;
+  z-index: 13;
+}
+.vw-dig-line { display: flex; justify-content: space-between; gap: 10px; }
+.vw-dig-line span { color: var(--text-secondary); }
+.vw-dig-bar { height: 6px; margin: 7px 0 9px; border-radius: 3px; background: rgba(155, 174, 196, 0.2); overflow: hidden; }
+.vw-dig-bar i { display: block; height: 100%; background: #e5a445; }
+.vw-dig-buttons { display: flex; gap: 8px; }
+.vw-dig-buttons .vw-btn { flex: 1; min-height: 40px; }
+.dig-mode .vw-combat-btn { left: auto; right: 10px; top: auto; bottom: 122px !important; margin: 0; }
+.dig-break .vw-combat-btn { left: 0; right: 0; bottom: 64px !important; margin: 0 auto; }
+/* Messages take the place of the tip, clear of the asteroid and of the thumbs. */
+.dig-mode .vw-notices { top: auto; bottom: 62px; }
+.dig-break .vw-notices { top: 122px; bottom: auto; }
+.dig-mode:has(.vw-notices > :not(.hidden)) .vw-dig-tip { visibility: hidden; }
+.dig-mode .vw-telemetry,
+.dig-mode .vw-inspector,
+.dig-mode .vw-fab-ping,
+.dig-mode .vw-tap-bar,
+.dig-mode .vw-comms-drawer,
+.dig-mode .vw-vitals-actions,
+.dig-mode .vw-guide-box,
+.dig-mode .vw-legend-btn,
+.dig-mode .vw-rover-pill {
+  display: none;
+}
+
 /* Ambush risk and distress calls */
 .vw-encounter-bar {
   position: absolute;

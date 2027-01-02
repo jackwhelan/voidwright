@@ -162,6 +162,20 @@
           <button id="btn-brace" class="vw-btn vw-btn-amber vw-helm-btn vw-helm-brace" type="button" title="Take half damage for a few seconds, without firing [1]">Brace</button>
           <button id="btn-fire" class="vw-btn vw-btn-danger vw-helm-btn vw-helm-fire" type="button" title="Hold to fire at the drone your guns follow">Fire</button>
         </div>
+        <!-- Mining by hand -->
+        <div id="dig-layer" class="vw-combat-layer vw-dig-layer hidden">
+          <div id="dig-steer" class="vw-stick vw-stick-steer"><span></span><small>Fly</small></div>
+          <div id="dig-stick-aim" class="vw-stick vw-stick-aim"><span></span><small>Aim the laser</small></div>
+          <p id="dig-tip" class="vw-dig-tip" role="status"></p>
+        </div>
+        <section id="dig-head" class="vw-dig-head hidden" aria-label="Mining by hand">
+          <div class="vw-dig-line"><strong id="dig-name"></strong><span id="dig-hold"></span></div>
+          <div class="vw-dig-bar"><i id="dig-fill"></i></div>
+          <div class="vw-dig-buttons">
+            <button id="dig-aim" class="vw-btn vw-btn-ghost" type="button">Aim myself</button>
+            <button id="dig-stop" class="vw-btn vw-btn-ghost" type="button">Stop mining</button>
+          </div>
+        </section>
         <button id="btn-combat" class="vw-btn vw-btn-danger vw-combat-btn hidden" type="button" title="Steer, aim and fire by hand [F]">Combat [F]</button>
 
         <!-- Tap-First Floating Action Bar (mobile & tablet thumb zone) -->
