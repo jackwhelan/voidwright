@@ -232,8 +232,8 @@ Built on 31 December 2026, in one piece with the battles, as Jack chose. The rul
 - **No coolant.** Turrets and pylons always count in full, because Jack chose that good defences keep a place safe for good.
 - **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
-- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest.
-- **Repair now** never costs more than 3,000 cr, and buys the parts that are missing. One button always works.
+- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, under the same limit of once a day.
+- **Repair now** has a price for each size of place, from 250 cr for an outpost to 10,000 cr for a badly damaged city, and buys the parts that are missing. Jack asked for prices that grow with the place on 2 January 2027; before, no repair cost more than 3,000 cr.
 - **Damage slows a colony's mines and Labs only.** Food, people and wages are untouched. At a station it slows the owner's own workshop jobs.
 
 Still open: phone notifications of warnings (with the [others](app-stores.md#phone-notifications)), and raids on stations' markets or services, which stay out on purpose.
@@ -356,7 +356,7 @@ A Spire and a [Warden](#doctrines) do not add up: a system gets 6 points from th
 
 1. The warning names the holding, the time, the strength and your points. The system appears on your map.
 2. At the end of the warning, drones arrive in 2 waves (hazard 1 and 2) or 3 waves, in the same groups as [distress calls](../wiki/combat.md#distress-calls). Hazards 4 and 5 need new groups, led by two and three Sentinels.
-3. Every pilot within 60 LY is called when the drones arrive, and can help.
+3. Every pilot within 100 LY (60 until Jack asked for more on 2 January 2027) is called when the drones arrive, and can help.
 4. Your turrets really shoot. Each wave destroyed takes its share off the raid's strength.
 5. After 10 minutes, or when no pilot has been there for 1 minute, what is left of the strength is compared with your points.
 
@@ -375,7 +375,7 @@ A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later o
 ### Repairs
 
 - A damaged holding repairs itself in 24 working hours, which is 2 to 3 days for most players.
-- **Repair now** costs 10% of what the holding has cost you in credits, plus 2 maintenance parts (4 after heavy damage). For a basic Frontier outpost that is 232 cr.
+- **Repair now** costs more the bigger the place is ([prices](../wiki/raids.md#repairs)), plus 2 maintenance parts (4 after heavy damage). The plan had been 10% of what the holding cost.
 - It works from anywhere, and takes parts from your hold or any of your warehouses.
 
 ### NPC colonies and other people
@@ -474,7 +474,7 @@ A phone notification for a raid warning would help, but only if the player turns
 | Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets about 2, some 200 cr a day. With help for others, the average must stay near **400 cr a day**, the production plan's figure. If it is higher, rewards are cut. |
 | Strongholds | At most 22,500 cr, for the strongest pilots only |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
-| Repairs | A sink of 200 to 3,000 cr a raid, and a steady use for maintenance parts |
+| Repairs | A sink of 250 to 10,000 cr a raid, and a steady use for maintenance parts |
 | Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
 
 A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even all three strongholds add no more than 9%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
@@ -486,7 +486,7 @@ A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even a
 | | Server | Solo |
 |---|---|---|
 | Raids | As above | The same. Raids that came while the game was closed are worked out when you open it. |
-| Help | Pilots within 60 LY | Nobody, so defence points count 25% more |
+| Help | Pilots within 100 LY | Nobody, so defence points count 25% more |
 | Strongholds | Shared by everyone | Your own, by the same rules |
 | Relay passes | Yes | Not shown, as nobody else uses your relays |
 | Doctrines | As above | Warden and Pathfinder are stronger |

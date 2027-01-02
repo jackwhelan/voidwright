@@ -51,7 +51,7 @@ Far from the Core there are two ways to be safe, and you never need both. **Rese
 
 | Your points | What happens |
 |---|---|
-| Enough | The drones are driven off. Nothing is lost. |
+| Enough | The drones are driven off. Nothing is lost, and you earn [a quarter of the reward](#fighting-a-raid). |
 | At least half | 10% of the ore is lost, and work is 25% slower |
 | Less than half | 25% of the ore is lost, and work is 50% slower |
 
@@ -65,7 +65,7 @@ You can also beat a raid yourself, however weak your defences are.
 2. Destroy 2 waves of drones, or 3 from H3 on. At H4 and H5 the last ones are led by two or three Sentinels. Your turrets shoot along with you.
 3. Every wave you destroy makes the raid weaker. If all are gone, nothing is lost. If you have to leave after some of them, your defences only need to beat the rest.
 
-The raid is over after 10 minutes, or once no pilot has been flying there for 1 minute. Being docked, or having closed the game, does not count. In multiplayer, **pilots within 60 light years are called to help** when your defences are not enough. Each extra pilot brings one more patrol drone in every wave, up to 4.
+The raid is over after 10 minutes, or once no pilot has been flying there for 1 minute. Being docked, or having closed the game, does not count. In multiplayer, **pilots within 100 light years are called to help** when your defences are not enough. Each extra pilot brings one more patrol drone in every wave, up to 4.
 
 If all waves are destroyed, everyone who did at least 100 damage is paid, once a day:
 
@@ -77,10 +77,24 @@ If all waves are destroyed, everyone who did at least 100 damage is paid, once a
 | 4 | 1,400 | 70 |
 | 5 | 1,800 | 90 |
 
+**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. It counts once a day too. If you beat a whole raid later that day, you get the other three quarters.
+
 The data goes to your warehouse at Cradle Prime. [Bounties](combat.md#daily-bounties) count the drones too.
 
 ## Repairs
 
 Damage goes away by itself after **24 hours of work**, for which the place works at most 8 hours after you leave. A second raid starts the 24 hours again, but the slowdowns never add up.
 
-**Repair**, at the top of Empire, fixes it at once from anywhere. It costs a tenth of what the place cost you, at most 3,000 cr, and 2 Maintenance Parts, or 4 if work is 50% slower. Parts come from your hold and warehouses, but never those your colonies live on. What you lack is bought for you, and you see the whole price first.
+**Repair**, at the top of Empire, fixes it at once from anywhere. The bigger the place, the more it costs:
+
+| Place | Work 25% slower | Work 50% slower |
+|---|---|---|
+| Outpost | 250 cr | 500 cr |
+| Camp | 500 cr | 1,000 cr |
+| Settlement | 1,000 cr | 2,000 cr |
+| Town | 2,000 cr | 4,000 cr |
+| City | 5,000 cr | 10,000 cr |
+| Station, for each module | 60 cr | 120 cr |
+| Maintenance Parts, for any place | 2 | 4 |
+
+Parts come from your hold and warehouses, but never those your colonies live on. What you lack is bought for you, and you see the whole price first.

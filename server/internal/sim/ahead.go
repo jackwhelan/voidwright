@@ -258,10 +258,13 @@ func (w *World) coloniesAheadLocked(ps *PlayerSession) []catalog.AheadNote {
 // is away, as in stepRaidClockLocked. Which holding they pick depends on the ore there, so it stays open.
 func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	rules, s := &catalog.Encounters.Raid, &ps.Raids
-	all, points := w.raidableLocked(ps), w.defencePointsLocked(ps)
+	all, guards := w.raidableLocked(ps), w.guardsLocked(ps)
+	var points map[string]int // when a raid arrives, as defences wane
 	weak := func(h holding) bool { return points[h.sysID] < raidNeed(ps, w.raidHazard(&h), 1) }
-	if !slices.ContainsFunc(all, weak) {
-		return nil
+	if first, days := w.firstUnsafeLocked(ps, all, guards); first != nil {
+		warn := rules.Wane.WarnDays
+		out = append(out, catalog.AheadNote{Kind: catalog.AheadRaid, InSec: math.Max(0, days-warn) * daySec, Title: "The defences of " + first.name + " are wearing out",
+			Text: fmt.Sprintf("In about %.0f days they no longer stop a raid. Open the game to look after them.", math.Max(1, math.Min(days, warn)))})
 	}
 	at, clock, number, n := s.Peace, s.Clock, s.Number, 0
 	if r := s.Now; r != nil { // they know of this one
@@ -278,6 +281,7 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 		told := at + clock/rules.AwayRate
 		arrives := told + rules.WarnMin*60*ps.effect("raidWarning")
 		at, clock = arrives+rules.EmptySec, rules.EveryHours*3600
+		points = pointsIn(guards, arrives)
 		from := all
 		if len(all) > 1 {
 			from = slices.DeleteFunc(slices.Clone(all), func(h holding) bool { return h.id == last })
@@ -302,6 +306,17 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 		out = append(out, note)
 	}
 	return out
+}
+
+// firstUnsafeLocked is the first place whose defences stop being enough, and in how many days.
+func (w *World) firstUnsafeLocked(ps *PlayerSession, all []holding, guards []guard) (first *holding, days float64) {
+	left := safeDays(guards, w.needsLocked(ps, all))
+	for i := range all {
+		if n, safe := left[all[i].sysID]; safe && n < mostSafeDays && (first == nil || float64(n+1) < days) {
+			first, days = &all[i], float64(n+1)
+		}
+	}
+	return first, days
 }
 
 // doneAheadLocked is when what the pilot has started is finished, and waits for them again.

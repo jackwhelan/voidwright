@@ -33,7 +33,7 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 		}
 		if op.PartsWaitSec -= dt; op.PartsWaitSec <= 0 && (running || op.Governor != nil) {
 			op.PartsWaitSec = deliveryRetrySec
-			most := int(math.Ceil(perDay * c.StockDays))
+			most := int(math.Ceil(perDay*c.StockDays)) + w.guardStockLocked(ps, op)
 			w.deliverLocked(ps, op, []want{{id: c.Part, use: perDay, most: most}})
 			w.buyFromFundLocked(ps, op, most)
 		}

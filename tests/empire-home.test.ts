@@ -62,6 +62,13 @@ describe('what needs the player', () => {
     expect(need({ population: 5 })).toBeUndefined();
   });
 
+  it('warns of defences that wear out, before the place stops being safe', () => {
+    const need = (over: object) => getNeeds(view({ outposts: [outpost('Rock')], raids: raids({ upkeep: { places: 1, credits: 0, parts: 3, boughtParts: 0 }, holdings: { Rock: { points: 8, need: 8, full: 9, safeDays: 2, ...over } } }) }))[0];
+    expect(need({})).toMatchObject({ id: 'defences', text: 'It is safe from raids for 2 more days. Supplies for it take 3 parts of yours.', does: { 'data-emp-restore': '1' } });
+    expect(need({ points: 7, safeDays: 0 }).text).toContain('not safe from raids any more');
+    for (const over of [{ safeDays: 3 }, { kept: true }, { points: 3, full: 3, safeDays: 0 }]) expect(need(over)).toBeUndefined();
+  });
+
   it('repairs only what can be paid for', () => {
     const mend = (credits: number) => getNeeds(view({ player: { ...start.player, credits }, outposts: [outpost('Rock', { raided: { slower: 50, repairSec: 60 } })], raids: raids({ holdings: { Rock: { points: 0, need: 8, credits: 500, parts: 2, boughtParts: 2 } } }) }))[0];
     expect(mend(500).does).toEqual({ 'data-emp-mend': 'Rock' });

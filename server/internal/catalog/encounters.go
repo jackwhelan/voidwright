@@ -1,6 +1,9 @@
 package catalog
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 type DistressLevel struct {
 	Hazard  int                `json:"hazard"`
@@ -22,10 +25,13 @@ type RaidLoss struct {
 	Ore    float64 `json:"ore"`    // share of what it stores
 	Slower int     `json:"slower"` // percent, until it is repaired
 	Parts  int     `json:"parts"`  // to repair it at once
+	Repair int64   `json:"repair"` // times the price of the place, for the same
 }
 
 type raidRules struct {
 	EveryHours   float64 `json:"everyHours"` // of a pilot's raid clock
+	PerPlaces    int     `json:"perPlaces"`  // one raid in that time for each of this many places
+	MostRaids    int     `json:"mostRaids"`  // in that time
 	AwayRate     float64 `json:"awayRate"`   // how fast the clock runs while they are away
 	MostAway     int     `json:"mostAway"`   // raids in one absence
 	WarnMin      float64 `json:"warnMin"`
@@ -37,10 +43,13 @@ type raidRules struct {
 	WaveGapSec   float64 `json:"waveGapSec"`
 	WaveDistance float64 `json:"waveDistance"`
 	AttackRange  float64 `json:"attackRange"`
+	DownSec      float64 `json:"downSec"`      // of one drone's fire, to shoot down a turret or shield until the fight is over
+	DownWhenSafe float64 `json:"downWhenSafe"` // the share that can fall at a place whose defences are enough
 	MinDamage    float64 `json:"minDamage"`
 	ExtraDrone   string  `json:"extraDrone"`
 	MaxExtra     int     `json:"maxExtra"`
 	MaxReports   int     `json:"maxReports"`
+	SafeShare    float64 `json:"safeShare"`    // of the reward, for an owner whose defences need no help
 	PerHundredM3 float64 `json:"perHundredM3"` // how much stored ore draws raids, compared with one level
 	Points       struct {
 		Turret  int `json:"turret"`
@@ -51,12 +60,25 @@ type raidRules struct {
 		// A ship's ward in the Storm Shield of a colony, by module.
 		Wards map[string]int `json:"wards"`
 	} `json:"points"`
-	Light       RaidLoss    `json:"light"` // with at least half of the points
-	Heavy       RaidLoss    `json:"heavy"`
-	RepairHours float64     `json:"repairHours"` // of work, until damage is gone by itself
-	RepairShare float64     `json:"repairShare"` // of what the holding cost, to repair it at once
-	RepairMost  int64       `json:"repairMost"`
-	Levels      []RaidLevel `json:"levels"` // by hazard, from 1
+	// Wane is how defences weaken when nobody looks after them.
+	Wane struct {
+		Days     float64 `json:"days"`     // at full strength
+		PerPoint float64 `json:"perPoint"` // more days for each point of a place's own defences
+		PerDay   float64 `json:"perDay"`   // the share they lose each day after that
+		WarnDays float64 `json:"warnDays"` // before a place stops being safe
+		// PointsPerPart is how many points one maintenance part brings back to full strength.
+		PointsPerPart int `json:"pointsPerPart"`
+	} `json:"wane"`
+	Light       RaidLoss `json:"light"` // with at least half of the points
+	Heavy       RaidLoss `json:"heavy"`
+	RepairHours float64  `json:"repairHours"` // of work, until damage is gone by itself
+	// Repair is the price of repairing a place at once, which grows with its size.
+	Repair struct {
+		Outpost int64   `json:"outpost"`
+		Stages  []int64 `json:"stages"` // of a colony
+		Module  int64   `json:"module"` // for each one of a station
+	} `json:"repair"`
+	Levels []RaidLevel `json:"levels"` // by hazard, from 1
 }
 
 // Bounty is a job from the game's own board.
@@ -331,8 +353,11 @@ func validateEncounters() error {
 	if err := drones("raid", []string{r.ExtraDrone}); err != nil {
 		return err
 	}
-	if len(r.Levels) != 5 || r.Heavy.Ore > 0.25 || r.Light.Ore > r.Heavy.Ore || r.Heavy.Slower >= 100 || r.Light.Slower > r.Heavy.Slower || r.MostAway > 3 {
+	if len(r.Levels) != 5 || r.Heavy.Ore > 0.25 || r.Light.Ore > r.Heavy.Ore || r.Heavy.Slower >= 100 || r.Light.Slower > r.Heavy.Slower || r.MostAway > 3 || r.SafeShare > 1 {
 		return fmt.Errorf("raids need five levels, and never take more than a quarter of the ore or come more than 3 times in an absence")
+	}
+	if p := r.Repair; len(p.Stages) != len(Town.Stages) || p.Outpost > p.Stages[0] || !slices.IsSorted(p.Stages) || r.Light.Repair > r.Heavy.Repair {
+		return fmt.Errorf("repairs after a raid need a price for each stage of a colony, and must cost more for a bigger place")
 	}
 	for id, points := range r.Points.Wards {
 		if Modules[id].Slot != SlotWard || points <= 0 {

@@ -136,8 +136,14 @@ func TestRaidsAreForetold(t *testing.T) {
 
 	w, ps, op = raided(t)
 	setHazard(w, op.SystemID, 1)
-	if op.DefenseLevel = 1; len(notesOf(w, ps, catalog.AheadRaid)) != 0 {
-		t.Error("warned of raids that the defences stop")
+	op.DefenseLevel = 3
+	if notes = notesOf(w, ps, catalog.AheadRaid); len(notes) != 1 || math.Abs(notes[0].InSec-27*raidDay) > 1 {
+		t.Errorf("warned of raids that the defences stop: %+v", notes)
+	}
+	// One level holds for 10 days. Then it is too weak for the third raid.
+	op.DefenseLevel = 1
+	if notes = notesOf(w, ps, catalog.AheadRaid); len(notes) != 2 || !strings.Contains(notes[0].Title, "wearing out") || math.Abs(notes[0].InSec-8*raidDay) > raidDay || notes[1].BySec < 11*raidDay {
+		t.Errorf("defences that wane: %+v", notes)
 	}
 	// The first raid takes nothing. The next do.
 	setHazard(w, op.SystemID, 5)

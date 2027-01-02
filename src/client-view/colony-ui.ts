@@ -1010,6 +1010,7 @@ export function bindColonyEvents(
     const worn = snap.outposts.filter((o) => (b.dataset.empRepair === 'all' ? o.tier === 'colony' && o.works && repairCost(o) > 0 && partsAt(snap, o) > 0 : o.id === b.dataset.empRepair));
     worn.sort((x, y) => y.population - x.population).forEach((o) => dispatch({ type: 'REPAIR_COLONY', outpostId: o.id }));
   });
+  each('[data-emp-restore]', () => dispatch({ type: 'RESTORE_DEFENCES' }));
   each('[data-emp-mend]', (b) => dispatch({ type: 'REPAIR_HOLDING', holdingId: b.dataset.empMend! }));
   each('[data-emp-away]', (b) => dispatch({ type: b.dataset.empAway as 'GO_AWAY' | 'COME_BACK' }));
   each('[data-emp-letgo]', (b) => {
