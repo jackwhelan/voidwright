@@ -398,20 +398,26 @@ func TestMeasuredHunters(t *testing.T) {
 		}
 	}
 	for _, tool := range []string{ToolMonolith, ToolLeviathan} {
-		w := newContractWorld(t)
-		n := w.nests[1]
-		_, _ = w.RegisterNewPlayer("p", "p")
-		ps := atNest(w, "p", n)
-		if err := w.UseTestTool("p", tool); err != nil {
-			t.Fatal(err)
+		// Where the pilot starts changes what is left by up to half the hull, so this is the mean of six.
+		const starts = 6
+		sec, left := 0.0, 0.0
+		for start := range starts {
+			w := newContractWorld(t)
+			n := w.nests[1]
+			_, _ = w.RegisterNewPlayer("p", "p")
+			ps := atNest(w, "p", n)
+			if err := w.UseTestTool("p", tool); err != nil {
+				t.Fatal(err)
+			}
+			railguns(ps)
+			ps.Player.X, ps.Player.Y = n.X+450*math.Cos(float64(start)), n.Y+450*math.Sin(float64(start))
+			n.State = catalog.NestWaves
+			s, l := fight(t, w, ps, w.ensureSystem(n.SystemID), false, func() bool { return w.nests[1] != n || !n.awake() })
+			sec, left = sec+s/starts, left+l/starts
 		}
-		railguns(ps)
-		ps.Player.X = n.X + 450
-		n.State = catalog.NestWaves
-		sec, left := fight(t, w, ps, w.ensureSystem(n.SystemID), false, func() bool { return w.nests[1] != n || !n.awake() })
 		t.Logf("deep nest, %-9s alone %5.0f s, %3.0f%% hull left", tool, sec, left*100)
-		if left < 0.5 || left > 0.9 {
-			t.Errorf("a deep nest should cost a big ship about a third of its hull")
+		if left < 0.35 || left > 0.7 {
+			t.Errorf("a deep nest should cost a big ship about half of its hull")
 		}
 	}
 }

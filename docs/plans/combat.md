@@ -131,3 +131,4 @@ On 2 January 2027 Jack asked for bigger Hive ships and bases, with fights about 
 - **With 10% more hull and shield** a good shot needs about as long as before, from 1% less to 14% more, and a wandering one 7 to 22% less. With 20% more, good shots needed 9 to 21% longer, which Jack did not ask for.
 - **The carrier and the strongholds** kept their hull: they were already too big to miss. Nests take from 3% less to 8% more time, and sieges 6% less to 6% more.
 - **Strongholds grew less** than the ships, because at 1.4 times they no longer fit on a phone at the widest zoom.
+- **One test fight says little.** Starting a few steps to the side can double its time. The tests of big ships against a drone group and in a deep nest therefore average several starts. In a deep nest the Monolith kept 51% of its hull before and 50% now, the Leviathan 53% and 47%, each over 12 starts.
