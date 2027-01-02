@@ -24,6 +24,7 @@
 .vw-switch strong { font-size: 15px; font-weight: 600; }
 .vw-switch small { font-size: 13px; color: var(--text-secondary); }
 .vw-switch select.vw-input { flex: none; width: auto; max-width: 55%; }
+.vw-switch input[type='range'] { flex: none; width: 55%; height: 40px; margin: 0; accent-color: var(--accent-teal); touch-action: pan-y; }
 .vw-switch input[type='checkbox'] {
   appearance: none;
   flex: none;
