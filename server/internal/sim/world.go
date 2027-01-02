@@ -1374,6 +1374,20 @@ func (w *World) Step(dt float64) {
 	if w.fleetsSeen == nil || w.simTime >= w.fleetsDue {
 		w.fleetsSeen, w.fleetsDue = w.fleetsSeenLocked(activeSystems), w.simTime+0.25
 	}
+	left := w.leftInFightsLocked()
+	for sysID, ships := range left {
+		if w.stars[sysID].ID == "" {
+			continue // from another map
+		}
+		inst := w.ensureSystem(sysID)
+		sdt := dt * inst.TimeScale
+		if !activeSystems[sysID] { // its pilot got away, but the drones are still at it
+			w.stepSystemDefensesLocked(inst, sdt)
+			w.stepDronesLocked(inst, sdt)
+			stepVisitors(inst, sdt)
+		}
+		w.stepLeftLocked(inst, ships, sdt)
+	}
 	for sysID := range activeSystems {
 		inst := w.ensureSystem(sysID)
 		sdt := dt * inst.TimeScale
@@ -1743,7 +1757,7 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		p.Angle = p.Aim.Angle
 	}
 	w.stepWeaponLocked(ps, inst, stats, dt)
-	w.stepPointDefenceLocked(ps, inst, dt)
+	w.pointDefenceLocked(inst, p, ps.ID, &ps.defenceWait, dt)
 	w.stepAmbushLocked(ps, inst, dt)
 
 	p.X += p.VX * dt

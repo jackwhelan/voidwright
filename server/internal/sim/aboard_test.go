@@ -166,14 +166,14 @@ func TestAHangar(t *testing.T) {
 		t.Fatalf("carries %d", small)
 	}
 	board := func(id int) string { return `{"type":"BOARD_SHIP","shipId":` + strconv.Itoa(id) + `}` }
-	captain.CombatLeft = 5
-	refuse(t, w, captain.ID, board(small))
-	captain.CombatLeft = 0
 	do(t, w, captain.ID, board(small)) // far from any shipyard
 	c := p.ShipByID(caravan)
 	if p.ShipID != small || c.Place == nil || c.Place.StationID != "" || len(c.Carries) != 0 {
 		t.Errorf("flies %d, the Caravan is %+v", p.ShipID, c)
 	}
+	captain.CombatLeft = 5
+	refuse(t, w, captain.ID, board(caravan))
+	captain.CombatLeft = 0
 	do(t, w, captain.ID, board(caravan))
 	if p.ShipID != caravan || !slices.Contains(p.Flown().Carries, small) {
 		t.Error("the small ship did not come aboard")

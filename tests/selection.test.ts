@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { flyingFactory, renderDeckHtml } from '../src/client-view/deck-ui';
 import { nearby, nearbyHtml } from '../src/client-view/nearby';
 import { inspectorHtml, type MapChoice, type Selection, selectInSystem, selectStar, shortCredits, stillOffered, tapBarHtml } from '../src/client-view/selection';
-import { towCost } from '../src/client-view/yard-ui';
+import { lostParts, towCost } from '../src/client-view/yard-ui';
 import { planRoute } from '../src/client-view/starmap';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import { createStarterStationGrid } from '../src/sim-core/phase1-catalog';
@@ -188,4 +188,20 @@ describe('the list of what is near', () => {
 
 it('shortens large amounts of credits', () => {
   expect([120, 999_999, 1_000_000, 1_234_567, 12_345_678, 123_456_789, 2_500_000_000].map(shortCredits)).toEqual(['120', '999,999', '1M', '1.23M', '12.3M', '123M', '2.50B']);
+});
+
+it('says what is lost when an unfinished ship is taken down', () => {
+  // What the server kept of 14, 2 and 40 in TestATakenDownSiteLosesAQuarterOfItsParts.
+  expect(lostParts({ keel_section: 14, main_reactor: 2, circuitry: 40, titanite: 1 })).toEqual({ keel_section: 4, main_reactor: 1, circuitry: 10, titanite: 0 });
+});
+
+it('shows a ship left in a fight, and does not offer to board it yet', () => {
+  const snap = fresh();
+  const ship = { id: 'vessel-me-9', ownerId: 'me', callsign: 'Me', shipId: 9, hullId: 'rampart' as const, x: 0, y: 0, angle: 0, mounts: [], bays: [], hull: 0.63 };
+  snap.activeSystem.vessels = [ship];
+  const sel = selectInSystem(snap, ship.id)!;
+  expect(sel.line).toBe('Under attack, hull 63%');
+  expect(sel.actions).toHaveLength(0);
+  snap.activeSystem.vessels = [{ ...ship, hull: undefined }];
+  expect(selectInSystem(snap, ship.id)!.actions).toHaveLength(1);
 });

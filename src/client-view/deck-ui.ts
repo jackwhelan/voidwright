@@ -64,7 +64,7 @@ export function renderDeckHtml(snap: SimStateSnapshot): string {
     ${home && (inside.length || snap.expedition?.ship) ? `<button type="button" class="vw-btn vw-btn-accent" data-deck="crew">${snap.expedition?.ship ? 'See how your crew is doing' : 'Send a crew down to a planet'}</button>` : ''}
     <p class="vw-muted-note">${
       inside.length
-        ? `Launch ${inside.length > 1 ? 'one' : 'it'}, and the ${escapeHtml(name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again.`
+        ? `Launch ${inside.length > 1 ? 'one' : 'it'}, and the ${escapeHtml(name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again. In a fight you can get away like this, but the ${escapeHtml(name)} stays in it and can be crippled.`
         : 'Empty. Dock at a shipyard, open <strong>Ship</strong>, then <strong>Change or buy a ship</strong>, tap a small ship and put it in the hangar. One you fly here in comes aboard by itself.'
     }</p>`;
   if (!snap.multiplayer || !docksOf(p.hullId)) return `<div class="vw-card">${hangar}</div>`;

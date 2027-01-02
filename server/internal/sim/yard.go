@@ -196,7 +196,8 @@ func (w *World) givePartsLocked(ps, owner *PlayerSession, id int) *CmdError {
 	return nil
 }
 
-// scrapSiteLocked takes a site down. Every part goes to the owner, whoever brought it.
+// scrapSiteLocked takes a site down. A quarter of each kind of part is lost, rounded to whole ones, and the rest goes to the
+// owner, whoever brought it. lostParts in src/client-view/yard-ui.ts says so beforehand.
 func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 	s := siteOf(ps, id)
 	if s == nil {
@@ -204,7 +205,7 @@ func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 	}
 	var entries []store.LedgerEntry
 	for _, rid := range catalog.ResourceOrder {
-		if n := s.Given[rid]; n > 0 {
+		if n := s.Given[rid] - (s.Given[rid]+2)/4; n > 0 {
 			ps.addToWarehouse(s.SystemID, rid, n)
 			entries = append(entries, moveEntries(yardAccount, "player:"+ps.ID, string(rid), int64(n))...)
 		}
@@ -212,7 +213,7 @@ func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 	if len(entries) > 0 {
 		w.recordLedger(context.Background(), yardReason, entries)
 	}
-	w.pushEvent(ps, "info", fmt.Sprintf("Your %s is taken down. Its parts are in your warehouse in %s.", catalog.Hulls[s.Chassis].Name, w.stars[s.SystemID].Name))
+	w.pushEvent(ps, "info", fmt.Sprintf("Your %s is taken down. What was left of its parts is in your warehouse in %s.", catalog.Hulls[s.Chassis].Name, w.stars[s.SystemID].Name))
 	ps.Player.Sites = slices.DeleteFunc(slices.Clone(ps.Player.Sites), func(s catalog.Site) bool { return s.ID == id })
 	return nil
 }

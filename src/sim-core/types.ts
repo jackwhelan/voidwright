@@ -854,6 +854,8 @@ export interface ShipPlace {
   angle: number;
   fuel: number;
   cargo: Partial<Record<ResourceId, number>>;
+  /** While it is still in the fight that its pilot left. */
+  fight?: { left: number; shield: number; maxHull: number };
 }
 
 /** A heavy ship without its pilot, as everyone in the system sees it. */
@@ -883,6 +885,8 @@ export interface Vessel {
   mounts: string[];
   bays: string[];
   crippled?: boolean;
+  /** The share of its hull that is left, while it is under attack. */
+  hull?: number;
   /** Only of a ship being built. */
   siteId?: number;
   stage?: number;

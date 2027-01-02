@@ -34,6 +34,9 @@ export const canGive = (snap: SimStateSnapshot, missing: Goods): boolean => coun
 
 export const yardKey = (snap: SimStateSnapshot): unknown => [(snap.player.sites ?? []).map((s) => [s.id, s.stage, s.open, s.given, Math.ceil(s.secLeft / 60)]), snap.player.ships.map((s) => [s.id, s.crew, s.crippled])];
 
+/** What is lost when an unfinished ship is taken down, a quarter of each kind. The rule is in scrapSiteLocked. */
+export const lostParts = (given: Goods): Goods => Object.fromEntries(count(given).map((id) => [id, Math.floor((given[id]! + 2) / 4)]));
+
 /** Ships being built, and at a station with a yard those that can be begun there. */
 export function renderYardHtml(snap: SimStateSnapshot): string {
   const p = snap.player;
@@ -56,7 +59,7 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
         ${snap.multiplayer && needs.length ? `<label class="vw-mono-dim"><input type="checkbox" data-yard-act="open" data-id="${s.id}" ${s.open ? 'checked' : ''} /> Other pilots may bring parts</label>` : ''}
         <div class="vw-btn-row">
           ${needs.length ? `<button type="button" class="vw-btn vw-btn-accent" data-yard-act="give" data-id="${s.id}" ${near && canGive(snap, missing) ? '' : 'disabled'}>Give what I have</button>` : ''}
-          <button type="button" class="vw-btn vw-btn-ghost" data-yard-act="scrap" data-id="${s.id}">Take it down</button>
+          <button type="button" class="vw-btn vw-btn-ghost" data-yard-act="scrap" data-id="${s.id}" data-lost="${escapeHtml(listGoods(lostParts(s.given)))}">Take it down</button>
         </div>
         ${needs.length && !(near && canGive(snap, missing)) ? `<p class="vw-muted-note">${near ? 'You have none of these parts here.' : 'Fly there to give it parts.'}</p>` : ''}
       </div>`;
@@ -145,7 +148,8 @@ export function bindYardEvents(root: HTMLElement, dispatch: (cmd: SimCommand) =>
       else if (armed !== el) {
         // The time is lost, so ask twice.
         armed = el;
-        el.textContent = 'Parts come back, time is lost. Sure?';
+        const { lost } = el.dataset;
+        el.textContent = lost ? `You lose the time and ${lost}. Sure?` : 'The time is lost. Sure?';
       } else dispatch({ type: 'SCRAP_SITE', siteId: id });
     });
   });
