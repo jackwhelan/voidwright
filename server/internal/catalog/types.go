@@ -1010,10 +1010,11 @@ type Raid struct {
 	SecLeft    float64 `json:"secLeft"` // until it arrives, and then until it is over
 	Wave       int     `json:"wave"`
 	Waves      int     `json:"waves"`
-	OreAtRisk  int     `json:"oreAtRisk"` // units it would take as things stand
-	Slower     int     `json:"slower"`    // percent, as things stand
-	Credits    int64   `json:"credits"`   // for each pilot who helps to destroy it
-	Paid       bool    `json:"paid"`      // this player was paid for a raid today
+	OreAtRisk  int     `json:"oreAtRisk"`         // units it would take as things stand
+	Slower     int     `json:"slower"`            // percent, as things stand
+	Turrets    int     `json:"turrets,omitempty"` // with shields, that the place has
+	Down       int     `json:"down,omitempty"`    // of them, shot down until the fight is over
+	Credits    int64   `json:"credits"`           // for each pilot who helps to destroy it
 	DamageDone float64 `json:"damageDone"`
 	DamageNeed float64 `json:"damageNeed"`
 }
@@ -1029,6 +1030,7 @@ type RaidReport struct {
 	Need       int                `json:"need"`
 	Free       bool               `json:"free,omitempty"`
 	Beaten     bool               `json:"beaten,omitempty"` // pilots destroyed every wave
+	Paid       int64              `json:"paid,omitempty"`   // credits, for defences that needed no help
 	Slower     int                `json:"slower,omitempty"` // percent. 0 if it was driven off
 	Lost       map[ResourceID]int `json:"lost,omitempty"`
 }
@@ -1037,12 +1039,24 @@ type RaidReport struct {
 type HoldingDefence struct {
 	Points      int   `json:"points"`
 	Need        int   `json:"need"`
-	Credits     int64 `json:"credits,omitempty"` // to repair it at once, with parts that have to be bought
+	Full        int   `json:"full"`               // points once its system's defences are looked after
+	Kept        bool  `json:"kept,omitempty"`     // a governor sees to the defences of this place
+	SafeDays    int   `json:"safeDays,omitempty"` // whole days until they no longer suffice, if nobody does
+	Credits     int64 `json:"credits,omitempty"`  // to repair it at once, with parts that have to be bought
 	Parts       int   `json:"parts,omitempty"`
 	BoughtParts int   `json:"boughtParts,omitempty"` // that its owner does not have
 }
 
+// DefenceUpkeep is what brings all defences that have waned, or soon will, back to full strength.
+type DefenceUpkeep struct {
+	Places      int   `json:"places"`
+	Credits     int64 `json:"credits"` // for parts that have to be bought
+	Parts       int   `json:"parts"`
+	BoughtParts int   `json:"boughtParts"`
+}
+
 type RaidsView struct {
+	Upkeep     *DefenceUpkeep            `json:"upkeep,omitempty"`
 	Raids      []Raid                    `json:"raids"`   // on the player's holdings, and those they are called to
 	NextMin    int                       `json:"nextMin"` // minutes of play until the next warning, about. 0 if none will come
 	AwayMin    int                       `json:"awayMin"` // the same if the player stays away

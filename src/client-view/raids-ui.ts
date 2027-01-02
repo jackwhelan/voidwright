@@ -2,7 +2,7 @@ import { RESOURCES } from '../sim-core/catalog';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { formatEta, sharedStations } from '../sim-core/queries';
 import { researchBonus } from '../sim-core/research';
-import type { Raid, RaidReport, ResourceId, SimStateSnapshot, Stronghold } from '../sim-core/types';
+import type { HoldingDefence, Raid, RaidReport, ResourceId, SimStateSnapshot, Stronghold } from '../sim-core/types';
 import { icon } from './icons';
 import { calloutHtml, rowHtml } from './ui-kit';
 
@@ -13,6 +13,8 @@ const until = (sec: number) => (sec > 120 ? `${Math.ceil(sec / 60)} min` : forma
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 const hours = (min: number) => (min < 60 ? `${min} min` : plural(Math.round(min / 60), 'hour'));
 export const daysOr = (min: number) => (min < 36 * 60 ? hours(min) : plural(Math.round(min / 1440), 'day'));
+
+const priceText = (credits: number, own: number) => [credits || !own ? `${credits.toLocaleString()} cr` : '', own ? `${plural(own, 'part')} of yours` : ''].filter(Boolean).join(' and ');
 
 export const raidSafe = (r: Raid) => r.points >= r.need;
 
@@ -33,8 +35,9 @@ export function raidToShow(snap: SimStateSnapshot, hidden: Set<string>): Raid | 
 export function raidText(r: Raid, here: boolean, away: string, docked = false): string {
   const what = r.mine ? r.name : `${r.owner}'s ${r.name}`;
   if (r.arrived) {
-    const share = !here ? '' : docked ? ' Undock to fight them.' : r.paid ? ' You were already paid for a raid today.' : r.damageDone >= r.damageNeed ? ' Your reward is secured if every wave falls.' : ` Destroy every wave for ${r.credits.toLocaleString()} cr.`;
-    return `Raid on ${what}${away} · ${r.wave ? `wave ${r.wave} of ${r.waves}` : 'they are here'} · defence ${r.points} of ${r.need}.${r.oreAtRisk && r.mine ? ` ${r.oreAtRisk.toLocaleString()} ore at stake.` : ''}${share}`;
+    const share = !here ? '' : docked ? ' Undock to fight them.' : r.damageDone >= r.damageNeed ? ' Your reward is secured if every wave falls.' : ` Destroy every wave for ${r.credits.toLocaleString()} cr.`;
+    const down = here && r.down ? ` ${r.down} of ${r.turrets} turrets and shields are down until it is over.` : '';
+    return `Raid on ${what}${away} · ${r.wave ? `wave ${r.wave} of ${r.waves}` : 'they are here'} · defence ${r.points} of ${r.need}.${r.oreAtRisk && r.mine ? ` ${r.oreAtRisk.toLocaleString()} ore at stake.` : ''}${down}${share}`;
   }
   return `Drones raid ${what} in ${until(r.secLeft)}${away}. ${raidStakes(r)}${r.mine ? '' : ' Help to fight them off.'}`;
 }
@@ -54,12 +57,28 @@ export function repairPrice(snap: SimStateSnapshot, id: string): { text: string;
   if (!d?.parts) return null;
   const parts = d.parts - (d.boughtParts ?? 0);
   const credits = d.credits ?? 0;
-  return { text: [`${credits.toLocaleString()} cr`, parts ? `${plural(parts, 'part')} of yours` : ''].filter(Boolean).join(' and '), affordable: snap.player.credits >= credits };
+  return { text: priceText(credits, parts), affordable: snap.player.credits >= credits };
 }
 
 function repairButton(snap: SimStateSnapshot, id: string, escape: Escape): string {
   const price = repairPrice(snap, id);
   return price ? `<button type="button" class="vw-btn vw-btn-amber" data-emp-mend="${escape(id)}" ${price.affordable ? '' : 'disabled'}>Repair now (${price.text})</button>${price.affordable ? '' : '<p>You can\'t pay for it yet.</p>'}` : '';
+}
+
+/** What restoring all worn defences takes, or null if none need it. */
+export function upkeepPrice(snap: SimStateSnapshot): { text: string; affordable: boolean } | null {
+  const u = snap.raids?.upkeep;
+  return u ? { text: priceText(u.credits, u.parts - u.boughtParts), affordable: snap.player.credits >= u.credits } : null;
+}
+
+/** A place whose defences at full strength would do, but soon won't. */
+export const wearsOut = (d: HoldingDefence) => !d.kept && (d.full ?? 0) >= d.need && (d.safeDays ?? 0) < ENCOUNTERS.raid.wane.warnDays;
+const worn = (d: HoldingDefence) => wearsOut(d) || d.points < (d.full ?? 0);
+
+/** One button for all places. Without enough credits it still does those that need it most. */
+function restoreButton(snap: SimStateSnapshot): string {
+  const price = upkeepPrice(snap);
+  return price ? `<button type="button" class="vw-btn vw-btn-amber" data-emp-restore>Restore ${snap.raids!.upkeep!.places > 1 ? 'all defences' : 'defences'} (${price.text})</button>` : '';
 }
 
 /** How a holding stands up to raids, what would help, and any damage. Nothing in the Core. */
@@ -68,21 +87,25 @@ export function renderDefenceHtml(snap: SimStateSnapshot, id: string, kind: 'out
   if (!d) return '';
   const { points, light } = ENCOUNTERS.raid;
   const half = d.points * 2 >= d.need;
-  const more = d.need - d.points;
+  const full = d.full ?? d.points;
+  const more = d.need - full;
+  const safe = d.points >= d.need;
   const level = points.defence + researchBonus(snap.unlockedResearch, 'defencePoints');
   const wards = kind === 'colony' && snap.unlockedResearch.includes('deep_wards') && !snap.outposts.find((o) => o.id === id)?.ward ? `, a ward in its Storm Shield ${Object.values(points.wards).join(' or ')}` : '';
   const adds = kind === 'station' ? `each turret adds ${points.turret} and each shield ${points.shield}` : kind === 'colony' ? `each Turrets level adds ${level}, up to ${level * 3}${wards}` : `each level of its defences adds ${level}`;
   const raided = raidedOf(snap, id);
-  return `<div data-testid="defence"><div class="vw-mono-dim vw-with-ico">${icon('st_shield')}<span>Against raids: <span class="${more <= 0 ? 'text-success' : half ? 'text-amber' : 'text-danger'}">${d.points} of ${d.need}${more <= 0 ? ', safe' : ''}</span>${
+  return `<div data-testid="defence"><div class="vw-mono-dim vw-with-ico">${icon('st_shield')}<span>Against raids: <span class="${safe ? 'text-success' : half ? 'text-amber' : 'text-danger'}">${d.points} of ${d.need}${safe ? `, safe${d.safeDays ? ` for ${plural(d.safeDays, 'day')}` : ''}` : ''}</span>${
+    d.points < full ? `. Worn from ${full}` : ''}${d.kept ? '. Your governor keeps its defences up' : ''}${
     more > 0 ? `. ${more} more keeps it safe: ${adds}, and an AI escort here ${points.escort}.` : ''}</span></div>
+    ${worn(d) && snap.raids?.upkeep ? `<div class="vw-btn-row">${restoreButton(snap)}</div>` : ''}
     ${raided ? `<div class="vw-mono-dim ${raided.slower > light.slower ? 'text-danger' : 'text-amber'}">Damaged by a raid: ${kind === 'station' ? 'your workshop jobs here go' : kind === 'colony' ? 'mines and Labs work' : 'it digs and makes fuel'} ${raided.slower}% slower. Repairs itself in ${hours(raided.repairSec / 60)} of work.</div><div class="vw-btn-row">${repairButton(snap, id, escape)}</div>` : ''}</div>`;
 }
 
 function reportText(r: RaidReport, damaged: boolean, escape: Escape): string {
   const lost = Object.entries(r.lost ?? {}).map(([id, n]) => `${n!.toLocaleString()} ${escape(RESOURCES[id as ResourceId].name)}`).join(', ');
   if (r.beaten) return '<span class="text-success">Every drone was destroyed. Nothing was lost.</span>';
-  if (!r.slower && !r.free) return `<span class="text-success">Its defences drove the drones off.</span> Nothing was lost.`;
-  if (r.free) return r.points >= r.need ? 'Its defences drove the drones off.' : 'The first raid takes nothing. The next one will, so build defences.';
+  if (!r.slower && !r.free) return `<span class="text-success">Its defences drove the drones off.</span> Nothing was lost${r.paid ? `, and you earned ${r.paid.toLocaleString()} cr` : ''}.`;
+  if (r.free) return r.points >= r.need ? `Its defences drove the drones off${r.paid ? `, and you earned ${r.paid.toLocaleString()} cr` : ''}.` : 'The first raid takes nothing. The next one will, so build defences.';
   return `<span class="text-danger">Lost ${lost || 'no ore'}.</span> ${damaged ? `It works ${r.slower}% slower until repaired.` : 'The damage is repaired.'}`;
 }
 
@@ -105,6 +128,8 @@ export function renderRaidsHtml(snap: SimStateSnapshot, escape: Escape): string 
   const now = v.raids.filter((r) => r.mine);
   const names = new Map([...snap.outposts.map((o) => [o.id, o.planetName] as const), ...snap.structures.map((s) => [s.id, s.name] as const)]);
   const worst = Object.entries(v.holdings).filter(([, d]) => d.points < d.need).sort(([, a], [, b]) => a.points / a.need - b.points / b.need);
+  const places = Object.entries(v.holdings);
+  const soonest = places.filter(([, d]) => d.safeDays && !d.kept).sort(([, a], [, b]) => a.safeDays! - b.safeDays!)[0];
   const offered = new Set<string>();
   const rows = v.reports.map((r) => {
     const mend = raidedOf(snap, r.holdingId) && !offered.has(r.holdingId) ? repairButton(snap, r.holdingId, escape) : '';
@@ -120,7 +145,9 @@ export function renderRaidsHtml(snap: SimStateSnapshot, escape: Escape): string 
   if (v.nextMin > 0 && calm <= 0) {
     const [id, d] = worst[0] ?? [];
     html += `<div class="vw-card" data-testid="raid-next"><div class="vw-card-title">Next drone raid: in about ${hours(v.nextMin)} of play</div>
-      <div class="vw-mono-dim">${worst.length ? `<span class="text-amber">${worst.length > 1 ? `${worst.length} holdings are not safe. The weakest is ${escape(names.get(id!) ?? '')}` : `${escape(names.get(id!) ?? '')} is not safe`}: defence ${d!.points} of ${d!.need}.</span>` : '<span class="text-success">All your holdings are safe.</span>'} If you stay away, it comes in about ${daysOr(v.awayMin)}.</div></div>`;
+      <div class="vw-mono-dim">${worst.length ? `<span class="text-amber">${worst.length > 1 ? `${worst.length} holdings are not safe. The weakest is ${escape(names.get(id!) ?? '')}` : `${escape(names.get(id!) ?? '')} is not safe`}: defence ${d!.points} of ${d!.need}.</span>` : `<span class="text-success">All your holdings are safe.</span>${soonest ? ` Defences wear out slowly: ${escape(names.get(soonest[0]) ?? 'the first')} stays safe for ${plural(soonest[1].safeDays!, 'day')}.` : ''}`} If you stay away, it comes in about ${daysOr(v.awayMin)}.</div>${v.upkeep ? `<div class="vw-btn-row">${restoreButton(snap)}</div>` : ''}</div>`;
+  } else if (v.upkeep) {
+    html += `<div class="vw-card"><div class="vw-card-title">Your defences are wearing out</div><div class="vw-btn-row">${restoreButton(snap)}</div></div>`;
   }
   return html || '<p class="vw-muted-note">No raid is on its way. Drones only come for what you own outside the Core.</p>';
 }
