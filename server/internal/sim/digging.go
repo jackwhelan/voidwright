@@ -37,6 +37,7 @@ type dig struct {
 
 	part, core float64 // ore left to dig before the core, and in the core
 	pieces     int
+	size       float64 // of the portion, 1 for a whole one
 	again      float64 // seconds until the asteroid can be broken again
 }
 
@@ -153,7 +154,11 @@ func portions(way string, ast *catalog.AsteroidNode, stats catalog.ComputedShipS
 	if catalog.Resources[ast.ResourceID].Hidden {
 		core *= r.HiddenCore
 	}
-	share := math.Min(1, math.Max(0, have)/(part+core))
+	share := math.Max(0, have) / (part + core)
+	// What would be left for a little portion of its own comes along, as flying round for it takes as long as for a whole one.
+	if share > 1 && (way != catalog.DigBreak || share > 1+r.Break.Rest) {
+		share = 1
+	}
 	return part * share, core * share
 }
 
@@ -331,8 +336,9 @@ func (d *dig) openRock(p *catalog.PlayerState, ast *catalog.AsteroidNode, stats 
 		return 0
 	}
 	d.part, d.core = portions(d.Way, ast, stats, have)
-	speed := stats.MiningYieldPerSec * miningSpeed(ast.ResourceID)
-	d.pieces = min(r.Break.Pieces, max(1, int(math.Round(float64(r.Break.Pieces)*d.part/(r.PartSec*r.Break.Share*speed)))))
+	// A small portion, such as all of a vein for a strong laser, breaks sooner and into fewer pieces.
+	d.size = math.Min(1, d.part/(r.PartSec*r.Break.Share*stats.MiningYieldPerSec*miningSpeed(ast.ResourceID)))
+	d.pieces = max(1, int(math.Round(float64(r.Break.Pieces)*d.size)))
 	d.Rocks = append(d.Rocks, d.rock(0, ast.X, ast.Y, 0, 0, ast.Radius, d.pieces, d.part+d.core))
 	return 0
 }
@@ -478,7 +484,10 @@ func (d *dig) burn(p *catalog.PlayerState, inst *SystemInstance, ast *catalog.As
 	if k.ID == 0 {
 		sec = r.BurnSec
 	}
-	if k.Weak[weak].Left -= dt / sec; k.Weak[weak].Left > 0 {
+	if p.Order.Manual {
+		sec /= r.ByHand
+	}
+	if k.Weak[weak].Left -= dt / (sec * d.size); k.Weak[weak].Left > 0 {
 		return
 	}
 	if k.Weak = slices.Delete(k.Weak, weak, weak+1); len(k.Weak) == 0 {

@@ -85,6 +85,25 @@ func chase(t *testing.T, w *World, ps *PlayerSession) func(float64) {
 	}
 }
 
+// chaseAiming does the same, and points the laser at the nearest spot that it can burn.
+func chaseAiming(t *testing.T, w *World, ps *PlayerSession) func(float64) {
+	fly := chase(t, w, ps)
+	return func(sec float64) {
+		fly(sec)
+		p, best, aim := &ps.Player, catalog.Rules.Digging.Break.Reach, 0.0
+		for _, k := range ps.dig.Rocks {
+			for _, s := range k.Weak {
+				a := k.Turn + s.Angle
+				x, y := k.X+math.Cos(a)*k.Radius*0.86, k.Y+math.Sin(a)*k.Radius*0.86
+				if away := math.Hypot(x-p.X, y-p.Y); away < best && math.Cos(a-math.Atan2(p.Y-k.Y, p.X-k.X)) > 0.12 {
+					best, aim = away, math.Atan2(y-p.Y, x-p.X)
+				}
+			}
+		}
+		do(t, w, "worker", fmt.Sprintf(`{"type":"AIM_LASER","on":true,"angle":%g}`, aim))
+	}
+}
+
 func TestMiningByHandIsQuicker(t *testing.T) {
 	plain := 60 / 0.65
 	for name, c := range map[string]struct {
@@ -115,6 +134,29 @@ func TestMiningByHandIsQuicker(t *testing.T) {
 				t.Errorf("%d left in the vein of 75", left)
 			}
 		})
+	}
+}
+
+// Played equally well, both ways are as fast while the ship aims, and aiming yourself is a little faster.
+func TestBothWaysAreAsFast(t *testing.T) {
+	average := func(way, more string, play func(*testing.T, *World, *PlayerSession) func(float64)) float64 {
+		sum := 0.0
+		for seed := range uint32(10) {
+			w, ps, _ := digger(t, way, more)
+			w.ensureSystem("core-0").State.Star.Seed += seed * 7919
+			sum += playDig(w, ps, 200, play(t, w, ps))
+		}
+		return sum / 10
+	}
+	crack := average(catalog.DigCrack, "", func(t *testing.T, w *World, ps *PlayerSession) func(float64) { return crackWell(t, w, ps, 0.1) })
+	ship := average(catalog.DigBreak, "", chase)
+	self := average(catalog.DigBreak, `,"manual":true`, chaseAiming)
+	t.Logf("crack %.1f s, break %.1f s, aiming too %.1f s", crack, ship, self)
+	if math.Abs(ship/crack-1) > 0.05 {
+		t.Errorf("with the ship aiming, a hold takes %.1f s against %.1f s", ship, crack)
+	}
+	if gain := 1 - self/ship; gain < 0.04 || gain > 0.15 {
+		t.Errorf("aiming yourself is %.0f%% faster", gain*100)
 	}
 }
 
