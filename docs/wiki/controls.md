@@ -121,8 +121,8 @@ On a phone, press the menu button at the top right and then **Settings**. On a c
 
 For the graphics you can choose:
 
-- **Picture quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot.
-- **Less shaking and flashing**: no camera shake, and softer explosions and jumps. It starts switched on if your device asks for reduced motion.
+- **Picture quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot. On Medium and High the [Hive's bases](strongholds.md) move, and on Low they stay still.
+- **Less shaking and flashing**: no camera shake, and softer explosions and jumps, and Hive bases that stay still. It starts switched on if your device asks for reduced motion.
 
 The detailed pictures need your device's graphics card. If the browser is not using it, the game shows plain shapes and says so on the main menu. Everything else works the same. To fix it on a computer:
 
