@@ -144,7 +144,7 @@ Three also need a project from another branch, as the late game plan asks. All t
 
 Their cost is not in the total below.
 
-Total: **894,000 cr, 5 relics** (6 with Grav-Forging's), 16 Hive cores and about 10 days of research time.
+Total: **894,000 cr, 5 relics**, 16 Hive cores and about 10 days of research time.
 
 ## Building one
 
