@@ -34,6 +34,7 @@ import { MONUMENTS_BY_ID } from '../sim-core/monuments';
 import { PROJECT_RULES, PROJECTS_BY_ID, projectShare, projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
+import { mayUse } from '../sim-core/queries';
 import type { LostColony, MultiplayerCommand, OutpostState, OutpostUpgradeTrack, ResearchId, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { hydrateStarSystem } from '../sim-core/universe';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
@@ -705,7 +706,7 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const ruin = collapses(op, joinedToCradle(snap, op));
   const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
   const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
-  const open = (snap.multiplayer?.sharedStructures ?? []).filter((x) => x.accessMode === 'PUBLIC');
+  const open = (snap.multiplayer?.sharedStructures ?? []).filter((x) => mayUse(snap, x));
   const where = hasSystemMarket(op.systemId, snap.knownStars, [...snap.structures, ...open]) ? ', in your warehouse there.'
     : op.systemId === snap.currentSystemId ? '. What does not fit in your hold waits until you arrive there again.' : '. There is no market there, so they come aboard the next time you arrive there, as far as they fit.';
   const letGo = st.confirmLetGo === op.id

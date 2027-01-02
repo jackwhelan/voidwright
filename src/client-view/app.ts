@@ -1,3 +1,4 @@
+import { bindFriends, commsTabsHtml, friendsKey, renderFriendsHtml } from './friends-ui';
 import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
@@ -2053,6 +2054,9 @@ export class VoidwrightApp {
     this.commsOpen = !this.commsOpen;
     document.getElementById('comms-drawer')?.classList.toggle('hidden', !this.commsOpen);
     if (this.commsOpen) {
+      const mp = this.transport.getSnapshot().multiplayer;
+      if (mp?.notices?.length) this.mpState.commsTab = 'chat';
+      else if (mp?.friendAsks?.length) this.mpState.commsTab = 'friends';
       this.lastCommsKey = '';
       this.renderCommsDrawer(this.transport.getSnapshot(), true);
     }
@@ -2516,7 +2520,7 @@ export class VoidwrightApp {
       this.showToast(latestEv.message, latestEv.severity);
     }
     const notice = snap.multiplayer?.notices?.at(-1)?.atMs ?? 0;
-    document.body.classList.toggle('vw-has-notice', notice > 0);
+    document.body.classList.toggle('vw-has-notice', notice > 0 || Boolean(snap.multiplayer?.friendAsks?.length));
     if (notice > this.lastNoticeMs && !this.commsOpen) this.showToast(`You have a message from the server's operator. ${isNarrow ? 'Press the menu button, then Chat,' : 'Press Chat'} to read it.`, 'warn');
     this.lastNoticeMs = Math.max(this.lastNoticeMs, notice);
 
@@ -2793,7 +2797,7 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${this.mpState.commsTab}${JSON.stringify(friendsKey(snap))}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
@@ -2810,10 +2814,25 @@ export class VoidwrightApp {
     // Stay at the newest message, unless the player has scrolled up to read.
     const old = body.querySelector('.vw-chat-log');
     const scrolled = old && old.scrollHeight - old.scrollTop - old.clientHeight > 24 ? old.scrollTop : null;
-    body.innerHTML = renderChatPanelHtml(snap, this.mpState);
-    const log = body.querySelector('.vw-chat-log')!;
-    log.scrollTop = scrolled ?? log.scrollHeight;
-    bindChatModeration(body, this.mpState, (cmd) => this.dispatch(cmd), () => this.renderCommsDrawer(this.transport.getSnapshot(), true));
+    const friends = this.mpState.commsTab === 'friends' && Boolean(mp?.friends);
+    const listAt = body.querySelector('.vw-friends')?.scrollTop ?? 0;
+    body.innerHTML = commsTabsHtml(mp, friends ? 'friends' : 'chat') + (friends ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
+    const log = body.querySelector('.vw-chat-log');
+    if (log) log.scrollTop = scrolled ?? log.scrollHeight;
+    const list = body.querySelector('.vw-friends');
+    if (list) list.scrollTop = listAt;
+    const redraw = () => this.renderCommsDrawer(this.transport.getSnapshot(), true);
+    body.querySelectorAll<HTMLElement>('[data-comms-tab]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.mpState.commsTab = b.dataset.commsTab as 'chat' | 'friends';
+        redraw();
+      }),
+    );
+    bindFriends(body, this.mpState, (cmd) => this.dispatch(cmd), (systemId) => {
+      this.toggleCommsDrawer();
+      this.showOnMap(systemId);
+    }, redraw);
+    bindChatModeration(body, this.mpState, (cmd) => this.dispatch(cmd), redraw);
     body.querySelector('#btn-chat-password')?.addEventListener('click', () => {
       this.toggleCommsDrawer();
       this.openMpModal();

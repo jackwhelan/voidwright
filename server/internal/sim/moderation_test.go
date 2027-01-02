@@ -86,6 +86,13 @@ func TestDeletePlayerLeavesNoTrace(t *testing.T) {
 	theirs, mine := say(t, w, id, "hi"), say(t, w, "p-other", "hello")
 	do(t, w, "p-other", fmt.Sprintf(`{"type":"REPORT_CHAT","messageId":%q,"reason":"abuse"}`, theirs))
 	do(t, w, id, fmt.Sprintf(`{"type":"REPORT_CHAT","messageId":%q,"reason":"spam"}`, mine))
+	befriend(t, w, id, "p-other")
+	join(t, w, st, "p-third", "Third")
+	do(t, w, id, `{"type":"ASK_FRIEND","callsign":"Third"}`)
+	w.FlushAll() // friends in the database, until the block ends it
+	if third, other := w.players["p-third"], w.players["p-other"]; len(third.FriendAsks) != 1 || !other.isFriend(id) {
+		t.Fatalf("asks %v, friends %v", third.FriendAsks, other.Friends)
+	}
 	do(t, w, "p-other", `{"type":"BLOCK_PLAYER","playerId":"p-zorblax","on":true}`)
 	w.FlushAll()
 

@@ -16,6 +16,7 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 | Plays on | One device only | Any device or browser |
 | Chat | Can read it | Can write too |
 | Stations and contracts | Get a plain name | You name them |
+| Friends | No | [Up to 50](#friends) |
 | Give things to others | After the [first day](#your-first-day) | At once |
 
 Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, open the chat to do it before you write or name anything.
@@ -55,7 +56,7 @@ You can have the game open on up to 5 devices or tabs at once. They all control 
 
 ## Chat
 
-Open the chat with the menu button at the top right and then **Chat** on a phone, or with **Chat** at the top of the screen on a computer. **Everyone** reaches all pilots online, and **This system** reaches those in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
+Open the chat with the menu button at the top right and then **Chat and friends** on a phone, or with **Chat** at the top of the screen on a computer. **Everyone** reaches all pilots online, and **This system** reaches those in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
 **Strangers read what you write.** Never share your real name, address, school, phone number or photos, and do not ask others for theirs.
 
@@ -71,8 +72,9 @@ If it refuses something harmless, write it another way. A refused message goes b
 
 Press **⋯** beside someone's message to:
 
+- **Ask to be friends**, see [Friends](#friends).
 - **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told who reported them. **Chat** tells you later whether it was taken away.
-- **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade.
+- **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade. If you were friends, that ends.
 
 The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
 
@@ -88,6 +90,22 @@ The operator can:
 If the operator takes away something of yours, **Chat** shows a dot, or the menu button at the top right on a phone. Open **Chat** to read what was removed and why, then press **I've read this**.
 
 Messages and reports are deleted after about 30 days. If you think a decision was wrong, the [rules](https://voidwright.jackwhelan.dev/rules.html) say how to appeal. The [privacy policy](https://voidwright.jackwhelan.dev/privacy.html) lists what the game keeps about you.
+
+## Friends
+
+Open the chat and choose **Friends**. Type the name of a pilot and press **Ask**, or press **⋯** beside their name in chat and then **Ask to be friends**. You are friends once they say yes. Guests need a password first.
+
+| Friends | |
+|---|---|
+| See where you are | Your line shows that you are online, and in which system. Tap a friend, then **Set course**, to find their system on the map |
+| Pay no toll | At your [relays](travel.md#jump-relays) |
+| Dock where you let them | Open a [station](stations.md#access-tolls-and-tax-multiplayer) or the docks of a [Caravan](cruisers.md#the-caravan) or [Haven](capital-ships.md#the-haven-as-a-home) to **Friends**, and strangers stay out |
+
+- You can have 50 friends. Your chat button shows a dot when somebody asks you.
+- **Look offline to friends** hides that you are online and where you are. It stays on until you turn it off.
+- If you press **No**, they are not told. Asking you again within 30 days does nothing.
+- To end a friendship, tap the friend and press **Remove friend** twice. They are not told either. [Blocking](#reporting-and-blocking) someone ends it too.
+- There are no private messages. Friends talk in the chat, where everyone can read it.
 
 ## When the server is full
 
@@ -120,7 +138,7 @@ Use the [exchange](trading.md) for goods. Others see your offer at every market 
 
 ## Flying together
 
-A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, jumps included, and one with a [Haven](capital-ships.md#the-haven-as-a-home) six. You can also bring parts to a big ship that [someone is building](cruisers.md#building-one).
+A pilot with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, jumps included, and one with a [Haven](capital-ships.md#the-haven-as-a-home) six. You can also bring parts to a big ship that [someone is building](cruisers.md#building-one).
 
 ## Contracts
 
@@ -155,6 +173,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 |---|---|
 | Login, pilot, ships, credits, goods, outposts, AI ships, research and [monuments](colonies.md#monuments) in space | Erased |
 | Your chat messages, and reports about you | Erased |
+| Your friends, and requests to be friends | Erased, and you are gone from your friends' lists |
 | Offers on the exchange | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their deposit back |
 | Contracts you were working on | Dropped, so the issuer keeps your deposit |

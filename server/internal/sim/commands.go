@@ -56,7 +56,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	for _, st := range w.sharedStructures {
 		if st.OwnerID == playerID {
 			mp.SharedStructures = append(mp.SharedStructures, st)
-		} else if seesStation(ps, &st) {
+		} else if w.seesStationLocked(ps, &st) {
 			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
 		}
 	}
@@ -225,6 +225,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
 			Guest: ps.Guest, MustAccept: !ps.acceptedRules(), MustRename: ps.MustRename, ChatClosed: w.chatClosed, Push: w.push,
 			Notices: append([]catalog.Notice{}, ps.Notices...), GiftsFromMs: giftsFrom,
+			Friends: w.friendsViewLocked(ps), FriendAsks: w.friendAsksViewLocked(ps), HideWhere: ps.HideWhere,
 		},
 	}
 }
@@ -880,7 +881,7 @@ func (w *World) hasSystemMarket(ps *PlayerSession, sysID string) bool {
 		return true
 	}
 	for _, st := range w.sharedStructures {
-		if st.SystemID == sysID && st.HasMarket && (st.AccessMode == catalog.AccessPublic || st.OwnerID == ps.ID) {
+		if st.SystemID == sysID && st.HasMarket && w.mayUseLocked(&st, ps.ID) {
 			return true
 		}
 	}

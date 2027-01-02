@@ -4,7 +4,7 @@ import { getStorageUsed } from '../sim-core/empire';
 import { starById } from '../sim-core/galaxy';
 import { computeGridUpgradeDeltaCost, computeStructureSalvageRefund, gridKey, validateModularGrid } from '../sim-core/modular';
 import { createJumpRelayPresetGrid, createStarterStationGrid, GRID_CENTER, GRID_SIZE, GRID_TILE_LIST, GRID_TILES, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import type { GridTileDef, GridTileType, ModularStructure, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { AccessMode, GridTileDef, GridTileType, ModularStructure, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { type EmpireUiState, escapeHtml, pooledCount } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
 import { icon } from './icons';
@@ -92,11 +92,11 @@ function stationHtml(snap: SimStateSnapshot, st: EmpireUiState, s: ModularStruct
   const sure = st.confirmDecommStructId === s.id;
   const other = Object.entries(s.grid).map(([, t]) => t).filter((t) => ['lab', 'refinery', 'assembly', 'dry_dock', 'great_slip'].includes(t)).map((t) => PARTS[t].name.toLowerCase());
   const shared = snap.multiplayer?.sharedStructures.find((x) => x.id === s.id && x.ownerId === snap.multiplayer?.playerId);
-  const mode = (m: 'PUBLIC' | 'PRIVATE', label: string) => `<button type="button" class="vw-choice ${shared?.accessMode === m ? 'active' : ''}" data-mp-access-toggle="${id}" data-mode="${m}" aria-pressed="${shared?.accessMode === m}"><span><strong>${label}</strong></span></button>`;
+  const mode = (m: AccessMode, label: string) => `<button type="button" class="vw-choice ${shared?.accessMode === m ? 'active' : ''}" data-mp-access-toggle="${id}" data-mode="${m}" aria-pressed="${shared?.accessMode === m}"><span><strong>${label}</strong></span></button>`;
   const access = shared
     ? `<h4>Who may dock here${s.hasJumpRelay ? ' and use the relay' : ''}?</h4>
-      <div class="vw-choices is-two">${mode('PUBLIC', 'Everyone')}${mode('PRIVATE', 'Only you')}</div>
-      ${s.hasJumpRelay && shared.accessMode === 'PUBLIC' ? `<div class="vw-toll"><label for="toll-${id}">Others pay for a jump (cr)</label><input type="number" inputmode="numeric" id="toll-${id}" min="0" max="50000" value="${shared.tollCredits}" class="vw-input" data-mp-toll-input="${id}" /><button type="button" class="vw-btn vw-btn-accent" data-mp-access-toggle="${id}" data-mode="PUBLIC">Set</button></div>` : ''}`
+      <div class="vw-choices is-three">${mode('PUBLIC', 'Everyone')}${snap.multiplayer?.friends ? mode('FRIENDS', 'Friends') : ''}${mode('PRIVATE', 'Only you')}</div>
+      ${s.hasJumpRelay && shared.accessMode === 'PUBLIC' ? `<div class="vw-toll"><label for="toll-${id}">Others pay for a jump (cr)${snap.multiplayer?.friends ? '. Friends pay nothing' : ''}</label><input type="number" inputmode="numeric" id="toll-${id}" min="0" max="50000" value="${shared.tollCredits}" class="vw-input" data-mp-toll-input="${id}" /><button type="button" class="vw-btn vw-btn-accent" data-mp-access-toggle="${id}" data-mode="PUBLIC">Set</button></div>` : ''}`
     : '';
   const facts = [['Shield', `${Math.round(s.shield)} of ${Math.round(s.maxShield)}`], ['Storage', `${Math.round(used)} of ${s.storageCapacity} m³`], ['Guns', gunsText(s.turretDps)], ['Has', [...(does ? [does] : []), ...other].join(', ') || 'Only a dock']];
   return `${row}<div class="vw-row-body">
@@ -218,7 +218,7 @@ export function bindStationsEvents(container: HTMLElement, snap: SimStateSnapsho
     const input = container.querySelector<HTMLInputElement>(`[data-mp-toll-input="${CSS.escape(structureId)}"]`);
     const now = snap.multiplayer?.sharedStructures.find((s) => s.id === structureId)?.tollCredits ?? 0;
     const tollCredits = Math.min(50000, Math.max(0, Math.floor(Number(input?.value ?? now) || 0)));
-    dispatch({ type: 'SET_RELAY_ACCESS', structureId, accessMode: d.mode as 'PUBLIC' | 'PRIVATE', tollCredits });
+    dispatch({ type: 'SET_RELAY_ACCESS', structureId, accessMode: d.mode as AccessMode, tollCredits });
   });
   const name = container.querySelector<HTMLInputElement>('#emp-struct-name');
   name?.addEventListener('input', () => (st.draftName = name.value));

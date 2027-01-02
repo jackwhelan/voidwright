@@ -33,7 +33,7 @@ export function flightMenuHtml(state: { solo: boolean; speed: number; paused: bo
     ? rowHtml({ icon: 'ui_speed', title: 'Speed', sub: state.speed >= 2 ? 'Time runs twice as fast' : 'Tap to go twice as fast', end: `${state.speed}x`, attrs: 'data-menu="speed" id="btn-mob-speed"' }) +
       rowHtml({ icon: state.paused ? 'ui_play' : 'ui_pause', title: state.paused ? 'Resume' : 'Pause', sub: state.paused ? 'The game stands still' : 'Stop the clock for a while', tone: state.paused ? 'warn' : '', attrs: 'data-menu="pause" id="btn-mob-pause"' })
     : '';
-  const chat = state.solo ? lockedHtml('Chat', 'When you play online') : rowHtml({ icon: 'ui_chat', title: 'Chat', sub: 'Talk to other pilots', attrs: 'data-menu="chat"' });
+  const chat = state.solo ? lockedHtml('Chat', 'When you play online') : rowHtml({ icon: 'ui_chat', title: 'Chat and friends', sub: 'Talk to other pilots', attrs: 'data-menu="chat"' });
   return `<div class="vw-rows">${clock}${chat}${rowHtml({ icon: 'ui_settings', title: 'Settings', sub: 'Picture, saves and account', attrs: 'data-menu="settings"' })}</div>`;
 }
 

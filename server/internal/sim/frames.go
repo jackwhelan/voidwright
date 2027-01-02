@@ -258,10 +258,10 @@ func (e *encoder) appendItem(item []byte, sent map[string][]byte, id string, v a
 	return append(appendField(item, 1, "id", encode(id)), '}')
 }
 
-// seesStation reports whether the station of another is on a pilot's screen. A guest who is docked when
+// seesStationLocked reports whether the station of another is on a pilot's screen. A guest who is docked when
 // the owner closes it still needs it there, to finish and to undock.
-func seesStation(ps *PlayerSession, st *catalog.SharedModularStructure) bool {
-	return st.AccessMode == catalog.AccessPublic || ps.Player.DockedStationID != nil && *ps.Player.DockedStationID == st.ID
+func (w *World) seesStationLocked(ps *PlayerSession, st *catalog.SharedModularStructure) bool {
+	return w.mayUseLocked(st, ps.ID) || ps.Player.DockedStationID != nil && *ps.Player.DockedStationID == st.ID
 }
 
 // encodeStructuresLocked writes the stations a pilot can use. What others see of a station is
@@ -272,7 +272,7 @@ func (w *World) encodeStructuresLocked(ps *PlayerSession) []byte {
 		st := &w.sharedStructures[i]
 		if st.OwnerID == ps.ID {
 			out = append(nextItem(out), w.enc.encode(st)...)
-		} else if seesStation(ps, st) {
+		} else if w.seesStationLocked(ps, st) {
 			item, ok := w.shared[st.ID]
 			if !ok {
 				public := publicStructure(*st)
