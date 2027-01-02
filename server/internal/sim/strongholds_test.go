@@ -367,7 +367,7 @@ func TestTheFarStrongholdNeedsACapitalShip(t *testing.T) {
 	inst := w.ensureSystem(h.SystemID)
 	heard := len(small.Events)
 	w.openStrongholdLocked(h)
-	if got := small.Events[heard:]; len(got) != 1 || !strings.Contains(got[0].Message, "No capital ship is here") {
+	if got := small.Events[:len(small.Events)-heard]; len(got) != 1 || !strings.Contains(got[0].Message, "No capital ship is here") {
 		t.Fatalf("pilots were not told: %+v", got)
 	}
 	pylon := &inst.State.Drones[slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.Variant == catalog.DronePylon })]
@@ -393,7 +393,7 @@ func TestTheFarStrongholdNeedsACapitalShip(t *testing.T) {
 	}
 	for _, hull := range []catalog.HullID{catalog.HullMonolith, catalog.HullHaven, catalog.HullLeviathan} {
 		big.Player.HullID = hull
-		pylon.Shield, pylon.Sealed = h.level().Seal, true
+		pylon.Hull, pylon.Shield, pylon.Sealed = pylon.MaxHull, h.level().Seal, true
 		hit(big, 1000)
 		if pylon.Shield != h.level().Seal-1000 || !pylon.Sealed {
 			t.Fatalf("a %s left the shield at %.0f", hull, pylon.Shield)
