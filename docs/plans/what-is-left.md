@@ -182,7 +182,7 @@ Everything above, without a new world. The rules are in `planet/governor.go`, `p
 - **The first speciality is free and works at once.** Only a change costs 5,000 cr and a day. Two different ones under one governor give 4 morale, three 6 and four 8.
 - **Goods for buildings follow the deliveries** that the owner set, so a plan only buys with "Buy the rest" on. What a budget leaves over is saved up to the price of the next building.
 - **Governors stop building under 10,000 cr.** In the test with 20 colonies, plans otherwise left nothing for parts, and colonies fell apart.
-- **One press gives all colonies of a governor the same deliveries.** With 20 colonies, setting each was the longest job left.
+- **Deliveries are set for each colony by itself.** A button for all colonies of a governor was built first, and Jack chose against it on 2 January 2027.
 - **Each defence level in a drone-held region makes the Combat Data,** also one that isn't a Turret of the colony.
 - **The reserve fund is real credits put aside.** It buys only parts, only while the owner is away, and only where relays reach.
 - **The game suggests a speciality from what the colony makes now,** not from the ground.
