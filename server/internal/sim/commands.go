@@ -292,7 +292,6 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 	}
 	if head.Type != "VIEW_PLANET" {
 		ps.triedAwaySec = 0
-		ps.actedAt = w.simTime
 	}
 
 	// Authoritative server disables client pause / timeScale acceleration

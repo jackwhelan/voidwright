@@ -35,6 +35,7 @@ type stronghold struct {
 	heard    map[string]bool
 	damage   map[string]float64 // by pilot
 	mended   map[string]float64 // by captain, on friends who fight
+	soaked   map[string]float64 // by pilot, damage they took here
 	empty    float64            // seconds without pilots
 	launchIn float64
 	launches int
@@ -148,7 +149,7 @@ func (w *World) placeStrongholdLocked(level int, number int32, sysID string) *st
 func (h *stronghold) rest(sec float64) {
 	h.State, h.SecLeft, h.Phase, h.Left, h.Hull = catalog.StrongholdQuiet, sec, 0, 0, 1
 	h.Alone = false
-	h.heard, h.damage, h.mended = map[string]bool{}, map[string]float64{}, map[string]float64{}
+	h.heard, h.damage, h.mended, h.soaked = map[string]bool{}, map[string]float64{}, map[string]float64{}, map[string]float64{}
 	h.empty, h.launchIn, h.launches, h.pilots = 0, 0, 0, h.level().Pilots
 }
 
@@ -189,48 +190,42 @@ func (w *World) strongholdsKnownLocked(ps *PlayerSession) []catalog.Stronghold {
 	return out
 }
 
-// work is what a pilot did for the fight: damage, and what their ship repaired on friends who fight and came aboard.
-func (h *stronghold) work(id string) float64 { return h.damage[id] + h.mended[id] }
+// work is what a pilot did for the fight: damage done and taken, and what their ship repaired on friends who fight and came aboard.
+func (h *stronghold) work(id string) float64 { return h.damage[id] + h.mended[id] + h.soaked[id] }
 
 // helperIDs are the pilots who have earned a share, in a fixed order.
 func (h *stronghold) helperIDs() []string {
-	ids := slices.Collect(maps.Keys(h.damage))
-	for id := range h.mended {
-		if _, ok := h.damage[id]; !ok {
-			ids = append(ids, id)
-		}
-	}
+	all := maps.Clone(h.damage)
+	maps.Copy(all, h.mended)
+	maps.Copy(all, h.soaked)
+	ids := slices.Collect(maps.Keys(all))
 	ids = slices.DeleteFunc(ids, func(id string) bool { return h.work(id) < h.DamageNeed })
 	slices.Sort(ids)
 	return ids
 }
 
-// takesPartLocked says whether what a ship does by itself counts as its pilot's work. The small guns and the escorts of a big
-// ship would earn a share for somebody who left it there.
-func (w *World) takesPartLocked(ps *PlayerSession) bool {
-	return ps == nil || ps.Player.Aim != nil || ps.Player.Order.Type == "ATTACK" || w.simTime-ps.actedAt <= catalog.Encounters.Stronghold.IdleSec
-}
-
-// aloneLocked says whether one ship fights without the other pilot that the far stronghold takes on a shared server. Who did
-// enough for a share counts for the rest of the fight, so that a lost ship does not undo what a group did. A flagship is enough
-// by itself, and so is any capital ship in solo. Escorts are no company: this is there to bring players together.
+// aloneLocked says whether one pilot fights without the company that the far stronghold is meant for on a shared server. Any
+// damage makes another pilot company, and who did their part stays it for the rest of the fight, so that a lost ship does not
+// make it harder for a group. A flagship needs nobody, and neither does any capital ship in solo. Escorts are no company: this is
+// there to bring players together.
 func (w *World) aloneLocked(h *stronghold, pilots []*PlayerSession) bool {
-	if w.solo || h.level().Mend == 0 {
+	if w.solo || h.level().AloneShare == 0 || len(pilots) > 1 && h.launches < 2 { // friends need a moment to hit something
 		return false
 	}
-	fighting := map[string]bool{}
-	for _, id := range h.helperIDs() {
-		fighting[id] = true
-	}
+	here := map[string]bool{}
 	for _, ps := range pilots {
 		if strengthOf(ps) >= catalog.Encounters.Stronghold.AloneBelow {
 			return false
 		}
-		if h.work(ps.ID) > 0 {
-			fighting[ps.ID] = true
+		here[ps.ID] = true
+	}
+	company := 0
+	for id, dealt := range h.damage {
+		if dealt > 0 && (here[id] || h.work(id) >= h.DamageNeed) {
+			company++
 		}
 	}
-	return len(fighting) < 2
+	return company < 2
 }
 
 // mendedLocked remembers what a captain's ship repaired on a guest who takes part in a fight here.
@@ -242,16 +237,16 @@ func (w *World) mendedLocked(captain, guest *PlayerSession, amount float64) {
 
 // shares is the part of the reward that each helper has earned, and how many rewards they share. Some of it is the same for
 // all, for those who support, and the rest goes by damage. A pilot who does little adds little to what is shared, so that
-// bringing a second account along gains next to nothing.
+// bringing a second account along gains next to nothing. Damage taken earns the fixed part, and adds nothing to what is shared.
 func (h *stronghold) shares() (shares map[string]float64, rewards float64) {
 	d, ids, total := &catalog.Encounters.Stronghold, h.helperIDs(), 0.0
 	for _, id := range ids {
 		total += h.damage[id]
-		rewards += math.Min(1, h.work(id)/d.FullDamage)
+		rewards += math.Min(1, (h.damage[id]+h.mended[id])/d.FullDamage)
 	}
 	fixed := d.FixedShare
 	if total == 0 {
-		fixed, total = 1, 1 // only repairs
+		fixed, total = 1, 1 // nobody hurt it
 	}
 	shares = map[string]float64{}
 	for _, id := range ids {
@@ -430,7 +425,7 @@ func (w *World) openStrongholdLocked(h *stronghold) {
 		if !slices.ContainsFunc(pilots, flyingCapital) {
 			said = "No capital ship is here, and only its guns break the shields of the pylons. Bring a Monolith, Haven or Leviathan."
 		} else if !w.solo && len(pilots) == 1 && strengthOf(pilots[0]) < d.AloneBelow {
-			said += " You also need another pilot here: the heart heals while only one fights."
+			said += " More drones come while only one pilot fights, so call a friend."
 		}
 	}
 	w.tellLocked(pilots, "danger", "The stronghold wakes! "+said)
@@ -481,11 +476,7 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 		heart.MaxHull += more
 		hull += more
 	}
-	if h.Alone = w.aloneLocked(h, pilots); h.Alone {
-		more := math.Min(heart.MaxHull-heart.Hull, heart.MaxHull*level.Mend*dt)
-		heart.Hull += more
-		hull += more
-	}
+	h.Alone = w.aloneLocked(h, pilots)
 	full = heart.MaxHull + level.Strength*(float64(len(level.PylonAt))*catalog.DroneTypes[catalog.DronePylon].Hull+float64(len(level.HangarAt))*catalog.DroneTypes[catalog.DroneHangar].Hull)
 	h.Hull = hull / full
 	for left[hivePhases[h.Phase-1]] == 0 {
@@ -501,9 +492,6 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 			w.tellLocked(pilots, "danger", "The pylons are down! Destroy the hangars, which launch the drones.")
 		} else {
 			w.tellLocked(pilots, "danger", "The hangars are gone, and the heart lies open!")
-			if h.Alone {
-				w.tellLocked(pilots, "danger", "The heart heals faster than one ship can hurt it. You need another pilot here.")
-			}
 		}
 	}
 	h.Left = left[hivePhases[h.Phase-1]]
@@ -520,6 +508,9 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 	// Fewer come, and fewer stay around it, for fewer pilots than it is built for. The worst of each group are last, and
 	// stay away first. Here a big ship counts as one: many small drones are what it is worst at.
 	few := clamp(float64(len(pilots))/level.Pilots, d.FewShare, 1)
+	if h.Alone {
+		few = max(few, level.AloneShare)
+	}
 	group = group[:int(math.Ceil(float64(len(group))*few))]
 	room := int(math.Ceil(float64(d.MaxLaunched)*few)) - launched
 	if room <= 0 {
@@ -558,6 +549,7 @@ func (w *World) beatStrongholdLocked(h *stronghold) {
 	gone := func(id string, _ float64) bool { return w.players[id] == nil }
 	maps.DeleteFunc(h.damage, gone)
 	maps.DeleteFunc(h.mended, gone)
+	maps.DeleteFunc(h.soaked, gone)
 	for _, id := range h.helperIDs() {
 		by = append(by, w.players[id])
 	}

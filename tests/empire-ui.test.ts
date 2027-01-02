@@ -84,7 +84,7 @@ describe('drone raids', () => {
     expect(strongholdText(far, true, true, 'rampart')).toMatch(/Leviathan\.$/);
     expect(strongholdText(far, true, true, 'haven')).toContain('your capital ship can break its shields');
     expect(strongholdText(far, true, true, 'monolith')).toMatch(/can break its shields\. It must/);
-    expect(strongholdText(far, true, false, 'monolith')).toContain("one pilot alone can't destroy it. Bring at least one more.");
+    expect(strongholdText(far, true, false, 'monolith')).toContain("more drones come for one pilot alone. Bring at least one more.");
     expect(strongholdText(far, true, false, 'leviathan')).not.toContain('alone');
     expect(strongholdText({ ...far, state: 'fight', phase: 3, left: 1, alone: true }, true, false, 'monolith')).toContain('Call another pilot.');
     expect(strongholdText({ ...far, state: 'waking', secLeft: 60 }, true)).toContain('It takes a capital ship.');

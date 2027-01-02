@@ -7,7 +7,7 @@ The **Monolith** and the **Haven** are nearly twice as long as a [cruiser](cruis
 |  | **Monolith** | **Haven** |
 |---|---|---|
 | Role | Battleship | Carrier |
-| What for | [Hive strongholds](strongholds.md): the near and middle one alone, and the far one [with another pilot, or alone in solo](strongholds.md#the-far-one-takes-two-pilots-online) | A home for you, three small ships and six friends. It can open the [far stronghold](strongholds.md#the-shields-of-the-far-stronghold) for them too |
+| What for | [Hive strongholds](strongholds.md): the near and middle one alone, and the far one [with a friend, or alone in solo](strongholds.md#bring-a-friend-to-the-far-one) | A home for you, three small ships and six friends. It can open the [far stronghold](strongholds.md#the-shields-of-the-far-stronghold) for them too |
 | Hull points | 7,000 | 5,000 |
 | Shield | 2.8 times the generator's | 2.4 times the generator's |
 | Hold | 500 m³ | 1,500 m³ |

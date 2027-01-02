@@ -412,13 +412,13 @@ How that works, chosen by Claude:
 - **Each pylon of the far one has a shield that only capital ships break** (`seal` in `encounters.json`). So the big ship has a job that nobody else can do, and its friends are needed afterwards. It is **as strong as before**, as Jack chose, although the capital ship counts as four pilots and makes it harder by being there.
 - **More pilots, more rewards, but only for real work.** Each adds one reward to what is shared with 20,000 damage, about half of what each does in the group it is built for, and less with less. Before, a second account earned a whole reward with 3,000 to 5,000 damage.
 - **Hive cores and relics** are split by largest remainder. The 7 days without raids are for everyone who did the least needed, whatever their part.
-- **The fixed part is 30%** (`fixedShare`). With seven Aegis, a Haven gets 14% and so as much as they do. Repairs on guests who fight count as work. They are the only support there is between pilots.
-- **On a shared server, the far one takes two pilots.** Jack wants a fully equipped Monolith, well flown, to win alone in solo, but not online, to encourage playing together. So the heart heals 1% a second (`mend`) while only one pilot fights. A scripted Monolith hurts it by about 0.3% a second. A group never meets this rule, so its fight stays as it was. Escorts are no company. A Leviathan counts as six pilots and is exempt (`aloneBelow`).
-- **Parked ships earn nothing.** A big ship's small guns fire by themselves, and did 5,300 to 11,600 damage in 15 minutes with nobody flying. So that counts only for 2 minutes after a pilot's last command (`idleSec`), unless they are at the helm or attack. A small ship left there is lost within 20 seconds.
+- **The fixed part is 30%** (`fixedShare`). With seven Aegis, a Haven gets 14% and so as much as they do.
+- **On a shared server, more drones come for one pilot alone at the far one.** Jack wants a fully equipped Monolith, well flown, to win alone in solo, but ideally not online, to encourage playing together. So up to 8 drones are around it instead of 5, and groups are 55% of their full size instead of 35% (`aloneShare`). A heart that heals was built first, and Jack chose drones instead. Any damage makes another pilot company, as Jack chose. Two pilots never meet this, so a group's fight stays as it was. Escorts are no company. A Leviathan counts as six pilots and is exempt (`aloneBelow`), also Jack's choice.
+- **Damage done, damage taken and repairs all count as taking part**, as Jack chose, and only damage done counts for the other 70%. Damage taken adds nothing to what is shared. A ship left without orders keeps earning, also Jack's choice: a parked big ship did 5,300 to 11,600 damage in 15 minutes with its small guns, enough for the fixed part.
 
 **Chosen by Claude**
 
-- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for [capital ships](capital-ships.md#step-9-in-detail): a Monolith can take it alone in solo, and needs another pilot on a shared server.
+- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for [capital ships](capital-ships.md#step-9-in-detail): a Monolith can take it alone in solo, and should have company on a shared server.
 - **Smaller than planned.** With "in one go", a fight must fit in one sitting, so the parts have 156,000 to 343,000 hull and shield in all instead of 238,000 to 570,000. The heart grows by 25% for each pilot beyond the intended number.
 - **Covered parts do not shoot.** All parts shooting at once did several times what a cruiser can take.
 - **Fewer pilots, fewer drones**, down to 35%, and the worst drones of each group stay away first.
@@ -430,9 +430,21 @@ How that works, chosen by Claude:
 | | Near | Middle | Far |
 |---|---|---|---|
 | The intended pilots in tier III Aegis | 4: 7 min | 6: 6 min | 7 with a Monolith: 9 min, with a Haven: 14 min |
-| A capital ship alone | Monolith: 5 min | Monolith: 8 min | Monolith: 12 min in solo, never online. Leviathan: 10 min |
+| A capital ship alone | Monolith: 5 min | Monolith: 8 min | Monolith: 12 min in solo. Leviathan: 10 min |
 | A Monolith and one Aegis | | | 10 min |
 | Ramparts | 1: 16 min | 2: 11 min | 2 with a Haven: 18 min |
+
+With ships that can be destroyed, from 12 starting places around the far one, with all research, tier III parts and three Siege Batteries:
+
+| One pilot alone | Wins | Lowest hull in a win |
+|---|---|---|
+| Monolith in solo, braces and steers out of the beams | 12 of 12, in 11 min | 8% to 34% |
+| Monolith in solo, sits still and never braces | 9 of 12, in 10 min | 1% to 48% |
+| Monolith online, careful or not | 0 of 24 | |
+| Monolith online, careful, with 6 escorts | 1 of 12 | 12% |
+| Leviathan online, careful or not | 24 of 24, in 8 min | 100% |
+
+Without research the careful Monolith lost in solo too. `TestCapitalShipsAloneAtTheFarStronghold` repeats four starts of the first, third and last.
 
 A Rampart alone takes about 2,800 damage a minute at the near one, and its shield brings back up to 2,700. One Aegis alone would need 28 minutes for the near one.
 

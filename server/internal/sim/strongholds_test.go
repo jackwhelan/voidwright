@@ -3,6 +3,7 @@ package sim
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strings"
@@ -414,8 +415,8 @@ func TestTheFarStrongholdNeedsACapitalShip(t *testing.T) {
 	}
 }
 
-// Alone on a shared server, a Monolith falls short at the far stronghold, with escorts too. In solo it can win.
-func TestTheFarStrongholdTakesTwoPilotsOnline(t *testing.T) {
+// On a shared server more drones come for one pilot alone at the far stronghold, unless they fly a Leviathan.
+func TestTheFarStrongholdIsHarderAloneOnline(t *testing.T) {
 	w := newContractWorld(t)
 	h := w.strongholds[2]
 	big, friend := atStronghold(w, "issuer", h), atStronghold(w, "worker", h)
@@ -424,17 +425,28 @@ func TestTheFarStrongholdTakesTwoPilotsOnline(t *testing.T) {
 	big.FleetShips = slices.Repeat([]catalog.AutomatedShip{{ID: "e", Role: catalog.RoleEscort, State: fleetWing, TargetSystemID: h.SystemID}}, 6)
 	w.openStrongholdLocked(h)
 	h.damage[big.ID] = 1e5
-	healed := func() float64 {
-		heart := &inst.State.Drones[slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.Variant == catalog.DroneHeart })]
-		heart.Hull = heart.MaxHull / 2
-		was := heart.Hull
-		w.stepStrongholdLocked(inst, 1)
-		return heart.Hull - was
+	launched := func() (n int) { // around it, when as many have come as may
+		for range 8 {
+			h.launchIn = 0
+			w.stepStrongholdLocked(inst, 1)
+		}
+		for _, d := range inst.State.Drones {
+			if d.CallID == h.ID && !catalog.DroneTypes[d.Variant].Fixed {
+				n++
+			}
+		}
+		inst.State.Drones = slices.DeleteFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return !catalog.DroneTypes[d.Variant].Fixed })
+		return n
 	}
+	w.stepStrongholdLocked(inst, 0.05)
+	if h.Alone {
+		t.Error("a friend has no time to do something")
+	}
+	h.launches = 2
 	check := func(what string, alone bool) {
 		t.Helper()
-		if got := healed(); (got > 0) != alone || h.Alone != alone {
-			t.Errorf("%s: healed %.0f, alone %v", what, got, h.Alone)
+		if got, want := launched(), map[bool]int{false: 5, true: 8}[alone]; got != want || h.Alone != alone {
+			t.Errorf("%s: %d drones, alone %v", what, got, h.Alone)
 		}
 	}
 	check("a friend who does nothing", true)
@@ -447,6 +459,9 @@ func TestTheFarStrongholdTakesTwoPilotsOnline(t *testing.T) {
 	check("a Haven", true)
 	h.damage[friend.ID] = 100
 	check("a friend who fights", false)
+	h.damage[friend.ID], h.soaked[friend.ID] = 0, 1e4
+	check("a friend who is only shot at", true)
+	h.damage[friend.ID], h.soaked[friend.ID] = 100, 0
 	friend.CurrentSystemID = "core-0"
 	check("a friend who left after doing little", true)
 	h.damage[friend.ID] = h.DamageNeed
@@ -546,28 +561,29 @@ func TestStrongholdRewardsAreSharedByDamage(t *testing.T) {
 	}
 }
 
-// A big ship shoots small drones by itself. That earns nothing for a pilot who only left it there.
-func TestAnIdleShipEarnsNothing(t *testing.T) {
+// A ship left there keeps earning with what its guns do and with the damage it takes, as Jack chose.
+func TestAShipLeftThereEarnsTheFixedPart(t *testing.T) {
 	w := newContractWorld(t)
 	h := w.strongholds[2]
 	ps := atStronghold(w, "worker", h)
 	if err := w.UseTestTool(ps.ID, ToolMonolith); err != nil {
 		t.Fatal(err)
 	}
-	ps.Player.X, ps.Player.Y = h.X+450, h.Y
 	w.openStrongholdLocked(h)
-	steps(w, catalog.Encounters.Stronghold.IdleSec+5)
-	was := h.damage[ps.ID]
-	w.Step(0.05)
-	inst := w.ensureSystem(h.SystemID)
-	w.hitDroneLocked(inst, 0, ps.ID, catalog.WeaponAutocannon, 500, 1, 1)
-	if h.damage[ps.ID] != was || was >= h.DamageNeed {
-		t.Fatalf("an idle ship did %.0f, then %.0f", was, h.damage[ps.ID])
+	before := vitality(ps)
+	w.hitPlayerLocked(ps, 1000)
+	if got := before - vitality(ps); got <= 0 || h.soaked[ps.ID] != got {
+		t.Fatalf("took %.0f, and %.0f counts", got, h.soaked[ps.ID])
 	}
-	do(t, w, ps.ID, fmt.Sprintf(`{"type":"ATTACK","targetId":"%s"}`, inst.State.Drones[0].ID))
-	w.hitDroneLocked(inst, 0, ps.ID, catalog.WeaponAutocannon, 500, 1, 1)
-	if h.damage[ps.ID] <= was {
-		t.Fatal("what a pilot orders does not count")
+	h.soaked[ps.ID] = h.DamageNeed
+	h.damage["issuer"] = 150_000
+	shares, rewards := h.shares()
+	if fixed := catalog.Encounters.Stronghold.FixedShare / 2; math.Abs(shares[ps.ID]-fixed) > 1e-9 || rewards != 1 {
+		t.Fatalf("shares %v of %.2f rewards", shares, rewards)
+	}
+	w.hitPlayerLocked(ps, 1e9)
+	if got := h.soaked[ps.ID] - h.DamageNeed; got > before {
+		t.Fatalf("a hit of a billion counts %.0f", got)
 	}
 }
 
@@ -675,24 +691,49 @@ func TestStrongholdTestTool(t *testing.T) {
 	}
 }
 
-// The same Monolith that wins in solo gets nowhere alone on a server, also if its pilot is better than any person.
-func TestALoneMonolithFallsShortOnline(t *testing.T) {
-	t.Parallel()
-	if sec, _ := siegeTime(t, 3, false, 25*60, catalog.HullMonolith); sec < 25*60-1 {
-		t.Errorf("won after %.1f minutes", sec/60)
+// winsAlone says whether a fully equipped capital ship with all research beats the far stronghold before it is destroyed.
+func winsAlone(t *testing.T, tool string, solo bool, start float64) bool {
+	t.Helper()
+	w := newContractWorld(t)
+	w.solo = solo
+	h := w.strongholds[2]
+	inst := w.ensureSystem(h.SystemID)
+	inst.State.Derelicts = nil
+	ps := atStronghold(w, "worker", h)
+	ps.UnlockedResearch = slices.Sorted(maps.Keys(catalog.ResearchTree))
+	if err := w.UseTestTool(ps.ID, tool); err != nil {
+		t.Fatal(err)
 	}
-	if sec, _ := siegeTime(t, 2, false, 15*60, catalog.HullMonolith); sec > 14*60 {
-		t.Errorf("the middle one took %.1f minutes", sec/60)
+	ps.Player.Flown().Mounts = repeat("railgun_h", len(ps.Player.Flown().Mounts))
+	w.restoreShipLocked(ps)
+	ps.Player.X, ps.Player.Y = h.X+480*math.Cos(start), h.Y+480*math.Sin(start)
+	w.openStrongholdLocked(h)
+	hull, low, full, sec := ps.Player.HullID, 1e9, ps.Player.Hull, 0.0
+	for ; sec < 25*60 && h.State == catalog.StrongholdFight && ps.Player.HullID == hull; sec += 0.05 {
+		besiege(t, w, ps, inst)
+		w.Step(0.05)
+		low = math.Min(low, ps.Player.Hull)
 	}
-	sec, _ := siegeTime(t, 3, false, 20*60, catalog.HullMonolith, catalog.HullAegis)
-	t.Logf("with one Aegis: %.1f min", sec/60)
-	if sec > 15*60 {
-		t.Errorf("with a friend it took %.1f minutes", sec/60)
-	}
-	sec, _ = siegeTime(t, 3, false, 20*60, catalog.HullLeviathan)
-	t.Logf("a Leviathan alone: %.1f min", sec/60)
-	if sec > 15*60 {
-		t.Errorf("a Leviathan took %.1f minutes", sec/60)
+	won := h.State == catalog.StrongholdReturning
+	t.Logf("%s, solo %v: won %v after %.1f min, hull down to %.0f%%, %.0f%% of it left", tool, solo, won, sec/60, max(0, low/full*100), h.Hull*100)
+	return won
+}
+
+// Unlike the fleets below, these can be destroyed. A Monolith that braces and steers out of the beams wins in solo, and falls
+// short alone on a shared server. A Leviathan wins there too.
+func TestCapitalShipsAloneAtTheFarStronghold(t *testing.T) {
+	for _, tc := range []struct {
+		tool      string
+		solo, won bool
+	}{{ToolMonolith, true, true}, {ToolMonolith, false, false}, {ToolLeviathan, false, true}} {
+		for _, start := range []float64{0, 1.6, 3.1, 4.7} {
+			t.Run(fmt.Sprintf("%s/%v/%.1f", tc.tool, tc.solo, start), func(t *testing.T) {
+				t.Parallel()
+				if winsAlone(t, tc.tool, tc.solo, start) != tc.won {
+					t.Errorf("want won: %v", tc.won)
+				}
+			})
+		}
 	}
 }
 

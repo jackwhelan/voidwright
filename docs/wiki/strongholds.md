@@ -2,7 +2,7 @@
 
 [Back to the wiki](README.md)
 
-[Drone raids](raids.md) come from Hive strongholds: fortresses in space, much bigger than any ship. Destroy one and you get the best reward for a fight, and **7 days without raids**. They are what [cruisers](cruisers.md) and [capital ships](capital-ships.md) are for. A group of smaller ships can take the near and the middle one too, but **the far one falls only with a capital ship there**, and on a shared server only to two pilots or more.
+[Drone raids](raids.md) come from Hive strongholds: fortresses in space, much bigger than any ship. Destroy one and you get the best reward for a fight, and **7 days without raids**. They are what [cruisers](cruisers.md) and [capital ships](capital-ships.md) are for. A group of smaller ships can take the near and the middle one too, but **the far one falls only with a capital ship there**, and on a shared server you should bring a friend.
 
 There are three at a time, each alone in a system of its own:
 
@@ -10,7 +10,7 @@ There are three at a time, each alone in a system of its own:
 |---|---|---|---|---|
 | **Near** (the comb) | H3, 150 to 350 LY from Cradle Prime | 4 well-armed pilots | About 20 minutes | 5 to 10 minutes |
 | **Middle** (the husk) | H4, 250 to 550 LY | 6 pilots, or 2 cruisers | Very long | 10 to 15 minutes |
-| **Far** (the crown) | H4, 550 to 950 LY | 8 pilots, one of them in a capital ship | Not possible | In solo 15 to 20 minutes, and hard. Online [not possible](#the-far-one-takes-two-pilots-online) |
+| **Far** (the crown) | H4, 550 to 950 LY | 8 pilots, one of them in a capital ship | Not possible | In solo 15 to 20 minutes, and hard. Online [very hard](#bring-a-friend-to-the-far-one) |
 
 The Monolith's times are with three Siege Batteries.
 
@@ -53,12 +53,12 @@ Each pylon of the far stronghold has a shield of 4,000, drawn as a blue hexagon.
 
 Once a shield is gone it stays gone, and everyone can destroy that pylon and all that comes after. Until then, friends in smaller ships can keep the drones off the big one. The game says before the fight that you need a capital ship. You can start without one, for example while a friend is on the way.
 
-### The far one takes two pilots online
+### Bring a friend to the far one
 
-On a shared server, the heart of the far stronghold **heals while only one pilot fights**: 1% of its hull each second, more than a Monolith or a Haven can do to it alone. AI escorts are not enough. As soon as a second pilot there does damage, in any ship, it stops healing. Once someone did enough for a share, they count for the rest of the fight, even if they lose their ship.
+On a shared server, **more drones come while only one pilot fights** at the far stronghold: up to 8 around it instead of 5. That is usually more than a [Monolith or a Haven](capital-ships.md) can take alone, and AI escorts don't change how many come. As soon as a second pilot does any damage there, in any ship, no more than usual are sent. Once someone did enough for a share, they count for the rest of the fight, even if they lose their ship.
 
-- A [Leviathan](capital-ships.md#the-leviathan) is strong enough alone.
-- **In solo** the heart doesn't heal. A well-equipped Monolith can win alone there, if you brace and steer out of the beams.
+- A [Leviathan](capital-ships.md#the-leviathan) is strong enough alone, and gets no extra drones.
+- **In solo** there are none either. A well-equipped Monolith can win alone there, if you brace and steer out of the beams. Expect to lose most of its hull.
 - The game tells you before the fight, and the bar at the top while you fight alone.
 
 ## Rewards
@@ -68,13 +68,18 @@ When the heart is destroyed, everyone who did enough damage gets a part of the r
 - **30% is the same for everyone** who did enough, so supporters don't go without.
 - **70% is shared by damage**: who did half of the damage gets half of that part. Damage to drones, and by your escorts, counts too.
 
-The bar at the top says what your part is so far. **Repairs count as well**: when a friend who fights docks with your [big ship](capital-ships.md#the-haven-as-a-home), what it repairs on them counts for the damage you must do, but not for the 70%. A ship that you leave without orders for 2 minutes earns nothing more with what its small guns and escorts do.
+The bar at the top says what your part is so far. Two more things count as taking part, but not for the 70%:
+
+- **Damage that your ship takes**, with its shield or its hull. So drawing fire away from others earns you a share.
+- **Repairs.** When a friend who fights docks with your [big ship](capital-ships.md#the-haven-as-a-home), it counts what it repairs on them.
+
+All this also counts for a ship that you leave there without orders.
 
 More pilots bring more to share. Each pilot who did 20,000 damage or more adds one whole reward, and one who did less adds less: 5,000 damage adds a quarter. Alone you always get one.
 
 | | Near | Middle | Far |
 |---|---|---|---|
-| Damage you must do or repair | 3,000 | 4,000 | 5,000 |
+| Damage you must do, take or repair | 3,000 | 4,000 | 5,000 |
 | One reward: credits | 5,000 | 7,500 | 10,000 |
 | [Hive cores](ships.md#tier-iv-modules) | 6 | 8 | 12 |
 | Relics | 2 | 2 | 4 |

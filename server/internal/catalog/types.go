@@ -1115,7 +1115,7 @@ type Stronghold struct {
 	Helpers    int             `json:"helpers"`    // pilots who have earned a share
 	DamageDone float64         `json:"damageDone"` // and repaired, for friends who fight and came aboard
 	DamageNeed float64         `json:"damageNeed"`
-	Alone      bool            `json:"alone"` // its heart heals, as one ship fights without company
+	Alone      bool            `json:"alone"` // more drones come, as one pilot fights without company
 	Share      float64         `json:"share"` // of the reward that would be the pilot's now, from 0 to 1
 }
 

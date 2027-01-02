@@ -428,7 +428,11 @@ func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
 	if ps.Player.Brace > 0 {
 		damage *= catalog.Rules.Combat.Heavy.BraceShare
 	}
-	w.damagePlayerLocked(ps, damage*w.nestHarmLocked(ps)*ps.effect("damageTaken"), "Rogue Drone fire")
+	damage *= w.nestHarmLocked(ps) * ps.effect("damageTaken")
+	if h := w.strongholdInLocked(ps.CurrentSystemID); h != nil && h.State == catalog.StrongholdFight {
+		h.soaked[ps.ID] += math.Min(damage, ps.Player.Shield+ps.Player.Hull)
+	}
+	w.damagePlayerLocked(ps, damage, "Rogue Drone fire")
 }
 
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {

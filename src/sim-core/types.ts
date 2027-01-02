@@ -446,7 +446,7 @@ export interface Stronghold {
   helpers: number;
   damageDone: number;
   damageNeed: number;
-  /** Its heart heals, as only one pilot fights. Missing from older servers. */
+  /** More drones come, as only one pilot fights. Missing from older servers. */
   alone?: boolean;
   /** The player's part of the reward as it stands, from 0 to 1. Missing from older servers. */
   share?: number;

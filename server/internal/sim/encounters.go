@@ -436,7 +436,7 @@ func (w *World) recordHitLocked(dr *catalog.DroneEntity, owner string, dealt flo
 		}
 	}
 	for _, h := range w.strongholds {
-		if dr.CallID == h.ID && w.takesPartLocked(w.players[owner]) {
+		if dr.CallID == h.ID {
 			h.damage[owner] += dealt
 		}
 	}

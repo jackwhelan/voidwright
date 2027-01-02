@@ -160,7 +160,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 1000000,
+   "hullPoints": 999990.65,
    "insurance": [
     "none",
     0,
@@ -13958,7 +13958,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 1000000,
+   "hullPoints": 999990.65,
    "insurance": [
     "none",
     0,
@@ -30255,7 +30255,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 1000000,
+   "hullPoints": 999990.65,
    "insurance": [
     "none",
     0,
@@ -36050,7 +36050,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 1000000,
+   "hullPoints": 999990.65,
    "insurance": [
     "none",
     0,
@@ -66413,7 +66413,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 1000000,
+   "hullPoints": 999990.65,
    "insurance": [
     "none",
     0,
@@ -82703,10 +82703,19 @@
       ],
       [
        "scout",
-       -1749.806712,
-       -88.443747,
+       -1824.092252,
+       -18.794876,
        165,
        100,
+       false,
+       false
+      ],
+      [
+       "mender",
+       -2096.785142,
+       163.436019,
+       120,
+       65,
        false,
        false
       ]
@@ -82755,10 +82764,19 @@
       ],
       [
        "scout",
-       -1708.867125,
-       -103.592024,
+       -1802.319158,
+       -49.113676,
        165,
        100,
+       false,
+       false
+      ],
+      [
+       "mender",
+       -2097.377849,
+       -6.927614,
+       120,
+       65,
        false,
        false
       ],
@@ -82773,10 +82791,19 @@
       ],
       [
        "minelayer",
-       -2028.306661,
-       24.934952,
+       -2014.558906,
+       106.423234,
        155,
        100,
+       false,
+       false
+      ],
+      [
+       "warden",
+       -1864.141383,
+       153.193818,
+       240,
+       175,
        false,
        false
       ]
@@ -82807,10 +82834,19 @@
       ],
       [
        "scout",
-       -1689.45514,
-       -104.949512,
+       -1787.590659,
+       -59.422125,
        165,
        100,
+       false,
+       false
+      ],
+      [
+       "mender",
+       -2075.147749,
+       -4.360887,
+       120,
+       65,
        false,
        false
       ],
@@ -82825,10 +82861,19 @@
       ],
       [
        "minelayer",
-       -2181.805412,
-       85.096824,
+       -2182.042892,
+       75.794203,
        155,
        100,
+       false,
+       false
+      ],
+      [
+       "warden",
+       -1851.083155,
+       182.622478,
+       240,
+       175,
        false,
        false
       ],
@@ -82836,6 +82881,15 @@
        "scout",
        -1840.78321,
        139.698758,
+       165,
+       100,
+       false,
+       false
+      ],
+      [
+       "scout",
+       -1849.158,
+       75.550612,
        165,
        100,
        false,
@@ -83030,7 +83084,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 1000000,
+   "hullPoints": 999990.65,
    "insurance": [
     "none",
     0,
