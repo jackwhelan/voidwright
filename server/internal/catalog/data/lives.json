@@ -1,0 +1,231 @@
+{
+  "logMost": 12,
+  "lettersKept": 20,
+  "letterGapMin": 20,
+  "friendTrips": 3,
+  "friendOdds": 5,
+  "mournHours": 48,
+  "wishTrips": 3,
+  "stayTrips": 20,
+  "stayAgainTrips": 10,
+  "stayMost": 3,
+  "stayMorale": 2,
+  "writeDays": [10, 18],
+  "farLY": 200,
+  "homeWithinLY": 200,
+  "log": {
+    "first": ["First trip: {place}. Forgot the socks.", "First trip: {place}. Packed for two, in case the first one didn't work out.", "First trip: {place}. Said it was fine. It was not fine, but it was good."],
+    "hurt": ["Broke an arm on {place}. Came back.", "Hurt on {place}. Says the rock started it.", "Carried back to the lander on {place}. Gave directions the whole way."],
+    "fetched": ["Fetched home from {place} by a rescue ship. Apologised to the seat.", "Left {place} in a hurry. So did everyone."],
+    "hall": ["Stood at the bottom of a Precursor hall on {place}. Whispered the whole time.", "Went all the way down the hall on {place}. Knocked first."],
+    "cave": ["Found the bottom of a cave on {place}. It was damp.", "Went to the bottom of a cave on {place}. Nobody lives there. Nobody should."],
+    "mine": ["Walked an old mine on {place}. Put a light back where it belonged.", "Read the last page of a mine's log on {place}. Won't say what it was. Soup, mostly."],
+    "tube": ["Went through a lava tube on {place}. Kept both eyebrows.", "Crossed a lava tube on {place}. Has stopped complaining about the heating."],
+    "relic": ["Carried a relic up out of {place}. Only put it down once.", "Brought a relic home from {place}. It hummed. So did everybody else."],
+    "goal": ["Did what they came for on {place}. Was unbearable about it.", "Everything went to plan on {place}. Nobody has stopped mentioning it."],
+    "skill": ["Level 2. There was cake.", "Level 3. There was better cake."],
+    "friends": [
+      "Friends with {friend} since {place}. Neither of them has said so.",
+      "Shared a tent with {friend} on {place}. Nobody has complained about the snoring since.",
+      "{friend} saved the last biscuit on {place}. It's been good company from there on.",
+      "Played cards with {friend} all night on {place}. Nobody knows the rules. It doesn't matter."
+    ],
+    "lost": ["Lost {friend} on {place}."],
+    "captain": ["Took command of {ship}. Asked where the brake was."],
+    "back": ["Came back to the crew. Said the captain's chair was too soft."]
+  },
+  "wishes": [
+    {
+      "id": "ocean", "kind": "world", "of": "Ocean World", "name": "Stand on an ocean world", "how": "Take them on a trip to an Ocean World.", "log": "Stood on the ocean world {place} until their boots were full.",
+      "told": ["I grew up on a station. The biggest water I ever saw was a leak. It was a good one, mind. People came to look.", "One day I'd like to stand on an ocean world, and see some water that nobody's trying to mop up."],
+      "done": ["It just keeps going. I stood there until my boots were full, and then I stood there a bit longer.", "I brought you some in a jar. It's a bit green. Thank you, though."]
+    },
+    {
+      "id": "garden", "kind": "world", "of": "Garden World", "name": "Walk on a garden world", "how": "Take them on a trip to a Garden World.", "log": "Said good morning to most of {place}.",
+      "told": ["My grandmother had a plant. One plant. We all said good morning to it.", "She used to say there were worlds where nobody counts the leaves. I'd like to go and check."],
+      "done": ["I tried to say good morning to all of them. I gave up around noon.", "She'd have loved it. She'd have said it wanted weeding."]
+    },
+    {
+      "id": "volcano", "kind": "world", "of": "Volcanic World", "name": "Cook on a volcano", "how": "Take them on a trip to a Volcanic World.", "log": "Cooked a tin of beans on {place}. Kept the tin.",
+      "told": ["This will sound stupid. I have a tin of beans. I've had it for six years, for a special occasion.", "I'd like to cook it on a volcano. It's the only plan I've ever had, so I'm quite attached to it."],
+      "done": ["The beans were terrible. Six years is a long time for a bean.", "Best meal of my life. I've kept the tin. I'll need a new plan now."]
+    },
+    {
+      "id": "snow", "kind": "world", "of": "Cryo-Crust", "name": "Walk on snow", "how": "Take them on a trip to a Cryo-Crust planet.", "log": "Walked on snow on {place}. It squeaks.",
+      "told": ["My brother and I used to write to each other about snow. Neither of us had seen any. We made most of it up.", "I'd like to walk on some, and then write and tell him how wrong we were."],
+      "done": ["It squeaks. In all those letters, neither of us thought of that.", "I've written to him. He hasn't lived at that address for years, but somebody there always writes back. They say it sounds lovely."]
+    },
+    {
+      "id": "hole", "kind": "hole", "name": "See a black hole", "how": "Fly to a black hole while they are aboard. Your map marks them once you know of them.", "log": "Waved at the black hole in {place}.",
+      "told": ["You know those places on the map where there's nothing? I mean properly nothing. A black hole.", "Everyone I ever worked for flew round them. Very sensible. I'd like to look at one, once, from a sensible distance."],
+      "done": ["So that's it. I thought I'd feel small. I felt sort of let off.", "I waved. It'll be a while before that gets there."]
+    },
+    {
+      "id": "deep", "kind": "deep", "name": "Touch the bottom of something", "how": "Reach the lowest level of a cave, mine, lava tube or hall with them.", "log": "Touched the very bottom, on {place}.",
+      "told": ["I've been up all my life. Up in stations, up in ships. I've never once been properly down.", "I'd like to go to the bottom of something. A cave, a mine, I'm not fussy. As far as it goes, and then touch the floor."],
+      "done": ["That was the bottom. I touched it. It was damp.", "Somebody had scratched *Ola was here* into the rock. So I put that I was, too. I hope Ola doesn't mind company."]
+    },
+    {
+      "id": "home", "kind": "home", "name": "Go home to {place}", "how": "Fly to {system} while they are aboard.", "log": "Went home to {place}. Paid for the window.",
+      "told": ["I grew up in {place}, out in {system}. We had a square, a bakery and one tree. The tree was mostly rust.", "I left in a hurry, and said I'd write. If you're ever passing, I'd like to see if the bakery's still there."],
+      "done": ["The bakery's a pump station now. The pump station's a bakery. I didn't ask.", "They remembered me. It turns out I still owed somebody for a window. I've paid. It felt wonderful."]
+    },
+    {
+      "id": "far", "kind": "far", "name": "See past the edge of the map", "how": "Fly {ly} light years or more from Cradle while they are aboard.", "log": "Went off the edge of an old map, at {place}.",
+      "told": ["When I was small I had a map with the edges torn off. I thought that was where everything stopped.", "I'd like to go {ly} light years from Cradle, past the torn bit, and see if anything's drawn there."],
+      "done": ["We're off the edge of my map. There's quite a lot here, actually. Somebody should have said.", "I've drawn it in. I'm not much good at it. That one's either a star or an egg."]
+    },
+    {
+      "id": "relic", "kind": "relic", "name": "Carry a relic", "how": "Bring home a relic from a trip with them.", "log": "Carried a relic up out of {place}, and didn't drop it.",
+      "told": ["I've carried everything. Ore, soup, other people's wardrobes. Never once a relic.", "I'd like to carry one up out of the ground. I'd be careful. I did drop the wardrobe, but that was years ago."],
+      "done": ["I had it in my hands. It hummed, very quietly, the way my mother did over the washing-up.", "I didn't drop it. I want that in the log."]
+    }
+  ],
+  "wishTitle": "Something I'd like",
+  "wishDoneTitle": "Thank you for that",
+  "grief": {
+    "title": "{friend}'s bunk",
+    "text": ["{friend}'s bunk is still made. Nobody has said anything about it, which is how you know that everybody's seen it.", "I'd like there to be something on the memorial besides the name. Could you pick? I've tried, and I keep putting in jokes."],
+    "answers": [
+      { "text": "Good company, to the end.", "reply": "Yes. That's the one. I'd have got there by about Thursday.", "epitaph": "good company, to the end" },
+      { "text": "Put in the joke.", "reply": "*Still owes me a spoon.* All right. Anything nicer and we'd never have heard the end of it.", "epitaph": "still owes a friend a spoon" }
+    ]
+  },
+  "stay": {
+    "title": "A room that doesn't move",
+    "text": ["I've been counting, and that's {trips} trips. My knees have been counting too. We got the same number.", "I keep thinking about {place}. There's a room going over the workshop. It doesn't move. I'd like to stay there, if you can spare me."],
+    "answers": [
+      { "text": "Go. They're lucky to have you.", "reply": "I'll keep the kettle on for you. I mean that. The one there doesn't switch off." },
+      { "text": "I still need you here.", "reply": "Good. Right. I hadn't packed. I had packed, but it's only a bag." }
+    ],
+    "late": "Never mind about the room. Somebody else has it now. They've got a goat."
+  },
+  "settled": [
+    { "title": "The roof", "text": ["The roof leaks. They asked me to look at it, as I'm *good with ships*. I said ships don't have weather.", "I fixed it anyway. It leaks somewhere else now, where nobody sits."] },
+    { "title": "A good question", "text": ["One of the children asked me what it's like out there. I said it's mostly waiting, and then suddenly it isn't.", "They thought about that for a while. They're going to be a baker."] },
+    { "title": "Watch change", "text": ["I still wake up at watch change. I lie there and listen for the engine.", "Then next door's goat starts up, which is close enough, and I go back to sleep."] },
+    { "title": "The committee", "text": ["I've joined a committee. We mostly meet about the other committee.", "I've been in a lava tube with the lamps out, and I've never been as frightened as I was under *any other business*."] },
+    { "title": "Somebody's ship", "text": ["A ship went over last night, quite low. It might have been yours. It might have been anybody's.", "I waved, in case."] },
+    { "title": "The bench", "text": ["They've put up a bench with a view of the landing field. I asked who it was for. *For sitting*, they said.", "So I do that now, in the evenings. There's room, if you're ever down here."] }
+  ],
+  "gone": { "title": "I'm all right", "text": ["You'll have heard about {place}. I'm all right. I got out with my boots and the good pan.", "I'll find somewhere. I always did say I'd like to travel. I said it before I met you, but still."] },
+  "captains": {
+    "hours": [0, 50, 200],
+    "names": ["New", "Steady", "Veteran"],
+    "strengths": [
+      { "id": "quick", "percent": 6, "roles": ["miner", "hauler"], "crew": ["pilot", "geologist"], "name": "In a hurry", "text": { "miner": "Digs {n}% faster", "hauler": "Trips take {n}% less time" } },
+      { "id": "packs", "percent": 6, "roles": ["hauler"], "crew": ["guard"], "name": "Packs well", "text": { "hauler": "Carries {n}% more" } },
+      { "id": "thrifty", "percent": 10, "roles": ["miner", "hauler", "escort"], "crew": ["engineer", "medic"], "name": "Careful with money", "text": { "miner": "Costs {n}% less upkeep", "hauler": "Costs {n}% less upkeep", "escort": "Costs {n}% less upkeep" } },
+      { "id": "tough", "percent": 15, "roles": ["escort"], "crew": ["guard", "pilot", "geologist"], "name": "Hard to kill", "text": { "escort": "{n}% more hull when it flies with you" } }
+    ],
+    "manners": [
+      { "id": "counts", "name": "Counts everything", "lines": ["Forty-one bolts on this bridge. There should be forty-two. I'm not worried yet.", "Still forty-one bolts. I've stopped looking at the gap. I look near it.", "Found the bolt. It was in my coat. I've been carrying it about for two hundred hours."], "waits": "The ship's gone. I've still got the bolt.", "sign": "That makes three odd things this week. I keep a list." },
+      { "id": "gloomy", "name": "Expects the worst", "lines": ["Nice ship. They always are, at first.", "Nothing has gone wrong yet. I don't care for it.", "I've decided this ship likes me. Don't tell it I said so."], "waits": "I did say. I take no pleasure in it. Well, a little.", "sign": "It'll probably be fine. I've written a letter in case it isn't." },
+      { "id": "uncle", "name": "Has an uncle for everything", "lines": ["Did I tell you about my uncle's ship? It sank. In space. It's a long story.", "My uncle's ship never sank, it turns out. He'd parked it, and forgotten where.", "My uncle came to see the ship. He sat in my chair and said nothing for an hour. From him, that's a speech."], "waits": "My uncle lost a ship once. He said it's the kettle you miss. He was right.", "sign": "Anyway, that's the short version." },
+      { "id": "book", "name": "Does it by the book", "lines": ["I have read the manual. Page nine is missing. I have sent for page nine.", "Page nine has arrived. It says *this page is blank on purpose*.", "I've written a new page nine. It says *be kind to the ship*. It's been approved."], "waits": "I left last, as it says on page four. I'd have liked to stay a little longer.", "sign": "Please confirm. I have a box to tick." },
+      { "id": "engines", "name": "Talks to the engines", "lines": ["She creaks when she's happy. She's creaking a lot. I do hope that's what it is.", "I've named the left engine. The right one knows, and is being difficult.", "Both engines have names now. It's quiet in here. The good sort of quiet."], "waits": "I said goodbye to both engines. The left one took it well.", "sign": "The ship says hello. I think." }
+    ],
+    "wordAfterHours": 1,
+    "wordHours": [24, 48],
+    "wordLastsHours": 24,
+    "most": 12,
+    "words": [
+      {
+        "id": "shortcut", "roles": ["hauler"], "title": "A shorter way",
+        "text": ["There's a shorter way, through what the map calls *a field of debris*. It's an old map. Somebody may have tidied up."],
+        "answers": [
+          { "text": "Take the short way.", "odds": 65, "reply": "Nobody had tidied up. We got through anyway, and early. I'm going to sit down now.", "hurryMin": 20, "bad": { "reply": "It was debris. We're not hurt, we're just very slow now, and there's a chair on the front of the ship. It isn't ours.", "lateMin": 20 } },
+          { "text": "Stay on the long one.", "reply": "The long one it is. There's a nice bit in the middle." }
+        ]
+      },
+      {
+        "id": "wedding", "roles": ["hauler"], "title": "Somebody needs a lift",
+        "text": ["An old friend needs a lift to a wedding. It's nearly on the way. It's their own wedding, so they'd rather like to be there."],
+        "answers": [
+          { "text": "Take them along.", "reply": "We made it. They cried, I cried, the cook cried. There's cake in your warehouse. It counts as food.", "lateMin": 15, "goods": { "food": 4 }, "hours": 4 },
+          { "text": "We have a schedule.", "reply": "Of course. They've found a cargo pod that's going that way. It's airtight. Mostly." }
+        ]
+      },
+      {
+        "id": "crate", "roles": ["hauler"], "title": "One crate too many",
+        "text": ["We have one crate more than the papers say. I've counted it several times, and it won't go away. There's no name on it."],
+        "answers": [
+          { "text": "Open it.", "odds": 60, "reply": "Circuitry, packed in newspaper. I've put the parts in your warehouse, and I'm reading the newspaper.", "goods": { "circuitry": 2 }, "bad": { "reply": "Three hundred left socks. We've sent them on. It took all afternoon to find out where.", "lateMin": 15 } },
+          { "text": "Hand it in at the dock.", "reply": "Done. They gave me a receipt for it, and then a receipt for the receipt." }
+        ]
+      },
+      {
+        "id": "knock", "roles": ["miner"], "title": "A hollow rock",
+        "text": ["There's a rock here that sounds hollow. I knocked. I won't say anything knocked back, because the log asks for facts."],
+        "answers": [
+          { "text": "Drill it open.", "odds": 60, "reply": "Aetherite, all the way round the inside. It's very pretty. I've sent it to your warehouse before I got fond of it.", "goods": { "aetherite": 4 }, "bad": { "reply": "It was a smaller rock, inside. The drill is now the shape of a question mark. Give us a bit.", "lateMin": 20 } },
+          { "text": "Leave it alone.", "reply": "Good. I've moved us a little further off. No reason." }
+        ]
+      },
+      {
+        "id": "cat", "roles": ["miner", "hauler"], "title": "A survivor",
+        "text": ["We found a drifting pod. Nobody aboard but a cat. It looked at me as if I was late."],
+        "answers": [
+          { "text": "Keep the cat.", "reply": "It's asleep on the autopilot. We've named it Invoice, as it turned up with no warning and now we have to deal with it.", "note": "There is a cat aboard, called Invoice." },
+          { "text": "Find it a proper home.", "reply": "The dock office has taken it. It's in charge there now. Things are running better." }
+        ]
+      },
+      {
+        "id": "neighbour", "roles": ["miner"], "title": "The neighbour",
+        "text": ["There's an old digger working the next rock over, all alone. Their winch is broken. They haven't asked. They've just mentioned it nine times."],
+        "answers": [
+          { "text": "Go and help.", "reply": "Fixed. They wouldn't let us leave without a bag of Helion-3 and the whole story of the winch.", "lateMin": 15, "goods": { "helion3": 6 }, "hours": 4 },
+          { "text": "We have our own rock.", "reply": "Right. They've mentioned it a tenth time. I've turned the radio down." }
+        ]
+      },
+      {
+        "id": "paint", "roles": ["escort"], "title": "A matter of paint",
+        "text": ["It's been quiet here. I'd like to paint the nose yellow. It won't make us faster. I asked the engineer, and then I asked again."],
+        "answers": [
+          { "text": "Paint it yellow.", "reply": "It's yellow. Morale is up. So is the ladder, as nobody will admit it's theirs.", "note": "The nose is painted yellow." },
+          { "text": "Grey is a good colour.", "reply": "It is. It's the colour of everything here. I'll put the tin back." }
+        ]
+      },
+      {
+        "id": "buoy", "roles": ["escort"], "title": "The old buoy",
+        "text": ["A buoy out here keeps calling for a ship that was scrapped thirty years ago. Every hour, very politely. Somebody ought to tell it."],
+        "answers": [
+          { "text": "Go and tell it.", "reply": "I read it the scrapping notice. It went quiet, and then it sent us its whole log. Thirty years of weather. I thought you'd want it.", "lateMin": 15, "goods": { "data": 3 } },
+          { "text": "Leave it be.", "reply": "Perhaps it's kinder. I've started saying good evening to it, though." }
+        ]
+      },
+      {
+        "id": "past", "roles": ["miner", "hauler", "escort"], "title": "Ten years today",
+        "text": ["Ten years ago today I lost my first ship, not far from here. Everyone got out but the ship. I'd like to fly past the place. It'd cost us half an hour."],
+        "answers": [
+          { "text": "Take all the time you need.", "reply": "There's nothing there, of course. I told it how we're all doing. It was a good listener. Back to work.", "lateMin": 30, "hours": 8 },
+          { "text": "Another year.", "reply": "Yes. It isn't going anywhere. That was rather the trouble with it." }
+        ]
+      },
+      {
+        "id": "pupil", "roles": ["miner", "hauler", "escort"], "title": "A pupil",
+        "text": ["A youngster from the dock wants to see how it's done. They have a notebook. I've never done anything worth a notebook."],
+        "answers": [
+          { "text": "Show them everything.", "reply": "They wrote down everything I said, so I had to start saying better things. I think I learned more than they did.", "lateMin": 10, "hours": 6 },
+          { "text": "Not on this run.", "reply": "I've told them. They wrote that down too." }
+        ]
+      },
+      {
+        "id": "kettle", "roles": ["miner", "hauler", "escort"], "title": "The kettle",
+        "text": ["The kettle's broken. I know you have an empire to run. But the crew's gone quiet, and they're looking at the coolant."],
+        "answers": [
+          { "text": "Stop and buy a good one.", "reply": "It whistles. Two of them stood up when it did. We've made up most of the time already.", "lateMin": 5, "hours": 2, "note": "The kettle is the best in the fleet." },
+          { "text": "You'll manage until you're home.", "reply": "We'll manage. I've locked up the coolant." }
+        ]
+      },
+      {
+        "id": "stars", "roles": ["hauler", "escort"], "title": "A wrong star",
+        "text": ["One of the stars on my chart isn't where it should be. Either it's moved, or I have. I could stop and measure it properly."],
+        "answers": [
+          { "text": "Measure it.", "odds": 70, "reply": "The star was right, the chart was wrong, and I was in the middle. The survey office is delighted. Here's your share.", "goods": { "data": 4 }, "bad": { "reply": "It was a crumb. On the chart. We don't have to talk about it again.", "lateMin": 10 } },
+          { "text": "Trust the chart.", "reply": "I've drawn a little question mark on it. It looks like it was always there." }
+        ]
+      }
+    ]
+  }
+}

@@ -319,6 +319,17 @@ type CrewMember struct {
 	Skill   int    `json:"skill"`          // 1 to 3
 	Hurt    bool   `json:"hurt,omitempty"` // on this trip, or resting because of it
 	ReadyMs int64  `json:"readyMs,omitempty"`
+
+	// Their life, see lives.go.
+	More     []string     `json:"more,omitempty"` // further habits
+	Friends  []CrewFriend `json:"friends,omitempty"`
+	Log      []CrewLine   `json:"log,omitempty"`
+	Wish     string       `json:"wish,omitempty"`
+	WishAt   string       `json:"wishAt,omitempty"` // the system they come from, for WishHome
+	WishHome string       `json:"wishHome,omitempty"`
+	WishDone bool         `json:"wishDone,omitempty"`
+	Mourns   bool         `json:"mourns,omitempty"`   // and rests longer once home
+	AskTrips int          `json:"askTrips,omitempty"` // from how many trips on they ask to settle again
 }
 
 // CrewState is everything of a pilot's crew that outlasts a trip.

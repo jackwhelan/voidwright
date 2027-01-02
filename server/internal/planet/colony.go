@@ -80,7 +80,8 @@ func RestingMorale(op *catalog.OutpostState) float64 {
 			met++
 		}
 	}
-	return catalog.Planets.Colony.MoraleFloor + op.Works.Morale + op.Variety + catalog.Colonies.Regions[op.Region].Morale + catalog.Town.NeedsMorale*float64(met)/float64(max(1, len(needs)))
+	return catalog.Planets.Colony.MoraleFloor + op.Works.Morale + op.Variety + catalog.Colonies.Regions[op.Region].Morale + catalog.Town.NeedsMorale*float64(met)/float64(max(1, len(needs))) +
+		catalog.Lives.StayMorale*float64(op.Settled)
 }
 
 // MoraleLoss is how much morale people lose each hour: less where life is comfortable.

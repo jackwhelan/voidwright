@@ -155,7 +155,7 @@ function readTables(seed: number) {
   const crew = Object.fromEntries([['geologist', 'engineer', 'medic'], ['guard', 'pilot'], ['medic']].map((roles, n) => {
     const e = {
       maxHull: 5, items: { climbing: n % 2 },
-      crew: roles.map((role, i) => ({ id: i, name: '', role, habit: habits[(i + 3 * n) % habits.length], face: 0, trips: 0, skill: 1 + ((i + n) % 3), hurt: n === 0 && i === 2 })),
+      crew: roles.map((role, i) => ({ id: i, name: '', role, habit: habits[(i + 3 * n) % habits.length], face: 0, trips: 0, skill: 1 + ((i + n) % 3), hurt: n === 0 && i === 2, ...(n === 1 && (i ? { more: ['lucky'] } : { friends: [{ id: 1, name: '' }] })) })),
     } as unknown as Expedition;
     return [roles.join(' '), {
       moves: Object.fromEntries(TERRAIN.map((t) => [t.id, crewMoveCost(e, t)])),

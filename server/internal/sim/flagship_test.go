@@ -207,6 +207,7 @@ func TestEscortsFightForTheirPilot(t *testing.T) {
 func TestEscortsCanBeDestroyed(t *testing.T) {
 	r := catalog.Rules.Fleet
 	w, ps, _ := withEscorts(t, 3, ToolCruiser)
+	plainCaptains(w, ps)
 	for i := 1; i <= 2; i++ {
 		do(t, w, ps.ID, call(i))
 	}

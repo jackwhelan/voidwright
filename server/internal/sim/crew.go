@@ -148,6 +148,7 @@ func (w *World) dismissCrewLocked(ps *PlayerSession, id int) *CmdError {
 		return &CmdError{Code: "CONFLICT", Message: "They are on the ground. Bring them home first."}
 	}
 	w.pushEvent(ps, "info", m.Name+" left your crew.")
+	ps.dropStay(id)
 	ps.Crew.Members = slices.DeleteFunc(ps.Crew.Members, func(m catalog.CrewMember) bool { return m.ID == id })
 	return nil
 }
@@ -168,7 +169,9 @@ func (w *World) startCrewLocked(ps *PlayerSession, g *planet.Ground, hex int, pa
 			return &CmdError{Code: "CONFLICT", Message: m.Name + " is still resting."}
 		}
 		m.Hurt, m.ReadyMs = false, 0
-		crew = append(crew, *m)
+		goes := *m
+		goes.Log = nil // their story stays home
+		crew = append(crew, goes)
 	}
 	items := map[string]int{}
 	for id, n := range pack.Items {
@@ -223,13 +226,15 @@ func (w *World) startCrewLocked(ps *PlayerSession, g *planet.Ground, hex int, pa
 }
 
 // buryCrew takes those who died off the roster, and keeps their names.
-func (ps *PlayerSession) buryCrew(dead []catalog.CrewMember, where string) {
+func (w *World) buryCrewLocked(ps *PlayerSession, dead []catalog.CrewMember, where string) {
 	for _, m := range dead {
+		ps.dropStay(m.ID)
 		ps.Crew.Members = slices.DeleteFunc(ps.Crew.Members, func(o catalog.CrewMember) bool { return o.ID == m.ID })
 		ps.Crew.Memorial = append(ps.Crew.Memorial, fmt.Sprintf("%s, %s, %s", m.Name, catalog.CrewRoles[m.Role].Name, where))
 		if n := len(ps.Crew.Memorial); n > 20 {
 			ps.Crew.Memorial = ps.Crew.Memorial[n-20:]
 		}
+		w.mournLocked(ps, m, where)
 	}
 }
 
@@ -249,22 +254,27 @@ func (w *World) bringCrewHomeLocked(ps *PlayerSession, fee int64) {
 		if m == nil || e.Steps == 0 {
 			continue
 		}
-		rest := r.RestHours + catalog.CrewHabits[m.Habit].Rest
+		rest := r.RestHours + m.RestHours()
 		if m.Hurt = out.Hurt; m.Hurt {
 			rest = 24 * r.HurtDays
 			if clinic {
 				rest = 24 * r.ClinicHurtDays
 			}
 		}
+		if m.Mourns {
+			rest, m.Mourns = max(rest, catalog.Lives.MournHours), false
+		}
 		m.ReadyMs = w.now().Add(time.Duration(rest) * time.Hour).UnixMilli()
 		m.Trips++
 		for i, trips := range r.SkillTrips {
 			if m.Trips >= trips && m.Skill < i+2 {
 				m.Skill = i + 2
+				addLine(m, catalog.Lives.Log["skill"][i], true)
 				w.pushEvent(ps, "success", fmt.Sprintf("%s is now a level %d %s.", m.Name, m.Skill, catalog.CrewRoles[m.Role].Name))
 			}
 		}
 	}
+	w.tellTripLocked(ps, e, fee > 0)
 	if ps.Crew.Gear == nil {
 		ps.Crew.Gear = map[string]int{}
 	}
@@ -373,14 +383,24 @@ func ageCrewLocked(ps *PlayerSession, sec float64) {
 	}
 }
 
+// crewIDTaken tells whether somebody has an ID, also if they are a captain or have settled.
+func (ps *PlayerSession) crewIDTaken(id int) bool {
+	return ps.crewMember(id) != nil || slices.ContainsFunc(ps.Lives.Settled, func(s catalog.Settler) bool { return s.ID == id }) ||
+		slices.ContainsFunc(ps.Lives.Captains, func(c catalog.Captain) bool { return c.Crew != nil && c.Crew.ID == id })
+}
+
 // giveCrewLocked gives a pilot a rested, skilled crew with one of each role, and equipment for a few trips.
 func giveCrewLocked(ps *PlayerSession) {
 	r := catalog.Expeditions.Rules
 	for i, role := range catalog.Expeditions.Roles {
 		if !slices.ContainsFunc(ps.Crew.Members, func(m catalog.CrewMember) bool { return m.Role == role.ID }) {
-			m := newCrewMember(ps.ID+":tried:"+role.ID, i+1, role.ID)
-			for n := 0; slices.ContainsFunc(ps.Crew.Members, func(o catalog.CrewMember) bool { return firstName(o) == firstName(m) }); n++ {
-				m = newCrewMember(fmt.Sprintf("%s:tried:%s:%d", ps.ID, role.ID, n), i+1, role.ID)
+			id := i + 1
+			for ps.crewIDTaken(id) {
+				id += len(catalog.Expeditions.Roles)
+			}
+			m := newCrewMember(ps.ID+":tried:"+role.ID, id, role.ID)
+			for n := 0; n < 100 && ps.knowsName(firstName(m)); n++ {
+				m = newCrewMember(fmt.Sprintf("%s:tried:%s:%d", ps.ID, role.ID, n), id, role.ID)
 			}
 			m.Skill, m.Trips = 2, r.SkillTrips[0]
 			ps.Crew.Members = append(ps.Crew.Members, m)

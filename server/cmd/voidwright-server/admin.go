@@ -57,7 +57,7 @@ const usage = `usage:
   voidwright-server sky [start comet|start nova|stop|pause|resume]
                                                       what happens in the sky now, or start or stop it. With
                                                       pause, no comet or supernova comes until resume
-  voidwright-server simulate-economy [players] [days] [run] [stop|monuments] [no-wards] [no-ports]
+  voidwright-server simulate-economy [players] [days] [run] [stop|monuments] [no-wards] [no-ports] [veterans]
                                                       test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days). Each
                                                       run number is played with other dice. With
@@ -207,6 +207,8 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 				opts.NoWards = true
 			} else if last == "no-ports" {
 				opts.NoPorts = true
+			} else if last == "veterans" {
+				opts.Veterans = true
 			} else {
 				break
 			}

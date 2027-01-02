@@ -715,6 +715,21 @@
     {"do": "command", "command": {"type": "ANSWER_STORY", "person": "maren", "chapter": 1, "answer": 0}, "refused": true},
     {"do": "command", "command": {"type": "ANSWER_STORY", "person": "maren", "chapter": 0, "answer": 1}},
     {"do": "command", "command": {"type": "ANSWER_STORY", "person": "maren", "chapter": 0, "answer": 0}, "refused": true},
-    {"do": "check", "name": "a message from Maren answered"}
+    {"do": "check", "name": "a message from Maren answered"},
+    {"do": "tool", "tool": "word"},
+    {"do": "check", "name": "a captain asks something"},
+    {"do": "command", "command": {"type": "READ_LETTER", "id": "$last"}},
+    {"do": "command", "command": {"type": "ANSWER_LETTER", "id": "$last", "answer": 7}, "refused": true},
+    {"do": "command", "command": {"type": "ANSWER_LETTER", "id": "$last", "answer": 0}},
+    {"do": "command", "command": {"type": "ANSWER_LETTER", "id": "$last", "answer": 1}, "refused": true},
+    {"do": "check", "name": "the captain has an answer"},
+    {"do": "command", "command": {"type": "CREW_CAPTAIN", "crewId": 30000, "shipId": "$ship"}, "refused": true},
+    {"do": "tool", "tool": "oldhands"},
+    {"do": "command", "command": {"type": "CREW_CAPTAIN", "crewId": 30000, "shipId": "$ship"}},
+    {"do": "check", "name": "one of the crew is a captain"},
+    {"do": "tool", "tool": "wish"},
+    {"do": "wait", "seconds": 60},
+    {"do": "command", "command": {"type": "CREW_CAPTAIN", "crewId": 30000, "shipId": ""}},
+    {"do": "check", "name": "back in the crew, and a wish came true"}
   ]
 }
