@@ -50,6 +50,7 @@ const (
 	ToolComet   = "comet"   // brings a comet, in place of what goes on in the sky
 	ToolNova    = "nova"    // the same with a star that is about to burst
 	ToolSkySkip = "skyskip" // moves that on: the comet to its next stop, and the star to a minute before it bursts
+	ToolSkyTurn = "skyturn" // nebulae and black holes from events change back, in a week and then at once
 	ToolSkyPart = "skypart" // does the pilot's part of it
 
 	ToolStronghold = "stronghold" // shows where the nearest Hive stronghold is, then the next
@@ -202,13 +203,15 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		if said, err = w.fortifyForTestLocked(ps); err != nil {
 			return err
 		}
-	case ToolComet, ToolNova, ToolSkySkip, ToolSkyPart:
+	case ToolComet, ToolNova, ToolSkySkip, ToolSkyPart, ToolSkyTurn:
 		var err *CmdError
 		switch tool {
 		case ToolComet:
 			said, err = w.skyForTestLocked(ps, catalog.SkyComet)
 		case ToolNova:
 			said, err = w.skyForTestLocked(ps, catalog.SkyNova)
+		case ToolSkyTurn:
+			said, err = w.turnSkyForTestLocked()
 		case ToolSkySkip:
 			said, err = w.skySkipForTestLocked()
 		default:

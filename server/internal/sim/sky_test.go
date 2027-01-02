@@ -365,7 +365,12 @@ func TestAStarNeverBurstsWhereAPlayerBuilt(t *testing.T) {
 func besideAStar(t *testing.T) (s *skyWorld, e *skyEvent, station string) {
 	s = newSkyWorld(t)
 	e = s.swelling(t)
-	star := s.stars[e.sys()]
+	return s, e, s.settleNear(t, s.stars[e.sys()])
+}
+
+// settleNear gives both pilots an outpost and a colony near a star, and a station.
+func (s *skyWorld) settleNear(t *testing.T, star catalog.StarSystemDef) (station string) {
+	t.Helper()
 	var near []string
 	s.starIndex.Near(star.X, star.Y, catalog.Sky.Nova.Blast.ReachLY, func(o catalog.StarSystemDef, _ float64) {
 		if o.ID != star.ID && len(s.ensureSystem(o.ID).State.Planets) > 1 {
@@ -386,7 +391,7 @@ func besideAStar(t *testing.T) (s *skyWorld, e *skyEvent, station string) {
 		s.sharedStructures = append(s.sharedStructures, catalog.SharedModularStructure{ModularStructure: catalog.ModularStructure{ID: "st-" + id, Name: "Post " + id, SystemID: near[0]}, OwnerID: id})
 	}
 	s.findRisksLocked()
-	return s, e, "st-"
+	return "st-"
 }
 
 func TestABurstSparesOnlyShieldedPlaces(t *testing.T) {
@@ -396,12 +401,12 @@ func TestABurstSparesOnlyShieldedPlaces(t *testing.T) {
 	s.tellOfSkyLocked()
 	for _, id := range []string{"worker", "issuer"} {
 		v := s.skyViewLocked(s.players[id])
-		if v.Event == nil || len(v.Event.AtRisk) != 3 || len(unshielded(v.Event.AtRisk)) != 3 {
-			t.Fatalf("%s sees %+v", id, v.Event)
+		if v.Event == nil || len(v.AtRisk) != 3 || len(unshielded(v.AtRisk)) != 3 {
+			t.Fatalf("%s sees %+v", id, v)
 		}
 	}
 	s.shieldAll(t, "worker")
-	if v := s.skyViewLocked(s.players["worker"]); len(unshielded(v.Event.AtRisk)) > 0 {
+	if v := s.skyViewLocked(s.players["worker"]); len(unshielded(v.AtRisk)) > 0 {
 		t.Error("the shields don't show")
 	}
 	s.at = time.UnixMilli(e.nextMs() - 1000)
@@ -426,7 +431,7 @@ func TestABurstSparesOnlyShieldedPlaces(t *testing.T) {
 			t.Errorf("the station of %s: %+v", id, h.damage)
 		}
 	}
-	refused(t, s.World, "worker", `{"type":"SHIELD_PLACES","ids":["worker-camp"],"most":5000}`, "INVALID_STATE")
+	refused(t, s.World, "worker", fmt.Sprintf(`{"type":"SHIELD_PLACES","starId":"%s","ids":["worker-camp"],"most":5000}`, e.sys()), "INVALID_STATE")
 }
 
 // shieldAll pays for every place that a pilot has in danger.
@@ -434,11 +439,12 @@ func (s *skyWorld) shieldAll(t *testing.T, id string) {
 	t.Helper()
 	ps, cost := s.players[id], int64(0)
 	var ids []string
+	star := ""
 	for _, r := range unshielded(s.skyPlay.risks[id]) {
-		ids, cost = append(ids, `"`+r.ID+`"`), cost+r.Cost
+		star, ids, cost = r.StarID, append(ids, `"`+r.ID+`"`), cost+r.Cost
 	}
 	ps.Player.Credits = cost + 7
-	do(t, s.World, id, fmt.Sprintf(`{"type":"SHIELD_PLACES","ids":[%s],"most":%d}`, strings.Join(ids, ","), cost))
+	do(t, s.World, id, fmt.Sprintf(`{"type":"SHIELD_PLACES","starId":"%s","ids":[%s],"most":%d}`, star, strings.Join(ids, ","), cost))
 	if ps.Player.Credits != 7 {
 		t.Errorf("paid %d of %d", cost+7-ps.Player.Credits, cost)
 	}
@@ -457,7 +463,7 @@ func TestEachPlaceHasItsOwnShield(t *testing.T) {
 		}
 	}
 	shield := func(most int64) string {
-		return fmt.Sprintf(`{"type":"SHIELD_PLACES","ids":["worker-camp","issuer-camp","worker-camp"],"most":%d}`, most)
+		return fmt.Sprintf(`{"type":"SHIELD_PLACES","starId":"%s","ids":["worker-camp","issuer-camp","worker-camp"],"most":%d}`, e.sys(), most)
 	}
 	ps.Player.Credits = camp - 1
 	refused(t, s.World, "worker", shield(camp), "INSUFFICIENT_FUNDS")
@@ -476,11 +482,10 @@ func TestEachPlaceHasItsOwnShield(t *testing.T) {
 }
 
 func TestShieldsSurviveARestart(t *testing.T) {
-	s, _, _ := besideAStar(t)
+	s, e, _ := besideAStar(t)
 	s.online("worker")
 	s.shieldAll(t, "worker")
-	again := s.again()
-	if p := again.sky.Now.Parts["worker"]; p == nil || len(p.Shielded) != 3 {
+	if len(s.again().sky.Shields[e.sys()]["worker"]) != 3 {
 		t.Error("the shields are gone after a restart")
 	}
 }

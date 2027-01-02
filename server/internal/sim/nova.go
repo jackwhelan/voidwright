@@ -295,7 +295,7 @@ func (w *World) burstLocked() {
 	e, now, n := w.sky.Now, w.now().UnixMilli(), &catalog.Sky.Nova
 	star := w.stars[e.sys()]
 	w.throwOutLocked(star)
-	w.strikePlacesLocked(e, star)
+	w.strikePlacesLocked(skyDanger{star: star, cause: dangerStar})
 	e.TurnMs, e.Left = e.nextMs(), catalog.SkyQuiet
 	change := catalog.SkyChange{SystemID: star.ID, Name: star.Name, AtMs: now}
 	switch {
@@ -303,12 +303,12 @@ func (w *World) burstLocked() {
 	case e.Saved >= e.Measured:
 		e.Left = catalog.SkySaved
 		change.Kind, change.Name, change.RadiusLY = catalog.SkyNebula, star.Name+" Veil", n.NebulaLY
-		w.sky.Changes = append(w.sky.Changes, change)
+		w.leaveRemnantLocked(change)
 		w.foundRefugeLocked(e, star)
 	default:
 		e.Left = catalog.SkySeen
 		change.Kind = catalog.SkyHole
-		w.sky.Changes = append(w.sky.Changes, change)
+		w.leaveRemnantLocked(change)
 	}
 	e.People = 0
 	w.changeSkyLocked()
