@@ -901,6 +901,8 @@ export interface PartPlace {
 }
 
 export interface PlayerState {
+  /** People aboard who fled from a star about to burst. Missing on older servers. */
+  settlers?: number;
   shipId: number;
   ships: Ship[];
   /** Spare modules, by how many. */
@@ -1789,6 +1791,8 @@ export interface SimStateSnapshot {
   raids?: RaidsView;
   /** What the player should hear of if they stop playing now. The phone app shows it while the game is closed. */
   ahead?: AheadNote[];
+  /** Comets and supernovas, and what they left. Older servers don't send it. */
+  sky?: SkyView;
   /** Of the current system. */
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
@@ -1833,6 +1837,11 @@ export type SimCommand =
   | { type: 'ATTACK_STRONGHOLD' }
   /** Hands over everything in the hold that the dead relay here still needs. */
   | { type: 'REPAIR_RELAY' }
+  /** Marks the news of the event in the sky as read. */
+  | { type: 'READ_SKY' }
+  | { type: 'TAKE_SETTLERS' }
+  | { type: 'GIVE_SUPPLIES'; resourceId: ResourceId }
+  | { type: 'PLACE_PROBE' }
   | { type: 'TAKE_HAUL'; jobId: string }
   /** The next three are for jobs of colonies and of players. A player's job is named by its contract id. */
   | { type: 'LOAD_HAUL'; jobId: string }
@@ -1959,6 +1968,74 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
+export type SkyKind = 'comet' | 'nova';
+export type SkyEnd = 'broken' | 'away' | 'saved' | 'seen' | 'quiet';
+
+/** What an event changed in the galaxy for good, on top of what comes from its seed. */
+export interface SkyChange {
+  systemId: string;
+  kind: 'ice' | 'black_hole' | 'nebula' | 'colony';
+  name: string;
+  radiusLY?: number;
+  people?: number;
+  atMs: number;
+}
+
+/** A comet or a supernova that is going on, as this pilot sees it. */
+export interface SkyEvent {
+  id: string;
+  kind: SkyKind;
+  name: string;
+  /** A comet is whole or broken open, and a star swells or has burst. */
+  phase: 'shell' | 'heart' | 'swell' | 'light';
+  systemId: string;
+  path?: string[];
+  stop: number;
+  /** Until the comet moves on, the star bursts, or it is over. In whole minutes until the last two. */
+  nextSec: number;
+  endsSec: number;
+  /** Of the comet or the camp. */
+  x: number;
+  y: number;
+  back?: boolean;
+  /** Share of the shell that is gone. */
+  done: number;
+  /** Minutes of work on it, for all pilots together. */
+  need: number;
+  /** What this pilot did, of `fullPart` in sky.json. */
+  part: number;
+  paid: boolean;
+  pilots: number;
+  seen: boolean;
+  people: number;
+  saved: number;
+  measured: number;
+  helped: number;
+  probes: number[];
+  /** Seconds until the probe is out, or 0. */
+  probing: number;
+  left?: SkyEnd;
+  colony?: string;
+}
+
+/** An event that is over. */
+export interface ChronicleLine {
+  atMs: number;
+  kind: SkyKind;
+  name: string;
+  systemId: string;
+  end: SkyEnd;
+  by?: string[];
+  pilots: number;
+  colony?: string;
+}
+
+export interface SkyView {
+  event: SkyEvent | null;
+  changes: SkyChange[];
+  chronicle: ChronicleLine[];
+}
+
 /** How far a pilot is with one of the people in people.json. */
 export interface StoryView {
   /** One for each chapter that is over. */
@@ -1968,7 +2045,7 @@ export interface StoryView {
   unread?: boolean;
 }
 
-export type TestTool = 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+export type TestTool = 'comet' | 'nova' | 'skyskip' | 'skypart' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -17,6 +17,8 @@ import { bindMarketTabEvents, renderMarketTabHtml, sellEverything } from './mark
 import { bindMpStationEvents, type MpUiState, ownContractsHtml, pilotTradeHtml, renderBountyBoardHtml, renderContractsTabHtml } from './mp-ui';
 import { bindFolds, openRowHtml } from './open-row';
 import { bindTuningEvents, renderTuningHtml, tuningStatus } from './research-ui';
+import { skyEvent } from '../sim-core/sky';
+import { skyJobsHtml } from './sky-ui';
 import { peopleJobsHtml, peopleWrite, unreadCount } from './people-ui';
 import { lockedHtml, meterHtml, rowHtml, type Tone } from './ui-kit';
 import { bindWorkshopEvents, renderWorkshopHtml, workshopKey, type WorkshopState } from './workshop-ui';
@@ -270,6 +272,7 @@ export function stationSub(snap: SimStateSnapshot, place: StationPlace): string 
 function jobsPage(snap: SimStateSnapshot, ui: StationUi): string {
   const { open } = ui.haul;
   const jobs =
+    skyJobsHtml(snap) +
     peopleJobsHtml(snap) +
     renderHaulsHtml(snap, ui.haul, ui.mp.nameMenuId, { own: ownContractsHtml(snap, ui.mp, open), middle: renderBountyBoardHtml(snap, open) }) +
     renderContractsTabHtml(snap, ui.mp, open);
@@ -321,7 +324,7 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     snap.activeMarketPrices, snap.warehouses, cityHere(snap)?.storage, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
-    snap.stories, peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
+    snap.stories, skyEvent(snap) && [snap.sky!.event!.id, snap.sky!.event!.phase, snap.sky!.event!.seen, Math.ceil(snap.sky!.event!.nextSec / 600)], peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
     mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.giftsFromMs, mp.mustAccept],
   ]);
 }

@@ -87,6 +87,7 @@ import { starRowsHtml } from './star-list';
 import { shipSheetHtml, shipSheetTitle } from './ship-sheet';
 import { bindMapLegend } from './map-legend';
 import { hazardText } from './banner-text';
+import { Sky, skyBar, skyMenuHtml, skyNote, type SkyStep } from './sky-ui';
 import { People, peopleWrite, setPeopleWrite, unreadCount } from './people-ui';
 import { Mood, Music, musicSays, musicSettingHtml } from './music';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
@@ -164,7 +165,7 @@ function nestText(n: HiveNest, here: boolean): string {
   return `Hive carrier · hull ${Math.ceil((n.hull / n.maxHull) * 100)}% · stage ${n.stage} of ${n.stages}. ${share}`;
 }
 
-type EncounterAction = { kind: 'fly' | 'map' | 'wake' | 'attack'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | null;
+type EncounterAction = { kind: 'fly' | 'map' | 'wake' | 'attack'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | { kind: 'sky'; to: { systemId: string }; step: SkyStep } | null;
 
 export class VoidwrightApp {
   private worldSeed: number;
@@ -267,6 +268,7 @@ export class VoidwrightApp {
   private routesPlanned = 0;
   private route: { key: string; inputs: unknown[]; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', inputs: [], legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
+  private sky = new Sky((cmd) => this.dispatch(cmd), () => this.clearForPeople(), (step) => this.followSky(step));
   private people = new People((cmd) => this.dispatch(cmd), () => this.clearForPeople());
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
   /** The page to open once docked. */
@@ -1073,6 +1075,7 @@ export class VoidwrightApp {
     }
     if (this.flightMenuOpen) this.toggleFlightMenu(false);
     else if (this.people.isOpen) this.people.back();
+    else if (this.sky.isOpen) this.sky.close();
     else if (this.guide.isOpen) this.guide.close();
     else if (this.combat.active) this.combat.leave();
     else if (this.dig.active && !this.mpModalOpen && !this.empireModalOpen) this.dig.stop();
@@ -1651,8 +1654,9 @@ export class VoidwrightApp {
 
   /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
   private closePages(): boolean {
-    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
     this.people.close();
+    this.sky.close();
     this.planetScreen.close();
     this.guide.close();
     if (this.mpModalOpen) this.closeMpModal();
@@ -1709,6 +1713,7 @@ export class VoidwrightApp {
     const haul = haulBar(snap, this.hiddenCalls);
     const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : !p.dockedStationId && p.notice >= 0.5 ? ` The Hive is on your trail: ${Math.floor(p.notice * 100)}%.` : '';
     const canBegin = !this.combat.active || isHeavy(p.hullId); // a big ship is flown there from the helm
+    const sky = skyBar(snap);
     let next: EncounterAction = null;
     let text = '';
     let action = '';
@@ -1724,12 +1729,18 @@ export class VoidwrightApp {
       // From a small ship only a jump helps: the carrier comes for the big one.
       const big = HULLS[p.hullId]?.pilots >= ENCOUNTERS.notice.pilots ? undefined : p.ships.find((s) => HULLS[s.chassis]?.pilots >= ENCOUNTERS.notice.pilots && s.place?.systemId === snap.currentSystemId && !s.place.stationId);
       text = `A Hive carrier arrives in ${Math.ceil(p.noticeIn)} s${big ? ` for your ${HULLS[big.chassis].name}. Board it, or jump away.` : '. Dock, jump or get ready.'}`;
+    } else if (sky?.danger) {
+      ({ text } = sky);
+      danger = true;
     } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
       danger = true;
     } else if (haul?.action && haul.step.what !== 'go' && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet' && !this.combat.active) {
       ({ text, action } = haul); // before anything else that can wait
       next = { kind: 'haul', to: haul.haul, step: haul.step };
+    } else if (sky && !here && !this.combat.active && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet') {
+      ({ text, action } = sky);
+      if (sky.step) next = { kind: 'sky', to: { systemId: snap.currentSystemId }, step: sky.step };
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
@@ -1810,7 +1821,7 @@ export class VoidwrightApp {
     document.getElementById('btn-encounter')?.classList.toggle('hidden', !action);
     document.getElementById('btn-encounter-hide')?.classList.toggle('hidden', !hide && action !== 'Show on map');
     const to = this.encounterAction;
-    this.hideId = hide || (to && 'id' in to.to ? (to.kind === 'haul' ? hintId(to.to, to.step) : to.to.id) : '');
+    this.hideId = hide || (to && to.kind !== 'sky' && 'id' in to.to ? (to.kind === 'haul' ? hintId(to.to, to.step) : to.to.id) : '');
     if (danger && !this.ambushWarned) this.audio.playAlert();
     this.ambushWarned = danger;
   }
@@ -1833,6 +1844,8 @@ export class VoidwrightApp {
     if (!next) return;
     if (next.kind === 'haul') {
       doStep(next.to, next.step, (cmd) => this.dispatch(cmd), (id) => this.showOnMap(id));
+    } else if (next.kind === 'sky') {
+      this.followSky(next.step);
     } else if (next.kind === 'panel') {
       this.openLandmark();
     } else if (next.kind === 'fling') {
@@ -1850,6 +1863,18 @@ export class VoidwrightApp {
       this.dispatch({ type: 'MOVE_TO', x: next.to.x + ('level' in next.to ? 260 : 90), y: next.to.y });
     } else {
       if ('systemId' in next.to) this.showOnMap(next.to.systemId);
+    }
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  private followSky(step: SkyStep | { do: 'map'; systemId: string }): void {
+    if (step.do === 'page') return this.sky.open();
+    if (step.do === 'map') this.showOnMap(step.systemId);
+    else if (step.do === 'send') this.dispatch(step.cmd);
+    else {
+      this.setMode('system');
+      this.cameraFollow = true;
+      this.dispatch(step.do === 'mine' ? { type: 'MINE', targetId: step.id } : { type: 'MOVE_TO', x: step.x, y: step.y });
     }
     this.renderHud(this.transport.getSnapshot(), true);
   }
@@ -2103,7 +2128,7 @@ export class VoidwrightApp {
   }
 
   private renderFlightMenu(snap: SimStateSnapshot): void {
-    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap) };
+    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap) };
     this.setText('menu-badge', menuBadge(state));
     if (!this.flightMenuOpen) return;
     const html = flightMenuHtml(state);
@@ -2641,7 +2666,9 @@ export class VoidwrightApp {
     const playing = !this.start.open && !(this.transport instanceof MenuTransport);
     const flying = playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen();
     this.guide.update(snap, flying, forceLists);
-    this.people.update(snap, flying && !this.people.isOpen && this.combatSecondsLeft() === 0);
+    const quiet = flying && !this.people.isOpen && !this.sky.isOpen && this.combatSecondsLeft() === 0;
+    this.people.update(snap, quiet);
+    this.sky.update(snap, quiet);
   }
 
   /** The page with the goals lies over the flight screen alone. */
@@ -3191,12 +3218,14 @@ export class VoidwrightApp {
     const disc = snap.multiplayer?.discoveries?.[star.id];
     const trait = star.trait ? TRAIT_INFO[star.trait] : null;
     const note = landmarkNote(snap, star.id);
+    const event = skyNote(snap, star.id);
     const monuments = monumentsBySystem(snap).get(star.id)?.map((m) => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`).join(', ');
     const nebula = landmarksIn(snap).clouded.get(star.id);
     const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
     return `
         ${trait && star.region && snap.chartedSystemIds.has(star.id) ? `<div class="vw-mono-dim" data-testid="region">${escapeHtml(star.region)} · <span style="color:${trait.color}">${trait.label}</span>. ${trait.text}</div>` : ''}
         ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
+        ${event ? `<div class="vw-mono-dim" data-testid="sky-note"><span style="color:${event.color}">${escapeHtml(event.label)}</span>. ${event.text}</div>` : ''}
         ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
         ${monuments ? `<div class="vw-mono-dim" data-testid="monuments"><span style="color:#ffd98a">Monuments</span>: ${escapeHtml(monuments)}</div>` : ''}
         ${this.coloniesAt(snap, star, 'vw-mono-dim')}

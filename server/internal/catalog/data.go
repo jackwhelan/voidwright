@@ -724,6 +724,9 @@ func validate() error {
 	if err := validateColonies(); err != nil {
 		return err
 	}
+	if err := validateSky(); err != nil {
+		return fmt.Errorf("sky: %w", err)
+	}
 	if err := validatePeople(); err != nil {
 		return err
 	}

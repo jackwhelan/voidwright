@@ -1,0 +1,32 @@
+/* Comets and supernovas. See src/client-view/sky-ui.ts. */
+.vw-sky-head { display: flex; gap: 12px; margin-bottom: 14px; }
+.vw-sky-head p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: #dbe4ec; }
+.vw-sky-head small { font-size: 13px; color: var(--text-secondary); }
+.vw-sky-part { margin: 14px 0; }
+.vw-sky-part > small, .vw-sky-side > small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+.vw-sky-part .vw-give, .vw-sky-side .vw-give { margin-bottom: 6px; font-size: 15px; }
+.vw-sky-part.is-done .vw-give span { color: var(--accent-success); }
+
+.vw-sky-steps, .vw-sky-path, .vw-chronicle { margin: 8px 0 14px; padding: 0; list-style: none; }
+.vw-sky-steps li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.vw-sky-steps strong, .vw-sky-steps small { display: block; font-size: 15px; }
+.vw-sky-steps small, .vw-sky-path small { font-size: 13px; color: var(--text-secondary); }
+
+.vw-sky-path li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.vw-sky-path li i { flex: none; width: 12px; height: 12px; margin-left: 4px; border: 2px solid #5f7488; border-radius: 50%; background: var(--bg-void); z-index: 1; }
+.vw-sky-path li:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 50%; width: 2px; height: 100%; background: #33475a; }
+.vw-sky-path li span { display: flex; flex: 1; justify-content: space-between; gap: 10px; font-size: 15px; }
+.vw-sky-path .is-past { opacity: 0.5; }
+.vw-sky-path .is-now i { border-color: #a8e6ff; background: #a8e6ff; box-shadow: 0 0 10px #a8e6ff; }
+.vw-sky-path .is-now span { font-weight: 650; color: #a8e6ff; }
+
+.vw-sky-side { margin: 12px 0; padding: 14px; background: #121c28; border: 1px solid var(--border-hairline); border-radius: 14px; }
+.vw-sky-side p { margin: 10px 0; font-size: 14px; line-height: 1.45; }
+.vw-sky-side .vw-action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.vw-sky-side .vw-action-row .vw-btn { flex: 1 1 130px; min-height: 46px; }
+.vw-sky-side .vw-sky-aboard { display: flex; align-items: center; gap: 8px; color: var(--accent-amber); }
+
+.vw-chronicle li { padding: 10px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; line-height: 1.45; }
+.vw-chronicle li:first-child { border-top: 0; }
+.vw-chronicle li > * { display: block; }
+.vw-chronicle small { font-size: 13px; color: var(--text-secondary); }

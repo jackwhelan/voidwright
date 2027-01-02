@@ -1,6 +1,7 @@
 import { RESOURCES } from './catalog';
 import ports from '../../server/internal/catalog/data/ports.json';
 import { RULES } from './rules';
+import { SKY } from './sky';
 import type { ResourceId, SimStateSnapshot, StarSystemDef } from './types';
 
 /** What moving goods is worth. haulPay in server/internal/sim/hauls.go does the same. */
@@ -16,7 +17,8 @@ export const payBetween = (resourceId: ResourceId, units: number, a: StarSystemD
   suggestedPay(resourceId, units, Math.hypot(a.x - b.x, a.y - b.y), Math.max(a.hazardLevel, b.hazardLevel));
 
 /** How much of the hold a pilot's passengers take, in m³. It is taken off the hold's size. passengerRoom in server/internal/sim/ports.go does the same. */
-export const passengerRoom = (snap: Pick<SimStateSnapshot, 'hauls'>): number =>
+export const passengerRoom = (snap: Pick<SimStateSnapshot, 'hauls' | 'player'>): number =>
+  (snap.player.settlers ?? 0) * SKY.nova.personVolume +
   (snap.hauls?.taken ?? []).reduce((sum, j) => sum + (j.group ? j.quantity * ports.passengers.volume : 0), 0);
 
 /** What is in the hold that is not for a haul job. */

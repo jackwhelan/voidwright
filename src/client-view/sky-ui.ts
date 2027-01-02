@@ -1,0 +1,316 @@
+import { RESOURCES } from '../sim-core/catalog';
+import { ownCargo } from '../sim-core/hauls';
+import { formatEta } from '../sim-core/queries';
+import { PEOPLE, unreadFrom } from '../sim-core/people';
+import { nextRing, ringAt, SKY, skyEvent, skyHere } from '../sim-core/sky';
+import { starById } from '../sim-core/galaxy';
+import type { ChronicleLine, ResourceId, SimCommand, SimStateSnapshot, SkyChange, SkyEvent } from '../sim-core/types';
+import { escapeHtml } from './empire-ui';
+import { icon } from './icons';
+import { bindFolds, foldHtml } from './open-row';
+import { peopleWrite, portraitHtml } from './people-ui';
+import { meterHtml, rowHtml } from './ui-kit';
+
+/** Comets and supernovas: the line in the bar when one is here, the row under Jobs, and the page with what to do. */
+
+/** Opens the page from any screen. A button with `data-open-sky` does the same. */
+const OPEN = 'vw-open-sky';
+
+const WHAT = { comet: 'Comet', nova: 'Supernova' } as const;
+const personOf = (e: SkyEvent) => PEOPLE.find((p) => p.id === SKY[e.kind].person)!;
+const starName = (snap: SimStateSnapshot, id: string) => starById(snap.knownStars, id)?.name ?? 'a far star';
+
+/** "3 days", "5 hours" or "12 min", so that nobody has to work it out. */
+export function longTime(sec: number): string {
+  const h = sec / 3600;
+  if (h >= 48) return `${Math.floor(h / 24)} days`;
+  if (h >= 2) return `${Math.floor(h)} hours`;
+  return sec > 120 ? `${Math.ceil(sec / 60)} min` : formatEta(sec);
+}
+
+const heartText = (stop: number): string => {
+  const h = SKY.comet.hearts[Math.min(stop, SKY.comet.hearts.length - 1)];
+  return `${h.units} ${RESOURCES[h.ore].name}`;
+};
+
+/** What the person who watches the sky says about it now. */
+function words(snap: SimStateSnapshot, e: SkyEvent): string {
+  const star = escapeHtml(starName(snap, e.systemId));
+  switch (e.phase) {
+    case 'shell':
+      return e.back
+        ? `Look who is back. ${escapeHtml(e.name)} left us whole last time. Let's see what is inside her.`
+        : `${escapeHtml(e.name)} is an old one, and she won't stay. Under that ice is ore you can't buy anywhere. Crack her open before she leaves.`;
+    case 'heart':
+      return `She is open! Take your share from the heart while it lasts. The ice she leaves in ${star} is for whoever comes after us.`;
+    case 'swell':
+      return `${star} is dying, pilot. People live beside it, and Tully wants them out. I have waited all my life to measure this. You can help either of us.`;
+    default:
+      if (e.left === 'saved') return `It is done. Where ${star} was, there is a nebula now. And its people have a new home, ${escapeHtml(e.colony ?? 'nearby')}.`;
+      if (e.left === 'seen') return `It is done. ${star} fell in on itself. My numbers were right, and there is a black hole to prove it.`;
+      return `${star} is gone. What a light. I wish somebody had been there.`;
+  }
+}
+
+/** The line under its name, such as "Passing Vela, for 20 hours more". */
+function nowText(snap: SimStateSnapshot, e: SkyEvent): string {
+  const star = escapeHtml(starName(snap, e.systemId));
+  const t = longTime(e.nextSec);
+  return { shell: `Passes ${star} for ${t} more`, heart: `Open in ${star} for ${t} more`, swell: `${star} bursts in ${t}`, light: `The light fades in ${t}` }[e.phase];
+}
+
+const isNew = (snap: SimStateSnapshot): boolean => Boolean(skyEvent(snap) && !skyEvent(snap)!.seen && peopleWrite());
+
+/** For the Jobs tab of a station. */
+export function skyJobsHtml(snap: SimStateSnapshot): string {
+  const e = skyEvent(snap);
+  if (!e) return '';
+  const row = `<button type="button" class="vw-row ${isNew(snap) ? 'is-warn' : ''}" data-open-sky>${portraitHtml(personOf(e))}<span class="vw-row-text"><strong>${WHAT[e.kind]} ${escapeHtml(e.name)}</strong><small>${nowText(snap, e)}</small></span>${isNew(snap) ? '<em class="vw-new-dot" aria-label="New"></em>' : ''}${icon('ui_next')}</button>`;
+  return `<div class="vw-group" data-testid="sky-jobs"><div class="vw-group-head"><h3>In the sky</h3></div><div class="vw-rows">${row}</div></div>`;
+}
+
+/** The same for the menu of the flight screen, with the history once nothing is going on. */
+export function skyMenuHtml(snap: SimStateSnapshot): string {
+  const e = skyEvent(snap);
+  if (!e && !snap.sky?.chronicle.length) return '';
+  return rowHtml({ icon: 'ui_comet', title: 'In the sky', sub: e ? `${WHAT[e.kind]}: ${nowText(snap, e)}` : 'What happened in the galaxy', tone: isNew(snap) ? 'warn' : '', attrs: 'data-open-sky' });
+}
+
+export type SkyStep = { do: 'page' } | { do: 'fly'; x: number; y: number } | { do: 'mine'; id: string } | { do: 'send'; cmd: SimCommand };
+
+const close = (snap: SimStateSnapshot, e: SkyEvent, share = 1) => Math.hypot(e.x - snap.player.x, e.y - snap.player.y) <= SKY.useRange * share;
+
+/** The nearest piece of the comet's ice. */
+const iceNear = (snap: SimStateSnapshot) =>
+  snap.activeSystem.asteroids
+    .filter((a) => a.id.startsWith('comet-'))
+    .sort((a, b) => Math.hypot(a.x - snap.player.x, a.y - snap.player.y) - Math.hypot(b.x - snap.player.x, b.y - snap.player.y))[0];
+
+/** The next step to measure the star, which one button does after another. */
+function probeStep(snap: SimStateSnapshot, e: SkyEvent): { text: string; action: string; step: SkyStep | null } | null {
+  if (e.probing > 0) return { text: `Stay in the ring. The probe is out in ${e.probing} s.`, action: '', step: null };
+  const at = ringAt(snap.activeSystem.star, snap.player.x, snap.player.y);
+  const next = nextRing(snap, e);
+  if (!next) return null;
+  if (at >= 0 && !e.probes.includes(at)) return { text: `You are in the ${SKY.nova.rings[at].name.toLowerCase()} ring.`, action: 'Set out probe', step: { do: 'send', cmd: { type: 'PLACE_PROBE' } } };
+  const ring = SKY.nova.rings[next.ring];
+  return { text: `${3 - e.probes.length} of 3 probes left.`, action: `Fly to ${ring.name.toLowerCase()} ring`, step: { do: 'fly', x: next.x, y: next.y } };
+}
+
+/** A line about the event while the pilot is where it is, and the button beside it. */
+export function skyBar(snap: SimStateSnapshot): { text: string; action: string; step: SkyStep | null; danger: boolean } | null {
+  const e = skyHere(snap);
+  const p = snap.player;
+  if (!e || p.dockedStationId) return null;
+  const page: SkyStep = { do: 'page' };
+  if (e.kind === 'comet') {
+    const ice = iceNear(snap);
+    const text = e.phase === 'shell' ? `Comet ${e.name} · ${Math.floor(e.done * 100)}% cracked.` : `Comet ${e.name} is open · ${e.paid ? 'you have your share' : `your part ${share(e)}%`}.`;
+    if (e.paid) return { text, action: 'Details', step: page, danger: false };
+    if (Math.hypot(e.x - p.x, e.y - p.y) > 480) return { text, action: 'Fly there', step: { do: 'fly', x: e.x + 130, y: e.y + 20 }, danger: false };
+    if (ice && p.order.type !== 'MINE') return { text: `${text} Mine its ice or shoot it.`, action: 'Mine ice', step: { do: 'mine', id: ice.id }, danger: false };
+    return { text, action: 'Details', step: page, danger: false };
+  }
+  if (e.phase !== 'swell') return null;
+  if (e.nextSec <= SKY.nova.warnSec) return { text: `The star bursts in ${e.nextSec} s. Jump away!`, action: '', step: null, danger: true };
+  const text = `The star bursts in ${longTime(e.nextSec)}.`;
+  const begun = e.probes.length > 0 || e.probing > 0;
+  const probe = probeStep(snap, e);
+  if (begun && probe) return { ...probe, danger: false };
+  return { text: `${text} ${e.people > 0 ? `${e.people} people wait.` : ''}`, action: 'What to do', step: page, danger: false };
+}
+
+const share = (e: SkyEvent): number => Math.min(100, Math.floor((e.part / SKY.fullPart) * 100));
+
+function partHtml(e: SkyEvent): string {
+  const reward = e.kind === 'comet' ? `${heartText(e.stop)} and ${SKY.comet.data} Precursor Data` : `${SKY.nova.data} Precursor Data and the place of a very rare ore`;
+  return `<div class="vw-sky-part ${e.paid ? 'is-done' : ''}"><div class="vw-give"><strong>Your part</strong><span>${e.paid ? 'Done' : `${share(e)}%`}</span></div>${meterHtml(e.part, SKY.fullPart, e.paid ? 'good' : '')}<small>${e.paid ? `You got ${reward}.` : e.kind === 'comet' && e.phase === 'shell' ? `When it breaks, a full part earns ${reward}.` : `A full part earns ${reward}.`}</small></div>`;
+}
+
+const step = (on: string, text: string, sub: string) => `<li>${icon(on)}<span><strong>${text}</strong><small>${sub}</small></span></li>`;
+
+function cometHtml(snap: SimStateSnapshot, e: SkyEvent): string {
+  const stops = (e.path ?? [])
+    .map((id, i) => `<li class="${i < e.stop ? 'is-past' : i === e.stop ? 'is-now' : ''}"><i></i><span>${escapeHtml(starName(snap, id))}<small>${i < e.stop ? 'Passed' : heartText(i)}</small></span></li>`)
+    .join('');
+  const crew = e.pilots > 1 ? `${e.pilots} pilots are at it. ` : '';
+  return `
+    ${e.phase === 'shell' ? `<div class="vw-sky-part"><div class="vw-give"><strong>The shell</strong><span>${Math.floor(e.done * 100)}% cracked</span></div>${meterHtml(e.done, 1, 'warn')}<small>${crew}${snap.multiplayer ? `It takes about ${e.need} minutes of work, for everybody together.` : `It takes about ${e.need} minutes of work.`} Nothing you do is lost when it moves on.</small></div>` : ''}
+    ${partHtml(e)}
+    <h3 class="vw-sub-head">How to open it</h3>
+    <ul class="vw-sky-steps">
+      ${step('deuterium', 'Mine the ice around it', 'You keep what you mine. By hand it goes faster')}
+      ${step('turret', 'Or shoot the comet', 'Tap Fight, and aim at it')}
+      ${e.stop + 1 >= SKY.comet.hive.fromStop ? step('ui_shield', 'Drive off the Hive', 'It wants the comet too, this far out') : ''}
+    </ul>
+    ${e.phase === 'shell' ? `<h3 class="vw-sub-head">Where to open it</h3><p class="vw-muted-note">Further out, the heart is rarer, and the Hive comes from stop ${SKY.comet.hive.fromStop} on. Where it breaks, the system keeps a field of ice for good.</p><ol class="vw-sky-path">${stops}</ol>` : ''}`;
+}
+
+/** What the pilot carries that the settlers can use, the best first. */
+const useful = (snap: SimStateSnapshot): ResourceId[] => {
+  const own = ownCargo(snap);
+  return (Object.keys(SKY.nova.supplies) as ResourceId[]).filter((id) => own(id) > 0).sort((a, b) => own(b) * SKY.nova.supplies[b]! - own(a) * SKY.nova.supplies[a]!);
+};
+
+function novaHtml(snap: SimStateSnapshot, e: SkyEvent): string {
+  const here = skyHere(snap) && !snap.player.dockedStationId && !snap.player.jumpTransit;
+  if (e.phase === 'light') return e.left === 'quiet' ? '' : partHtml(e);
+  const most = Math.max(e.saved, e.measured, SKY.fullPart);
+  const aboard = snap.player.settlers ?? 0;
+  const near = here && close(snap, e);
+  const full = e.helped >= SKY.fullPart;
+  const room = Math.floor((snap.stats.cargoCapacity - snap.cargoUsed + 1e-9) / SKY.nova.personVolume);
+  const probe = here ? probeStep(snap, e) : null;
+  const give = useful(snap)[0];
+  const act = (on: string, attrs: string, off: boolean) => `<button type="button" class="vw-btn vw-btn-accent" ${attrs} ${off ? 'disabled' : ''}>${on}</button>`;
+  const people = !here
+    ? ''
+    : full
+      ? '<p class="vw-muted-note">You have done all you can for them.</p>'
+      : !near
+        ? act('Fly to the camp', 'data-sky="camp"', false)
+        : `${act(e.people <= 0 ? 'The camp is empty' : room < 1 ? `Make ${SKY.nova.personVolume} m³ of room first` : 'Take people aboard', 'data-sky="take"', e.people <= 0 || room < 1)}${give ? act(`Give ${RESOURCES[give].name}`, `data-sky="give" data-good="${give}"`, false) : ''}`;
+  return `
+    <p class="vw-muted-note">What more pilots help with decides what is left of the star.</p>
+    <section class="vw-sky-side is-people">
+      <div class="vw-give"><strong>Save the people</strong><span>${Math.round(e.saved)}</span></div>${meterHtml(e.saved, most, 'good')}
+      <small>Leaves a nebula, and a new colony with the helpers' names.</small>
+      <p>${e.people > 0 ? `${e.people} people wait at a camp in the system. Each needs ${SKY.nova.personVolume} m³ in your hold. Dock at any station outside to let them off.` : 'Everybody at the camp has been taken aboard.'} They can also use food, ice, ore and medicine.</p>
+      ${aboard ? `<p class="vw-sky-aboard">${icon('ui_people')}${aboard} aboard. Dock somewhere safe.</p>` : ''}
+      <div class="vw-action-row">${people}</div>
+    </section>
+    <section class="vw-sky-side is-star">
+      <div class="vw-give"><strong>Measure the star</strong><span>${Math.round(e.measured)}</span></div>${meterHtml(e.measured, most, 'warn')}
+      <small>Leaves a black hole that flings ships 150 LY.</small>
+      <p>Set out a probe in each of three rings around the star. Stay ${SKY.nova.probeSec} seconds in each. The close one burns your ship, so be quick.</p>
+      <div class="vw-action-row">${e.probes.length >= SKY.nova.rings.length ? '<p class="vw-muted-note">All your probes are out.</p>' : probe?.step ? act(probe.action, 'data-sky="probe"', false) : probe ? `<p class="vw-muted-note">${probe.text}</p>` : ''}</div>
+    </section>
+    ${partHtml(e)}
+    <p class="vw-muted-note">Nothing anybody built is near. Ships still there when it bursts are thrown clear, with a damaged hull.</p>`;
+}
+
+const ENDS: Record<ChronicleLine['end'], (l: ChronicleLine, star: string) => string> = {
+  broken: (_, star) => `Broken open in ${star}, which has a field of ice since`,
+  away: () => 'Left whole. It will be back in a year',
+  saved: (l, star) => `${star} burst, and left a nebula. Its people founded ${l.colony ? escapeHtml(l.colony) : 'a colony'}`,
+  seen: (_, star) => `${star} burst, and left a black hole`,
+  quiet: (_, star) => `${star} burst, with nobody there`,
+};
+
+export function chronicleHtml(snap: SimStateSnapshot): string {
+  return (snap.sky?.chronicle ?? [])
+    .map((l) => {
+      const more = l.pilots - (l.by?.length ?? 0);
+      const by = l.by?.length && snap.multiplayer ? `<small>With ${l.by.map(escapeHtml).join(', ')}${more > 0 ? ` and ${more} more` : ''}</small>` : '';
+      const on = new Date(l.atMs).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+      return `<li><span class="vw-mono-dim">${on}</span><strong>${WHAT[l.kind]} ${escapeHtml(l.name)}</strong><span>${ENDS[l.end](l, escapeHtml(starName(snap, l.systemId)))}.</span>${by}</li>`;
+    })
+    .join('');
+}
+
+export function skyPageHtml(snap: SimStateSnapshot): string {
+  const e = skyEvent(snap);
+  const past = chronicleHtml(snap);
+  const history = past ? (e ? foldHtml('sky-past', 'The chronicle', `<ul class="vw-chronicle">${past}</ul>`) : `<h3 class="vw-sub-head">The chronicle</h3><ul class="vw-chronicle">${past}</ul>`) : '';
+  if (!e) return `<p class="vw-muted-note">All is quiet. Somebody will tell you when a comet comes, or when a star is about to burst.</p>${history}`;
+  const who = personOf(e);
+  const here = skyHere(snap);
+  return `
+    <div class="vw-sky-head">${portraitHtml(who)}<div><p>${words(snap, e)}</p><small>${who.name}</small></div></div>
+    <div class="vw-callout ${e.nextSec < 24 * 3600 && e.phase !== 'light' ? 'is-warn' : ''}"><strong>${nowText(snap, e)}</strong>${here || e.phase === 'light' ? '' : '<div class="vw-callout-actions"><button type="button" class="vw-btn vw-btn-primary" data-sky="map">Show on map</button></div>'}</div>
+    ${e.kind === 'comet' ? cometHtml(snap, e) : novaHtml(snap, e)}
+    ${history}`;
+}
+
+/** What a system is known for since an event, or null. */
+export function skyNote(snap: SimStateSnapshot, systemId: string): { label: string; text: string; color: string } | null {
+  const e = skyEvent(snap);
+  if (e?.systemId === systemId && e.phase !== 'light') return { label: `${WHAT[e.kind]} ${e.name}`, color: SKY_COLORS[e.kind], text: nowText(snap, e) + '.' };
+  const ice = iceField(snap, systemId);
+  return ice ? { label: 'Comet ice', color: SKY_COLORS.comet, text: `${ice.name} broke open here. More Deuterium and Helion-3.` } : null;
+}
+
+export const SKY_COLORS = { comet: '#a8e6ff', nova: '#ff9f6b' } as const;
+export const iceField = (snap: SimStateSnapshot, systemId: string): SkyChange | undefined => snap.sky?.changes.find((c) => c.kind === 'ice' && c.systemId === systemId);
+
+/** The face on the flight screen while the news is unread, and the page. */
+export class Sky {
+  isOpen = false;
+  private last = '';
+  private lastFace = '';
+  private snap: SimStateSnapshot | null = null;
+
+  constructor(
+    private readonly dispatch: (cmd: SimCommand) => void,
+    private readonly opened: () => void,
+    private readonly go: (step: SkyStep | { do: 'map'; systemId: string }) => void,
+  ) {
+    window.addEventListener(OPEN, () => this.open());
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element | null)?.closest?.('[data-open-sky]')) this.open();
+    });
+    document.getElementById('btn-sky')?.addEventListener('click', () => this.open());
+    document.getElementById('btn-close-sky')?.addEventListener('click', () => this.close());
+    document.getElementById('sky-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.close();
+    });
+    document.getElementById('sky-body')?.addEventListener('click', (e) => this.onPage(e.target as Element));
+  }
+
+  open(): void {
+    if (!this.isOpen) this.opened();
+    this.isOpen = true;
+    this.last = '';
+    document.getElementById('sky-modal')?.classList.remove('hidden');
+    this.draw();
+    document.getElementById('sky-body')!.scrollTop = 0;
+  }
+
+  close(): void {
+    this.isOpen = false;
+    document.getElementById('sky-modal')?.classList.add('hidden');
+  }
+
+  /** Call on every redraw. A message from a person comes first, as both use the same place. */
+  update(snap: SimStateSnapshot, show: boolean): void {
+    this.snap = snap;
+    const e = skyEvent(snap);
+    const face = document.getElementById('btn-sky');
+    const html = e && show && isNew(snap) && !unreadFrom(snap).length ? `${portraitHtml(personOf(e))}<em class="vw-new-dot"></em>` : '';
+    if (face && html !== this.lastFace) {
+      this.lastFace = html;
+      face.innerHTML = html;
+      face.setAttribute('aria-label', html && e ? `News of a ${WHAT[e.kind].toLowerCase()}` : '');
+      face.classList.toggle('hidden', !html);
+    }
+    if (this.isOpen) this.draw();
+  }
+
+  private draw(): void {
+    const body = document.getElementById('sky-body');
+    const { snap } = this;
+    if (!body || !snap) return;
+    const e = skyEvent(snap);
+    if (e && !e.seen) this.dispatch({ type: 'READ_SKY' });
+    const html = skyPageHtml(snap);
+    if (html === this.last || body.querySelector(':active')) return;
+    this.last = html;
+    document.getElementById('sky-title')!.textContent = e ? `${WHAT[e.kind]} ${e.name}` : 'In the sky';
+    body.innerHTML = html;
+    bindFolds(body);
+  }
+
+  private onPage(at: Element): void {
+    const b = at.closest<HTMLButtonElement>('[data-sky]');
+    const { snap } = this;
+    const e = snap && skyEvent(snap);
+    if (!b || !snap || !e) return;
+    if (b.dataset.sky === 'take') return this.dispatch({ type: 'TAKE_SETTLERS' });
+    if (b.dataset.sky === 'give') return this.dispatch({ type: 'GIVE_SUPPLIES', resourceId: b.dataset.good as ResourceId });
+    this.close();
+    if (b.dataset.sky === 'map') this.go({ do: 'map', systemId: e.systemId });
+    if (b.dataset.sky === 'camp') this.go({ do: 'fly', x: e.x + 90, y: e.y + 20 });
+    const next = b.dataset.sky === 'probe' && probeStep(snap, e)?.step;
+    if (next) this.go(next);
+  }
+}

@@ -226,6 +226,8 @@ type World struct {
 	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
 	landmarkState    landmarkState
+	sky              skyState // comets and supernovas
+	skyPlay          skyPlay
 	monuments        []catalog.MonumentView // of everyone, for the map. nil to make it again
 	monumentsAt      float64
 	ledgerTxTotal    int64
@@ -300,6 +302,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		return nil, err
 	}
 	if err := w.loadBalanceLocked(context.Background()); err != nil { // before players, who start with a full allowance
+		return nil, err
+	}
+	if err := w.loadSkyLocked(context.Background()); err != nil { // before the systems, which it changes
 		return nil, err
 	}
 	if err := w.loadDeepLocked(context.Background()); err != nil { // before players, whose systems open with them
@@ -1031,6 +1036,7 @@ func (w *World) saveAll() {
 	defer w.mu.Unlock()
 	ctx := context.Background()
 	w.saveTownsLocked()
+	w.saveSkyLocked()
 	for _, ps := range w.players {
 		w.recordMinedLocked(ps)
 		w.savePlayerLocked(ctx, ps)
@@ -1341,6 +1347,7 @@ func (w *World) Step(dt float64) {
 			}
 		}
 		if ps.Player.DockedStationID != nil {
+			w.landSettlersLocked(ps)
 			w.stayLandedLocked(ps)
 			w.escapeAmbushLocked(ps)
 			ps.Player.Shield = math.Min(stats.MaxShield, ps.Player.Shield+stats.ShieldRegen*4*dt)
@@ -1375,6 +1382,8 @@ func (w *World) Step(dt float64) {
 		w.stepNestLocked(inst, sdt)
 		w.stepStrongholdLocked(inst, sdt)
 		w.stepRaidFightLocked(inst, sdt)
+		w.stepCometHiveLocked(inst, sdt)
+		w.stepSwellingLocked(inst, sdt)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -1388,6 +1397,7 @@ func (w *World) Step(dt float64) {
 		w.stepNestsElsewhereLocked(mdt)
 		w.stepStrongholdsElsewhereLocked(mdt)
 		w.stepTownsLocked(2)
+		w.stepSkyLocked()
 	}
 
 	most, perHour := w.allowanceLocked()
@@ -1944,6 +1954,9 @@ func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, u
 	ps.mined[ast.ResourceID] += units
 	if catalog.Resources[ast.ResourceID].Hidden {
 		w.deepMinedLocked(ps, ast.ID, units)
+	}
+	if isCometIce(ast.ID) {
+		w.cometMinedLocked(ps, inst.State.Star.ID, ast.ResourceID, units)
 	}
 	per, before := catalog.Rules.Research.OrePerData, ps.StatsTracker.OreMined
 	ps.StatsTracker.OreMined += units

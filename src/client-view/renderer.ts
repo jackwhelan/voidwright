@@ -7,7 +7,7 @@ import { starById, starsInBox } from '../sim-core/galaxy';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
+import { CORE_HOME_SYSTEM_ID, systemScale } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { allStations, assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere, sharedStations } from '../sim-core/queries';
@@ -22,6 +22,8 @@ import { flownShip, isHeavy } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { raidPlace, raidSafe } from './raids-ui';
 import { ENCOUNTERS } from '../sim-core/encounters';
+import { skyHere } from '../sim-core/sky';
+import { drawComet, drawCometTail, drawNova, drawSecondLight, drawSkyOnMap, type SkyPainter, starLook } from './sky-art';
 import { HiveMotion } from './art/hive-motion';
 import { REACH as STRONGHOLD_REACH, StrongholdArt } from './art/stronghold-art';
 import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './strongholds-ui';
@@ -265,6 +267,18 @@ export class TacticalRenderer {
     return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt, damage, look);
   }
 
+  private skyPainter(time: number, zoom: number): SkyPainter {
+    return {
+      ctx: this.ctx,
+      glow: (c) => this.art.glow(c),
+      ice: (r, heading) => this.picture('deuterium', 0, 0, r * 1.12, heading, RESOURCES.deuterium.color, zoom, TILT),
+      name: (x, y, text, color) => void this.drawName(x, y, text, color, zoom),
+      time,
+      zoom,
+      calm: this.effects.calm,
+    };
+  }
+
   /** What a pilot who mines by hand sees, if anything. */
   dig: DigView | null = null;
 
@@ -378,6 +392,8 @@ export class TacticalRenderer {
       ctx.fillStyle = `rgba(210, 226, 242, ${star.alpha})`;
       ctx.fillRect(x, y, star.size, star.size);
     }
+
+    if (mode === 'system') drawSecondLight(this.skyPainter(snap.simTime, 1), snap, this.width, this.height);
 
     if (mode === 'system') {
       // Coming out of a jump, the system rushes towards you as the light fades.
@@ -642,10 +658,14 @@ export class TacticalRenderer {
 
     // Central Star & Corona
     const { landmark } = snap;
-    const starR = sys.star.starRadius * STAR_DRAW_SCALE;
+    const look = starLook(snap, sys.star, this.effects.calm, snap.simTime);
+    const starR = Math.min(sys.star.starRadius * STAR_DRAW_SCALE * look.size, look.size > 1 ? 140 * systemScale(sys.star) : Infinity);
+    const sky = skyHere(snap);
+    const skyAt = this.skyPainter(snap.simTime, cam.sysZoom);
+    if (sky?.kind === 'comet') drawCometTail(skyAt, sky);
     if (landmark?.kind === 'black_hole') {
       this.drawBlackHole(starR, snap.simTime);
-    } else if (!this.art.drawSun(ctx, sys.star.starColor, starR, snap.simTime, cam.sysZoom * this.dpr)) {
+    } else if (!this.art.drawSun(ctx, look.color, starR, snap.simTime, cam.sysZoom * this.dpr)) {
       const starGlow = ctx.createRadialGradient(0, 0, starR * 0.4, 0, 0, starR * 4.5);
       starGlow.addColorStop(0, sys.star.starColor);
       starGlow.addColorStop(0.28, 'rgba(244, 213, 141, 0.28)');
@@ -834,6 +854,8 @@ export class TacticalRenderer {
       }
     }
 
+    if (sky?.kind === 'comet') drawComet(skyAt, sky);
+
     // Asteroids
     for (const ast of sys.asteroids) {
       const res = RESOURCES[ast.resourceId];
@@ -928,6 +950,7 @@ export class TacticalRenderer {
       this.drawName(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
+    if (sky?.kind === 'nova') drawNova(skyAt, snap, sky);
     const convoy = snap.distress?.find((c) => c.systemId === sys.star.id);
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
@@ -1565,6 +1588,8 @@ export class TacticalRenderer {
       ctx.stroke();
       name(star.x, star.y - 38 / cam.mapZoom, raid.arrived ? 'Drones are raiding' : raid.mine ? 'Raid on its way' : 'Help against a raid', '#ff8478', LABEL_RANK.danger + 1, star.y - 54 / cam.mapZoom);
     }
+
+    drawSkyOnMap({ ctx, glow: (c) => this.art.glow(c), name, inView, zoom: cam.mapZoom, time: snap.simTime, calm: this.effects.calm }, snap);
 
     for (const nest of snap.nests ?? []) {
       const star = starOf(nest.systemId);

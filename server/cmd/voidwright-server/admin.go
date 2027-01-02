@@ -54,6 +54,9 @@ const usage = `usage:
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server exchange-allowance <percent|auto> fix how much the exchange buys from each player, as a
                                                       percentage of normal, or let the server adjust it
+  voidwright-server sky [start comet|start nova|stop|pause|resume]
+                                                      what happens in the sky now, or start or stop it. With
+                                                      pause, no comet or supernova comes until resume
   voidwright-server simulate-economy [players] [days] [run] [stop|monuments] [no-wards] [no-ports]
                                                       test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days). Each
@@ -184,6 +187,15 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			percent = nums[0]
 		}
 		return tellServer(baseURL+"/api/admin/allowance", secret, map[string]any{"percent": percent}, out)
+	case args[0] == "sky" && len(args) <= 3:
+		do, kind := sim.SkyShow, ""
+		if len(args) > 1 {
+			do = args[1]
+		}
+		if len(args) > 2 {
+			kind = args[2]
+		}
+		return tellServer(baseURL+"/api/admin/sky", secret, map[string]any{"do": do, "kind": kind}, out)
 	case args[0] == "simulate-economy":
 		opts, args := sim.SimulateOptions{}, args[1:]
 		for ; len(args) > 0; args = args[:len(args)-1] {

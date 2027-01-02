@@ -74,7 +74,9 @@ func (w *World) EnterSolo(id, callsign string) error {
 			if st.Reserves != nil {
 				w.reserves = st.Reserves
 			}
-			w.catchUpSoloLocked(w.players[id], float64(w.now().UnixMilli()-st.SavedAtMs)/1000)
+			away := float64(w.now().UnixMilli()-st.SavedAtMs) / 1000
+			w.shiftSkyLocked(away)
+			w.catchUpSoloLocked(w.players[id], away)
 			w.mu.Unlock()
 		}
 	}
@@ -123,6 +125,7 @@ func (w *World) ResumeSolo(id string, sec float64) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if ps := w.players[id]; ps != nil {
+		w.shiftSkyLocked(sec)
 		sec = min(sec, soloMostAwaySec)
 		w.stepResearchLocked(ps, sec)
 		w.stepJobsLocked(ps, sec)
@@ -168,6 +171,7 @@ func (w *World) SaveSolo(id string) {
 		return
 	}
 	w.saveTownsLocked()
+	w.saveSkyLocked()
 	w.savePlayerLocked(ctx, ps)
 	w.saveSystemDeltaLocked(ctx, ps.CurrentSystemID)
 	js, _ := json.Marshal(soloState{SavedAtMs: w.now().UnixMilli(), Markets: w.markets, Reserves: w.reserves})
