@@ -492,6 +492,9 @@ func (w *World) boardMakingRoomLocked(ps *PlayerSession, id int, bring bool, out
 	}
 	cargo, fuel, at := p.Cargo, p.Fuel, to.Place
 	place := w.partWaysLocked(ps, from, to)
+	if place != nil && ps.inCombat() && w.stars[ps.CurrentSystemID].Security != catalog.SecurityCore {
+		place.Fight = &catalog.ShipFight{Left: combatTimeoutSec, Shield: p.Shield, MaxHull: w.computeStats(ps).MaxHull}
+	}
 	// Their parts don't fit each other, so each keeps its own.
 	bring = bring && catalog.Hulls[from.Chassis].Heavy == catalog.Hulls[to.Chassis].Heavy
 	damage, left, spared := 1-p.Hull/w.computeStats(ps).MaxHull, 1-to.Damage, 0
@@ -520,6 +523,9 @@ func (w *World) boardMakingRoomLocked(ps *PlayerSession, id int, bring bool, out
 		return err
 	}
 	p.Hull = left * w.computeStats(ps).MaxHull
+	if at != nil && at.Fight != nil { // whoever wakes aboard takes the helm in the middle of it
+		p.Shield = math.Min(p.Shield, at.Fight.Shield)
+	}
 	if at != nil && w.stars[at.SystemID].ID != "" {
 		p.X, p.Y, p.VX, p.VY, p.Angle, p.DockedStationID = at.X, at.Y, 0, 0, at.Angle, nil
 		if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
@@ -652,8 +658,11 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 	}
 	// A heavy ship is boarded where it is, with or without a shipyard.
 	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && (s.Place != nil || slices.Contains(p.Flown().Carries, s.ID)) {
-		if ps.CombatLeft > 0 && p.DockedStationID == nil {
+		if ps.CombatLeft > 0 && p.DockedStationID == nil && s.Place != nil { // but into a ship from the hangar they can get away
 			return &CmdError{Code: "FORBIDDEN", Message: "Not in a fight."}
+		}
+		if s.Place != nil && s.Place.Fight != nil {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s is still under attack.", catalog.Hulls[s.Chassis].Name)}
 		}
 		return w.boardMakingRoomLocked(ps, c.ShipID, false, c.Out)
 	}

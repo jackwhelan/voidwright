@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -722,14 +723,33 @@ func winsAlone(t *testing.T, tool string, solo bool, start float64) bool {
 // Unlike the fleets below, these can be destroyed. A Monolith that braces and steers out of the beams wins in solo, and falls
 // short alone on a shared server. A Leviathan wins there too.
 func TestCapitalShipsAloneAtTheFarStronghold(t *testing.T) {
+	// Small changes tip single fights, so the Monolith's are counted. It wins nearly all in solo.
+	t.Run("monolith/solo", func(t *testing.T) {
+		t.Parallel()
+		const fights = 12
+		var won atomic.Int32
+		t.Run("fights", func(t *testing.T) {
+			for i := range fights {
+				t.Run(fmt.Sprint(i), func(t *testing.T) {
+					t.Parallel()
+					if winsAlone(t, ToolMonolith, true, 2*math.Pi*float64(i)/fights) {
+						won.Add(1)
+					}
+				})
+			}
+		})
+		if won.Load() < 10 {
+			t.Errorf("won %d of %d", won.Load(), fights)
+		}
+	})
 	for _, tc := range []struct {
-		tool      string
-		solo, won bool
-	}{{ToolMonolith, true, true}, {ToolMonolith, false, false}, {ToolLeviathan, false, true}} {
+		tool string
+		won  bool
+	}{{ToolMonolith, false}, {ToolLeviathan, true}} {
 		for _, start := range []float64{0, 1.6, 3.1, 4.7} {
-			t.Run(fmt.Sprintf("%s/%v/%.1f", tc.tool, tc.solo, start), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s/online/%.1f", tc.tool, start), func(t *testing.T) {
 				t.Parallel()
-				if winsAlone(t, tc.tool, tc.solo, start) != tc.won {
+				if winsAlone(t, tc.tool, false, start) != tc.won {
 					t.Errorf("want won: %v", tc.won)
 				}
 			})

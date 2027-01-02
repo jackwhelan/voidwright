@@ -2454,7 +2454,8 @@ body {
   touch-action: none;
 }
 .helm-mode .vw-helm-btn { display: block; }
-.vw-helm-stop { left: 24px; }
+.vw-helm-launch { left: 24px; }
+.helm-mode .vw-helm-launch.hidden { display: none; }
 .vw-helm-fire { right: 24px; }
 .vw-helm-brace { right: 112px; }
 .vw-helm-brace.on { opacity: 1; background: rgba(229, 164, 69, 0.55); }

@@ -535,7 +535,7 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: st
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
     const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
     const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
-    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : ship.away ? 'Out with your crew' : needs ? 'Needs a crew' : aboard ? `${aboard}${away ? ` in ${where}` : ''}` : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
+    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : ship.place?.fight ? 'Under attack' : ship.away ? 'Out with your crew' : needs ? 'Needs a crew' : aboard ? `${aboard}${away ? ` in ${where}` : ''}` : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
     return openRowHtml(
       { icon: ship.chassis, title: escapeHtml(shipName(p, ship)), sub, end: `Hull ${hull}%`, tone: flying ? 'good' : needs ? 'warn' : '', attrs: `data-yard-row="${shipRow(ship)}"`, open: open === shipRow(ship) },
       () => `

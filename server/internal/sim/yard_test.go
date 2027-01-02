@@ -142,7 +142,7 @@ func TestACruiserIsBuiltInStages(t *testing.T) {
 	}
 }
 
-func TestATakenDownSiteGivesEverythingBack(t *testing.T) {
+func TestATakenDownSiteLosesAQuarterOfItsParts(t *testing.T) {
 	_, w, _ := yardWorld(t)
 	ps := w.players["p1"]
 	ps.UnlockedResearch = append(ps.UnlockedResearch, "cruiser_keels")
@@ -155,7 +155,7 @@ func TestATakenDownSiteGivesEverythingBack(t *testing.T) {
 		t.Fatalf("%+v", s)
 	}
 	do(t, w, "p1", `{"type":"SCRAP_SITE","siteId":1}`)
-	if got := ps.Warehouses["core-1"]; got["keel_section"] != 14 || got["main_reactor"] != 2 || got["circuitry"] != 40 || len(ps.Player.Sites) != 0 {
+	if got := ps.Warehouses["core-1"]; got["keel_section"] != 10 || got["main_reactor"] != 1 || got["circuitry"] != 30 || len(ps.Player.Sites) != 0 {
 		t.Errorf("back came %v", got)
 	}
 }

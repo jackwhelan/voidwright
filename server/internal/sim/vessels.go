@@ -11,7 +11,8 @@ import (
 )
 
 // Heavy ships are somewhere. When a pilot changes ships, a heavy one waits where it was left, with its fuel and
-// hold, and is boarded there. Nothing harms it. Ordinary ships have no place.
+// hold, and is boarded there. Nothing harms it, unless it
+// was left in the middle of a fight (left.go). Ordinary ships have no place.
 
 // boardReach is how near a pilot must fly to a heavy ship that waits in open space.
 const boardReach = 150
@@ -167,6 +168,9 @@ func (w *World) vesselsLocked(sysID string) []catalog.Vessel {
 				}
 				if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
 					v.StationID = at.StationID
+				}
+				if at.Fight != nil {
+					v.Hull = math.Ceil(100*(1-s.Damage)) / 100
 				}
 				w.vessels[at.SystemID] = append(w.vessels[at.SystemID], v)
 			}

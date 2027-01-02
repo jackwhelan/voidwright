@@ -2,6 +2,7 @@ import { HULLS } from '../sim-core/catalog';
 import { isHeavy } from '../sim-core/ships';
 import type { DroneEntity, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { closedTo } from './strongholds-ui';
+import { hangarShips } from './deck-ui';
 
 /** Commands are spaced out, because the server limits how many a player may send. */
 const SEND_EVERY_MS = 90;
@@ -83,7 +84,7 @@ export class CombatControls {
   /** The drone that the guns of a heavy ship follow. */
   private followId = '';
   private tap: { id: number; x: number; y: number; at: number } | null = null;
-  private stop = document.getElementById('btn-helm-stop') as HTMLButtonElement;
+  private launch = document.getElementById('btn-helm-launch') as HTMLButtonElement;
   private brace = document.getElementById('btn-brace') as HTMLButtonElement;
   private fire = document.getElementById('btn-fire') as HTMLButtonElement;
   private sent = { angle: NaN, firing: false, at: 0, targetId: '' };
@@ -93,6 +94,7 @@ export class CombatControls {
     private dispatch: (cmd: SimCommand) => void,
     private toWorld: (clientX: number, clientY: number) => Vec,
     private zoom: () => number,
+    openHangar: () => void,
   ) {
     const layer = this.layer;
     layer.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -123,9 +125,6 @@ export class CombatControls {
         const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < TAP_PX;
         if (this.heavy && e.type === 'pointerup' && still && performance.now() - tap.at < TAP_MS) this.followId = this.droneAt(tap.x, tap.y) || this.followId;
       }
-      // A heavy ship keeps the last course the stick showed, however quickly it was let go.
-      const { x, y } = this.steer.value;
-      if (this.heavy && this.active && this.steer.owns(e) && this.steer.pushed) this.setCourse(+x.toFixed(1), +y.toFixed(1));
       for (const s of [this.steer, this.aim]) if (s.owns(e)) s.release();
     };
     window.addEventListener('pointerup', release);
@@ -133,13 +132,14 @@ export class CombatControls {
     window.addEventListener('blur', () => this.letGo());
 
     // The buttons must not reach the thumbsticks under them.
-    for (const b of [this.stop, this.brace, this.fire]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    for (const b of [this.launch, this.brace, this.fire]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
     // A second finger makes no click, so they act when pressed. A click without a press comes from the keyboard.
     const press = (b: HTMLElement, act: () => void) => {
       b.addEventListener('pointerdown', act);
       b.addEventListener('click', (e) => e.detail === 0 && act());
     };
-    press(this.stop, () => this.setCourse(0, 0));
+    // Nothing opens under a finger that is still down.
+    this.launch.addEventListener('click', openHangar);
     press(this.brace, () => this.dispatch({ type: 'BRACE' }));
     this.fire.addEventListener('pointerdown', (e) => {
       this.fire.setPointerCapture(e.pointerId);
@@ -222,10 +222,6 @@ export class CombatControls {
     }
 
     const want = this.steer.pushed ? { x: +this.steer.value.x.toFixed(1), y: +this.steer.value.y.toFixed(1) } : { x: 0, y: 0 };
-    if (this.heavy && !this.steer.pushed) {
-      this.sentThrust = { x: 0, y: 0, at: this.sentThrust.at }; // it holds its course, until the stick is pushed again
-      return;
-    }
     const t = this.sentThrust;
     if ((want.x !== t.x || want.y !== t.y) && now - t.at > SEND_EVERY_MS) this.setCourse(want.x, want.y);
   }
@@ -263,12 +259,12 @@ export class CombatControls {
   }
 
   private drawButtons(snap: SimStateSnapshot): void {
-    const { brace = 0, braceWait = 0, helm } = snap.player;
+    const { brace = 0, braceWait = 0 } = snap.player;
     const text = brace > 0 ? `Bracing ${Math.ceil(brace)}` : braceWait > 0 ? `Brace in ${Math.ceil(braceWait)}` : 'Brace';
     if (this.brace.textContent !== text) this.brace.textContent = text;
     this.brace.disabled = braceWait > 0;
     this.brace.classList.toggle('on', brace > 0);
-    this.stop.disabled = !helm;
+    this.launch.classList.toggle('hidden', !hangarShips(snap.player).some((s) => !s.away));
   }
 
   private letGo(): void {

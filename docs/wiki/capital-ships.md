@@ -48,7 +48,7 @@ The [helm](cruisers.md#flying-one) is the same. These ships take their time: beg
 
 Press **Deck**. It lists the small ships inside.
 
-- **Launch** one to fly on by yourself. The big ship waits where it is, and nothing harms it. Fly back to board it, and your small ship goes inside again.
+- **Launch** one to fly on by yourself. The big ship waits where it is, and nothing harms it, unless you [leave it in a fight](cruisers.md#leaving-in-a-fight). Fly back to board it, and your small ship goes inside again.
 - To put another ship in, dock at a shipyard, open it under **Change or buy a ship**, and press **Put it in the hangar**. If there is no room, the game asks which ship to take out. That one stays with your others at the shipyard, with its parts. It asks the same when you come in a small ship and board a big one with a full hangar, and then you can also leave the ship you came in.
 - Ships inside go where the big one goes. If it waits somewhere, they wait there too. The **Shipyard** lists them as *Aboard your Haven* with the system.
 - With **Hangar Decks**, ships in the hangar are repaired while you fly: a twentieth of their hull every 10 seconds. This works in a Caravan too.
@@ -130,7 +130,7 @@ The Hive notices ships as big as its own. While you fly a Monolith, a Haven or a
 
 - From 50%, the top of the screen says how much it knows.
 - Once it has found you, you get a warning **60 seconds** ahead. Dock or jump away and it loses your trail.
-- **Launching a small ship does not shake it off.** If you leave the big one in open space, the carrier comes for it, as strong as if you were at the helm. Board it again to dock or jump away, or jump away in the small ship: nothing harms a ship that waits. Until it has found you, it learns nothing while you are out in the small ship, but forgets nothing either.
+- **Launching a small ship does not shake it off.** If you leave the big one in open space, the carrier comes for it, as strong as if you were at the helm. Board it again to dock or jump away, or jump away in the small ship: nothing harms a ship that already waited before the fight. Until it has found you, it learns nothing while you are out in the small ship, but forgets nothing either.
 - Each jump takes away a third of what it knows, and docking all of it within 10 minutes. It learns nothing while you fight, in the Core, or while you are offline.
 - It brings a **Snare**, which [keeps you from jumping and docking](combat.md#drones) while you are within 600 of it. It hides behind the carrier. Destroy it first if you want to leave.
 - The carrier launches swarm drones every 30 seconds. It is as strong as the ships in the system. It and its guard leave wrecks as usual, but no Hive core: those come from [nests](combat.md#hive-nests) and strongholds.

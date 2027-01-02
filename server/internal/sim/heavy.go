@@ -14,7 +14,8 @@ import (
 
 func isHeavy(p *catalog.PlayerState) bool { return catalog.Hulls[p.HullID].Heavy }
 
-// setHelm gives a heavy ship the course x, y, whose length is the share of full speed. Nothing stops it.
+// setHelm gives a heavy ship the course x, y, whose length is the share of full speed. It keeps that until
+// it gets another, and stops by itself at none.
 func setHelm(p *catalog.PlayerState, x, y float64) {
 	p.Helm = nil
 	if speed := math.Hypot(x, y); speed > 0.01 {
@@ -122,10 +123,10 @@ func batteryShare(heavy bool, dr *catalog.DroneEntity) float64 {
 	return 1
 }
 
-// stepPointDefenceLocked fires a heavy ship's small guns, by themselves, at mines and at
-// small drones that hunt. Against bigger ones they do nothing, so a ship left alone can lose.
-func (w *World) stepPointDefenceLocked(ps *PlayerSession, inst *SystemInstance, dt float64) {
-	p, r := &ps.Player, catalog.Rules.Combat.Heavy
+// pointDefenceLocked fires a heavy ship's small guns, by themselves, at mines and at small drones that hunt, also while it braces.
+// Against bigger ones they do nothing, so a ship left alone can lose. wait counts down to when they can shoot another mine.
+func (w *World) pointDefenceLocked(inst *SystemInstance, p *catalog.PlayerState, owner string, wait *float64, dt float64) {
+	r := catalog.Rules.Combat.Heavy
 	dps := catalog.Hulls[p.HullID].PointDefence
 	if dps == 0 {
 		return
@@ -138,12 +139,12 @@ func (w *World) stepPointDefenceLocked(ps *PlayerSession, inst *SystemInstance, 
 		hx, hy := nearestOnHull(p, x, y)
 		inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "laser", X1: hx, Y1: hy, X2: x, Y2: y, Color: "#5de0d6"})
 	}
-	ps.defenceWait = math.Max(0, ps.defenceWait-dt)
+	*wait = math.Max(0, *wait-dt)
 	for i, pr := range inst.State.Projectiles {
 		if pr.Kind == catalog.ShotMine && reach(pr.X, pr.Y) <= r.DefenceRange {
 			beam(pr.X, pr.Y)
-			if ps.defenceWait == 0 {
-				ps.defenceWait = pr.Damage / dps
+			if *wait == 0 {
+				*wait = pr.Damage / dps
 				inst.State.Projectiles = slices.Delete(inst.State.Projectiles, i, i+1)
 			}
 			return
@@ -158,11 +159,12 @@ func (w *World) stepPointDefenceLocked(ps *PlayerSession, inst *SystemInstance, 
 	}
 	if hit >= 0 {
 		beam(inst.State.Drones[hit].X, inst.State.Drones[hit].Y)
-		w.hitDroneLocked(inst, hit, ps.ID, catalog.WeaponAutocannon, dps*dt, 1, 1)
+		w.hitDroneLocked(inst, hit, owner, catalog.WeaponAutocannon, dps*dt, 1, 1)
 	}
 }
 
-// brace halves the damage a heavy ship takes for a few seconds, in which its guns are silent.
+// brace halves the damage a heavy ship takes for a few seconds. Meanwhile its pilot cannot fire, but what
+// shoots by itself goes on: the small guns, and the batteries at the slow rate at which they return fire.
 func brace(p *catalog.PlayerState) *CmdError {
 	r := catalog.Rules.Combat.Heavy
 	if !isHeavy(p) {

@@ -182,7 +182,7 @@ Small ships stay as they are: board any you own at any shipyard. **A class 4+ sh
 
 - **It moors instead of docking.** Close to any station, a **Moor** button lays it alongside, and a shuttle does the rest. Moored counts as docked: safe, with the station's market, fuel and workshop. NPC stations allow it too.
 - Repairs work wherever they work today. Fitting heavy parts needs a Dry Dock or a Great Slip.
-- **Leaving it.** Board another ship from its hangar, or at a station while moored. An empty ship away from a station goes dark: drones ignore it, nothing harms it, and it does nothing. It can wait for months.
+- **Leaving it.** Board another ship from its hangar, or at a station while moored. An empty ship away from a station goes dark: drones ignore it, nothing harms it, and it does nothing. It can wait for months. One left in the middle of a fight stays in that fight, without shield recharge and with only its point defence, until it is crippled or no drone has seen it for 15 seconds.
 - In a crowded system each client draws at most 3 moored big ships at a station, and a number for the rest.
 
 ## Travelling
@@ -206,15 +206,14 @@ Class 3 flies like today's ships. From class 4 the ship no longer turns to where
 
 | Control | Phone | Computer |
 |---|---|---|
-| Heading and speed | Left thumbstick. Letting go keeps the course. | `W` `A` `S` `D` |
-| Stop | A **Stop** button by the stick | `X` |
+| Heading and speed | Left thumbstick. Letting go stops the ship (Jack's choice, 2027-01-02). | `W` `A` `S` `D` |
 | Aim the batteries | Right thumbstick, or tap a target to follow it | Mouse, or click |
 | Fire | Push the stick, or the **Fire** button while following | Left button |
 | **Brace** | Button | `1` |
-| **Launch** | Button | `2` |
+| **Launch** | Button, where Stop was | The same button |
 
 - **Batteries turn slowly**, 40 degrees a second. A faint line shows where they point now, and a bright one where they are going. They fire only once lined up, all together or, by a switch, one after another.
-- **Brace:** for 6 seconds the ship takes half damage and cannot fire. Then it needs 30 seconds. That is the answer to a big warning beam, which this ship cannot dodge.
+- **Brace:** for 6 seconds the ship takes half damage and its pilot cannot fire. What shoots by itself goes on: point defence, and the batteries at the slow rate of return fire. Then it needs 30 seconds. That is the answer to a big warning beam, which this ship cannot dodge.
 - **Point defence** fires by itself at drones and missiles within 220 of the hull: 30 damage a second for class 4, 60 for class 5, 100 for class 6. This does not break the rule that idle ships only fire back, because it is far too weak to win a fight of its class.
 - **Screen.** The combat view already zooms out to 0.5. There a Leviathan is 170 pixels long, under half the width of a phone held upright. At the closest normal zoom it would not fit, so the camera's nearest zoom depends on the length of the ship.
 - Buttons sit above the thumbsticks, at least 44 pixels wide. Brace and Launch are the only new ones. Hangar, fuel and crew are on a **Bridge** tab.

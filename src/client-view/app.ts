@@ -344,6 +344,10 @@ export class VoidwrightApp {
         return this.renderer.screenToSystem(x - box.left, y - box.top, this.cam);
       },
       () => this.cam.sysZoom,
+      () => {
+        this.combat.leave();
+        this.openDeck();
+      },
     );
     this.digView = new DigView(this.audio, (ms) => this.buzz(ms));
     this.dig = new DigControls(
@@ -2140,7 +2144,6 @@ export class VoidwrightApp {
     if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) x += 1;
     if (x === this.lastManualThrust.x && y === this.lastManualThrust.y) return;
     this.lastManualThrust = { x, y };
-    if (!x && !y && this.combat.active && isHeavy(this.transport.getSnapshot().player.hullId)) return; // at the helm it holds its course
     this.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
