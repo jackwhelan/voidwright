@@ -131,9 +131,9 @@ func (s *simulation) mendRaided(b *simPlayer) (done bool) {
 
 // needsTurret is true for a colony that raids would take something from, while more turrets would help.
 func (s *simulation) needsTurret(b *simPlayer, op *catalog.OutpostState) bool {
-	star := s.w.stars[op.SystemID]
+	star, h := s.w.stars[op.SystemID], outpostHolding(op)
 	return star.Security != catalog.SecurityCore && op.DefenseLevel < catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense) &&
-		s.w.defencePointsLocked(b.ps)[op.SystemID] < catalog.Encounters.Raid.Levels[raidHazard(star)-1].Strength
+		s.w.defencePointsLocked(b.ps)[op.SystemID] < catalog.Encounters.Raid.Levels[s.w.raidHazard(&h)-1].Strength
 }
 
 // giveToProject begins a grand project in a city, and pays for it with what the pilot has over their savings.

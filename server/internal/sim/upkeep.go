@@ -62,7 +62,7 @@ func (w *World) foundingCostLocked(ps *PlayerSession, op *catalog.OutpostState) 
 }
 
 func (w *World) holdingCostsLocked(ps *PlayerSession) catalog.HoldingCosts {
-	out := catalog.HoldingCosts{Lost: w.lostByLocked(ps), Unpaid: ps.HoldingsUnpaid, NoRoom: w.roomForColonyLocked(ps, ps.CurrentSystemID)}
+	out := catalog.HoldingCosts{Lost: w.lostByLocked(ps), Unpaid: ps.HoldingsUnpaid, NoRoom: w.roomForColonyLocked(ps, ps.CurrentSystemID), Fund: ps.CareFund}
 	share := float64(w.balance.Percent) / 100 * ps.effect("administration")
 	colonies, outposts := 0, 0
 	for i := range ps.Outposts {

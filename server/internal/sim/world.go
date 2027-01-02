@@ -58,6 +58,7 @@ type PlayerSession struct {
 	relays            *relayWeb // with private relays of their own
 	OfflineSec        float64   // time away; production stops after Rules.Player.OfflineHours
 	LossWaitSec       float64   // until neglect can take another colony
+	CareFund          int64     // credits put aside for maintenance parts
 	Connections       int       // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Monuments         []catalog.SpaceMonument
@@ -525,6 +526,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 				ps.LossWaitSec = saved.LossWaitSec
+				ps.CareFund = saved.CareFund
 			}
 		}
 		if r.InTransitJSON != "" {
@@ -584,6 +586,7 @@ type persistedPlayerState struct {
 	HoldingsUnpaid    bool                                  `json:"holdingsUnpaid,omitempty"`
 	OfflineSec        float64                               `json:"offlineSec,omitempty"`
 	LossWaitSec       float64                               `json:"lossWaitSec,omitempty"`
+	CareFund          int64                                 `json:"careFund,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
 	Monuments         []catalog.SpaceMonument               `json:"monuments,omitempty"`
@@ -863,6 +866,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		HoldingsUnpaid:    ps.HoldingsUnpaid,
 		OfflineSec:        ps.OfflineSec,
 		LossWaitSec:       ps.LossWaitSec,
+		CareFund:          ps.CareFund,
 		Expedition:        ps.Expedition,
 		Monuments:         ps.Monuments,
 		Crew:              ps.Crew,
@@ -1579,6 +1583,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepCrewLocked(ps)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
+		w.stepPlansLocked(ps, dt)
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
 		w.stepRepairsLocked(ps, dt)
 	}

@@ -14,12 +14,12 @@ On 31 December 2026, with the numbers below. All of these are Claude's choices:
 - **A Steward needs three colonies, but can run any of them.** One stays at -15% at worst.
 - **A Caretaker is free**, and can take over at any time. "I'm going away" came with [revolts](maintenance.md#what-was-built).
 - **Wages pay the governor**, so a colony too small to pay 40 cr an hour pays what it has.
-- **Colony Specialisation** costs 14,000 cr, 80 Survey Data and 80 Industrial Data. Specialities are not built.
+- **Colony Specialisation** costs 14,000 cr, 80 Survey Data and 80 Industrial Data. Specialities came later, with the next piece.
 - **In solo**, clocks first stopped while the game was closed. Jack then chose that neglect counts offline as it does online, so they run in real days everywhere.
 
 Measured in today's simulator, 10 pilots for 90 days, 8 runs each: credits grew by 1.9% a week with governors (from -3 to 15%) and by -2.6% without (from -16 to 6%). The target is under 5%. Runs differ so much by chance that the difference is not certain. Mayors gave their third and later colonies to Tycoons and kept them at +30%.
 
-Still to come: [several colonies for one governor, what a colony is for, and building plans](what-is-left.md#3-empires-that-run-themselves). "I'm going away" is built. A face, a strength and a flaw for each governor, haggling and reminders are not planned any more.
+Since 2 January 2027 [a Steward runs up to 5 colonies and a Caretaker up to 10](what-is-left.md#what-was-built-in-piece-3), with specialities, building plans and six more council questions, 24 in all. "I'm going away" is built. A face, a strength and a flaw for each governor, haggling and reminders are not planned any more.
 
 ## What players do
 

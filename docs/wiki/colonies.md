@@ -352,6 +352,8 @@ Below is a line for each part of the colony. Red can't wait, amber can. Tap a li
 | **Repairs** | Only there when something is damaged, worn or short of parts. Otherwise it is under **All details**. See [condition](#condition-and-maintenance) |
 | **Buildings**, **Storage** | How many there are, how full it is, and when the colony can grow into the next stage |
 | Your governor, or **Choose a governor** | When the next [council](#governors) is due, or what your people [ask you](#events) |
+| **Speciality** | What the colony does [better than others](#speciality) |
+| **Plan**, or **Let your governor build** | What your governor [builds next](#building-plans) |
 
 **People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes and [supplies](#supplies). The planet, the ground nearby, morale and visitors at a [Spaceport](#spaceport) change that. If homes are removed, those without one slowly leave.
 
@@ -496,7 +498,7 @@ A colony you [let go](#letting-a-colony-go), or one in ruins, can't be won back.
 
 #### Going away
 
-Open **Going away for a while?** in **Empire** and press **I'm going away**. A free Caretaker then runs each colony for up to 45 days before it starts to decline, as long as it has parts. Ore, Food, research data and wages are 25% lower meanwhile. Press **I'm back** when you return, and everything is run as you left it. You need [Colony Specialisation](research.md) for this.
+Open **Going away for a while?** in **Empire** and press **I'm going away**. A free Caretaker then runs each colony for up to 45 days before it starts to decline, as long as it has parts. With [Caretaker Systems](#caretaker-systems) it is 60 days, and a reserve fund can buy the parts. Ore, Food, research data and wages are 25% lower meanwhile. Press **I'm back** when you return, and everything is run as you left it. You need [Colony Specialisation](research.md) for this.
 
 #### Letting a colony go
 
@@ -519,12 +521,13 @@ A governor runs a colony for you. Instead of events every few hours, they ask yo
 | Wants a council every | 2 days | 7 days | 30 days |
 | Ore, Food, research data and wages | **+10%, rising to +30%** | As usual | **-25%** |
 | If the council is late | The extra is gone | -5%, and 5 more each week, down to -15% | Nothing |
-| If you stay away longer | After 13 days: **unrest**. Mines and Labs stop | – | After 45 days nobody moves in any more |
+| If you stay away longer | After 13 days: **unrest**. Mines and Labs stop | – | After 45 days nobody moves in any more, or 60 with [Caretaker Systems](#caretaker-systems) |
 | Without a council, [condition](#condition-and-maintenance) falls after | 3 days, by 5 a day | 30 days, by 2 a day | 45 days, by 2 a day |
 | Maintenance Parts | Half as many again | As usual | As usual |
 | You need | Colony Specialisation [research](research.md) | Three colonies | Colony Specialisation research |
 | To appoint one | 1,000 cr | 1,000 cr | Free |
 | How many | 3 | Any | Any |
+| Runs | One colony | [Up to 5](#one-governor-for-several-colonies) | Up to 10 |
 
 Tap **Choose a governor** on the colony's page, and pick how often you want to be asked. You see what that governor does, and **Appoint** hires them. Each is also paid 40 cr an hour out of the colony's wages. A colony of under about 1,000 people doesn't earn that much, so its wages stop, but you never pay on top.
 
@@ -533,6 +536,77 @@ Tap **Choose a governor** on the colony's page, and pick how often you want to b
 - **One council puts things right:** unrest ends at once, and a Steward is back to normal.
 - **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.
 - **The clock runs on while you are away**, also when the colony itself is paused. These are real days, also in solo while the game is closed.
+
+#### One governor for several colonies
+
+With many colonies, let one governor run several of them. You then hold **one council for all of them**, instead of one for each. A Steward runs up to 5 colonies and a Caretaker up to 10. A Tycoon runs only one.
+
+- **To add a colony,** open one that the governor runs, tap the governor and choose it under **Let … run another**. Or tap **Choose a governor** on the other colony, and pick someone you have already. This is free.
+- **How far:** all colonies must be within 150 LY of the one where the governor lives.
+- **A council counts for every colony,** and costs as much for each. The page shows the costs for all of them together. If a council is late, all of them feel it.
+- **Pay** stays 40 cr an hour from the wages of each colony.
+- **Each colony keeps its own** people, supplies, parts and condition. Under **Supplies and deliveries** one button gives all of them the same deliveries.
+- **A colony can't change governors while a council is late.** Hold the council first. A colony that leaves a Steward needs 7 days of service first, unless it goes to a Caretaker or another Steward.
+- **If the colony where the governor lives is lost** or leaves, they move to another of their colonies.
+- **Appointing someone new** offers to do it for one colony, or for all that the governor runs now. That costs 1,000 cr for each.
+
+**Empire → Colonies and outposts** lists your colonies under the governor who runs them.
+
+### Speciality
+
+From Town up, a colony can do one thing better and the rest a little worse. You need [Colony Specialisation](research.md). Tap **Choose a speciality** on the colony's page.
+
+| Speciality | 25% more | 10% less |
+|---|---|---|
+| **Mining** | Ore from Mines | Food, research data, wages |
+| **Farming** | Food from Farms | Ore, research data, wages |
+| **Science** | Research data from Labs | Ore, Food, wages |
+| **Trade** | Wages, and what a [Spaceport](#spaceport) brings | Ore, Food, research data |
+
+- **Your first choice** is free and works at once. A change later costs 5,000 cr and takes a day.
+- **Suits it best** marks the one that would bring the most, with what the colony makes now.
+- **Mines** gain at most 50% from everything together, so a mining colony in a rich place may gain less.
+- **Different specialities under one governor** make people happier: morale is 4 higher in all their colonies with two different ones, 6 with three and 8 with all four.
+
+### Building plans
+
+A governor can build for you, step by step. Tap **Let your governor build** on the colony's page, choose a plan, and set how much they may spend in a day. **The budget starts at nothing**, so nothing is built without your word.
+
+| Plan | What comes first |
+|---|---|
+| **Mining town** | Mines, then room for the ore |
+| **Farming town** | Farms |
+| **Science town** | Labs, and enough Farms to feed them |
+| **City** | A bit of everything |
+
+- **Every plan** also adds Generators, Habitats and roads when they are needed, and some Parks, Clinics and Turrets.
+- **Budgets** are 1,000, 2,500, 5,000, 10,000 or 25,000 cr a day. What isn't spent is saved up for the next building.
+- **Goods** come from the colony, your warehouse in its system and then, as for [deliveries](#deliveries), your other warehouses. With **Buy the rest** on, the governor buys what is still missing. Freight and bought goods come out of the same budget.
+- **Your money is safe:** building stops while you have less than 10,000 cr, or less than the colony's **Keep at least**.
+- **What stays yours:** founding, growing into the next stage, grand projects, monuments and Spaceports. A governor never takes anything down.
+- **You can still build by hand.** The plan works around what is there.
+- The colony's page says what the governor is doing, or what they wait for. Like all work in a colony, building [pauses](#while-you-are-away) 8 hours after you leave.
+
+### What the region does
+
+Far from Cradle, the [region](travel.md#regions) changes every colony in it. The page where you found one says how.
+
+| Region | For a colony there |
+|---|---|
+| **Rich veins** | Mines dig 15% more |
+| **Drone-held** | [Raids](raids.md) are one level stronger, and each level of defence makes 1 Combat Data every 3 hours |
+| **Ruins** | A tenth of what Labs make is Precursor Data |
+| **Stormy** | Generators give half as much again |
+| **Calm** | Morale rests 5 higher |
+| **Quiet** | People move in a quarter faster |
+
+### Caretaker Systems
+
+This [research](research.md) is for pilots with many colonies, and for long breaks:
+
+- Every colony uses **25% fewer Maintenance Parts**.
+- A Caretaker lasts **60 days** without you instead of 45.
+- You can fill a **reserve fund**. Open **Going away for a while?** in **Empire** and put credits in, 5,000 at a time, up to 1,000,000. While you are away, governors buy Maintenance Parts from it for colonies that [relays](travel.md#jump-relays) join to Cradle Prime, even where **Buy the rest** is off. The page says about how many days it lasts. You can take it all back at any time.
 
 ## While you are away
 

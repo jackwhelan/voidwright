@@ -972,6 +972,7 @@ export interface Governor {
   trust?: number;
   missed?: boolean; // a council was late, and none has been on time since
   agenda?: string[]; // questions of the council that can be held now
+  home?: string; // the colony where they live and hold councils, in the others that they run
 }
 
 /** A monument as everyone sees it. One in a colony has its planet, and no place in space. */
@@ -1059,6 +1060,25 @@ export interface OutpostState {
   noParts?: boolean;
   noLeader?: boolean;
   raided?: RaidDamage;
+  speciality?: string; // what it is for
+  nextSpeciality?: string;
+  specialitySec?: number; // until it changes to the next
+  plan?: BuildPlan; // what its governor builds
+  region?: RegionTrait; // around it
+  systems?: boolean; // its owner knows Caretaker Systems
+  variety?: number; // morale, from colonies for other things under the same governor
+}
+
+/** What a governor builds in a colony, and how far they are. */
+export interface BuildPlan {
+  id: string;
+  budget: number; // credits a day
+  saved?: number; // that they may still spend
+  state?: 'saving' | 'goods' | 'credits' | 'waiting' | 'done' | 'room' | 'worn';
+  kind?: string; // the building that comes next
+  level?: number;
+  cost?: number;
+  lacks?: Partial<Record<ResourceId, number>>;
 }
 
 export type GridTileType =
@@ -1198,6 +1218,8 @@ export interface HoldingCosts {
   noRoom?: string;
   /** Colonies that neglect took from this player lately. */
   lost?: LostColony[];
+  /** Credits put aside for maintenance parts. */
+  fund?: number;
 }
 
 export interface LostColony {
@@ -1804,14 +1826,21 @@ export type SimCommand =
   | { type: 'CLOSE_RAID_REPORTS' }
   | { type: 'GO_AWAY' | 'COME_BACK' }
   | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }
-  | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
+  | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number; /** For every colony of its governor. */ all?: boolean }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   /** Between a city and its owner's warehouse, while landed there. All of it without `units`. */
   | { type: 'MOVE_AT_PORT'; resourceId: ResourceId; units?: number; toCity: boolean }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
   | { type: 'ADVANCE_STAGE'; outpostId: string }
   | { type: 'RESOLVE_COLONY_EVENT'; outpostId: string; choice: number }
-  | { type: 'APPOINT_GOVERNOR'; outpostId: string; governor: string }
+  | { type: 'APPOINT_GOVERNOR'; outpostId: string; governor: string; /** In every colony of its governor. */ all?: boolean }
+  /** Puts a colony under the governor who lives in another. */
+  | { type: 'JOIN_GOVERNOR'; outpostId: string; home: string }
+  | { type: 'SET_SPECIALITY'; outpostId: string; speciality: string }
+  /** What its governor builds, for up to `budget` a day. An empty plan is none. */
+  | { type: 'SET_PLAN'; outpostId: string; plan: string; budget: number }
+  /** Credits that the reserve fund holds afterwards. */
+  | { type: 'SET_CARE_FUND'; credits: number }
   | { type: 'HOLD_COUNCIL'; outpostId: string; choices: number[] }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
@@ -1848,7 +1877,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

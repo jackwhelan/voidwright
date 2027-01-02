@@ -48,6 +48,7 @@ import {
 import { ownCargo } from '../sim-core/hauls';
 import { PORT, PORTS, portHexes, portId, portSpots, visitors } from '../sim-core/ports';
 import { portsOn } from '../sim-core/queries';
+import { regionOf } from '../sim-core/colonies';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
 import type { AccessMode, MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, pooledCount } from './empire-ui';
@@ -1324,7 +1325,8 @@ export class PlanetScreen {
       administration > 0 && `Your colony number ${colonies + 1} adds ${Math.round(administration)} cr an hour of administration.`,
       colonies >= RULES.colony.fullOreCount && `It will dig half as much ore, as every colony after your number ${RULES.colony.fullOreCount} does.`,
     ].filter(Boolean).join(' ');
-    return `<p class="co-note">${worth}</p>${keep && !why ? `<p class="co-note">${keep}</p>` : ''}${
+    const region = regionOf({ region: snap.activeSystem.star.trait })?.text;
+    return `<p class="co-note">${worth}</p>${region ? `<p class="co-note">${escapeHtml(region)}</p>` : ''}${keep && !why ? `<p class="co-note">${keep}</p>` : ''}${
       why ? `<p class="co-note text-amber">${escapeHtml(why)}</p>` : `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="found:${op.id}">Found a colony, ${cost.toLocaleString()} cr</button>`
     }`;
   }

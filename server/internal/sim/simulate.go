@@ -1090,14 +1090,27 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 }
 
 // govern keeps the first colonies in the pilot's own hand, which pays extra, and gives the others
-// a Tycoon or else a Steward. It holds the councils that are due.
+// a Tycoon or else a Steward, who may run others already. It says what each is for, and holds the councils that
+// are due.
 func (s *simulation) govern(b *simPlayer, op *catalog.OutpostState, at int) {
 	if op.Tier != catalog.OutpostTierColony {
 		return
 	}
 	if op.Governor == nil && colonyPlace(b.ps, at) >= catalog.Rules.Colony.FreeCount {
-		_ = s.do(b, "APPOINT_GOVERNOR", map[string]any{"outpostId": op.ID, "governor": "tycoon"}) ||
+		_ = s.do(b, "APPOINT_GOVERNOR", map[string]any{"outpostId": op.ID, "governor": "tycoon"}) || s.share(b, op) ||
 			s.do(b, "APPOINT_GOVERNOR", map[string]any{"outpostId": op.ID, "governor": "steward"})
+	}
+	if op.Speciality == "" && op.Stage >= catalog.Colonies.Speciality.Stage && hasResearch(b.ps, catalog.Colonies.Speciality.Research) {
+		// Whatever it makes most of already, in credits.
+		ore := 0.0
+		for rid, perHour := range op.Works.Mines {
+			ore += perHour * s.homePrice(rid)
+		}
+		best := "mining"
+		if planet.Wages(op, s.w.planetLocked(op.PlanetID).profile) > ore {
+			best = "trade"
+		}
+		s.do(b, "SET_SPECIALITY", map[string]any{"outpostId": op.ID, "speciality": best})
 	}
 	if op.Governor == nil || len(op.Governor.Agenda) == 0 {
 		return
@@ -1110,6 +1123,18 @@ func (s *simulation) govern(b *simPlayer, op *catalog.OutpostState, at int) {
 	if !s.do(b, "HOLD_COUNCIL", map[string]any{"outpostId": op.ID, "choices": first}) {
 		s.do(b, "HOLD_COUNCIL", map[string]any{"outpostId": op.ID, "choices": free})
 	}
+}
+
+// share lets a governor who runs other colonies of the pilot run this one too.
+func (s *simulation) share(b *simPlayer, op *catalog.OutpostState) bool {
+	for i := range b.ps.Outposts {
+		home := &b.ps.Outposts[i]
+		if g := home.Governor; g != nil && g.Home == "" && catalog.GovernorTypes[g.Type].Runs > 1 &&
+			s.do(b, "JOIN_GOVERNOR", map[string]any{"outpostId": op.ID, "home": home.ID}) {
+			return true
+		}
+	}
+	return false
 }
 
 // wantsColony is false once administration would take more than half of what a pilot can sell in a day.

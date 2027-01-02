@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
@@ -29,6 +30,7 @@ const (
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
+	ToolEmpire     = "empire"     // founds Towns in this system and the nearest ones
 	ToolProject    = "project"    // finishes a grand project in the pilot's City here, another each time
 	ToolPort       = "port"       // builds a Spaceport in the pilot's Town or City here, or raises it a level
 	ToolMonument   = "monument"   // raises a monument in this system, another kind each time
@@ -45,6 +47,7 @@ const (
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
 	toolSpares  = 8    // of each part
+	toolTowns   = 4    // founded at a time
 )
 
 // UseTestTool does what one of the tools does for a pilot.
@@ -119,6 +122,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolColony:
 		var err *CmdError
 		if said, err = w.growColoniesLocked(ps); err != nil {
+			return err
+		}
+	case ToolEmpire:
+		var err *CmdError
+		if said, err = w.empireForTestLocked(ps); err != nil {
 			return err
 		}
 	case ToolMonument:
@@ -359,13 +367,52 @@ func (w *World) growColoniesLocked(ps *PlayerSession) (string, *CmdError) {
 		w.nudgeMarketTowardDemandLocked(ps.CurrentSystemID)
 		return said[:len(said)-1], nil
 	}
-	return w.foundForTestLocked(ps)
+	op := w.foundForTestLocked(ps, ps.CurrentSystemID)
+	if op == nil {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
+	}
+	return "Colony founded on " + op.PlanetName + ". Use this tool again to grow it.", nil
 }
 
-// foundForTestLocked founds a colony on the most habitable planet here with room for one. It costs
-// nothing, and needs no research, relay or free place among the colonies near Cradle.
-func (w *World) foundForTestLocked(ps *PlayerSession) (string, *CmdError) {
-	planets := slices.Clone(w.ensureSystem(ps.CurrentSystemID).State.Planets)
+// empireForTestLocked founds Towns in this system and the nearest ones without a colony of the pilot, close
+// enough for one governor to run them.
+func (w *World) empireForTestLocked(ps *PlayerSession) (string, *CmdError) {
+	here := w.stars[ps.CurrentSystemID]
+	var near []catalog.StarSystemDef
+	for _, star := range w.stars {
+		if starDist(here, star) <= catalog.Colonies.Team.WithinLY/2 && !slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.SystemID == star.ID && o.Hex != nil }) {
+			near = append(near, star)
+		}
+	}
+	slices.SortFunc(near, func(a, b catalog.StarSystemDef) int {
+		return cmp.Or(cmp.Compare(starDist(here, a), starDist(here, b)), cmp.Compare(a.ID, b.ID))
+	})
+	var names []string
+	for _, star := range near {
+		if len(names) == toolTowns {
+			break
+		}
+		op := w.foundForTestLocked(ps, star.ID)
+		if op == nil {
+			continue
+		}
+		ground := w.surfaceLocked(w.planetLocked(op.PlanetID))
+		for op.Stage < catalog.Colonies.Speciality.Stage && planet.GrowTown(op, ground, w.hazardLocked(op.SystemID), w.othersOnLocked(op)) {
+		}
+		w.sendGroundLocked(op.PlanetID)
+		ps.Charted[star.ID] = true
+		names = append(names, op.PlanetName)
+	}
+	if len(names) == 0 {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "No system near here has room for another colony."}
+	}
+	return fmt.Sprintf("You have %d new Towns: %s. Give one a governor in Empire, then let them run the others too.", len(names), strings.Join(names, ", ")), nil
+}
+
+// foundForTestLocked founds a colony on the most habitable planet of a system with room for one. It costs
+// nothing, and needs no research, relay or free place among the colonies near Cradle. Nil means no room.
+func (w *World) foundForTestLocked(ps *PlayerSession, sysID string) *catalog.OutpostState {
+	planets := slices.Clone(w.ensureSystem(sysID).State.Planets)
 	slices.SortStableFunc(planets, func(a, b catalog.PlanetBody) int {
 		return w.planetLocked(b.ID).profile.Habitability - w.planetLocked(a.ID).profile.Habitability
 	})
@@ -385,12 +432,12 @@ func (w *World) foundForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == pl.ID })
 		if at < 0 {
 			at = len(ps.Outposts)
-			w.placeOutpostLocked(ps, w.stars[ps.CurrentSystemID], pl)
+			w.placeOutpostLocked(ps, w.stars[sysID], pl)
 		}
 		w.settleOnLocked(ps, &ps.Outposts[at], g, hex)
-		return "Colony founded on " + pl.Name + ". Use this tool again to grow it.", nil
+		return &ps.Outposts[at]
 	}
-	return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
+	return nil
 }
 
 // portForTestLocked builds a spaceport in the pilot's Town or City here, and raises it each further time. After the

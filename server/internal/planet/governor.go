@@ -1,6 +1,7 @@
 package planet
 
 import (
+	"fmt"
 	"math"
 	"slices"
 
@@ -61,17 +62,24 @@ func Asleep(op *catalog.OutpostState) bool {
 		return false
 	}
 	limit := catalog.GovernorTypes[g.Type].SleepDays
+	if limit > 0 && op.Systems {
+		limit += catalog.Colonies.Systems.CaretakerDays
+	}
 	return limit > 0 && g.Since > limit
 }
 
-// StepGovernor runs a governor's clock. It returns a message when the owner should know something.
-func StepGovernor(op *catalog.OutpostState, p *Profile, days float64) string {
+// StepGovernor runs a governor's clock. It returns a message when the owner should know something. more are
+// the other colonies that the governor of op runs.
+func StepGovernor(op *catalog.OutpostState, p *Profile, days float64, more ...*catalog.OutpostState) string {
 	g := op.Governor
 	def := catalog.GovernorTypes[g.Type]
 	before, restless, asleep := g.Since, Unrest(op), Asleep(op)
 	g.Since += days
 	g.Served += days
-	who := g.Name + " on " + op.PlanetName
+	who, where, earn := g.Name+" on "+op.PlanetName, op.PlanetName, "the colony earns"
+	if len(more) > 0 {
+		who, where, earn = g.Name, fmt.Sprintf("any of the %d colonies of %s", len(more)+1, g.Name), "all their colonies earn"
+	}
 	late := before <= def.EveryDays && g.Since > def.EveryDays && (def.TrustStep > 0 || def.LateStep > 0)
 	if late && def.TrustStep > 0 {
 		g.Missed, g.Trust = true, 0
@@ -84,11 +92,11 @@ func StepGovernor(op *catalog.OutpostState, p *Profile, days float64) string {
 	case Unrest(op) && !restless:
 		return "Unrest on " + op.PlanetName + ": the mines and Labs have stopped. Hold a council with " + g.Name + "."
 	case Asleep(op) && !asleep:
-		return "Nobody moves to " + op.PlanetName + " any more. Hold a council with " + g.Name + "."
+		return "Nobody moves to " + where + " any more. Hold a council with " + g.Name + "."
 	case late:
-		return who + " waited for you in vain, and the colony earns less for it. Hold the council soon."
+		return who + " waited for you in vain, and " + earn + " less for it. Hold the council soon."
 	case len(g.Agenda) == 0 && g.Since >= def.EveryDays/2:
-		g.Agenda = agenda(op, p)
+		g.Agenda = agenda(op, p, more)
 		return who + " would like to hold a council."
 	}
 	return ""
@@ -112,15 +120,18 @@ func goingOn(op *catalog.OutpostState, when string) bool {
 	return true
 }
 
-// agenda picks the questions for the next council: first what is going on, then the rest.
-func agenda(op *catalog.OutpostState, p *Profile) []string {
+// agenda picks the questions for the next council: first what is going on in any of the colonies, then the rest.
+func agenda(op *catalog.OutpostState, p *Profile, more []*catalog.OutpostState) []string {
 	op.EventCount++
 	rng, g := eventRng(op, p, "council"), op.Governor
+	happens := func(when string) bool {
+		return goingOn(op, when) || slices.ContainsFunc(more, func(o *catalog.OutpostState) bool { return goingOn(o, when) })
+	}
 	var out []string
 	for _, urgent := range []bool{true, false} {
 		var fit []string
 		for _, c := range catalog.Governors.Councils {
-			if (c.When != "") == urgent && !slices.Contains(g.Recent, c.ID) && goingOn(op, c.When) &&
+			if (c.When != "") == urgent && !slices.Contains(g.Recent, c.ID) && happens(c.When) &&
 				(len(c.Governors) == 0 || slices.Contains(c.Governors, g.Type)) {
 				fit = append(fit, c.ID)
 			}
@@ -138,7 +149,7 @@ func agenda(op *catalog.OutpostState, p *Profile) []string {
 	return out
 }
 
-// CouncilCost is what the choices cost together, and false if they don't answer the questions.
+// CouncilCost is what the choices cost for each colony, and false if they don't answer the questions.
 func CouncilCost(g *catalog.Governor, choices []int) (credits int64, ore int, ok bool) {
 	if g == nil || len(g.Agenda) == 0 || len(choices) != len(g.Agenda) {
 		return 0, 0, false
@@ -154,26 +165,53 @@ func CouncilCost(g *catalog.Governor, choices []int) (credits int64, ore int, ok
 	return credits, ore, true
 }
 
-// HoldCouncil acts on choices that CouncilCost allows. The caller takes the credits; ore comes out of
-// the colony's storage. daySec is how long a day is.
-func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64) Result {
-	g := op.Governor
+// takeOre takes units of ore from each colony, of what it has most of. Those with more help out those with
+// less. It returns false, and takes nothing, if all together have too little.
+func takeOre(team []*catalog.OutpostState, each int) bool {
+	need := each * len(team)
+	have := 0
+	for _, op := range team {
+		have += op.Storage[mostOre(op)]
+	}
+	if have < need {
+		return false
+	}
+	for _, most := range []int{each, need} { // first everyone their own share
+		for _, op := range team {
+			if rid := mostOre(op); rid != "" {
+				n := min(need, most, op.Storage[rid])
+				op.Storage[rid] -= n
+				need -= n
+			}
+		}
+	}
+	return true
+}
+
+// HoldCouncil acts on choices that CouncilCost allows, in every colony that the governor of op runs. more
+// are the others. The caller takes the credits; ore comes out of their storage. daySec is how long a day is.
+func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64, more ...*catalog.OutpostState) Result {
+	g, team := op.Governor, append([]*catalog.OutpostState{op}, more...)
 	_, ore, ok := CouncilCost(g, choices)
 	if !ok {
 		return refuse("There is no such council to hold.")
 	}
-	if most := mostOre(op); ore > 0 {
-		if op.Storage[most] < ore {
-			return refuse("The colony needs %d units of one ore in storage for that.", ore)
+	if ore > 0 && !takeOre(team, ore) {
+		if len(more) > 0 {
+			return refuse("Their colonies need %d units of ore in storage for that.", ore*len(team))
 		}
-		op.Storage[most] -= ore
+		return refuse("The colony needs %d units of one ore in storage for that.", ore)
 	}
 	r, boost, boosts := Result{Severity: "success"}, 0, false
 	for i, id := range g.Agenda {
 		c := catalog.Councils[id].Choices[choices[i]]
-		op.Morale = math.Max(0, math.Min(100, op.Morale+c.Morale))
-		op.Population = math.Max(1, op.Population*(100+c.Population)/100)
-		op.Storage[catalog.ResourceData] += c.Data
+		for _, op := range team {
+			op.Morale = math.Max(0, math.Min(100, op.Morale+c.Morale))
+			op.Population = math.Max(1, op.Population*(100+c.Population)/100)
+			if c.Data > 0 {
+				op.Storage[catalog.ResourceData] += c.Data
+			}
+		}
 		boost += c.Boost
 		boosts = boosts || c.Boost != 0
 		if i > 0 {
@@ -181,14 +219,13 @@ func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64) Result
 		}
 		r.Message += c.Text
 	}
-	if op.Storage[catalog.ResourceData] == 0 {
-		delete(op.Storage, catalog.ResourceData)
-	}
-	if boosts { // in place of any that is running
-		op.BoostPercent, op.BoostSec = boost, catalog.Governors.BoostDays*daySec
-	}
-	if op.BoostPercent == 0 {
-		op.BoostSec = 0
+	for _, op := range team {
+		if boosts { // in place of any that is running
+			op.BoostPercent, op.BoostSec = boost, catalog.Governors.BoostDays*daySec
+		}
+		if op.BoostPercent == 0 {
+			op.BoostSec = 0
+		}
 	}
 	def := catalog.GovernorTypes[g.Type]
 	switch {
@@ -202,7 +239,27 @@ func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64) Result
 	recent := slices.Concat(g.Recent, g.Agenda)
 	g.Recent = recent[max(0, len(recent)-catalog.Governors.Recent):]
 	g.Agenda, g.Since = nil, 0
+	for _, o := range more {
+		Follow(o, op)
+	}
 	return r
+}
+
+// Follow copies the governor of a colony to another that they run too. How long they have served there stays.
+func Follow(op, home *catalog.OutpostState) {
+	g, served := *home.Governor, 0.0
+	if op.Governor != nil {
+		served = op.Governor.Served
+	}
+	g.Served, g.Agenda, g.Recent, g.Home = served, nil, nil, home.ID
+	op.Governor = &g
+}
+
+// Join puts a colony under a governor who lives in another.
+func Join(op, home *catalog.OutpostState) {
+	op.Governor = nil
+	Follow(op, home)
+	op.Event, op.OwnHand, op.StandIn = nil, false, nil
 }
 
 // Appoint puts a new governor in charge.

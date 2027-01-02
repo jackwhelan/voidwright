@@ -152,8 +152,12 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 	add := func(def catalog.BuildingDef, b catalog.Building) {
 		power := catalog.At(def.Power, b.Level)
 		if power > 0 {
+			made := power
 			if s.Vents[b.Hex] {
-				power += int(float64(power) * d.VentPower)
+				power += int(float64(made) * d.VentPower)
+			}
+			if def.ID != catalog.BuildingHub {
+				power += int(float64(made) * catalog.Colonies.Regions[op.Region].Power / 100)
 			}
 			out.PowerMade += power
 		}
@@ -318,15 +322,23 @@ func Staffed(op *catalog.OutpostState) float64 {
 }
 
 // Grows is the food that a colony's farms grow in an hour.
-func Grows(op *catalog.OutpostState) float64 { return op.Works.Food * Staffed(op) * WorkMult(op) }
+func Grows(op *catalog.OutpostState) float64 {
+	return op.Works.Food * Staffed(op) * WorkMult(op) * catalog.SpecialityMult(op.Speciality, catalog.WorkFarms)
+}
 
-// OutputBonus is what the planet, morale and events do to the mines. Together they add only so much.
+// OutputBonus is what the planet, its region, morale, events and a speciality do to the mines. Together they
+// add only so much.
 func OutputBonus(op *catalog.OutpostState, p *Profile) float64 {
 	bonus := float64(p.Effects.Output-100)/100 + MoraleMult(op) - 1
 	if op.BoostSec > 0 {
 		bonus += float64(op.BoostPercent) / 100
 	}
-	return math.Max(0, math.Min(1+catalog.Town.MostBonus/100, 1+bonus))
+	bonus += catalog.Colonies.Regions[op.Region].Mines / 100
+	digs := catalog.SpecialityMult(op.Speciality, catalog.WorkMines)
+	if digs > 1 {
+		bonus += digs - 1
+	}
+	return math.Max(0, math.Min(1+catalog.Town.MostBonus/100, 1+bonus)) * math.Min(1, digs)
 }
 
 // Wages are what a colony earns its owner in an hour, after the upkeep of its buildings and its governor's pay.
@@ -337,8 +349,16 @@ func Wages(op *catalog.OutpostState, p *Profile) float64 {
 		costs += catalog.Governors.PayPerHour
 	}
 	_, more := Comfort(op)
-	more += catalog.At(catalog.Ports.Wages, Visitors(op))
-	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*more*MoraleMult(op)*MarginMult(op)*Care(op).Wages-costs)
+	more += catalog.At(catalog.Ports.Wages, Visitors(op)) * portMult(op)
+	return math.Max(0, op.Population/100*d.WagePer100*catalog.SpecialityMult(op.Speciality, catalog.WorkWages)*float64(p.Effects.Wages)/100*more*MoraleMult(op)*MarginMult(op)*Care(op).Wages-costs)
+}
+
+// portMult is how much more a spaceport brings a colony that is there for trade.
+func portMult(op *catalog.OutpostState) float64 {
+	if catalog.Specialities[op.Speciality].More == catalog.WorkWages {
+		return 1 + catalog.Colonies.Speciality.Port/100
+	}
+	return 1
 }
 
 // SupplyCap is how many people a colony can grow to with the supplies it has.
@@ -378,7 +398,7 @@ func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
 		return
 	}
 	most = math.Min(most, fed)
-	rate := math.Max(d.LeastGrowthPerHour, op.Population*d.GrowthPerHour) * (1 + catalog.At(catalog.Ports.Growth, Visitors(op))) * float64(p.Effects.Growth) / 100 * float64(op.SiteGrowth) / 100 * MoraleMult(op)
+	rate := math.Max(d.LeastGrowthPerHour, op.Population*d.GrowthPerHour) * (1 + catalog.At(catalog.Ports.Growth, Visitors(op))*portMult(op) + catalog.Colonies.Regions[op.Region].Growth/100) * float64(p.Effects.Growth) / 100 * float64(op.SiteGrowth) / 100 * MoraleMult(op)
 	op.Population = math.Min(most, op.Population+rate*dt/3600)
 }
 

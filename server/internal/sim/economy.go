@@ -156,6 +156,7 @@ func (w *World) addWalletsLocked(r *EconomyReport) {
 		}
 		wallets = append(wallets, ps.Player.Credits)
 		held += ps.Player.Credits
+		r.Escrow += ps.CareFund
 	}
 	r.Players = len(wallets)
 	for _, o := range w.orders {
@@ -211,7 +212,7 @@ func (r EconomyReport) Print(out io.Writer) {
 	fmt.Fprintf(out, "Economy, %s to %s (UTC)\n\n", r.Days[0].Date, r.Days[len(r.Days)-1].Date)
 	table(out, func(p func(cells ...string)) {
 		p("Players", commas(int64(r.Players)), fmt.Sprintf("(%d online)", r.Online))
-		p("Credits in circulation", commas(r.Supply), fmt.Sprintf("(%s in open orders and contracts)", commas(r.Escrow)))
+		p("Credits in circulation", commas(r.Supply), fmt.Sprintf("(%s in open orders, contracts and reserve funds)", commas(r.Escrow)))
 		p("Median wallet", commas(r.MedianWallet))
 		p("Held by richest 10%", percent(r.TopTenth))
 		p("Created", commas(created))
@@ -263,7 +264,7 @@ var reasonNames = map[string]string{
 	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange", "npc_colony": "Trade with NPC colonies", "npc_haul": "Haul jobs for NPC colonies", "npc_order": "Exchange offers of NPC colonies", "trader_sale": "Sold to lone traders", "delivery": "Exchange deliveries",
 	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants", "account_deleted": "Deleted accounts",
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
-	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "colony_building": "Colony buildings", "colony_stage": "Colony stages", "grand_project": "Grand projects", "colony_removal": "Colony buildings removed", "colony_supplies": "Colony supplies", "colony_delivery": "Colony deliveries", "raid_repair": "Raid repairs", "build_structure": "Stations",
+	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "colony_building": "Colony buildings", "colony_stage": "Colony stages", "colony_speciality": "Colony specialities", "governor": "Governors", "grand_project": "Grand projects", "colony_removal": "Colony buildings removed", "colony_supplies": "Colony supplies", "colony_delivery": "Colony deliveries", "raid_repair": "Raid repairs", "build_structure": "Stations",
 	"upgrade_structure": "Station upgrades", "decommission_structure": "Stations recycled", "buy_module": "Modules",
 	"buy_hull": "Hulls", "buy_insurance": "Insurance", "insurance_payout": "Insurance payouts", "insurance_refund": "Insurance refunds", "research": "Research", "refuel": "Fuel", "repair": "Repairs",
 }
