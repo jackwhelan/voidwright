@@ -224,7 +224,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps), Ahead: w.aheadLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
-		Stories: ps.storiesView(), Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps), HostHull: w.hostHullLocked(ps), GuestsAboard: w.guestsAboardLocked(ps),
+		Stories: ps.storiesView(), Sky: w.skyViewLocked(ps), Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps), HostHull: w.hostHullLocked(ps), GuestsAboard: w.guestsAboardLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
@@ -319,6 +319,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		return err
 	}
 
+	if head.Type == "READ_SKY" {
+		return w.skyCommandLocked(ps, head.Type, raw)
+	}
 	if head.Type == "AIM" {
 		return aimLocked(ps, raw)
 	}
@@ -449,6 +452,10 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		}
 	case "ATTACK_STRONGHOLD":
 		if err := w.attackStrongholdLocked(ps); err != nil {
+			return err
+		}
+	case "TAKE_SETTLERS", "GIVE_SUPPLIES", "PLACE_PROBE", "SHIELD_PLACES":
+		if err := w.skyCommandLocked(ps, head.Type, raw); err != nil {
 			return err
 		}
 	case "WAKE_NEST":
@@ -657,6 +664,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 			if existing.PlanetID == c.PlanetID {
 				return &CmdError{Code: "INVALID_INPUT", Message: "Outpost already exists on this planet."}
 			}
+		}
+		if err := w.nobodyBuildsLocked(ps.CurrentSystemID); err != nil {
+			return err
 		}
 		cost := catalog.OutpostDeployCost(inst.State.Star.Security)
 		if ps.Player.Credits < cost {
@@ -1442,6 +1452,9 @@ func (w *World) clearSiteLocked(sysID string, out, gap float64) (float64, float6
 }
 
 func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[string]catalog.GridTileType) *CmdError {
+	if err := w.nobodyBuildsLocked(ps.CurrentSystemID); err != nil {
+		return err
+	}
 	trimmed := strings.TrimSpace(name)
 	if trimmed == "" || utf8.RuneCountInString(trimmed) > maxStructureName {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Structure name must be 1-48 characters."}

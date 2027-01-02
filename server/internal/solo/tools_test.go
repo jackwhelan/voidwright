@@ -294,3 +294,41 @@ func TestServerHasNoTestTools(t *testing.T) {
 		t.Error("the server took a test tool")
 	}
 }
+
+func TestSkyTools(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	use := func(tool string) catalog.SkyView {
+		t.Helper()
+		g.TakeMessages()
+		command(g, `{"type":"TEST_TOOL","tool":"`+tool+`"}`)
+		if said := strings.Join(g.TakeMessages(), ""); strings.Contains(said, "cmd_error") {
+			t.Fatal(tool, "was refused:", said)
+		}
+		var v catalog.SkyView
+		_ = g.world.WithSnapshot(pilotID, true, func(now *catalog.SimStateSnapshot) { v = now.Sky })
+		return v
+	}
+	if v := use(sim.ToolComet); v.Event == nil || v.Event.Kind != catalog.SkyComet || v.Event.Stop != 0 {
+		t.Fatalf("no comet: %+v", v.Event)
+	}
+	if v := use(sim.ToolSkySkip); v.Event.Stop != 1 {
+		t.Errorf("the comet is at stop %d", v.Event.Stop)
+	}
+	use(sim.ToolColony) // in the Core, where nothing is in danger
+	if v := use(sim.ToolNova); v.Event == nil || v.Event.Kind != catalog.SkyNova || len(v.Event.AtRisk) > 0 {
+		t.Fatalf("no supernova: %+v", v.Event)
+	}
+	if v := use(sim.ToolSkyPart); !v.Event.Paid {
+		t.Error("the part is not done")
+	}
+	use(sim.ToolSkySkip)
+	if v := use(sim.ToolSkySkip); v.Event == nil || v.Event.Phase != catalog.SkyLight || v.Event.Left != catalog.SkySaved {
+		t.Errorf("the star has not burst: %+v", v.Event)
+	}
+	if v := use(sim.ToolSkySkip); v.Event != nil || len(v.Chronicle) != 1 {
+		t.Errorf("the event is not over: %+v", v)
+	}
+}

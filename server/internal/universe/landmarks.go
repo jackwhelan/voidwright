@@ -1,7 +1,10 @@
 package universe
 
 import (
+	"fmt"
+	"maps"
 	"math"
+	"slices"
 	"sync"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -98,6 +101,30 @@ func LandmarksOf(worldSeed uint32) *Landmarks {
 	return l
 }
 
+// With returns the landmarks together with what events left in the sky. skyLandmarks in src/sim-core/landmarks.ts
+// does the same.
+func (l *Landmarks) With(changes []catalog.SkyChange, stars map[string]catalog.StarSystemDef, index StarIndex) *Landmarks {
+	out := &Landmarks{Sites: maps.Clone(l.Sites), Nebulae: slices.Clone(l.Nebulae), Clouded: maps.Clone(l.Clouded)}
+	for _, c := range changes {
+		star, ok := stars[c.SystemID]
+		if !ok {
+			continue
+		}
+		switch c.Kind {
+		case catalog.SkyHole:
+			out.Sites[star.ID] = catalog.LandmarkBlackHole
+		case catalog.SkyNebula:
+			index.Near(star.X, star.Y, c.RadiusLY, func(s catalog.StarSystemDef, _ float64) {
+				if _, taken := out.Clouded[s.ID]; !taken && s.Security == catalog.SecurityDeepVoid {
+					out.Clouded[s.ID] = len(out.Nebulae)
+				}
+			})
+			out.Nebulae = append(out.Nebulae, catalog.Nebula{Name: c.Name, X: star.X, Y: star.Y, RadiusLY: c.RadiusLY})
+		}
+	}
+	return out
+}
+
 // LandmarkSpot is where a relay or trader floats in its system.
 func LandmarkSpot(star catalog.StarSystemDef) (x, y float64) {
 	rng := prng.NewSeededRng(prng.HashCoords(star.Seed, 0, 0, spotSalt))
@@ -142,4 +169,38 @@ func TraderOffers(star catalog.StarSystemDef, day int64) []catalog.TraderOffer {
 		offers = append(offers, catalog.TraderOffer{Give: s.Give, Units: s.Units, Get: s.Get, Gets: s.Gets, Left: s.Stock})
 	}
 	return offers
+}
+
+// IceField is what a comet left in a system's belt: more deuterium and helion-3, in asteroids of their own.
+func IceField(star catalog.StarSystemDef, delta *catalog.SystemDelta) []catalog.AsteroidNode {
+	star.Iced = false
+	belt := HydrateStarSystem(star, nil).Asteroids // full, whatever is left of it now
+	f, out := &catalog.Sky.Comet.Field, []catalog.AsteroidNode{}
+	rng := prng.NewSeededRng(prng.HashString(star.ID + ":ice"))
+	for _, ore := range slices.Sorted(maps.Keys(f.Least)) {
+		had := 0
+		for _, a := range belt {
+			if a.ResourceID == ore {
+				had += a.MaxAmount
+			}
+		}
+		units := max(f.Least[ore], int(math.Round(float64(had)*f.Share)))
+		for i := range f.Pieces {
+			angle, r := rng.Range(0, math.Pi*2), rng.Range(300, 720)*SystemScale(star)
+			a := catalog.AsteroidNode{
+				ID: fmt.Sprintf("%s-ice-%s%d", star.ID, ore, i), Name: "Comet ice, " + catalog.Resources[ore].Name, ResourceID: ore,
+				X: math.Cos(angle) * r, Y: math.Sin(angle) * r, Radius: rng.Range(13, 19), MaxAmount: units*(i+1)/f.Pieces - units*i/f.Pieces,
+			}
+			a.Amount = a.MaxAmount
+			if delta != nil {
+				if left, ok := delta.AsteroidAmounts[a.ID]; ok {
+					a.Amount = min(left, a.MaxAmount)
+				}
+			}
+			if a.Amount > 0 {
+				out = append(out, a)
+			}
+		}
+	}
+	return out
 }

@@ -1,3 +1,4 @@
+import { unshielded } from '../sim-core/sky';
 import { bindColonyAmounts, bindColonyEvents, colonyKey, newColonyState, openHolding, renderHoldingsHtml, type ColonyPage, type ColonyUiState } from './colony-ui';
 import { monumentsHtml } from './monument-ui';
 import { renderRaidsHtml } from './raids-ui';
@@ -140,6 +141,7 @@ export function empireKey(snap: SimStateSnapshot, st: EmpireUiState): string {
     snap.structures.map((s) => [s.id, Math.round(s.shield), s.storageCapacity, getStorageUsed(s.storage), s.raided?.slower, s.grid, s.name]),
     snap.fleetUnpaid, snap.fleetShips.map((f) => [f.id, f.state, Math.round(f.cycleProgress * 10), getStorageUsed(f.cargo)]),
     researchKey(snap), homeKey(snap),
+    unshielded(snap).length && Math.ceil(snap.sky!.event!.nextSec / 600), unshielded(snap).length,
     snap.raids && [snap.raids.raids.map((r) => [r.id, r.points, r.arrived, r.wave, Math.ceil(r.secLeft / 60)]), snap.raids.reports.length, snap.raids.nextMin, snap.raids.peaceHours, snap.raids.holdings],
     snap.strongholds?.map((s) => s.id + s.clues),
     snap.multiplayer?.sharedStructures.filter((s) => s.ownerId === snap.multiplayer?.playerId).map((s) => [s.id, s.accessMode, s.tollCredits]),
