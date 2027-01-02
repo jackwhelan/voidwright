@@ -23,6 +23,8 @@ func (s *bookedGoods) RecordLedgerTx(ctx context.Context, id, reason string, ent
 	for _, e := range entries {
 		if e.Account == "player:p" {
 			s.sum[e.Asset] += e.Credit - e.Debit
+		} else if e.Account == careEscrow {
+			s.sum["fund"] += e.Credit - e.Debit
 		}
 	}
 	return s.Store.RecordLedgerTx(ctx, id, reason, entries, at)

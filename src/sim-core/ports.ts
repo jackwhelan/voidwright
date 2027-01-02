@@ -1,6 +1,7 @@
 /** Spaceports, as the screens show them. The rules are in server/internal/planet/port.go and server/internal/sim/ports.go. */
 import data from '../../server/internal/catalog/data/ports.json';
 import { type BuildingDef, condition, needs, TOWN, townSpots } from './buildings';
+import { COLONIES } from './colonies';
 import { hexNeighbors } from './planets';
 import type { SurfaceView } from './expedition';
 import type { ModularStructure, OutpostState, SharedModularStructure } from './types';
@@ -32,5 +33,5 @@ export const visitors = (op: OutpostState): number =>
   op.port && condition(op) >= data.leastCondition && needs(op).every((n) => n.met) ? op.port.level : 0;
 
 /** How much more people earn, and how much faster they come, with visitors. */
-export const visitorWages = (op: OutpostState): number => data.wages[visitors(op) - 1] ?? 0;
+export const visitorWages = (op: OutpostState): number => (data.wages[visitors(op) - 1] ?? 0) * (op.speciality === 'trade' ? 1 + COLONIES.speciality.port / 100 : 1);
 export const portStage = TOWN.stages[data.stage].name;

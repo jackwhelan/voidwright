@@ -29,6 +29,7 @@ func deliveryPlan(op *catalog.OutpostState) catalog.DeliveryPlan {
 func setDeliveryLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	var c struct {
 		OutpostID string `json:"outpostId"`
+		All       bool   `json:"all"` // for every colony that the governor of this one runs
 		catalog.DeliveryPlan
 	}
 	bad := &CmdError{Code: "INVALID_INPUT", Message: "Invalid colony command."}
@@ -39,7 +40,14 @@ func setDeliveryLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	if op == nil || op.Hex == nil {
 		return bad
 	}
-	op.Delivery, op.DeliveryWaitSec, op.PartsWaitSec = &c.DeliveryPlan, 0, 0
+	team := []*catalog.OutpostState{op}
+	if home := ps.homeOf(op); c.All && op.Governor != nil && home != nil {
+		team = append(ps.alsoRuns(home), home)
+	}
+	for _, o := range team {
+		plan := c.DeliveryPlan
+		o.Delivery, o.DeliveryWaitSec, o.PartsWaitSec = &plan, 0, 0
+	}
 	return nil
 }
 

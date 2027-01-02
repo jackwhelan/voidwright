@@ -1056,7 +1056,36 @@ type Governor struct {
 	Missed bool     `json:"missed,omitempty"` // a council was late, and none has been on time since
 	Agenda []string `json:"agenda,omitempty"` // questions of the council that can be held now. Replaced as a whole, never changed.
 	Recent []string `json:"recent,omitempty"` // the last questions asked. The same goes for these.
+	// Home is the colony where a governor lives who runs this one too, by ID. It is empty there. The
+	// others have a copy of the governor, with the same clock but without the questions.
+	Home string `json:"home,omitempty"`
 }
+
+// BuildPlan is what a governor builds without being asked, and for how much. What comes after Saved only
+// tells the owner how it is going.
+type BuildPlan struct {
+	ID     string             `json:"id"`
+	Budget int64              `json:"budget"` // credits a day
+	Saved  float64            `json:"saved"`  // of that, not spent yet
+	State  PlanState          `json:"state,omitempty"`
+	Kind   string             `json:"kind,omitempty"` // of the next building
+	Level  int                `json:"level,omitempty"`
+	Cost   int64              `json:"cost,omitempty"`  // of it, with its freight and what has to be bought
+	Lacks  map[ResourceID]int `json:"lacks,omitempty"` // replaced as a whole, never changed
+}
+
+// PlanState is what keeps a governor from building on.
+type PlanState string
+
+const (
+	PlanSaving  PlanState = "saving"  // the budget is not enough yet
+	PlanGoods   PlanState = "goods"   // some are missing, and can't be sent
+	PlanCredits PlanState = "credits" // the owner has too few
+	PlanWaiting PlanState = "waiting" // for people, before there is more to do
+	PlanDone    PlanState = "done"    // for this stage
+	PlanNoRoom  PlanState = "room"    // something is missing, but there is no place for it
+	PlanWorn    PlanState = "worn"    // the colony is too run-down
+)
 
 // ColonyEvent is a decision a colony is waiting for.
 type ColonyEvent struct {
@@ -1072,6 +1101,7 @@ type HoldingCosts struct {
 	Unpaid         bool         `json:"unpaid"`           // those beyond the free ones have stopped
 	NoRoom         string       `json:"noRoom,omitempty"` // why no colony can be founded in the current system
 	Lost           []LostColony `json:"lost,omitempty"`   // what neglect took from this player lately
+	Fund           int64        `json:"fund,omitempty"`   // credits put aside for maintenance parts
 }
 
 // StandIn is how a colony was run before its owner went away, and will be again.
@@ -1170,9 +1200,17 @@ type OutpostState struct {
 	NoLeader              bool                   `json:"noLeader,omitempty"`
 	ToldParts             bool                   `json:"-"`                 // the owner knows that parts are about to run out
 	PartsWaitSec          float64                `json:"-"`                 // until it looks for parts again
+	PlanWaitSec           float64                `json:"-"`                 // until its governor thinks about building again
 	OwnHand               bool                   `json:"ownHand,omitempty"` // the owner answered the last event
 	Margin                int                    `json:"margin,omitempty"`  // percent that whoever runs it adds to ore, food, data and wages
 	Raided                RaidDamage             `json:"raided,omitzero"`
+	Speciality            string                 `json:"speciality,omitempty"`
+	NextSpeciality        string                 `json:"nextSpeciality,omitempty"` // while it changes
+	SpecialitySec         float64                `json:"specialitySec,omitempty"`  // until then
+	Plan                  *BuildPlan             `json:"plan,omitempty"`
+	Region                RegionTrait            `json:"region,omitempty"`  // the character of the region it is in
+	Systems               bool                   `json:"systems,omitempty"` // its owner has Caretaker Systems
+	Variety               float64                `json:"variety,omitempty"` // morale, from other specialities under the same governor
 }
 
 type ModularStructure struct {

@@ -32,6 +32,8 @@ Beyond the first 79 clusters, the galaxy is divided into regions about 130 LY wi
 | **Calm** | One hazard level milder than its surroundings |
 | **Quiet** | Nothing special |
 
+Regions also change [the colonies in them](colonies.md#what-the-region-does), the quiet ones too.
+
 ## Landmarks
 
 Past 60 LY from Cradle, some systems have something special. A scan or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".

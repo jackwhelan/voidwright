@@ -25,6 +25,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
   ]],
   ['Colonies and planets', [
     ['colony', 'Found or grow a colony', 'Founds one in this system. Each further tap moves your colonies here up a stage, with people and supplies'],
+    ['empire', 'Found 4 Towns at once', 'In this system and the nearest ones, so that one governor can run them all. Each further tap adds four more'],
     ['project', 'Finish a grand project', 'Builds one in your City here, or finishes the one you began. Each further tap shows the next kind'],
     ['port', 'Build a Spaceport', 'In your Town or City here, at once. Each further tap raises its level. Then open the planet and tap Land'],
     ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],

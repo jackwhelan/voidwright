@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Research**. There are 50 projects in 6 branches. You can finish all of them.
+Open **Empire → Research**. There are 51 projects in 6 branches. You can finish all of them.
 
 What runs now is at the top, then the projects **you can start now**, and those to **save up for**. Tap one to see what it gives and takes, and press **Start**. The rest waits under **Opens later**, by branch.
 
@@ -96,7 +96,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Closed-Loop Colony Domes** | 2 | Colonies on explored ground, and 2 more AI ships | 40 Survey, 20 Industrial | Automated Extraction Rigs, Component Assembly |
 | **Hostile Environment Suits** | 2 | Radiation and storms cost rovers and crews half as much power | 60 Survey | Surface Engineering |
 | **Extreme Habitats** | 3 | [Towns](colonies.md#growing-up) on planets with 1.8 g or more, and on Volcanic Worlds | 120 Survey, 40 Industrial | Closed-Loop Colony Domes, Hostile Environment Suits |
-| **Colony Specialisation** | 3 | [Tycoons and Caretakers](colonies.md#governors) to run your colonies | 80 Survey, 80 Industrial | Closed-Loop Colony Domes |
+| **Colony Specialisation** | 3 | [Tycoons and Caretakers](colonies.md#governors) to run your colonies, and a [speciality](colonies.md#speciality) for each Town | 80 Survey, 80 Industrial | Closed-Loop Colony Domes |
+| **Caretaker Systems** | 4 | [25% fewer Maintenance Parts, 60 days for Caretakers, and a reserve fund](colonies.md#caretaker-systems) | 200 Survey, 120 Industrial, 1 relic | Colony Specialisation |
 
 ### Commerce
 

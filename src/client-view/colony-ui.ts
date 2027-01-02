@@ -38,6 +38,8 @@ import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { LostColony, MultiplayerCommand, OutpostState, OutpostUpgradeTrack, ResearchId, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { hydrateStarSystem } from '../sim-core/universe';
+import { governorDef, homeOf, regionOf, SPECIALITIES, specialityMult, teamOf } from '../sim-core/colonies';
+import { councilFor, fundDays, othersHtml, planHtml, planRow, sameDeliveriesHtml, specialityHtml, specialityRow, teamHtml } from './colony-team-ui';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
@@ -49,14 +51,16 @@ import { calloutHtml, lockedHtml, meterHtml, pageHeadHtml, rowHtml, type Tone } 
  * screen show the same page, so that a colony looks the same wherever it is opened.
  */
 
-export type ColonyPage = 'main' | 'governor' | 'hire' | 'council' | 'event' | 'supplies' | 'repairs' | 'buildings' | 'storage' | 'project' | 'port' | 'details';
+export type ColonyPage = 'main' | 'governor' | 'hire' | 'council' | 'event' | 'supplies' | 'repairs' | 'buildings' | 'storage' | 'project' | 'port' | 'speciality' | 'plan' | 'details';
 
 export interface ColonyUiState {
   /** The holding whose page is open, `deploy:` and a planet, `lost:` and a colony, or null for the list. */
   open: string | null;
   page: ColonyPage;
-  /** The kind of governor that is picked, but not appointed yet. */
+  /** The kind of governor, speciality or building plan that is picked, but not chosen yet. */
   kind: string | null;
+  /** The budget that is picked for a building plan. */
+  budget?: number;
   /** The choices made so far in each council, by colony, and the questions they belong to. */
   council: Record<string, { asked: string; choices: number[] }>;
   /** The colony whose owner has pressed Let go once. */
@@ -68,7 +72,7 @@ export const newColonyState = (): ColonyUiState => ({ open: null, page: 'main', 
 
 /** Back to the list, or to one holding. Answers given in a council stay. */
 export function openHolding(st: ColonyUiState, id: string | null, page: ColonyPage = 'main'): void {
-  Object.assign(st, { open: id, page, kind: null, confirmLetGo: null });
+  Object.assign(st, { open: id, page, kind: null, budget: undefined, confirmLetGo: null });
   Object.assign(st.amount, newAmountState());
 }
 
@@ -78,19 +82,19 @@ export type Place = 'empire' | 'planet';
 // ---- Words and numbers
 
 const signed = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}${unit}`;
-const cr = (n: number) => `${Math.round(n).toLocaleString()} cr`;
+export const cr = (n: number) => `${Math.round(n).toLocaleString()} cr`;
 export const daysText = (n: number) => `${Math.floor(n)} ${Math.floor(n) === 1 ? 'day' : 'days'}`;
-const hoursText = (h: number) => (h < 1 ? 'less than an hour' : h < 48 ? `${Math.floor(h)} ${Math.floor(h) === 1 ? 'hour' : 'hours'}` : daysText(h / 24));
+export const hoursText = (h: number) => (h < 1 ? 'less than an hour' : h < 48 ? `${Math.floor(h)} ${Math.floor(h) === 1 ? 'hour' : 'hours'}` : daysText(h / 24));
 const people = (op: OutpostState) => `${Math.floor(op.population).toLocaleString()} people`;
-const stageName = (op: OutpostState) => (op.works ? TOWN.stages[op.stage ?? 0].name : 'Colony');
-const aOr = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
-const note = (html: string, tone = '') => `<p class="co-note ${tone && `text-${tone}`}">${html}</p>`;
+export const stageName = (op: OutpostState) => (op.works ? TOWN.stages[op.stage ?? 0].name : 'Colony');
+export const aOr = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
+export const note = (html: string, tone = '') => `<p class="co-note ${tone && `text-${tone}`}">${html}</p>`;
 const isTown = (op: OutpostState) => op.tier === 'colony' && Boolean(op.works) && op.hex !== undefined;
 
 /** A button. `kind` is primary for the one thing to do, or ghost. */
-const button = (label: string, attrs: string, kind = 'primary', disabled = false) =>
+export const button = (label: string, attrs: string, kind = 'primary', disabled = false) =>
   `<button type="button" class="vw-btn vw-btn-${kind} vw-btn-big" ${attrs} ${disabled ? 'disabled' : ''}>${label}</button>`;
-const toPage = (page: ColonyPage) => `data-co-page="${page}"`;
+export const toPage = (page: ColonyPage) => `data-co-page="${page}"`;
 
 const profiles = new Map<string, PlanetProfile | null>();
 /** What a holding's planet is like, which never changes. */
@@ -121,7 +125,8 @@ export function holdsFor(snap: SimStateSnapshot, op: OutpostState) {
   const plan = deliveryPlan(op);
   // Buying goes on under a governor, as long as there are credits for a month of parts.
   const month = 30 * partsPerDay(op) * RESOURCES[PART].basePrice * (TOWN.delivery.buysAt + freightShare(distanceOf(snap, op)));
-  return holds(op, partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0), joinedToCradle(snap, op) && plan.buy && snap.player.credits - plan.keep >= month);
+  const fund = op.governor && joinedToCradle(snap, op) ? fundDays(snap) : 0;
+  return holds(op, fund + partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0), joinedToCradle(snap, op) && plan.buy && snap.player.credits - plan.keep >= month);
 }
 
 /** The ore a colony has most of, which pays for some choices. */
@@ -252,14 +257,15 @@ export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] 
       add('repairs', 65, 'warn', `${partName} run out in ${left}`, `Without them the colony slowly falls apart.${text}`, `<b>Our ${partName} run out in ${left}.</b> Without them we slowly fall apart.${text}`, fix);
     }
   }
-  const asked = g?.agenda?.length ?? 0;
+  // One who runs several colonies holds their council in one of them, and only that one asks for it.
+  const asked = homeOf(snap, op).governor?.agenda?.length ?? 0;
   const ask: Fix = { label: `Answer ${asked} questions`, short: `Answer ${asked} questions`, attrs: toPage('council') };
   if (op.noLeader) {
     add('governor', 99, 'bad', g ? `It is falling apart: ${name} waits for you` : 'It is falling apart: nobody is in charge', falls,
       g ? `<b>I can't keep this up without you</b>, and the colony is falling apart. ${weFall}` : `<b>Nobody is in charge here</b>, and everything is falling apart. ${weFall}`,
       asked ? ask : { label: 'Choose a governor', short: 'Choose a governor', attrs: toPage('hire') });
   }
-  if (def && g && asked) {
+  if (def && g && asked && !g.home) {
     const costs = Boolean(def.lateStep || def.trustStep);
     if (def.unrestDays !== undefined && g.since > def.unrestDays) add('governor', 95, 'bad', 'Unrest: the mines have stopped', `They start again once you hold a council with ${name}.`, '<b>The mines have stopped.</b> People want to hear from you. Answer my questions, and they go back to work.', ask);
     else if (def.sleepDays !== undefined && g.since > def.sleepDays) add('governor', 62, 'warn', 'Nobody moves here any more', `People come again once you hold a council with ${name}.`, '<b>Nobody moves here any more.</b> People come again once you answer my questions.', ask);
@@ -413,8 +419,10 @@ export function colonyRowsHtml(snap: SimStateSnapshot, op: OutpostState, place: 
     line('buildings', 'ui_station', 'Buildings', `${built} of ${stage.places}, ${room > 0 ? `room for ${room} more` : 'no room for more'}`, place === 'empire' && here ? `data-emp-planet="${escapeHtml(op.planetId)}"` : toPage('buildings')),
     line('storage', 'ui_hold', 'Storage', `${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full${here && !whyNotCollect(snap, op) ? ', ready to collect' : ''}`, toPage('storage')),
     g && def
-      ? line('governor', 'ui_crew', `${def.name}: ${escapeHtml(g.name)}`, def.everyDays >= g.since ? `Council due in ${hoursText((def.everyDays - g.since) * 24)}` : 'The council is late', toPage('governor'))
+      ? line('governor', 'ui_crew', `${def.name}: ${escapeHtml(g.name)}`, `${g.home && homeOf(snap, op).governor?.agenda?.length ? `${homeOf(snap, op).governor!.agenda!.length} questions for you` : def.everyDays >= g.since ? `Council due in ${hoursText((def.everyDays - g.since) * 24)}` : 'The council is late'}${teamOf(snap, op).length > 1 ? `, for ${teamOf(snap, op).length} colonies` : ''}`, toPage('governor'), def.everyDays < g.since ? 'warn' : '')
       : line('governor', 'ui_crew', 'Choose a governor', 'You run it yourself now', toPage('hire')),
+    planRow(op),
+    specialityRow(snap, op),
     op.event ? line('event', 'ui_flag', escapeHtml(COLONY_EVENTS[op.event.id]?.name ?? 'Your people ask something'), 'Choose what to do', toPage('event'), 'warn') : '',
     op.port || (op.stage ?? 0) >= PORTS.stage
       ? rowHtml({ icon: 'ui_ship', title: op.port ? `Spaceport, level ${op.port.level}` : 'Build a Spaceport', sub: op.port ? visitorsText(op) : 'Ships land in your city, and visitors come', tone: op.port && !visitors(op) ? 'warn' : '', attrs: toPage('port') })
@@ -434,7 +442,10 @@ export function whyNoGovernor(snap: SimStateSnapshot, op: OutpostState, t: Gover
   const g = op.governor;
   const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
   const demanding = snap.outposts.filter((o) => o.governor && GOVERNORS.types.find((x) => x.id === o.governor!.type)?.trustStep).length;
-  if (g?.type === t.id) return `${g.name} is already your ${t.name}.`;
+  // One who runs other colonies too can make way for another of the same kind, in just this one.
+  const shares = teamOf(snap, op).length > 1;
+  if (g?.type === t.id && !shares) return `${g.name} is already your ${t.name}.`;
+  if (g?.type === t.id && g.since > t.everyDays) return `${g.name} waits for a council first.`;
   if (t.research && !snap.unlockedResearch.includes(t.research as ResearchId)) return `Needs ${RESEARCH_TREE[t.research as ResearchId].name} research.`;
   if (colonies < (t.colonies ?? 0)) return `Opens with your third colony. You have ${colonies}.`;
   if (t.trustStep && demanding >= GOVERNORS.mostDemanding) return `You can have ${GOVERNORS.mostDemanding} at most.`;
@@ -451,6 +462,7 @@ function governorFacts(t: GovernorDef): [string, string][] {
   const late = t.lateStep ? `−${t.lateStep}% a week, −${t.lateMost}% at most` : t.trustStep ? 'No extra output until the next council on time' : 'Nothing changes';
   return [
     ['Output and wages', outputText(t)],
+    ['Colonies with one council', t.runs > 1 ? `Up to ${t.runs}` : 'Only one'],
     ['If you are late', late],
     ...(t.unrestDays ? [['Mines stop after', `${t.unrestDays} days without you`] as [string, string]] : []),
     ...(t.sleepDays ? [['Nobody moves in after', `${t.sleepDays} days without you`] as [string, string]] : []),
@@ -467,6 +479,14 @@ function hireHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): 
   const open = types.filter((t) => !whyNoGovernor(snap, op, t));
   const picked = types.find((t) => t.id === st.kind) ?? open.find((t) => t.id === 'steward') ?? open.find((t) => t.id === 'caretaker') ?? open[0] ?? types.find((t) => t.id === 'steward')!;
   const why = whyNoGovernor(snap, op, picked);
+  const team = teamOf(snap, op);
+  const shares = Boolean(g) && team.length > 1;
+  const mine = g?.type === picked.id && !shares;
+  // The whole team can change at once, if the new one can run as many.
+  const allCost = picked.credits * team.length;
+  const whyAll = team.length > picked.runs ? `A ${picked.name} can't run all ${team.length}.`
+    : picked.credits > 0 && team.some((o) => (o.governor?.served ?? 0) < GOVERNORS.serveDays) ? `${g?.name} stays for the first ${GOVERNORS.serveDays} days.`
+    : snap.player.credits < allCost ? `You need ${cr(allCost)} for all ${team.length}.` : '';
   const pick = (t: GovernorDef, css: string, html: string) => `<button type="button" class="${css} ${t === picked ? 'is-on' : ''}" data-co-kind="${t.id}" aria-pressed="${t === picked}">${html}</button>`;
   const locked = (t: GovernorDef) => { const no = whyNoGovernor(snap, op, t); return g?.type !== t.id && Boolean(no) && !no.startsWith('You need'); };
   const bound = g && g.served < GOVERNORS.serveDays ? `You can take over after ${g.name} has served ${GOVERNORS.serveDays} days.` : '';
@@ -476,9 +496,10 @@ function hireHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): 
       ${governorFacts(picked).map(([name, value]) => `<div class="co-fact"><span>${name}</span><strong>${value}</strong></div>`).join('')}</div>
     <div class="co-kinds">${types.map((t) => pick(t, 'co-kind', `<strong>${t.name}</strong><small>${g?.type === t.id ? 'Yours now' : locked(t) ? `${icon('ui_lock')} Not yet` : outputText(t)}</small>`)).join('')}</div>
     ${note(`Output is ore, Food and research data. The pay comes out of the colony's wages.${picked.credits ? ` A ${picked.name} stays at least ${GOVERNORS.serveDays} days, unless a free one takes over.` : ''}`)}
-    <div class="co-foot">${why && g?.type !== picked.id ? note(escapeHtml(why), 'amber') : ''}
-      ${button(g?.type === picked.id ? `${escapeHtml(g.name)} runs it now` : `Appoint a ${picked.name}, ${picked.credits ? cr(picked.credits) : 'free'}`, `data-emp-appoint="${id}" data-kind="${picked.id}"`, 'primary', Boolean(why))}
-      ${g ? `${bound ? note(escapeHtml(bound)) : ''}${button('Run it yourself', `data-emp-appoint="${id}" data-kind=""`, 'ghost', Boolean(bound))}` : ''}</div>`;
+    <div class="co-foot">${why && !mine ? note(escapeHtml(why), 'amber') : ''}
+      ${button(mine ? `${escapeHtml(g!.name)} runs it now` : `Appoint a ${picked.name}${shares ? ' here' : ''}, ${picked.credits ? cr(picked.credits) : 'free'}`, `data-emp-appoint="${id}" data-kind="${picked.id}"`, 'primary', Boolean(why))}
+      ${shares && g?.type !== picked.id && !why ? `${whyAll ? note(escapeHtml(whyAll)) : ''}${button(`In all ${team.length} colonies of ${escapeHtml(g!.name)}, ${allCost ? cr(allCost) : 'free'}`, `data-emp-appoint="${id}" data-kind="${picked.id}" data-all="1"`, 'accent', Boolean(whyAll))}` : ''}
+      ${g ? `${bound ? note(escapeHtml(bound)) : ''}${button('Run it yourself', `data-emp-appoint="${id}" data-kind=""`, 'ghost', Boolean(bound))}` : ''}</div>${othersHtml(snap, op)}`;
 }
 
 function governorHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -487,7 +508,8 @@ function governorHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
   if (!g || !def) return hireHtml(snap, op, st);
   const left = def.everyDays - g.since;
   const margin = op.margin ?? 0;
-  const ready = Boolean(g.agenda?.length);
+  const asked = homeOf(snap, op).governor?.agenda?.length ?? 0;
+  const ready = asked > 0;
   return `<div class="co-person"><span class="co-face">${icon('ui_crew', 'md')}</span><div><strong>${escapeHtml(g.name)}</strong><small>${def.name}${op.standIn ? ', while you are away' : ''}. ${escapeHtml(def.text)}</small></div></div>
     <div class="co-facts">
       <div><small>Ore, Food, data and wages</small><strong class="${margin < 0 ? 'text-amber' : 'text-success'}">${margin ? signed(margin, '%') : 'As usual'}</strong></div>
@@ -497,7 +519,7 @@ function governorHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
     ${ready ? '' : note('You can hold the council from halfway to its day.')}
     ${left < 0 ? note('This council is late. Hold it now and the next one on time, and the usual output comes back.', 'amber') : g.missed ? note('A council was late. Hold this one on time and the usual output comes back.', 'amber') : ''}
     ${op.standIn ? note('Your own governor returns when you do.') : ''}
-    <div class="co-foot">${ready ? button(`Answer ${g.agenda!.length} questions`, toPage('council')) : ''}${op.standIn ? button("I'm back", 'data-emp-away="COME_BACK"', ready ? 'ghost' : 'primary') : ''}${button('Change governor', toPage('hire'), 'ghost')}</div>`;
+    <div class="co-foot">${ready ? button(`Answer ${asked} questions`, toPage('council')) : ''}${op.standIn ? button("I'm back", 'data-emp-away="COME_BACK"', ready ? 'ghost' : 'primary') : ''}${button('Change governor', toPage('hire'), 'ghost')}</div>${teamHtml(snap, op)}`;
 }
 
 // ---- The council
@@ -528,7 +550,11 @@ export function effectChips(answers: Answer[], ore: string): string {
   return `<span class="co-chips">${chips || '<span class="co-chip">Changes nothing</span>'}</span>`;
 }
 
-function councilHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
+function councilHtml(snap: SimStateSnapshot, from: OutpostState, st: ColonyUiState): string {
+  const op = homeOf(snap, from);
+  const team = teamOf(snap, op);
+  // What each colony pays, for all of them.
+  const forAll = (c: Answer): Answer => ({ ...c, credits: (c.credits ?? 0) * team.length, ore: (c.ore ?? 0) * team.length });
   const g = op.governor;
   const def = g && GOVERNORS.types.find((t) => t.id === g.type);
   const agenda = (g?.agenda ?? []).map((q) => COUNCILS[q]);
@@ -536,22 +562,25 @@ function councilHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   if (agenda.some((q) => !q)) return note('Update the game to hold this council.');
   const id = escapeHtml(op.id);
   const ore = mostOre(op);
+  const oreName = team.length > 1 ? 'ore' : ore.name;
+  const has = team.reduce((sum, o) => sum + Math.floor(o.storage[mostOre(o).id] ?? 0), 0);
+  const morale = Math.floor(Math.min(...team.map((o) => o.morale)));
   const chosen = councilChoices(op, st);
   const { ico, who } = speaker(op);
-  const picked = agenda.flatMap((q, i) => q.choices[chosen[i]] ?? []);
+  const picked = agenda.flatMap((q, i) => (q.choices[chosen[i]] ? [forAll(q.choices[chosen[i]])] : []));
   const open = agenda.length - picked.length;
   const credits = picked.reduce((sum, c) => sum + (c.credits ?? 0), 0);
   const units = picked.reduce((sum, c) => sum + (c.ore ?? 0), 0);
   const short = [
     snap.player.credits < credits && `You need ${cr(credits)}.`,
-    (op.storage[ore.id] ?? 0) < units && `The colony needs ${units} ${escapeHtml(ore.name)} in its storage and has ${Math.floor(op.storage[ore.id] ?? 0)}.`,
+    has < units && `${team.length > 1 ? `The colonies need ${units} ore in storage and have ${has}` : `The colony needs ${units} ${escapeHtml(ore.name)} in its storage and has ${has}`}.`,
   ].filter(Boolean).join(' ');
   const quoted = (text: string) => escapeHtml(/^“/.test(text) ? text : `“${text}”`);
-  return `<div class="co-council" data-testid="council">${agenda.map((q, i) => `${saysHtml(ico, who, quoted(q.text))}
-      <div class="co-answers" role="group" aria-label="${escapeHtml(q.name)}">${q.choices.map((c, k) => `<button type="button" class="co-answer ${chosen[i] === k ? 'is-on' : ''}" aria-pressed="${chosen[i] === k}" data-emp-council="${id}" data-question="${i}" data-choice="${k}"><strong>${escapeHtml(c.label)}</strong>${effectChips([c], ore.name)}</button>`).join('')}</div>`).join('')}
-      ${picked.length ? `<div class="co-total"><strong>Together</strong>${effectChips(picked, ore.name)}</div>` : ''}
+  return `<div class="co-council" data-testid="council">${councilFor(snap, op)}${agenda.map((q, i) => `${saysHtml(ico, who, quoted(q.text))}
+      <div class="co-answers" role="group" aria-label="${escapeHtml(q.name)}">${q.choices.map((c, k) => `<button type="button" class="co-answer ${chosen[i] === k ? 'is-on' : ''}" aria-pressed="${chosen[i] === k}" data-emp-council="${id}" data-question="${i}" data-choice="${k}"><strong>${escapeHtml(c.label)}</strong>${effectChips([forAll(c)], oreName)}</button>`).join('')}</div>`).join('')}
+      ${picked.length ? `<div class="co-total"><strong>Together</strong>${effectChips(picked, oreName)}</div>` : ''}
       ${op.boostSec > 0 && picked.some((c) => c.boost) ? note(`This replaces the ${signed(op.boostPercent, '%')} ore that is running.`) : ''}
-      ${note(`Morale is ${Math.floor(op.morale)}. ${op.morale >= 71 ? 'Below 71, people work slower.' : 'Below 71, people work slower, as they do now.'}`)}</div>
+      ${note(`${team.length > 1 ? 'The lowest morale is' : 'Morale is'} ${morale}. ${morale >= 71 ? 'Below 71, people work slower.' : 'Below 71, people work slower, as they do now.'}`)}</div>
     <div class="co-foot">${open ? note(open === agenda.length ? 'Tap one answer to each question.' : `${open} ${open === 1 ? 'question' : 'questions'} left to answer.`) : short ? note(short, 'amber') : ''}${button('Give these answers', `data-emp-hold="${id}"`, 'primary', open > 0 || Boolean(short))}</div>`;
 }
 
@@ -623,7 +652,7 @@ function suppliesHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
       ${plan.buy ? `<button type="button" class="co-toggle" data-emp-delivery="${id}" data-what="keep"><span><strong>Keep at least ${cr(plan.keep)}</strong><small>Buying stops below this. Tap to change it.</small></span>${icon('ui_repair')}</button>` : ''}
       ${!plan.own && !plan.buy ? note('Nothing is sent. Bring supplies yourself.', 'amber') : ''}`
     : note('No relays join this colony to Cradle Prime, so nothing can be sent. Bring supplies in your hold.', 'amber');
-  return `<div class="co-lines" data-testid="colony-supplies">${lines}${partsLine(snap, op, st.amount)}</div>${comfortsHtml(snap, op, st)}<h3 class="vw-sub-head">Deliveries</h3><div class="co-lines">${deliveries}</div>`;
+  return `<div class="co-lines" data-testid="colony-supplies">${lines}${partsLine(snap, op, st.amount)}</div>${comfortsHtml(snap, op, st)}<h3 class="vw-sub-head">Deliveries</h3><div class="co-lines">${deliveries}</div>${sameDeliveriesHtml(snap, op)}`;
 }
 
 function repairsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -714,7 +743,7 @@ export function wagesOf(snap: SimStateSnapshot, op: OutpostState): number {
   const p = profileOf(snap, op);
   if (!p || !op.works) return 0;
   const costs = op.works.levels * TOWN.upkeepPerLevel + (op.governor ? GOVERNORS.payPerHour : 0);
-  return Math.max(0, (op.population / 100) * TOWN.wagePer100 * (p.effects.wages / 100) * (comfort(op, 'wages') + visitorWages(op)) * moraleMult(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).wages - costs);
+  return Math.max(0, (op.population / 100) * TOWN.wagePer100 * specialityMult(op, 'wages') * (p.effects.wages / 100) * (comfort(op, 'wages') + visitorWages(op)) * moraleMult(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).wages - costs);
 }
 
 function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -736,7 +765,7 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
     : button('Let this colony go', `data-emp-letgo="${id}"`, 'ghost');
   const turrets = getOutpostDefenseModifiers(op, starById(snap.knownStars, op.systemId)).orbitalTurretDps;
   return `<div class="co-lines">
-      ${line('Morale', `${Math.floor(op.morale)} of 100`, `${drift}.${missing.length ? ` ${missing.join(' and ')} would make it rest higher.` : ''} Parks and Clinics raise it too.`)}
+      ${line('Morale', `${Math.floor(op.morale)} of 100`, `${drift}.${op.variety ? ` ${op.variety} of it comes from the other colonies of ${escapeHtml(op.governor?.name ?? 'its governor')}.` : ''}${missing.length ? ` ${missing.join(' and ')} would make it rest higher.` : ''} Parks and Clinics raise it too.`)}
       ${line('Work', `${Math.round(moraleMult(op) * 100)}%`, 'Mines, Labs, Farms, growth and wages follow morale.')}
       ${op.boostSec > 0 ? line('Ore for now', signed(op.boostPercent, '%'), `For ${formatHours(op.boostSec)} more.`) : ''}
       ${op.margin && !op.governor ? line('Your own hand', signed(op.margin, '%'), 'Output and wages, because you answered the last event.') : ''}
@@ -744,19 +773,20 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
       ${line('Wages', `${cr(wagesOf(snap, op))} an hour`, `They go to your wallet${op.governor ? `, after ${GOVERNORS.payPerHour} cr for the governor` : ''}.`)}
       ${line('Richness', `${Math.round(op.richness * 100)}%`, `${RESOURCES[op.primaryResource].name} and ${RESOURCES[op.secondaryResource].name}.`)}
       ${turrets > 0 ? line('Turrets in orbit', `${turrets} damage a second`) : ''}
+      ${regionOf(op) ? line('Region', '', escapeHtml(regionOf(op)!.text)) : ''}
     </div>
     <div class="vw-rows">${rowHtml({ icon: 'ui_repair', title: 'Repairs', sub: `Condition ${Math.floor(condition(op))} of 100`, attrs: toPage('repairs') })}</div>${renderDefenceHtml(snap, op.id, 'colony', escapeHtml)}
     <div class="co-foot">${letGo}</div>`;
 }
 
 const TITLES: Record<Exclude<ColonyPage, 'main'>, string> = {
-  governor: 'Governor', hire: 'Choose a governor', council: 'Council', event: 'Your people ask', supplies: 'Supplies and deliveries', repairs: 'Repairs', buildings: 'Buildings', storage: 'Storage', project: 'Grand project', port: 'Spaceport', details: 'All details',
+  governor: 'Governor', hire: 'Choose a governor', council: 'Council', event: 'Your people ask', supplies: 'Supplies and deliveries', repairs: 'Repairs', buildings: 'Buildings', storage: 'Storage', project: 'Grand project', port: 'Spaceport', speciality: 'Speciality', plan: 'Building plan', details: 'All details',
 };
 
 /** One of a colony's pages other than its first. `project` and `port` are what the planet screen shows for its own. */
 export function colonyPageHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState, place: Place, project = '', port = ''): string {
   const page = st.page as Exclude<ColonyPage, 'main'>;
-  const body = { governor: governorHtml, hire: hireHtml, council: councilHtml, event: eventHtml, supplies: suppliesHtml, repairs: repairsHtml, details: detailsHtml, storage: storageHtml, buildings: () => buildingsHtml(snap, op, place), project: () => project || projectHtml(snap, op), port: () => port || portAwayHtml(snap, op) }[page](snap, op, st);
+  const body = { governor: governorHtml, hire: hireHtml, council: councilHtml, event: eventHtml, supplies: suppliesHtml, repairs: repairsHtml, details: detailsHtml, storage: storageHtml, speciality: specialityHtml, plan: planHtml, buildings: () => buildingsHtml(snap, op, place), project: () => project || projectHtml(snap, op), port: () => port || portAwayHtml(snap, op) }[page](snap, op, st);
   return `<div class="co-page" data-testid="colony-${page}">${pageHeadHtml(TITLES[page], escapeHtml(op.planetName), 'data-co-back')}${body}</div>`;
 }
 
@@ -858,9 +888,14 @@ function listHtml(snap: SimStateSnapshot): string {
     .map(({ op, worst }) => rowHtml({
       icon: op.tier === 'colony' ? 'ui_colony' : 'ui_flag', title: escapeHtml(op.planetName), tone: worst?.tone || 'good',
       sub: worst ? worst.title : op.tier === 'colony' ? 'All is well' : `${getStorageUsed(op.storage).toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full`,
-      end: op.tier === 'colony' ? `${stageName(op)}<br>${people(op)}` : escapeHtml(op.systemName), attrs: `data-co-open="${escapeHtml(op.id)}"`,
+      end: op.tier === 'colony' ? `${[SPECIALITIES.find((s) => s.id === op.speciality)?.name, stageName(op)].filter(Boolean).join(' ')}<br>${people(op)}` : escapeHtml(op.systemName), attrs: `data-co-open="${escapeHtml(op.id)}"`,
     })).join('');
   const colonies = snap.outposts.filter((o) => o.tier === 'colony');
+  // Colonies with the same governor stand together, those with the worst problem first.
+  const teams = colonies.filter((o) => !o.governor?.home && teamOf(snap, o).length > 1).map((o) => teamOf(snap, o));
+  const alone = colonies.filter((o) => !teams.some((t) => t.includes(o)));
+  const worstOf = (t: OutpostState[]) => Math.max(...t.map((o) => problemsOf(snap, o)[0]?.rank ?? 0));
+  const grouped = teams.sort((a, b) => worstOf(b) - worstOf(a)).map((t) => `<h3>${escapeHtml(t[0].governor!.name)}, ${governorDef(t[0].governor)?.name ?? 'governor'}: ${t.length} colonies</h3>${rows(t)}`).join('');
   const outposts = snap.outposts.filter((o) => o.tier !== 'colony');
   const free = snap.activeSystem.planets.filter((pl) => !snap.outposts.some((o) => o.planetId === pl.id));
   const lost = (snap.holdings.lost ?? []).map((l) => rowHtml({ icon: 'ui_colony', title: escapeHtml(l.planetName), sub: l.name ? `You lost it. ${daysText(l.daysLeft)} left to win it back` : `In ruins. Yours to settle for ${daysText(l.daysLeft)}`, tone: 'bad', attrs: `data-co-open="lost:${escapeHtml(l.id)}"` })).join('');
@@ -874,7 +909,7 @@ function listHtml(snap: SimStateSnapshot): string {
     : !snap.unlockedResearch.includes('outpost_automation') ? lockedHtml(`Outposts on ${free.length === 1 ? '1 planet' : `${free.length} planets`} here`, `need ${RESEARCH_TREE.outpost_automation.name} research`)
     : free.map((pl) => rowHtml({ icon: 'ui_planet', title: escapeHtml(pl.name), sub: `${RESOURCES[pl.primaryResource].name} and ${RESOURCES[pl.secondaryResource].name}`, end: cr(getOutpostDeployCost(star.security)), attrs: `data-co-open="deploy:${escapeHtml(pl.id)}"` })).join('');
   return `${unpaid ? calloutHtml('You can\'t pay for all your holdings', `Those after your first ${RULES.colony.freeCount} colonies and ${RULES.outpost.freeCount} outposts have stopped until you can.`, '', 'bad') : ''}
-    <div class="vw-rows" data-testid="holdings">${section('Colonies', lost + rows(colonies))}${section('Outposts', rows(outposts))}${section(`Put an outpost in ${escapeHtml(star.name)}`, here)}</div>
+    <div class="vw-rows" data-testid="holdings">${grouped}${section(grouped ? 'Other colonies' : 'Colonies', lost + rows(alone))}${section('Outposts', rows(outposts))}${section(`Put an outpost in ${escapeHtml(star.name)}`, here)}</div>
     ${!snap.outposts.length ? note('An outpost digs ore by itself. Later it can become a colony, a town that you build.') : ''}${costs ? note(costs) : ''}`;
 }
 
@@ -893,9 +928,9 @@ export function renderHoldingsHtml(snap: SimStateSnapshot, st: ColonyUiState): s
 /** What the pages show that the rest of the Empire screen doesn't, so that it knows when to draw them again. */
 export const colonyKey = (snap: SimStateSnapshot, st: ColonyUiState): string =>
   JSON.stringify([
-    st.open, st.page, st.kind, st.council, st.confirmLetGo, st.amount.open, st.amount.action, st.amount.amount === null,
+    st.open, st.page, st.kind, st.budget, st.council, st.confirmLetGo, st.amount.open, st.amount.action, st.amount.amount === null,
     snap.player.cargo, snap.warehouses, snap.relayLinks.length, snap.holdings, snap.raids?.raids.map((r) => [r.id, r.arrived, r.points, r.oreAtRisk, Math.ceil(r.secLeft / 60)]), snap.raids?.holdings,
-    snap.outposts.map((o) => [o.raided?.slower, Math.floor((o.raided?.repairSec ?? 0) / 3600), Math.floor(o.fuelStock), o.boostPercent, Math.floor(o.boostSec / 60), o.ownHand]),
+    snap.outposts.map((o) => [o.raided?.slower, Math.floor((o.raided?.repairSec ?? 0) / 3600), Math.floor(o.fuelStock), o.boostPercent, Math.floor(o.boostSec / 60), o.ownHand, o.governor?.home, o.governor?.name, o.speciality, o.nextSpeciality, Math.floor((o.specialitySec ?? 0) / 3600), o.plan, o.variety, o.region, o.systems]),
   ]);
 
 /** Binds everything on these pages. `rerender` draws the screen again. */
@@ -970,7 +1005,24 @@ export function bindColonyEvents(
   });
   each('[data-emp-appoint]', (b) => {
     openHolding(st, st.open);
-    dispatch({ type: 'APPOINT_GOVERNOR', outpostId: b.dataset.empAppoint!, governor: b.dataset.kind! });
+    dispatch({ type: 'APPOINT_GOVERNOR', outpostId: b.dataset.empAppoint!, governor: b.dataset.kind!, ...(b.dataset.all && { all: true }) });
+  });
+  each('[data-co-join]', (b) => {
+    openHolding(st, st.open, 'governor');
+    dispatch({ type: 'JOIN_GOVERNOR', outpostId: b.dataset.coJoin!, home: b.dataset.home! });
+  });
+  each('[data-co-same]', (b) => {
+    const op = snap.outposts.find((o) => o.id === b.dataset.coSame);
+    if (op) dispatch({ type: 'SET_DELIVERY', outpostId: op.id, ...deliveryPlan(op), all: true });
+  });
+  each('[data-co-speciality]', (b) => {
+    openHolding(st, st.open);
+    dispatch({ type: 'SET_SPECIALITY', outpostId: b.dataset.coSpeciality!, speciality: b.dataset.kind! });
+  });
+  each('[data-co-budget]', (b) => { st.budget = Number(b.dataset.coBudget); });
+  each('[data-co-plan]', (b) => {
+    openHolding(st, st.open);
+    dispatch({ type: 'SET_PLAN', outpostId: b.dataset.coPlan!, plan: b.dataset.kind!, budget: Number(b.dataset.budget) });
   });
   each('[data-emp-council]', (b) => {
     const op = snap.outposts.find((o) => o.id === b.dataset.empCouncil);

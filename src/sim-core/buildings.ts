@@ -5,6 +5,7 @@ import npcs from '../../server/internal/catalog/data/npcs.json';
 import { RESOURCES } from './catalog';
 import { hexDistance, hexesWithin, hexNeighbors, TERRAIN_BY_CHAR } from './planets';
 import type { SurfaceView } from './expedition';
+import { COLONIES, regionOf, specialityMult } from './colonies';
 import { GOVERNORS } from './governors';
 import { PROJECT_RULES, projectHexes, projectWorks } from './projects';
 import type { Building, OutpostState, ResourceId } from './types';
@@ -97,10 +98,11 @@ export const projectSpots = (op: OutpostState, v: SurfaceView): Set<number> =>
 export const monumentSpots = (op: OutpostState, v: SurfaceView): Set<number> =>
   new Set([...freeSpots(op, v)].filter((hex) => !tryTown({ ...op, monument: { kind: '', hex } }, v, op.buildings ?? [], op.roads ?? [])));
 
-/** What a building makes of power, or uses if below 0, on this ground. */
-export function getPower(def: BuildingDef, level: number, onVent: boolean): number {
+/** What a building makes of power, or uses if below 0, on this ground in this region. */
+export function getPower(def: BuildingDef, level: number, onVent: boolean, op?: Pick<OutpostState, 'region'>): number {
   const power = def.power[level - 1] ?? 0;
-  return power > 0 && onVent ? power + Math.floor(power * data.ventPower) : power;
+  if (power <= 0) return power;
+  return power + (onVent ? Math.floor(power * data.ventPower) : 0) + (def.id === 'hub' ? 0 : Math.floor((power * (regionOf(op)?.power ?? 0)) / 100));
 }
 
 /** Why a colony's buildings would not work together with these buildings and roads, or ''. As TryTown on the server. */
@@ -119,7 +121,7 @@ export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[],
   }
   if (loose.size) return 'some buildings would not be joined to the Hub';
   // A newer server may have buildings that this version does not know.
-  const power = buildings.filter((b) => BUILDINGS_BY_ID[b.kind]).reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent))) + (op.port ? ports.building.power[op.port.level - 1] : 0);
+  const power = buildings.filter((b) => BUILDINGS_BY_ID[b.kind]).reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent), op), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent))) + (op.port ? ports.building.power[op.port.level - 1] : 0);
   return power < 0 ? 'not enough power' : '';
 }
 
@@ -184,7 +186,7 @@ export function getFood(def: BuildingDef, level: number, v: SurfaceView, hex: nu
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);
 
 /** The Food that farms grow in an hour. */
-export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).output;
+export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).output * specialityMult(op, 'farms');
 
 /** Condition and maintenance. The rules are in server/internal/planet/care.go. */
 export const CARE = data.care;
@@ -193,7 +195,7 @@ export const condition = (op: OutpostState): number => 100 - (op.neglect ?? 0);
 export const careStage = (op: OutpostState) => CARE.stages.find((s) => condition(op) >= s.least) ?? CARE.stages[CARE.stages.length - 1];
 const governorOf = (op: OutpostState) => GOVERNORS.types.find((t) => t.id === op.governor?.type);
 
-export const partsPerDay = (op: OutpostState): number => (((op.works?.levels ?? 0) + 1) / CARE.levelsPerPart) * (governorOf(op)?.parts ?? 1);
+export const partsPerDay = (op: OutpostState): number => (((op.works?.levels ?? 0) + 1) / CARE.levelsPerPart) * (governorOf(op)?.parts ?? 1) * (op.systems ? COLONIES.systems.parts : 1);
 
 /** How many days the parts of a colony last. Colonies in one system share the warehouse there. */
 export function partsDays(op: OutpostState, all: OutpostState[], warehouse: number): number {
@@ -205,10 +207,13 @@ export function partsDays(op: OutpostState, all: OutpostState[], warehouse: numb
 export const repairCost = (op: OutpostState): number =>
   (op.neglect ?? 0) < 0.5 ? 0 : Math.max(1, Math.ceil((partsPerDay(op) * op.neglect!) / CARE.risePerDay - 1e-9));
 
+/** How long the governor of a colony leads it without a council. */
+export const leadDays = (op: OutpostState): number => (governorOf(op)?.leadDays ?? 0) + (op.systems && op.governor?.type === 'caretaker' ? COLONIES.systems.caretakerDays : 0);
+
 /** How many days a colony holds without its owner, by what runs out first. `stored` is how many days of parts there are. */
 export function holds(op: OutpostState, stored: number, resupplied: boolean): { days: number; first: 'parts' | 'leader' } {
   const parts = resupplied && op.governor ? Infinity : stored;
-  const leader = op.governor ? Math.max(0, (governorOf(op)?.leadDays ?? 0) - op.governor.since) : CARE.leaderDays;
+  const leader = op.governor ? Math.max(0, leadDays(op) - op.governor.since) : CARE.leaderDays;
   return parts < leader ? { days: parts, first: 'parts' } : { days: leader, first: 'leader' };
 }
 

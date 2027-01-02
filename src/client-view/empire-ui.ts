@@ -217,6 +217,7 @@ export function bindEmpireEvents(
     goTab(st, 'outposts');
     openHolding(st.colony, d.empColony!);
   });
+  on('[data-co-fund]', (d) => dispatch({ type: 'SET_CARE_FUND', credits: Number(d.coFund) }));
   on('[data-emp-buy]', (d) => {
     const op = snap.outposts.find((o) => o.id === d.empBuy);
     if (op) dispatch({ type: 'SET_DELIVERY', outpostId: op.id, own: deliveryPlan(op).own, buy: true, keep: deliveryPlan(op).keep });

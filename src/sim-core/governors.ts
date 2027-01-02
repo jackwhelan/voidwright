@@ -9,6 +9,7 @@ export interface GovernorDef {
   research?: string;
   colonies?: number; // that the owner must have
   credits: number;
+  runs: number; // colonies at most
   everyDays: number;
   margin: number; // percent
   trustStep?: number; // more margin for each council on time

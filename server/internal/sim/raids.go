@@ -171,8 +171,13 @@ func (w *World) defencePointsLocked(ps *PlayerSession) map[string]int {
 	return out
 }
 
-func raidHazard(star catalog.StarSystemDef) int {
-	return min(max(star.HazardLevel, 1), len(catalog.Encounters.Raid.Levels))
+// raidHazard is how strong raids on a holding are. Drones that hold a region come in greater numbers for colonies.
+func (w *World) raidHazard(h *holding) int {
+	star, more := w.stars[h.sysID], 0
+	if h.op != nil && h.op.Tier == catalog.OutpostTierColony {
+		more = catalog.Colonies.Regions[star.Trait].RaidLevels
+	}
+	return min(max(star.HazardLevel, 1)+more, len(catalog.Encounters.Raid.Levels))
 }
 
 // oreTaken is what a raid that takes a share of the ore finds in a store.
@@ -306,7 +311,7 @@ func (w *World) raidTargetLocked(ps *PlayerSession) *holding {
 func (w *World) startRaidLocked(ps *PlayerSession, h *holding, warnSec float64) {
 	rules, s, star := &catalog.Encounters.Raid, &ps.Raids, w.stars[h.sysID]
 	r := &raid{ID: fmt.Sprintf("raid-%s-%d", h.id, s.Number), HoldingID: h.id, Name: h.name, PlaceID: h.placeID, SystemID: h.sysID,
-		Number: s.Number, Hazard: raidHazard(star), SecLeft: warnSec, Damage: map[string]float64{}, Heard: map[string]bool{}}
+		Number: s.Number, Hazard: w.raidHazard(h), SecLeft: warnSec, Damage: map[string]float64{}, Heard: map[string]bool{}}
 	if s.Number == 0 {
 		r.Free, r.Hazard = true, 1
 	}
@@ -649,7 +654,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 	all := w.raidableLocked(ps)
 	for i := range all {
 		h := &all[i]
-		d := catalog.HoldingDefence{Points: points[h.sysID], Need: rules.Levels[raidHazard(w.stars[h.sysID])-1].Strength}
+		d := catalog.HoldingDefence{Points: points[h.sysID], Need: rules.Levels[w.raidHazard(h)-1].Strength}
 		d.Credits, d.Parts, d.BoughtParts = w.repairCostLocked(ps, h)
 		v.Holdings[h.id] = d
 	}
@@ -708,8 +713,8 @@ func (w *World) raidForTestLocked(ps *PlayerSession) (string, *CmdError) {
 	here := w.stars[ps.CurrentSystemID]
 	all := w.raidableLocked(ps)
 	if len(all) == 0 && here.Security != catalog.SecurityCore {
-		if _, err := w.foundForTestLocked(ps); err != nil {
-			return "", err
+		if w.foundForTestLocked(ps, ps.CurrentSystemID) == nil {
+			return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
 		}
 		all = w.raidableLocked(ps)
 	}

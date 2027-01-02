@@ -2,6 +2,7 @@
 import { CARE, careStage, condition, deliveryPlan, getDeliveryCost, needs, PART, repairCost, shortText, TOWN } from '../sim-core/buildings';
 import { RESOURCES } from '../sim-core/catalog';
 import { getStorageUsed, hasSystemMarket, hasSystemShipyard, isSystemInRelayNetwork } from '../sim-core/empire';
+import { COLONIES, homeOf, teamOf } from '../sim-core/colonies';
 import { starById } from '../sim-core/galaxy';
 import { COUNCILS, GOVERNORS } from '../sim-core/governors';
 import { MONUMENT_RULES, MONUMENTS_BY_ID, isOwnMonument } from '../sim-core/monuments';
@@ -10,6 +11,7 @@ import { COLONY_EVENTS } from '../sim-core/planets';
 import { RULES } from '../sim-core/rules';
 import type { OutpostState, ResearchId, SimStateSnapshot } from '../sim-core/types';
 import { daysText, holdsFor, jobText, joinedToCradle, partsAt } from './colony-ui';
+import { fundHtml } from './colony-team-ui';
 import { type EmpireUiState, escapeHtml, formatHours } from './empire-ui';
 import { goalsRowHtml } from './guide-ui';
 import { icon } from './icons';
@@ -62,12 +64,13 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
 
   // Caretakers who stand in see to the councils, but not to the parts.
   const leaderless = (o: OutpostState) => o.noLeader && !o.standIn;
-  const falling = towns.filter((o) => o.noParts || leaderless(o));
+  // Colonies with the same governor wait for the same council, so the one where they live speaks for all.
+  const falling = towns.filter((o) => o.noParts || (leaderless(o) && homeOf(snap, o) === o));
   for (const o of falling) {
     out.push({
-      id: `fall:${o.id}`, icon: 'ui_colony', tone: 'bad', title: `${o.planetName} is falling apart`,
+      id: `fall:${o.id}`, icon: 'ui_colony', tone: 'bad', title: !o.noParts && teamOf(snap, o).length > 1 ? `${teamOf(snap, o).length} colonies are falling apart` : `${o.planetName} is falling apart`,
       text: [o.noParts && `It has no ${RESOURCES[PART].name}`, leaderless(o) && (o.governor ? `${o.governor.name} waits for a council` : 'Nobody is in charge')].filter(Boolean).join('. ') + '.',
-      button: leaderless(o) && o.governor?.agenda?.length ? 'Answer' : 'Open', does: openColony(o),
+      button: leaderless(o) && homeOf(snap, o).governor?.agenda?.length ? 'Answer' : 'Open', does: openColony(o),
     });
   }
 
@@ -100,7 +103,7 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
     if (asks.length && !falling.includes(o)) {
       out.push({
         id: `council:${o.id}`, icon: 'ui_people', tone: 'warn', title: `${o.governor!.name} has ${count(asks.length, 'question')}`,
-        text: `About ${o.planetName}: ${list(asks.map((a) => (COUNCILS[a]?.name ?? '').toLowerCase()).filter(Boolean))}.`, button: 'Answer', does: openColony(o),
+        text: `About ${teamOf(snap, o).length > 1 ? `${teamOf(snap, o).length} colonies` : o.planetName}: ${list(asks.map((a) => (COUNCILS[a]?.name ?? '').toLowerCase()).filter(Boolean))}.`, button: 'Answer', does: openColony(o),
       });
     }
   }
@@ -195,10 +198,10 @@ function awayHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
   const caretaker = GOVERNORS.types.find((t) => t.id === 'caretaker')!;
   const known = snap.unlockedResearch.includes(caretaker.research as ResearchId);
   const offer = towns.some((o) => o.governor?.type !== 'caretaker')
-    ? `<p>A free caretaker can run each colony for up to ${caretaker.leadDays} days, as long as it has parts, for ${-caretaker.margin}% less output. Your governors return when you do.</p>
+    ? `<p>A free caretaker can run each colony for up to ${caretaker.leadDays + (snap.unlockedResearch.includes(COLONIES.systems.research as ResearchId) ? COLONIES.systems.caretakerDays : 0)} days, as long as it has parts, for ${-caretaker.margin}% less output. Your governors return when you do.</p>
       <button type="button" class="vw-btn vw-btn-accent" data-emp-away="GO_AWAY" ${known ? '' : 'disabled'}>I'm going away</button>${known ? '' : `<p>Research ${escapeHtml(RESEARCH_TREE[caretaker.research as ResearchId].name)} first.</p>`}`
     : '<p>Caretakers run all your colonies already.</p>';
-  return `${row}<div class="vw-row-body">${first && towns.length > 1 ? `<p>${escapeHtml(first.op.planetName)} is the first to need you.</p>` : ''}${offer}</div>`;
+  return `${row}<div class="vw-row-body">${first && towns.length > 1 ? `<p>${escapeHtml(first.op.planetName)} is the first to need you.</p>` : ''}${offer}${fundHtml(snap)}</div>`;
 }
 
 function areasHtml(snap: SimStateSnapshot): string {

@@ -1,6 +1,6 @@
 # Plan: what is left, and in which order
 
-[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Pieces 1 and 2 are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
+[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Pieces 1 to 3 are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
 
 What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q. On the same day Jack chose what to build first (piece 1, then 2, then 3), one governor for several colonies, and that there will be an ending.
 
@@ -10,7 +10,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 |---|---|---|
 | 0 to 4, 4A, 4B, 4C, 5A, 9 | All of it | One salvage idea from 4A, and what lies at the rim from 4B |
 | **5. Production** | All but one step, which Claude [proposes to drop](#2-a-quicker-tier-iii) | Nothing else |
-| **6. Living colonies** | Most | [Colonies that run themselves](#3-empires-that-run-themselves), [landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
+| **6. Living colonies** | Most, with [colonies that run themselves](#3-empires-that-run-themselves) | [Landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
 | **7. Late game** | Raids, strongholds, all big ships | [Defence research and salvage](#4-defence-and-salvage), [doctrines](#5-doctrines), relay passes |
 | **8. Launch** | Moderation, alerts, accounts, notifications, a load test on a development machine | [Gaps to close](#1-before-strangers-join), then the stages in the [launch plan](launch.md#step-6-letting-people-in) |
 
@@ -20,7 +20,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 |---|---|---|---|---|
 | **1** | [Before strangers join](#1-before-strangers-join): the safety gaps, and a friends list | – | Medium | **Yes.** Built |
 | **2** | [A quicker tier III](#2-a-quicker-tier-iii) | – | Small | Yes, it changes the first 30 hours. Built |
-| **3** | [Empires that run themselves](#3-empires-that-run-themselves) | – | Large | Better before |
+| **3** | [Empires that run themselves](#3-empires-that-run-themselves) | – | Large | Better before. Built |
 | **4** | [Defence and salvage](#4-defence-and-salvage) | – | Small | Either |
 | **5** | [Doctrines](#5-doctrines), one at a time | 1 (friends) for Pathfinder, 4 for Warden | Large | No |
 | **6** | [Worlds worth the trip](#6-worlds-worth-the-trip) | – | Large | No |
@@ -102,6 +102,8 @@ Measured over 30 days with Spaceports in the game, 4 runs of each:
 
 ## 3. Empires that run themselves
 
+**Built** on 2 January 2027. [What was built](#what-was-built-in-piece-3) says where it differs from the plan below.
+
 **What players do.** You found a colony, say what it is for, pick who runs it, and it grows into that. You come back for the decisions that matter.
 
 The older plan had **provinces**: a capital, a shared store, and one council for all. Since then, colonies got a governor each, deliveries that fill every colony from any warehouse, and a list of what needs you. Most of what a province was for exists. What is missing is that 20 colonies mean 20 councils.
@@ -171,6 +173,27 @@ Planetary, tier 4, needs Colony Specialisation and a relic. Colonies use 25% few
 **Steps:** 1. Governors with several colonies. 2. Specialities and regions. 3. Plans. 4. Caretaker Systems. Each can be released by itself.
 
 **Tests:** moving a colony between governors never resets a clock that is late. A plan never spends over its budget, also across a restart. A scripted owner with 20 colonies and 5 minutes a day loses nothing in 90 days. Credits grow under 5% a week in 4 runs of 90 days, and the best city stays under 66,000 cr of ore a day.
+
+### What was built in piece 3
+
+Everything above, without a new world. The rules are in `planet/governor.go`, `planet/plan.go`, `sim/governors.go` and `sim/plans.go`, and every number is in `catalog/data/colonies.json`. What the plan left open or got wrong, all chosen by Claude:
+
+- **Joining a governor is free.** A change for the whole team costs 1,000 cr for each colony. A colony can't move while a council is late, on either side. If the home of a governor is lost, they move to another of their colonies.
+- **The first speciality is free and works at once.** Only a change costs 5,000 cr and a day. Two different ones under one governor give 4 morale, three 6 and four 8.
+- **Goods for buildings follow the deliveries** that the owner set, so a plan only buys with "Buy the rest" on. What a budget leaves over is saved up to the price of the next building.
+- **Governors stop building under 10,000 cr.** In the test with 20 colonies, plans otherwise left nothing for parts, and colonies fell apart.
+- **One press gives all colonies of a governor the same deliveries.** With 20 colonies, setting each was the longest job left.
+- **Each defence level in a drone-held region makes the Combat Data,** also one that isn't a Turret of the colony.
+- **The reserve fund is real credits put aside.** It buys only parts, only while the owner is away, and only where relays reach.
+- **The game suggests a speciality from what the colony makes now,** not from the ground.
+
+| Measured | Result |
+|---|---|
+| 20 colonies with 4 Stewards, 90 days, a few minutes a day | None lost, condition 100. About 33,600 cr a day, 20,000 of it for building |
+| 3 colonies with one Caretaker and Caretaker Systems | All still led after 58 days away |
+| Growth in credits a week, 10 pilots for 90 days, 4 runs, the last 28 days | 7.5, 2.5, 8.8 and 5.9%. Before: 8.8, 6.4, 18.8 and 3.7% |
+
+So it brings no more growth than before, and growth stays above the 5% target, which [Jack chose to leave](README.md#growth-with-projects-monuments-and-wards) until there are real players.
 
 ## 4. Defence and salvage
 

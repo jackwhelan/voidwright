@@ -229,6 +229,12 @@ func outpostView(op *catalog.OutpostState) catalog.OutpostState {
 		g.Since, g.Served, g.Recent = roundTo(g.Since, 100), roundTo(g.Served, 100), nil
 		v.Governor = &g
 	}
+	if v.Plan != nil {
+		p := *v.Plan
+		p.Saved = math.Floor(p.Saved/50) * 50
+		v.Plan = &p
+	}
+	v.SpecialitySec = math.Ceil(v.SpecialitySec/60) * 60
 	if v.Event != nil {
 		ev := *v.Event
 		ev.SecLeft = math.Ceil(ev.SecLeft/60) * 60

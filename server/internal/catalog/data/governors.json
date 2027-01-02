@@ -21,7 +21,8 @@
       "unrestDays": 13,
       "leadDays": 3,
       "fallPerDay": 5,
-      "parts": 1.5
+      "parts": 1.5,
+      "runs": 1
     },
     {
       "id": "steward",
@@ -34,7 +35,8 @@
       "margin": 0,
       "lateStep": 5,
       "lateMost": 15,
-      "leadDays": 30
+      "leadDays": 30,
+      "runs": 5
     },
     {
       "id": "caretaker",
@@ -46,7 +48,8 @@
       "everyDays": 30,
       "margin": -25,
       "sleepDays": 45,
-      "leadDays": 45
+      "leadDays": 45,
+      "runs": 10
     }
   ],
   "names": ["Ada Marlowe", "Bram Okafor", "Cato Lindqvist", "Dara Voss", "Edda Karimi", "Falk Moreau", "Greta Oyelaran", "Hugo Tanaka", "Ines Calloway", "Joss Petrov", "Kaia Brandt", "Lev Adeyemi", "Mira Solano", "Nils Haddad", "Orla Fenwick", "Pavel Nakamura", "Quin Delacroix", "Rhea Lindholm", "Soren Achebe", "Tilda Reyes", "Ulla Castellan", "Viktor Amari", "Wren Halloran", "Yara Eklund"],
@@ -190,6 +193,68 @@
       "choices": [
         {"label": "Buy them paint", "text": "It has a very large sun on it.", "credits": 200, "morale": 8},
         {"label": "Let them use chalk", "text": "It changes every day.", "morale": 4}
+      ]
+    },
+    {
+      "id": "pantry",
+      "name": "A common kitchen",
+      "text": "Everyone cooks alone, and half of it is thrown away.",
+      "choices": [
+        {"label": "Build a big kitchen", "text": "The soup is better than anyone expected.", "credits": 700, "morale": 9},
+        {"label": "Let them share pots", "text": "It works, most evenings.", "morale": 3},
+        {"label": "Food is for workers first", "text": "The shifts run longer.", "boost": 8, "morale": -5}
+      ]
+    },
+    {
+      "id": "spare_crates",
+      "name": "Crates nobody ordered",
+      "text": "A freighter left twenty crates too many, and is long gone.",
+      "choices": [
+        {"label": "Hand them out", "text": "It feels like a holiday.", "morale": 5},
+        {"label": "Use them in the mines", "text": "New ropes, new lamps, new drills.", "boost": 9},
+        {"label": "Send word to the owner", "text": "They thank you, and tell their friends.", "population": 3}
+      ]
+    },
+    {
+      "id": "leaking_roof",
+      "name": "A leaking roof",
+      "text": "Water drips into the east hall. Nobody has dared to look up there.",
+      "choices": [
+        {"label": "Put on a new one", "text": "Dry feet all round.", "credits": 600, "morale": 8},
+        {"label": "Patch it with plates", "text": "Ugly, and tight.", "ore": 40, "morale": 5},
+        {"label": "Put a bucket under it", "text": "The drip has a name by now.", "morale": -2}
+      ]
+    },
+    {
+      "id": "new_wing",
+      "name": "A wing of its own",
+      "text": "The builders have time. What should they add?",
+      "choices": [
+        {"label": "Rooms for guests", "text": "Some of the guests stay.", "credits": 800, "population": 6},
+        {"label": "A reading room", "text": "People write down what they see out there.", "credits": 500, "data": 8, "morale": 2},
+        {"label": "Nothing, let them rest", "text": "The builders approve.", "morale": 3}
+      ]
+    },
+    {
+      "id": "thin_soup",
+      "name": "Thin soup",
+      "text": "The stores are low. The cook wants to know who gets seconds.",
+      "when": "short",
+      "choices": [
+        {"label": "Pay for a fast freighter", "text": "It lands the same night.", "credits": 900, "morale": 9},
+        {"label": "Children first", "text": "Nobody argues with that.", "morale": 2},
+        {"label": "Work for food", "text": "They dig, and they grumble.", "boost": 10, "morale": -7}
+      ]
+    },
+    {
+      "id": "tents",
+      "name": "Tents by the Hub",
+      "text": "Newcomers sleep in tents, and the nights are long here.",
+      "when": "crowded",
+      "choices": [
+        {"label": "Heat the tents", "text": "Warm enough until there are real walls.", "credits": 700, "morale": 8},
+        {"label": "Ask people to take them in", "text": "A few friendships come of it.", "morale": 1},
+        {"label": "Put them on the night shift", "text": "The beds are free by day.", "boost": 10, "morale": -5}
       ]
     },
     {

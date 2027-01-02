@@ -35,8 +35,26 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 			op.MineAccum[rid] = left
 		}
 	}
+	region := catalog.Colonies.Regions[op.Region]
+	// aside is what a colony makes beside its ore.
+	aside := func(rid catalog.ResourceID, n float64) {
+		if op.MineAccum == nil {
+			op.MineAccum = make(map[catalog.ResourceID]float64)
+		}
+		left := op.MineAccum[rid]
+		stepOutpostExtraction(op, rid, &left, n)
+		op.MineAccum[rid] = left
+	}
 	if op.Works.Data > 0 && staffed > 0 {
-		stepOutpostExtraction(op, catalog.ResourceData, &op.DataAccum, op.Works.Data*staffed*hours)
+		data := op.Works.Data * staffed * hours * catalog.SpecialityMult(op.Speciality, catalog.WorkLabs)
+		if found := region.Precursor / 100; found > 0 {
+			aside(catalog.ResourceDataPrecursor, data*found)
+			data *= 1 - found
+		}
+		stepOutpostExtraction(op, catalog.ResourceData, &op.DataAccum, data)
+	}
+	if region.CombatHours > 0 && op.DefenseLevel > 0 {
+		aside(catalog.ResourceDataCombat, float64(op.DefenseLevel)/region.CombatHours*hours)
 	}
 	w.stepSuppliesLocked(ps, op, hours, planet.Grows(op)*hours)
 	planet.StepPeople(op, p, dt)

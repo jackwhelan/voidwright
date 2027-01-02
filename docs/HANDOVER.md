@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. Pieces 1 and 2 are built, so empires that run themselves are next. [Spaceports](plans/spaceports.md#what-was-built) are built.
+**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. Pieces 1 to 3 are built, so [defence and salvage](plans/what-is-left.md#4-defence-and-salvage) is next in the plan, if Jack agrees. [Spaceports](plans/spaceports.md#what-was-built) are built.
 
 ## Open work
 
@@ -54,6 +54,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Laws for a game run from Ireland](plans/launch.md#laws-to-check)**, from launch step 4 | Irish, EU and UK rules are checked. Drafts of the UK assessments are with Jack, outside this public repository. | People in the UK can play from the start, so Jack checks and signs the assessments, and gets advice on a UK representative for data protection. Jack also signs the data protection impact assessment, drafted in the same document. |
 | **[Safety gaps](plans/what-is-left.md#safety-gaps)**, the first half of piece 1 | Built: new guests can give nothing away for a day, a limit on players, a word to apps that are too old, land kept for first colonies, a private port, no published database password, an update script that goes back, and a speed line in the settings. No new world is needed. | **Before the next update of the live server, Jack checks [the database password](DEPLOYMENT.md#changing-the-database-password)**: the server does not start with the published one. Jack compares the `voidwright-update` on that machine, which nobody else has seen, with `scripts/voidwright-update.sh`. |
 | **[One friends list](plans/what-is-left.md#one-friends-list)**, the second half of piece 1 | Built: friends see where the other is, pay no toll, and can dock where strangers may not. It is in the privacy policy, the data download and account deletion. No new world is needed. | Trying it with two phones. The drafts of the UK assessments that Jack has were written before it: **finding and adding other players** belongs in them before Jack signs. |
+| **[Empires that run themselves](plans/what-is-left.md#what-was-built-in-piece-3)**, piece 3 | Built: one governor for up to 5 or 10 colonies, specialities, building plans with a daily budget, effects of regions, Caretaker Systems and a reserve fund. No new world is needed, but the server and the app must be updated together. | Trying it on a phone: **Test tools → Give me everything**, **Found 4 Towns at once**, then **Empire → Colonies and outposts**. Jack has the list of choices to review. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
@@ -62,7 +63,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 1. Before strangers join: built.
 2. A quicker tier III: built.
-3. Empires that run themselves: one governor for several colonies, what a colony is for, and building plans.
+3. Empires that run themselves: built.
 4. Defence research, wards for colonies, and salvage.
 5. Doctrines. 6. Landmarks and creatures. 7. An ending at the rim. 8. Public works.
 

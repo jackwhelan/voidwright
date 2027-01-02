@@ -285,6 +285,23 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.co-kinds.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.co-budgets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.co-budgets button {
+  min-height: 44px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text-primary);
+  background: #121c28;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.co-budgets button.is-on { border-color: var(--accent-teal); background: #16323a; }
 .co-kind {
   min-height: 56px;
   padding: 8px 4px;

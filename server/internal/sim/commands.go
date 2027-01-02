@@ -319,7 +319,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "REPAIR_HOLDING" && head.Type != "CLOSE_RAID_REPORTS" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "JOIN_GOVERNOR" && head.Type != "SET_SPECIALITY" && head.Type != "SET_PLAN" && head.Type != "SET_CARE_FUND" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "REPAIR_HOLDING" && head.Type != "CLOSE_RAID_REPORTS" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -692,6 +692,22 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		}
 	case "APPOINT_GOVERNOR":
 		if err := w.appointGovernorLocked(ps, raw); err != nil {
+			return err
+		}
+	case "JOIN_GOVERNOR":
+		if err := w.joinGovernorLocked(ps, raw); err != nil {
+			return err
+		}
+	case "SET_SPECIALITY":
+		if err := w.setSpecialityLocked(ps, raw); err != nil {
+			return err
+		}
+	case "SET_PLAN":
+		if err := w.setPlanLocked(ps, raw); err != nil {
+			return err
+		}
+	case "SET_CARE_FUND":
+		if err := w.setCareFundLocked(ps, raw); err != nil {
 			return err
 		}
 	case "HOLD_COUNCIL":

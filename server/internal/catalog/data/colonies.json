@@ -1,0 +1,36 @@
+{
+  "team": {"withinLY": 150, "variety": 2, "varietyMost": 8},
+  "speciality": {"research": "colony_specialisation", "stage": 2, "credits": 5000, "days": 1, "more": 25, "less": 10, "port": 25},
+  "specialities": [
+    {"id": "mining", "name": "Mining", "text": "Mines dig 25% more. Farms, Labs and wages give 10% less.", "more": "mines"},
+    {"id": "farming", "name": "Farming", "text": "Farms grow 25% more. Mines, Labs and wages give 10% less.", "more": "farms"},
+    {"id": "science", "name": "Science", "text": "Labs make 25% more. Mines, Farms and wages give 10% less.", "more": "labs"},
+    {"id": "trade", "name": "Trade", "text": "Wages are 25% higher, and so is what a Spaceport brings. Mines, Farms and Labs give 10% less.", "more": "wages"}
+  ],
+  "regions": {
+    "rich": {"text": "Rich veins: Mines dig 15% more.", "mines": 15},
+    "hive": {"text": "Drones hold this region: raids are one level stronger, and each defence level makes 1 Combat Data every 3 hours.", "raidLevels": 1, "combatHours": 3},
+    "ruins": {"text": "Full of ruins: a tenth of what Labs make is Precursor Data.", "precursor": 10},
+    "stormy": {"text": "Storms: Generators give half as much again.", "power": 50},
+    "calm": {"text": "A calm region: morale rests 5 higher.", "morale": 5},
+    "quiet": {"text": "A quiet region: people move in 25% faster.", "growth": 25}
+  },
+  "systems": {"research": "caretaker_systems", "parts": 0.75, "caretakerDays": 15, "fundStep": 5000, "fundMost": 1000000},
+  "building": {
+    "budgets": [0, 1000, 2500, 5000, 10000, 25000],
+    "retrySec": 600,
+    "leaves": 10000,
+    "workers": 0.9,
+    "homesFull": 0.85,
+    "plans": [
+      {"id": "mining", "name": "Mining town", "text": "Mines first, then room for the ore.", "focus": "mine", "suits": "mining",
+        "wants": [{"kind": "mine", "count": [1, 2, 3, 4]}, {"kind": "warehouse", "count": [1, 1, 2, 4]}, {"kind": "farm", "count": [0, 1, 2, 4]}, {"kind": "park", "count": [0, 1, 1, 2]}, {"kind": "clinic", "count": [0, 1, 1, 2]}, {"kind": "turret", "count": [0, 0, 1, 1]}, {"kind": "lab", "count": [0, 0, 1, 2]}]},
+      {"id": "farming", "name": "Farming town", "text": "Farms first. It feeds itself, and others too.", "focus": "farm", "suits": "farming",
+        "wants": [{"kind": "farm", "count": [1, 3, 5, 9]}, {"kind": "mine", "count": [0, 1, 1, 1]}, {"kind": "warehouse", "count": [0, 0, 1, 2]}, {"kind": "park", "count": [0, 1, 2, 3]}, {"kind": "clinic", "count": [0, 0, 1, 2]}, {"kind": "turret", "count": [0, 0, 1, 1]}]},
+      {"id": "science", "name": "Science town", "text": "Labs first, and enough Farms to feed them.", "focus": "lab", "suits": "science",
+        "wants": [{"kind": "lab", "count": [1, 2, 4, 8]}, {"kind": "farm", "count": [0, 1, 2, 4]}, {"kind": "park", "count": [0, 1, 1, 2]}, {"kind": "clinic", "count": [0, 0, 1, 1]}, {"kind": "turret", "count": [0, 0, 1, 1]}, {"kind": "mine", "count": [0, 0, 1, 1]}]},
+      {"id": "city", "name": "City", "text": "A bit of everything, and a good life.", "focus": "habitat", "suits": "trade",
+        "wants": [{"kind": "farm", "count": [1, 1, 3, 5]}, {"kind": "park", "count": [0, 1, 2, 3]}, {"kind": "mine", "count": [0, 1, 2, 2]}, {"kind": "clinic", "count": [0, 1, 1, 3]}, {"kind": "turret", "count": [0, 0, 1, 1]}, {"kind": "warehouse", "count": [0, 0, 1, 1]}, {"kind": "lab", "count": [0, 0, 1, 2]}]}
+    ]
+  }
+}

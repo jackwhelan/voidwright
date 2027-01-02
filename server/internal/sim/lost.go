@@ -211,10 +211,12 @@ func (w *World) releaseAsLocked(ps *PlayerSession, at int, former string, collap
 		PrimaryResource: op.PrimaryResource, SecondaryResource: op.SecondaryResource, Richness: op.Richness, ExtractorLevel: op.ExtractorLevel, RefineryLevel: op.RefineryLevel,
 		Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project, Monument: op.Monument, Works: op.Works, StorageCapacity: op.StorageCapacity, BuildPercent: op.BuildPercent,
 		Hex: op.Hex, SiteGrowth: op.SiteGrowth, Population: op.Population, Morale: catalog.Planets.Colony.StartMorale, Storage: map[catalog.ResourceID]int{},
+		Region: op.Region, Speciality: op.Speciality,
 	}
 	if op.Port != nil { // from now on it is open to everyone, without tax
 		l.Colony.Port = &catalog.Port{Hex: op.Port.Hex, Level: op.Port.Level}
 	}
+	ps.leaveHome(&ps.Outposts[at]) // whoever ran it still runs the others
 	ps.Outposts = slices.Delete(ps.Outposts, at, at+1)
 	if !slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == op.PlanetID }) {
 		w.settlers[op.PlanetID] = slices.DeleteFunc(slices.Clone(w.settlers[op.PlanetID]), func(o *PlayerSession) bool { return o == ps })
@@ -321,6 +323,11 @@ func welcomeBack(ps *PlayerSession) {
 	}
 }
 
+// caretakerDays is how long a Caretaker holds a colony without its owner.
+func (ps *PlayerSession) caretakerDays() float64 {
+	return planet.LeadDays(&catalog.OutpostState{Governor: &catalog.Governor{Type: catalog.GovernorCaretaker}, Systems: hasResearch(ps, catalog.Colonies.Systems.Research)})
+}
+
 // goAwayLocked puts Caretakers in charge of all colonies, or brings back who ran them before.
 func (w *World) goAwayLocked(ps *PlayerSession, away bool) *CmdError {
 	def := catalog.GovernorTypes[catalog.GovernorCaretaker]
@@ -344,11 +351,12 @@ func (w *World) goAwayLocked(ps *PlayerSession, away bool) *CmdError {
 		op.Margin = planet.Margin(op, false)
 		n++
 	}
+	w.orderColoniesLocked(ps)
 	switch {
 	case n == 0:
 		return &CmdError{Code: "INVALID_INPUT", Message: "Nothing would change."}
 	case away:
-		w.pushEvent(ps, "success", fmt.Sprintf("Caretakers look after your colonies for up to %.0f days. Press \"I'm back\" in Empire when you return.", def.LeadDays))
+		w.pushEvent(ps, "success", fmt.Sprintf("Caretakers look after your colonies for up to %.0f days. Press \"I'm back\" in Empire when you return.", ps.caretakerDays()))
 	default:
 		w.pushEvent(ps, "success", "Welcome back. Your colonies are run as before.")
 	}

@@ -119,7 +119,7 @@ func (w *World) FillForLoadTest(ctx context.Context, st store.Store, o LoadWorld
 		case "traveller":
 			ps.Player.Cargo = map[catalog.ResourceID]int{catalog.ResourceDeuterium: 50_000}
 		case "settler":
-			if _, cerr := w.foundForTestLocked(ps); cerr == nil {
+			if w.foundForTestLocked(ps, ps.CurrentSystemID) != nil {
 				_, _ = w.growColoniesLocked(ps) // a full planet has no room to grow, which is fine
 			}
 		}
@@ -153,7 +153,7 @@ func (w *World) FillForLoadTest(ctx context.Context, st store.Store, o LoadWorld
 		for range n {
 			for range 20 { // some systems have no room
 				ps.CurrentSystemID = near[rng.Intn(min(4000, len(near)))].ID
-				if _, cerr := w.foundForTestLocked(ps); cerr == nil {
+				if w.foundForTestLocked(ps, ps.CurrentSystemID) != nil {
 					left--
 					if rng.Intn(4) == 0 {
 						_, _ = w.growColoniesLocked(ps)

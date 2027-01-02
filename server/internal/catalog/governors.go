@@ -29,6 +29,7 @@ type GovernorDef struct {
 	LeadDays   float64 `json:"leadDays"`   // the same, until the colony starts to decline
 	FallPerDay float64 `json:"fallPerDay"` // how fast its condition falls then, if not as usual
 	Parts      float64 `json:"parts"`      // maintenance parts it uses, as a share of the usual, if not that
+	Runs       int     `json:"runs"`       // colonies that one can run
 }
 
 type CouncilChoice struct {
@@ -86,8 +87,8 @@ func validateGovernors() error {
 		return fmt.Errorf("governors.json needs a caretaker")
 	}
 	for _, g := range d.Types {
-		if g.Name == "" || g.EveryDays <= 0 || g.LeadDays < g.EveryDays {
-			return fmt.Errorf("governor %q needs a name, days between councils and no fewer until it stops leading", g.ID)
+		if g.Name == "" || g.EveryDays <= 0 || g.Runs < 1 || g.LeadDays < g.EveryDays {
+			return fmt.Errorf("governor %q needs a name, colonies to run, days between councils and no fewer until it stops leading", g.ID)
 		}
 		if _, ok := ResearchTree[g.Research]; g.Research != "" && !ok {
 			return fmt.Errorf("governor %q needs unknown research", g.ID)

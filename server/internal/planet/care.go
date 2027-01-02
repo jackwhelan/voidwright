@@ -72,13 +72,25 @@ func PartsPerDay(op *catalog.OutpostState) float64 {
 			share = more
 		}
 	}
+	if op.Systems {
+		share *= catalog.Colonies.Systems.Parts
+	}
 	return float64(op.Works.Levels+1) / catalog.Town.Care.LevelsPerPart * share
+}
+
+// LeadDays is how long the governor of a colony leads it without a council.
+func LeadDays(op *catalog.OutpostState) float64 {
+	days := catalog.GovernorTypes[op.Governor.Type].LeadDays
+	if op.Systems && op.Governor.Type == catalog.GovernorCaretaker {
+		days += catalog.Colonies.Systems.CaretakerDays
+	}
+	return days
 }
 
 // Led is whether somebody is in charge: a governor who had a council lately, or an owner who played lately.
 func Led(op *catalog.OutpostState, awayDays float64) bool {
 	if g := op.Governor; g != nil {
-		return g.Since <= catalog.GovernorTypes[g.Type].LeadDays
+		return g.Since <= LeadDays(op)
 	}
 	return awayDays <= catalog.Town.Care.LeaderDays
 }

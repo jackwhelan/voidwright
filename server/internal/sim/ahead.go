@@ -79,7 +79,7 @@ func (w *World) declinesLocked(ps *PlayerSession) (out []decline) {
 		if g := op.Governor; g != nil {
 			def := catalog.GovernorTypes[g.Type]
 			parts += sent[op.ID]
-			lead = math.Max(0, def.LeadDays-g.Since)
+			lead = math.Max(0, planet.LeadDays(op)-g.Since)
 			if def.FallPerDay > 0 {
 				rate = def.FallPerDay
 			}
@@ -103,12 +103,13 @@ func (w *World) declinesLocked(ps *PlayerSession) (out []decline) {
 func (w *World) partsSentLocked(ps *PlayerSession) map[string]float64 {
 	part := catalog.Town.Care.Part
 	var joined map[string]bool
-	var own, buy []*catalog.OutpostState
-	ownUse, buyCost, keep := 0.0, 0.0, int64(0)
+	var own, buy, fund []*catalog.OutpostState
+	ownUse, buyCost, fundCost, keep := 0.0, 0.0, 0.0, int64(0)
+	funded := ps.CareFund > 0 && hasResearch(ps, catalog.Colonies.Systems.Research)
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
 		plan := deliveryPlan(op)
-		if op.Governor == nil || op.Hex == nil || !plan.Own && !plan.Buy {
+		if op.Governor == nil || op.Hex == nil || !plan.Own && !plan.Buy && !funded {
 			continue
 		}
 		if joined == nil {
@@ -118,6 +119,9 @@ func (w *World) partsSentLocked(ps *PlayerSession) map[string]float64 {
 			continue
 		}
 		use := planet.PartsPerDay(op)
+		if funded {
+			fund, fundCost = append(fund, op), fundCost+use*w.fundPrice(op)
+		}
 		if plan.Own {
 			own, ownUse = append(own, op), ownUse+use
 		}
@@ -140,6 +144,9 @@ func (w *World) partsSentLocked(ps *PlayerSession) map[string]float64 {
 	}
 	for _, op := range buy {
 		out[op.ID] += math.Max(0, float64(ps.Player.Credits-keep)) / buyCost
+	}
+	for _, op := range fund {
+		out[op.ID] += float64(ps.CareFund) / fundCost
 	}
 	return out
 }
@@ -252,7 +259,7 @@ func (w *World) coloniesAheadLocked(ps *PlayerSession) []catalog.AheadNote {
 func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	rules, s := &catalog.Encounters.Raid, &ps.Raids
 	all, points := w.raidableLocked(ps), w.defencePointsLocked(ps)
-	weak := func(h holding) bool { return points[h.sysID] < rules.Levels[raidHazard(w.stars[h.sysID])-1].Strength }
+	weak := func(h holding) bool { return points[h.sysID] < rules.Levels[w.raidHazard(&h)-1].Strength }
 	if !slices.ContainsFunc(all, weak) {
 		return nil
 	}
