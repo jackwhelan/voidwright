@@ -86,6 +86,7 @@ func (w *World) crewViewLocked(ps *PlayerSession) *catalog.CrewView {
 	if v.Gear == nil {
 		v.Gear = map[string]int{}
 	}
+	v.Boats = ps.boats()
 	now := w.now().UnixMilli()
 	for _, m := range c.Members {
 		rest := int(math.Ceil(float64(m.ReadyMs-now) / 60_000))
@@ -179,7 +180,7 @@ func (w *World) startCrewLocked(ps *PlayerSession, g *planet.Ground, hex int, pa
 			items[id] = n
 		}
 	}
-	if why := planet.CheckPack(items, ps.crewSlots(), ps.crewCamps()); why != "" {
+	if why := planet.CheckPack(items, ps.crewSlots()+boatSlots(ps.Player.ShipByID(pack.Boat)), ps.crewCamps()); why != "" {
 		return &CmdError{Code: "FORBIDDEN", Message: why}
 	}
 	cost := 0.0
@@ -222,6 +223,9 @@ func (w *World) startCrewLocked(ps *PlayerSession, g *planet.Ground, hex int, pa
 	pack.Items = items
 	ps.Crew.Last, ps.Crew.Trip = &pack, ps.Crew.Trip+1
 	ps.Expedition, ps.Player.JumpSpool = e, nil
+	if pack.Boat != 0 {
+		res = w.launchBoatLocked(ps, pack.Boat)
+	}
 	return w.finishGroundLocked(ps, res)
 }
 
@@ -246,6 +250,7 @@ func (w *World) bringCrewHomeLocked(ps *PlayerSession, fee int64) {
 		e.Stored = map[catalog.ResourceID]int{}
 	}
 	ps.Expedition = nil
+	ps.boatHome(e)
 	clinic := slices.ContainsFunc(ps.Outposts, func(op catalog.OutpostState) bool {
 		return slices.ContainsFunc(op.Buildings, func(b catalog.Building) bool { return b.Kind == "clinic" })
 	})
@@ -339,6 +344,9 @@ func (w *World) groundHoldsShipLocked(ps *PlayerSession) *CmdError {
 	if e == nil || e.UntilMs > 0 || planet.AtCamp(e) {
 		return nil
 	}
+	if e.Ship != 0 { // they can look after themselves, except down there
+		return busyInside(e)
+	}
 	if len(e.Crew) == 0 {
 		return &CmdError{Code: "CONFLICT", Message: "Bring your rover back aboard before jumping."}
 	}
@@ -350,6 +358,10 @@ func (w *World) leaveCrewLocked(ps *PlayerSession) {
 	if e := ps.Expedition; e != nil && e.UntilMs == 0 {
 		days := catalog.Expeditions.Rules.WaitDays
 		e.UntilMs = w.now().AddDate(0, 0, days).UnixMilli()
+		if e.Ship != 0 {
+			w.leaveBoatLocked(ps, days)
+			return
+		}
 		w.pushEvent(ps, "info", fmt.Sprintf("Your crew waits at their camp on %s for up to %d days.", w.planetLocked(e.PlanetID).body.Name, days))
 	}
 }
@@ -364,6 +376,10 @@ func (w *World) meetCrewLocked(ps *PlayerSession) {
 
 func (w *World) stepCrewLocked(ps *PlayerSession) {
 	if e := ps.Expedition; e != nil && e.UntilMs > 0 && w.now().UnixMilli() >= e.UntilMs {
+		if e.Ship != 0 {
+			w.boatComesAfterLocked(ps)
+			return
+		}
 		w.pushEvent(ps, "warn", "Your crew waited long enough. A rescue ship brought them home from "+w.planetLocked(e.PlanetID).body.Name+".")
 		w.bringCrewHomeLocked(ps, catalog.Expeditions.Rules.RescueCredits)
 		ps.Dirty = true

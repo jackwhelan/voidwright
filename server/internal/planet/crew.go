@@ -326,6 +326,10 @@ func injure(g *Ground, e *catalog.Expedition, rng *prng.SeededRng, res *Result) 
 
 // checkCrew ends a trip that cannot go on. What is stored comes home in any case.
 func checkCrew(g *Ground, e *catalog.Expedition, res Result) Result {
+	rescue := "A rescue ship brings your crew home."
+	if e.Ship != 0 {
+		rescue = "Their ship picks them up, but not what they carried."
+	}
 	lost := func(why string) Result {
 		res.Ended = "lost"
 		if res.Severity == "" {
@@ -338,7 +342,7 @@ func checkCrew(g *Ground, e *catalog.Expedition, res Result) Result {
 	case len(e.Crew) == 0:
 		return lost("Nobody is left on the ground.")
 	case e.Hull <= 0:
-		return lost("The rover is wrecked. A rescue ship brings your crew home.")
+		return lost("The rover is wrecked. " + rescue)
 	case e.Hex == e.Landing || e.Site != nil || e.Vault != nil || e.Under != nil || slices.Contains(e.Camps, e.Hex):
 		return res
 	case e.Items[catalog.ItemCamp] > 0 && canCamp(g, e) == "", whyNoLander(g, e) == "":
@@ -349,7 +353,7 @@ func checkCrew(g *Ground, e *catalog.Expedition, res Result) Result {
 			return res
 		}
 	}
-	return lost("The rover is out of power. A rescue ship brings your crew home.")
+	return lost("The rover is out of power. " + rescue)
 }
 
 func canCamp(g *Ground, e *catalog.Expedition) string {

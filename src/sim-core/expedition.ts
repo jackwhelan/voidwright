@@ -42,6 +42,11 @@ export interface Expedition {
   flown?: boolean;
   under?: CaveView | null;
   waitHours?: number; // while the ship is away
+  // Only for a crew that a small ship took down.
+  ship?: number;
+  flying?: 'down' | 'up';
+  alone?: boolean; // they work by themselves
+  homeward?: boolean;
 }
 
 // ---- What the player's screen is told. Hidden ground is left out, not just covered up.

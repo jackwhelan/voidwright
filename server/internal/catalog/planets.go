@@ -364,7 +364,19 @@ type Expedition struct {
 	Under    *CaveState         `json:"under,omitempty"`
 	Deep     string             `json:"deep,omitempty"`    // the kind of way down whose bottom they reached
 	UntilMs  int64              `json:"untilMs,omitempty"` // how long they wait for a ship that has left
+
+	// Only for a crew that a small ship from a hangar took down.
+	Ship     int    `json:"ship,omitempty"`     // its ID
+	Flying   string `json:"flying,omitempty"`   // FlyingDown or FlyingUp, or empty once it has landed
+	Alone    bool   `json:"alone,omitempty"`    // they work by themselves
+	Homeward bool   `json:"homeward,omitempty"` // and are on their way back to their ship
+	Passed   []int  `json:"passed,omitempty"`   // places they left alone when they were by themselves
 }
+
+const (
+	FlyingDown = "down"
+	FlyingUp   = "up"
+)
 
 // ExpeditionView is an expedition as its player sees it: what is hidden underground is left out.
 type ExpeditionView struct {

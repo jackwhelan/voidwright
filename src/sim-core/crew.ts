@@ -35,6 +35,7 @@ export interface CrewPack {
   crew: number[];
   items: Record<string, number>;
   goal: string;
+  boat?: number;
 }
 export interface CrewView {
   members: CrewMemberView[];
@@ -45,6 +46,8 @@ export interface CrewView {
   gear: Record<string, number>;
   last: CrewPack | null;
   memorial: string[] | null;
+  /** The ships in the hangar that can take a crew down. */
+  boats?: { shipId: number; slots: number; speed: number }[];
 }
 export interface CaveView {
   kind: string;

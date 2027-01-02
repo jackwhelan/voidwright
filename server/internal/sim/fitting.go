@@ -460,6 +460,11 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 // boardShipLocked moves the pilot into another ship. Each ship keeps its own damage and insurance. With bring, the parts and
 // tuning come along, what was on the other ship is taken off, and what finds no place becomes a spare.
 func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError {
+	return w.boardMakingRoomLocked(ps, id, bring, ps.Player.ShipID)
+}
+
+// boardMakingRoomLocked also takes a ship out of the hangar of the other one, if the one the pilot comes in finds no room there.
+func (w *World) boardMakingRoomLocked(ps *PlayerSession, id int, bring bool, out int) *CmdError {
 	p := &ps.Player
 	from, to := p.Flown(), p.ShipByID(id)
 	if to == nil || catalog.Hulls[to.Chassis].MaxHull == 0 {
@@ -468,13 +473,22 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	if from == to {
 		return nil
 	}
+	if err := awayErr(to); err != nil {
+		return err
+	}
 	if err := w.reachLocked(ps, to); err != nil {
 		return err
 	}
+	comesIn := catalog.Hulls[to.Chassis].Hangar > 0 && !catalog.Hulls[from.Chassis].Heavy
 	if name := catalog.Hulls[to.Chassis].Name; to.Crippled {
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s is crippled. Repair it first.", name)}
 	} else if to.Crew < catalog.Hulls[to.Chassis].Crew {
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s needs its crew first.", name)}
+	}
+	if comesIn {
+		if err := roomInHangar(p, to, from.ID, out); err != nil {
+			return err
+		}
 	}
 	cargo, fuel, at := p.Cargo, p.Fuel, to.Place
 	place := w.partWaysLocked(ps, from, to)
@@ -498,8 +512,8 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		from.Damage, to.Tuning, to.Damage = damage, nil, 0
 		from.Place, to.Place = place, nil
 		leaveHangar(p, to.ID)
-		if catalog.Hulls[to.Chassis].Hangar > 0 && !catalog.Hulls[from.Chassis].Heavy {
-			enterHangar(p, to, from.ID)
+		if comesIn {
+			enterHangar(p, to, from.ID, out)
 		}
 	}); err != nil {
 		p.Cargo, p.Fuel = cargo, fuel
@@ -582,6 +596,7 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		HullID     catalog.HullID `json:"hullId"`
 		ShipID     int            `json:"shipId"`
 		BringParts bool           `json:"bringParts"`
+		Out        int            `json:"out"`
 		Another    bool           `json:"another"`
 		Name       string         `json:"name"`
 		Chassis    catalog.HullID `json:"chassis"`
@@ -593,6 +608,11 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid fitting command."}
 	}
 	p := &ps.Player
+	if c.ShipID != 0 {
+		if err := awayErr(p.ShipByID(c.ShipID)); err != nil {
+			return err
+		}
+	}
 	switch head {
 	case "SAVE_BUILD":
 		return saveBuild(p, c.Name, c.Chassis, c.shipLayout)
@@ -635,16 +655,16 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		if ps.CombatLeft > 0 && p.DockedStationID == nil {
 			return &CmdError{Code: "FORBIDDEN", Message: "Not in a fight."}
 		}
-		return w.boardShipLocked(ps, c.ShipID, false)
+		return w.boardMakingRoomLocked(ps, c.ShipID, false, c.Out)
 	}
 	if !w.hasDockedShipyard(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
 	}
 	if head == "STOW_SHIP" {
-		return w.stowShipLocked(ps, c.ShipID)
+		return w.stowShipLocked(ps, c.ShipID, c.Out)
 	}
 	if head == "BOARD_SHIP" {
-		return w.boardShipLocked(ps, c.ShipID, c.BringParts)
+		return w.boardMakingRoomLocked(ps, c.ShipID, c.BringParts, c.Out)
 	}
 	h, ok := catalog.Hulls[c.HullID]
 	if !ok {

@@ -488,11 +488,11 @@ Not built: the scripted captain of the simulator does not use the game's own Dry
 | Hangar Decks | Repairs ships in any hangar, 5% of the hull every 10 seconds | Hangars themselves, which came with Cruiser Keels |
 | Changing parts on a Haven | Small ships in its hangar, and guests their own, from spares and other ships. No buying | All ordinary parts |
 | Waking aboard | In the same system and outside the Core: at the helm of your own Haven, or aboard a friend's that lets you dock | Anywhere |
-| Full hangar | The ship that was inside longest makes room at the shipyard | Refused |
+| Full hangar | The game asks which ship makes room at the shipyard, as Jack chose on 2 January 2027. First built: the one that was inside longest | |
 | A crippled ship | You leave in the ship that came in last, and the others stay inside | All are launched |
 | Repairs | Never take Neutronium | 15% of everything |
 | Hive notices | With step 10 | Class 5 and 6 |
-| Expeditions from hangar ships | Not built | 3 landers on a Haven |
+| Expeditions from hangar ships | [Built later](#crews-in-small-ships), as Jack asked on 2 January 2027 | 3 landers on a Haven |
 
 **Measured** by a scripted pilot who never misses a turn, with Siege Batteries:
 
@@ -512,6 +512,25 @@ Not built: the scripted captain of the simulator does not use the game's own Dry
 Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. Since 2 January 2027 [more drones come for one pilot on a shared server](late-game.md#hive-strongholds). `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
 
 Not tried: a real phone, and two Havens with 30 pilots in one system.
+
+### Crews in small ships
+
+Built after Jack's yes on 2 January 2027: "You send a crew down while you stay aboard the Haven." A crew could already land from any ship, a Haven too, but the pilot had to steer every step. So these crews **work by themselves**, and nothing they do holds the big ship up. The rules are in `sim/boats.go`, what the crew does on the ground in `planet/alone.go`, the numbers under `boat` in `expeditions.json`, and the screens in `boat-ui.ts`.
+
+Chosen by Claude, with the other ways in report P, P18 to P27:
+
+| Point | Built |
+|---|---|
+| Who steers | They do, one careful action every 8 seconds while the pilot plays. The pilot can take over and hand back |
+| How many | One expedition at a time, as before |
+| From where | Ships that are a `home`, with the small ship in their hangar |
+| The ship | Keeps its place in the hangar, and is `away`. Nothing shoots at it |
+| Its hold and speed | 1 more equipment slot for each 40 m³, at most 4, and a shorter flight |
+| The big ship jumps | They go on, wait for 7 days, then follow for free with everything |
+| A fight | They wait near the planet until it is over |
+| The big ship is beaten | They go on, and return to the hangar of the wreck. If theirs was the only ship, they fetch the pilot |
+
+**Measured** over 21 trips that nobody steered: 20 reached their goal, nobody was hurt, they took 39 to 65 actions, or 5 to 9 minutes, and brought home goods worth about 2,840 cr on average.
 
 ## Step 10 in detail
 

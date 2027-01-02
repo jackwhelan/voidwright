@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strconv"
@@ -299,7 +300,8 @@ func TestASmallShipIsPutInTheHangar(t *testing.T) {
 	captain.CurrentSystemID, p.DockedStationID = "core-0", &cradle.ID
 	refuse(t, w, captain.ID, stow(p.ShipOf(catalog.HullRampart).ID))
 	refuse(t, w, captain.ID, stow(99))
-	do(t, w, captain.ID, stow(kestrel))
+	refuse(t, w, captain.ID, stow(kestrel)) // it is full, and nobody said which to take out
+	do(t, w, captain.ID, fmt.Sprintf(`{"type":"STOW_SHIP","shipId":%d,"out":%d}`, kestrel, vesper))
 	if !slices.Equal(p.Flown().Carries, catalog.Hangar{kestrel}) || carrierOf(p, vesper) != nil {
 		t.Errorf("carries %d, not the Kestrel", p.Flown().Carries)
 	}

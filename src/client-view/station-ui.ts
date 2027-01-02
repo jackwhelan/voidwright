@@ -74,6 +74,8 @@ export interface StationActs {
   /** Draws it anew with the next news from the game, which leaves fields alone that the caller still changes. */
   stale: () => void;
   openPage: (page: StationPage) => void;
+  /** Who goes down to a planet in a ship from the hangar, and how they are getting on. */
+  openCrew: () => void;
   openEmpire: (tab: EmpireTab) => void;
   /** Goes to the workshop for a module or hull that no shop sells. */
   make: (gear: string) => void;
@@ -397,7 +399,7 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
       bindDeckEvents(el, on.dispatch, (shipId) => {
         ui.fitting.shipId = shipId === snap.player.shipId ? undefined : shipId;
         on.openPage('fitting');
-      });
+      }, on.openCrew);
       break;
     case 'market':
       clicks(el, '#btn-sell-all', () => {

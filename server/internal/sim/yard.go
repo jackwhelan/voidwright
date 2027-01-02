@@ -312,9 +312,12 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 	stowPolicy(p, from)
 	to, fuel := p.ShipOf(catalog.HullVesper), p.Fuel
 	boat := (*catalog.Ship)(nil)
-	if n := len(from.Carries); n > 0 { // the others stay in its hangar
-		boat = p.ShipByID(from.Carries[n-1])
+	for _, id := range slices.Backward(from.Carries) { // the others stay in its hangar
+		if s := p.ShipByID(id); s != nil && (boat == nil || boat.Away && !s.Away) {
+			boat = s
+		}
 	}
+	fetched := boat != nil && boat.Away // the crew leaves the planet to fetch their pilot, if there is no other ship
 	if boat != nil {
 		to = boat
 	}
@@ -333,6 +336,11 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 		stats := w.computeStats(ps)
 		p.Hull, p.Shield, p.Fuel = left*stats.MaxHull, stats.MaxShield, min(fuel, stats.MaxFuel)
 		w.pushEvent(ps, "danger", fmt.Sprintf("Your %s is crippled (%s). You got away in your %s. It waits here until you repair it.", name, source, catalog.Hulls[to.Chassis].Name))
+		if fetched {
+			w.pushEvent(ps, "info", "Your crew broke off their trip to fetch you.")
+			w.bringCrewHomeLocked(ps, 0)
+			return
+		}
 		w.meetCrewLocked(ps) // their ship is gone, but the pilot is not
 		return
 	}

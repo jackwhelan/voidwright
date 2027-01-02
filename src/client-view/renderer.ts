@@ -851,6 +851,11 @@ export class TacticalRenderer {
 
     this.drawVessels(snap, cam.sysZoom);
     this.drawShuttle(snap, cam.sysZoom);
+    const { boat } = snap.player;
+    if (boat && !snap.player.jumpTransit) {
+      this.drawPlayerShip(boat.x, boat.y, boat.angle, boat.hullId, 120, 0, cam.sysZoom, '#4cc9c0', 0, '');
+      this.drawName(boat.x, boat.y + SHIP_UNIT * sizeOf(boat.hullId) + 8 / cam.sysZoom, 'Your crew', '#4cc9c0', cam.sysZoom);
+    }
 
     // Remote Multiplayer Peers
     if (snap.multiplayer?.peers?.length) {
