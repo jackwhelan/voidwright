@@ -12,8 +12,9 @@ That makes `ambush-some-track.mp3` here. Nothing else has to change: **the first
 |---|---|---|---|
 | `explore` | Flying around, the map, and everything not below | Goes on where it stopped | Silence |
 | `jump` | From charging a jump until arrival | From the start each time, at once | `explore` goes on |
-| `ambush` | Drones on their way, or hunting you: ambushes and small fights | From the start, at once | `battle`, then `explore` |
-| `battle` | Hive nests, strongholds, raids, convoys under attack, and a Hive carrier after you | From the start, at once | `ambush`, then `explore` |
+| `fight` | Small fights that aren't an ambush: drones that live here and hunt you | From the start, at once | `ambush`, then `battle`, then `explore` |
+| `ambush` | Drones of an ambush, on their way or here | From the start, at once | `fight`, then `battle`, then `explore` |
+| `battle` | Hive nests, strongholds, raids, convoys under attack, and a Hive carrier after you | From the start, at once | `ambush`, then `fight`, then `explore` |
 | `menu` | The main menu | Goes on where it stopped | `explore` |
 | `station` | Docked | Goes on where it stopped | `explore` |
 | `planet` | Looking at a planet, with its rover, crew or colony | Goes on where it stopped | `explore` |
