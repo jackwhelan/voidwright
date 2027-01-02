@@ -35,6 +35,7 @@ type raidState struct {
 
 	kept     map[string]float64 // by colony, for how many more seconds its governor looks after its defences
 	points   map[string]int     // by holding, what its defences were worth at full strength a moment ago
+	due      float64            // seconds that its defences have waned and that are not counted yet
 	keptWait float64            // until that is worked out again
 }
 
@@ -291,6 +292,9 @@ func (w *World) needsLocked(ps *PlayerSession, all []holding) map[string]int {
 	return out
 }
 
+// guardEverySec is how often defences wane. They do so over days, so doing it every second would be a waste.
+const guardEverySec = 60
+
 // keptEverySec is how often it is worked out how long governors can go on.
 const keptEverySec = 300
 
@@ -416,9 +420,14 @@ func (w *World) spendPartsLocked(ps *PlayerSession, reason string, credits int64
 
 // stepGuardLocked lets defences wane. It runs on however long their owner is away.
 func (w *World) stepGuardLocked(ps *PlayerSession, dt float64) {
-	all, s := w.raidableLocked(ps), &ps.Raids
+	s := &ps.Raids
+	if s.due += dt; s.due < guardEverySec && s.points != nil {
+		return
+	}
+	dt, s.due = s.due, 0
+	all := w.raidableLocked(ps)
 	if len(all) == 0 {
-		s.Unkept, s.Warned = nil, nil
+		s.Unkept, s.Warned, s.points = nil, nil, map[string]int{}
 		return
 	}
 	now := make(map[string]int, len(all))
