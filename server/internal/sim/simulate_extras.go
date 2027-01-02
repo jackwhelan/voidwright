@@ -122,9 +122,12 @@ func (s *simulation) haulJob(b *simPlayer) bool {
 // mendRaided repairs what raids damaged.
 func (s *simulation) mendRaided(b *simPlayer) (done bool) {
 	for _, h := range s.w.raidableLocked(b.ps) {
-		if h.damage.Slower > 0 && b.ps.Player.Credits > 4*catalog.Encounters.Raid.RepairMost {
+		if cost, _, _ := s.w.repairCostLocked(b.ps, &h); h.damage.Slower > 0 && b.ps.Player.Credits > 4*cost {
 			done = s.do(b, "REPAIR_HOLDING", map[string]any{"holdingId": h.id}) || done
 		}
+	}
+	if len(s.w.wornLocked(b.ps)) > 0 {
+		done = s.do(b, "RESTORE_DEFENCES", nil) || done
 	}
 	return done
 }

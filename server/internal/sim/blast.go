@@ -88,7 +88,40 @@ func (w *World) risksAtLocked(star catalog.StarSystemDef) map[string][]catalog.S
 	return out
 }
 
-// shieldPriceLocked follows what a place cost, like repairs after a raid.
+// holdingWorthLocked is about what a holding cost its owner in credits.
+func (w *World) holdingWorthLocked(h *holding) (worth float64) {
+	if h.st != nil {
+		for _, tile := range h.st.Grid {
+			worth += float64(catalog.GridTiles[tile].CostCredits)
+		}
+		return worth
+	}
+	op := h.op
+	worth = float64(catalog.OutpostDeployCost(w.stars[op.SystemID].Security))
+	for track, level := range map[catalog.OutpostUpgradeTrack]int{
+		catalog.UpgradeExtractor: op.ExtractorLevel, catalog.UpgradeRefinery: op.RefineryLevel, catalog.UpgradeDefense: op.DefenseLevel,
+	} {
+		for l := catalog.Rules.Outpost.Upgrades[track].StartLevel; op.Tier != catalog.OutpostTierColony && l < level; l++ {
+			worth += float64(catalog.OutpostUpgradeCost(track, l, op.BuildPercent, 1))
+		}
+	}
+	if op.Tier == catalog.OutpostTierColony {
+		worth += float64(catalog.SettlementCost(op.BuildPercent, 1, 0, 0))
+		for stage := 1; stage <= op.Stage; stage++ {
+			worth += float64(catalog.StageCost(stage, op.BuildPercent, 1))
+		}
+		for _, b := range op.Buildings {
+			worth += catalog.BuildingWorth(catalog.BuildingsByID[b.Kind], b.Level) * float64(op.BuildPercent) / 100
+		}
+		if op.Port != nil {
+			worth += catalog.BuildingWorth(catalog.Ports.Building, op.Port.Level) * float64(op.BuildPercent) / 100
+		}
+		worth += float64(len(op.Roads)) * float64(catalog.RoadCost(op.BuildPercent, 1))
+	}
+	return worth
+}
+
+// shieldPriceLocked follows what a place cost.
 func (w *World) shieldPriceLocked(h *holding) int64 {
 	b := &catalog.Sky.Nova.Blast
 	return int64(math.Ceil(math.Min(b.PriceMost, math.Max(b.PriceLeast, w.holdingWorthLocked(h)*b.PriceShare))/10) * 10)

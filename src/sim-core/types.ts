@@ -522,9 +522,10 @@ export interface Raid {
   /** What it would take as things stand. */
   oreAtRisk: number;
   slower: number;
+  /** With shields, those of the place, and how many are shot down until the fight is over. */
+  turrets?: number;
+  down?: number;
   credits: number;
-  /** This player was paid for a raid today. */
-  paid: boolean;
   damageDone: number;
   damageNeed: number;
 }
@@ -541,8 +542,24 @@ export interface RaidReport {
   free?: boolean;
   /** Pilots destroyed every wave. */
   beaten?: boolean;
+  /** Credits, for defences that needed no help. */
+  paid?: number;
   slower?: number;
   lost?: Partial<Record<ResourceId, number>>;
+}
+
+export interface HoldingDefence {
+  points: number;
+  need: number;
+  /** Points at full strength. */
+  full?: number;
+  /** For how many days it stays safe if nobody restores it. None for a place that is not safe. */
+  safeDays?: number;
+  /** A governor restores its defences. */
+  kept?: boolean;
+  credits?: number;
+  parts?: number;
+  boughtParts?: number;
 }
 
 export interface RaidsView {
@@ -553,7 +570,9 @@ export interface RaidsView {
   /** Without any raid, after helping to destroy a stronghold. */
   peaceHours?: number;
   /** By outpost or station ID, outside the Core. The credits include parts that have to be bought. */
-  holdings: Record<string, { points: number; need: number; credits?: number; parts?: number; boughtParts?: number }>;
+  holdings: Record<string, HoldingDefence>;
+  /** What brings all defences that have waned, or are about to, back to full strength. */
+  upkeep?: { places: number; credits: number; parts: number; boughtParts: number };
   /** Newest first. */
   reports: RaidReport[];
 }
@@ -1915,6 +1934,7 @@ export type SimCommand =
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
   | { type: 'REPAIR_HOLDING'; holdingId: string }
+  | { type: 'RESTORE_DEFENCES' }
   | { type: 'CLOSE_RAID_REPORTS' }
   | { type: 'GO_AWAY' | 'COME_BACK' }
   | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }

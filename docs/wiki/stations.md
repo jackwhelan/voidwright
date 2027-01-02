@@ -85,4 +85,4 @@ Open it in **Empire → Stations**, from anywhere, and press **Take it apart** t
 
 ## Defence
 
-Turrets shoot drones within 400 units. Outside the Core, [drones raid stations](raids.md) now and then, for the ore in its storage. Each turret is worth 2 defence points against them and each shield 1. Open the station in **Empire → Stations** to see whether that is enough. The shield itself is never shot down, and docking, markets and relays go on working during and after a raid.
+Turrets shoot drones within 400 units. Outside the Core, [drones raid stations](raids.md) now and then, for the ore in its storage. Each turret is worth 2 defence points against them and each shield 1. Open the station in **Empire → Stations** to see whether that is enough. Turrets and shields can be shot down in the fight and stand again after it. They also [wear out slowly](raids.md#defences-wear-out), and one tap in Empire restores them. During and after a raid, docking, markets and relays go on working.
