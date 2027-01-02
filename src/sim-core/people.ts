@@ -9,7 +9,7 @@ export interface Chapter {
   endings?: string[][];
   counts?: boolean;
   answers: { text: string; reply: string }[];
-  gift?: { fuel?: number; goods?: Partial<Record<ResourceId, number>>; vein?: boolean };
+  gift?: { fuel?: number; goods?: Partial<Record<ResourceId, number>>; vein?: boolean; /** The end of a story: its goods go to a warehouse. */ big?: boolean };
 }
 export interface Person {
   id: string;

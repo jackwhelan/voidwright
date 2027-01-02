@@ -83,7 +83,7 @@ Five people with a face and a way of speaking. Each belongs to one part of the g
 
 1. You do the thing: sell your first hold of Helion-3, find your first clue, beat off your first raid.
 2. A dot on **Jobs**, and a card with a face: three to six sentences. Close it, or answer with one of two lines.
-3. Some chapters end with a small gift, such as 20 fuel or a clue, never more than an hour's work is worth.
+3. Some chapters end with a small gift, such as 20 fuel or a clue, never more than an hour's work is worth. The fifth one ends with a big gift, as Jack chose on 2 January 2027.
 
 **Choices.** Each story has one choice that counts, in chapter 4. Rook asks whether to mark the find for everyone or keep it between you. What you chose comes back in chapter 5, and all five meet again at the Lighthouse in the Long Signal. No choice costs power or closes a part of the game.
 
@@ -94,7 +94,7 @@ Five people with a face and a way of speaking. Each belongs to one part of the g
 - **Settings:** "Messages from people", on or off.
 - Portraits are pictures that Jack makes, in a painted or an anime style. Jack did not like faces drawn in code.
 
-**As built** on 2 January 2027 ([for players](../wiki/people.md)), this differs from the plan: new messages show as a face on the flight screen as well as a dot on **Jobs**, at most three wait unread at a time, and a next chapter that a pilot has already earned comes 20 hours after the answer. Until the pictures are in `src/people/`, each person is a letter on a coloured tile. The texts are in `people.json`, the rules in `sim/people.go`.
+**As built** on 2 January 2027 ([for players](../wiki/people.md)), this differs from the plan: new messages show as a face on the flight screen as well as a dot on **Jobs**, at most three wait unread at a time, and a next chapter that a pilot has already earned comes 20 hours after the answer. Until the pictures are in `src/people/`, each person is a letter on a coloured tile. The tone is warm and a little sad, with dry humour like that of Old School RuneScape (Jack). The texts are in `people.json`, the rules in `sim/people.go`.
 
 **Tests:** every chapter can be reached by a scripted pilot who only plays. None waits for something that can no longer happen. Both answers lead to an ending. Texts fit a 360 px phone without scrolling.
 

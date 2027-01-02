@@ -147,7 +147,19 @@ func TestStoryGifts(t *testing.T) {
 	if len(ps.DeepNotes) != notes+1 || ps.Player.Cargo[catalog.ResourceHiveCore]+ps.Warehouses[ps.CurrentSystemID][catalog.ResourceHiveCore] != 1 {
 		t.Errorf("gifts: %v, %v", ps.DeepNotes, ps.Player.Cargo)
 	}
-	if gift := catalog.PeopleByID["ilse"].Chapters[4].Gift.Goods[catalog.ResourceHiveCore]; gift != 1 {
-		t.Errorf("a gift changed the catalog: %d", gift)
+
+	// The big ones go to a warehouse: here if there is a market, or at Cradle.
+	for _, at := range []string{ps.CurrentSystemID, "cluster-vela-1"} {
+		ps.CurrentSystemID = at
+		for _, p := range catalog.People.People {
+			w.giveStoryGiftLocked(ps, p.Chapters[len(p.Chapters)-1].Gift)
+		}
+	}
+	for _, p := range catalog.People.People {
+		for id, n := range p.Chapters[len(p.Chapters)-1].Gift.Goods {
+			if got := ps.Warehouses[catalog.CoreHomeSystemID][id]; got != 2*n {
+				t.Errorf("%d %s of %s at Cradle, want %d", got, id, p.ID, 2*n)
+			}
+		}
 	}
 }
