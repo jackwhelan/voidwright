@@ -1,0 +1,26 @@
+{
+  "stage": 2,
+  "past": 2,
+  "building": {
+    "id": "spaceport", "name": "Spaceport", "text": "Ships land right in your city. It has a market, and visitors bring life and credits.",
+    "credits": 12000, "goods": {"plate": 40, "hull_frame": 20, "circuitry": 10},
+    "power": [-3, -4, -5], "jobs": [40, 90, 160], "one": true
+  },
+  "growth": [0.25, 0.5, 0.75],
+  "wages": [0.1, 0.18, 0.25],
+  "leastCondition": 50,
+  "npcLevels": [0, 0, 2, 3],
+  "passengers": {
+    "volume": 5, "jobs": 3, "withinLY": 100,
+    "groups": [
+      {"name": "Settlers", "least": 8, "most": 24, "settle": true},
+      {"name": "A doctor and their team", "least": 2, "most": 5},
+      {"name": "A band on tour", "least": 4, "most": 8},
+      {"name": "Miners going home", "least": 8, "most": 20},
+      {"name": "A school trip", "least": 10, "most": 24},
+      {"name": "Engineers for a new job", "least": 4, "most": 12},
+      {"name": "A wedding party", "least": 6, "most": 16},
+      {"name": "Tourists", "least": 6, "most": 20}
+    ]
+  }
+}

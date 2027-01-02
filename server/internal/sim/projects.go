@@ -222,11 +222,11 @@ func (w *World) cancelProjectLocked(ps *PlayerSession, op *catalog.OutpostState)
 	return nil
 }
 
-// showProjectGroundLocked lets the owner of a City see where a grand project could stand, which colonies
-// from before there were any have not seen.
+// showProjectGroundLocked lets the owner of a Town or City see where a Spaceport or a grand project could
+// stand, which colonies from before there were any have not seen.
 func (w *World) showProjectGroundLocked(ps *PlayerSession, planetID string) {
 	for i := range ps.Outposts {
-		if op := &ps.Outposts[i]; op.PlanetID == planetID && op.Hex != nil && op.Stage >= catalog.Projects.Stage {
+		if op := &ps.Outposts[i]; op.PlanetID == planetID && op.Hex != nil && op.Stage >= min(catalog.Projects.Stage, catalog.Ports.Stage) {
 			planet.Settle(w.groundLocked(ps, planetID, true), *op.Hex)
 		}
 	}

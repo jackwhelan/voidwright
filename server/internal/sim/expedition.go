@@ -156,7 +156,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
 	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
 		if op.Hex != nil {
-			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project.View(), Monument: op.Monument}
+			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project.View(), Monument: op.Monument, Port: op.Port.View()}
 			if isNPC(owner.ID) {
 				s.Name = w.npcColonyNameLocked(op)
 			}

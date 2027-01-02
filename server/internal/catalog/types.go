@@ -1130,7 +1130,8 @@ type OutpostState struct {
 	Works                 ColonyWorks            `json:"works"`
 	Project               *Project               `json:"project,omitempty"` // the grand project of a city
 	Monument              *Monument              `json:"monument,omitempty"`
-	LiftSec               float64                `json:"-"` // since a Space Elevator last took goods up
+	Port                  *Port                  `json:"port,omitempty"` // replaced as a whole, never changed
+	LiftSec               float64                `json:"-"`              // since a Space Elevator last took goods up
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	FoodAccum             float64                `json:"foodAccum,omitempty"`
@@ -1195,6 +1196,9 @@ type ModularStructure struct {
 	// LastUsedMs is the day someone last used an NPC's station.
 	LastUsedMs int64      `json:"lastUsedMs,omitempty"`
 	Raided     RaidDamage `json:"raided,omitzero"`
+	// PlanetID is where a spaceport is. It moves with the planet, so its X and Y are only right for a moment.
+	PlanetID string `json:"planetId,omitempty"`
+	Level    int    `json:"level,omitempty"` // of a spaceport
 }
 
 // RaidDamage is what is left of a raid at a holding.
@@ -1418,6 +1422,10 @@ type HaulJob struct {
 	RewardCredits int64      `json:"rewardCredits"`
 	DueAtMs       int64      `json:"dueAtMs,omitempty"`
 	TakenDay      int64      `json:"takenDay,omitempty"`
+	// Passengers only: who they are, and the spaceport they go to, once they are aboard. Quantity is how many.
+	Group       string `json:"group,omitempty"`
+	Settle      bool   `json:"settle,omitempty"`
+	ToStationID string `json:"toStationId,omitempty"`
 }
 
 // HaulView is what a pilot sees of hauling, apart from jobs of other players.

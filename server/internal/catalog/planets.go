@@ -452,6 +452,7 @@ type SurfaceSettlement struct {
 	Roads     []int        `json:"roads,omitempty"`
 	Project   *ProjectView `json:"project,omitempty"`
 	Monument  *Monument    `json:"monument,omitempty"`
+	Port      *PortView    `json:"port,omitempty"`
 	Mine      bool         `json:"mine"`
 }
 
@@ -480,6 +481,7 @@ type SurfaceRuin struct {
 	Days      int          `json:"days"` // since it was left
 	Project   *ProjectView `json:"project,omitempty"`
 	Monument  *Monument    `json:"monument,omitempty"`
+	Port      *PortView    `json:"port,omitempty"`
 	Buildings []Building   `json:"buildings,omitempty"`
 	Roads     []int        `json:"roads,omitempty"`
 	Claim     int          `json:"claim,omitempty"` // days in which only its former owner may settle here

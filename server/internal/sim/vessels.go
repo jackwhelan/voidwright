@@ -18,6 +18,9 @@ const boardReach = 150
 
 // berthLocked says whether a station still stands in a system and lets a pilot dock. If not, their ship there is in open space.
 func (w *World) berthLocked(pilotID, sysID, stationID string) bool {
+	if st := w.portLocked(stationID); st != nil {
+		return st.AccessMode != catalog.AccessPrivate || st.OwnerID == pilotID
+	}
 	return slices.ContainsFunc(w.ensureSystem(sysID).State.Stations, func(s catalog.StationEntity) bool { return s.ID == stationID }) ||
 		slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool {
 			return s.ID == stationID && (s.AccessMode != catalog.AccessPrivate || s.OwnerID == pilotID)

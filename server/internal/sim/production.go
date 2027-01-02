@@ -23,6 +23,9 @@ func (w *World) workshopLocked(ps *PlayerSession, inst *SystemInstance) (string,
 		return "", nil, false
 	}
 	id := *ps.Player.DockedStationID
+	if st := w.portLocked(id); st != nil {
+		return id, st, true
+	}
 	for _, s := range inst.State.Stations {
 		if s.ID == id {
 			return id, nil, true

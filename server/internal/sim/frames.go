@@ -282,6 +282,21 @@ func (w *World) encodeStructuresLocked(ps *PlayerSession) []byte {
 			out = append(nextItem(out), item...)
 		}
 	}
+	if w.portsAt != w.frameNo || w.ports == nil {
+		w.ports, w.portsAt = w.knownPortsLocked(), w.frameNo
+	}
+	for _, st := range w.ports {
+		if st.OwnerID != ps.ID && !seesStation(ps, st) {
+			continue
+		}
+		item, ok := w.shared[st.ID]
+		if !ok {
+			public := publicStructure(*st)
+			item = bytes.Clone(w.enc.encode(&public))
+			w.shared[st.ID] = item
+		}
+		out = append(nextItem(out), item...)
+	}
 	w.list = append(out, ']')
 	return w.list
 }

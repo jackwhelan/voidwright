@@ -225,6 +225,15 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 
 	switch command {
 	case "PLACE_BUILDING":
+		if port := catalog.Ports.Building; c.Kind == port.ID {
+			if why := planet.CheckPort(op, ground, others, *c.Hex); why != "" {
+				return &CmdError{Code: "FORBIDDEN", Message: why}
+			}
+			next.Port = &catalog.Port{Hex: *c.Hex, Level: 1}
+			credits, goods = catalog.BuildingCost(port, 1, op.BuildPercent, costMult)
+			said = port.Name + " built. Ships can land on " + op.PlanetName + " now."
+			break
+		}
 		def, ok := catalog.BuildingsByID[c.Kind]
 		if !ok || c.Kind == catalog.BuildingHub {
 			return bad
@@ -242,6 +251,14 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 		next.Roads = append(next.Roads, *c.Hex)
 		credits = catalog.RoadCost(op.BuildPercent, costMult)
 	case "UPGRADE_BUILDING":
+		if op.Port != nil && op.Port.Hex == *c.Hex && op.Port.Level < catalog.BuildingLevels {
+			up := *op.Port
+			up.Level++
+			next.Port = &up
+			credits, goods = catalog.BuildingCost(catalog.Ports.Building, up.Level, op.BuildPercent, costMult)
+			said = fmt.Sprintf("%s is now level %d.", catalog.Ports.Building.Name, up.Level)
+			break
+		}
 		b, def := building()
 		if b == nil || b.Level >= catalog.BuildingLevels {
 			return &CmdError{Code: "INVALID_INPUT", Message: "There is nothing to upgrade there."}
@@ -266,11 +283,15 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 			break
 		}
 		b, def := building()
+		if op.Port != nil && op.Port.Hex == *c.Hex {
+			b, def = &catalog.Building{Level: op.Port.Level}, catalog.Ports.Building
+			next.Port = nil
+		}
 		if b == nil {
 			return bad
 		}
 		goods = make(map[catalog.ResourceID]int)
-		for rid, n := range buildingGoods(*b) {
+		for rid, n := range goodsBack(def, b.Level) {
 			goods[rid] = -n
 		}
 		credits = -catalog.BuildingRefund(def, b.Level, op.BuildPercent, costMult)
@@ -317,7 +338,7 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 		w.recordLedger(context.Background(), reason, entries)
 	}
 	// Not the whole copy: paying may have taken goods out of the colony's own store.
-	op.Buildings, op.Roads, op.Stage = next.Buildings, next.Roads, next.Stage
+	op.Buildings, op.Roads, op.Stage, op.Port = next.Buildings, next.Roads, next.Stage, next.Port
 	planet.Rebuild(op, ground)
 	if command == "ADVANCE_STAGE" {
 		if g := w.groundLocked(ps, op.PlanetID, false); g != nil {

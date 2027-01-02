@@ -188,6 +188,8 @@ type World struct {
 	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
 	discoveries      map[string]catalog.SystemDiscovery
 	sharedStructures []catalog.SharedModularStructure
+	ports            []*catalog.SharedModularStructure // as of a frame, see knownPortsLocked
+	portsAt          int64
 	orders           []catalog.MarketOrder
 	history          map[catalog.ResourceID][]catalog.TradeDay // recent days
 	colonyOffers     colonyOffers
@@ -1025,7 +1027,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen") * work,
 		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed") * work,
 		TurnRate:           hull.TurnRate * bays.Turn,
-		CargoCapacity:      math.Round((hull.CargoCapacity + bays.Cargo) * tune(p, "cargo")),
+		CargoCapacity:      math.Max(0, math.Round((hull.CargoCapacity+bays.Cargo)*tune(p, "cargo"))-passengerRoom(ps)),
 		MaxFuel:            ship.FuelCapacity(),
 		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*ps.effect("jumpRange")*tune(p, "jumpRange")*10) / 10,
 		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*ps.effect("scanRange")*10) / 10,
@@ -1294,6 +1296,7 @@ func (w *World) Step(dt float64) {
 			}
 		}
 		if ps.Player.DockedStationID != nil {
+			w.stayLandedLocked(ps)
 			w.escapeAmbushLocked(ps)
 			ps.Player.Shield = math.Min(stats.MaxShield, ps.Player.Shield+stats.ShieldRegen*4*dt)
 			ps.Player.HazardDamageRate = 0
@@ -1717,6 +1720,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 			w.approachLocked(ps, captain, dt, stats)
 			return
 		}
+		if isPort(p.Order.TargetID) {
+			w.landLocked(ps, held, dt, stats)
+			return
+		}
 		for _, s := range inst.State.Stations {
 			if s.ID == p.Order.TargetID {
 				if math.Hypot(s.X-p.X, s.Y-p.Y) <= s.DockRadius && !held {
@@ -1939,6 +1946,9 @@ func (w *World) findEntityPosLocked(inst *SystemInstance, targetID string) (floa
 		if st.ID == targetID && st.SystemID == inst.State.Star.ID {
 			return st.X, st.Y, true
 		}
+	}
+	if st := w.portLocked(targetID); st != nil {
+		targetID = st.PlanetID
 	}
 	for _, pl := range inst.State.Planets {
 		if pl.ID == targetID {

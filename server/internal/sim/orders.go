@@ -351,6 +351,9 @@ func (w *World) dockedMarketStationLocked(ps *PlayerSession) *catalog.SharedModu
 	if ps.Player.DockedStationID == nil {
 		return nil
 	}
+	if st := w.portLocked(*ps.Player.DockedStationID); st != nil {
+		return st
+	}
 	for i := range w.sharedStructures {
 		if st := &w.sharedStructures[i]; st.ID == *ps.Player.DockedStationID && st.HasMarket {
 			return st
@@ -374,6 +377,9 @@ func (w *World) setMarketTaxLocked(ctx context.Context, ps *PlayerSession, raw j
 	}
 	if limit := catalog.Rules.Market.MaxTaxPercent; json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.Percent, 0, limit) {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("Tax must be a whole number from 0 to %.0f%%.", limit)}
+	}
+	if isPort(c.StructureID) {
+		return w.changePortLocked(ps, c.StructureID, func(p *catalog.Port) { p.Tax = c.Percent })
 	}
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]

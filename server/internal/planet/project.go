@@ -18,7 +18,17 @@ func CheckProject(op *catalog.OutpostState, s *Surface, others []*catalog.Outpos
 	if op.Project != nil {
 		return "A city can have one grand project."
 	}
-	if hex < 0 || hex >= len(s.Terrain) || Distance(*op.Hex, hex, s.Width, true) > stageOf(op).Border+d.Past {
+	if why := checkSeven(op, s, others, hex, d.Past); why != "" {
+		return why
+	}
+	next := *op
+	next.Project = &catalog.Project{Hex: hex}
+	return TryTown(&next, s)
+}
+
+// checkSeven is whether there is room for something that takes a hex and the six around it.
+func checkSeven(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState, hex, past int) string {
+	if hex < 0 || hex >= len(s.Terrain) || Distance(*op.Hex, hex, s.Width, true) > stageOf(op).Border+past {
 		return "That is too far from the Hub."
 	}
 	if t := catalog.TerrainByChar[s.Terrain[hex]]; !t.Buildable {
@@ -36,20 +46,22 @@ func CheckProject(op *catalog.OutpostState, s *Surface, others []*catalog.Outpos
 			return "It needs a hex and all six around it. " + why
 		}
 	}
-	next := *op
-	next.Project = &catalog.Project{Hex: hex}
-	return TryTown(&next, s)
+	return ""
 }
 
 // ProjectSpot is the nearest place to the Hub for a grand project, or -1.
 func ProjectSpot(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState) int {
+	return nearestSpot(op, s, catalog.Projects.Past, func(hex int) bool { return CheckProject(op, s, others, hex) == "" })
+}
+
+func nearestSpot(op *catalog.OutpostState, s *Surface, past int, ok func(hex int) bool) int {
 	if op.Hex == nil {
 		return -1
 	}
 	best, least := -1, 0
-	for _, h := range Within(*op.Hex, stageOf(op).Border+catalog.Projects.Past, s.Width, s.Height) {
+	for _, h := range Within(*op.Hex, stageOf(op).Border+past, s.Width, s.Height) {
 		away := Distance(*op.Hex, h, s.Width, true)
-		if (best < 0 || away < least) && CheckProject(op, s, others, h) == "" {
+		if (best < 0 || away < least) && ok(h) {
 			best, least = h, away
 		}
 	}

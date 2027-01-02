@@ -541,6 +541,9 @@ func (w *World) holdingWorthLocked(h *holding) (worth float64) {
 		for _, b := range op.Buildings {
 			worth += catalog.BuildingWorth(catalog.BuildingsByID[b.Kind], b.Level) * float64(op.BuildPercent) / 100
 		}
+		if op.Port != nil {
+			worth += catalog.BuildingWorth(catalog.Ports.Building, op.Port.Level) * float64(op.BuildPercent) / 100
+		}
 		worth += float64(len(op.Roads)) * float64(catalog.RoadCost(op.BuildPercent, 1))
 	}
 	return worth

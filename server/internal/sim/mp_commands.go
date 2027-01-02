@@ -263,6 +263,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if !isFinite(c.TollCredits) || c.TollCredits < 0 || c.TollCredits > 50000 {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid toll amount."}
 		}
+		if isPort(c.StructureID) {
+			return true, w.changePortLocked(ps, c.StructureID, func(p *catalog.Port) { p.Private = c.AccessMode == catalog.AccessPrivate })
+		}
 		for i := range w.sharedStructures {
 			st := &w.sharedStructures[i]
 			if st.ID != c.StructureID {
