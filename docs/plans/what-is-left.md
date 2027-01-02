@@ -1,6 +1,6 @@
 # Plan: what is left, and in which order
 
-[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **The [safety gaps](#safety-gaps) are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
+[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Pieces 1 and 2 are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
 
 What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q. On the same day Jack chose what to build first (piece 1, then 2, then 3), one governor for several colonies, and that there will be an ending.
 
@@ -9,7 +9,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 | Phase | Built | Left |
 |---|---|---|
 | 0 to 4, 4A, 4B, 4C, 5A, 9 | All of it | One salvage idea from 4A, and what lies at the rim from 4B |
-| **5. Production** | All but one step, which Claude [proposes to drop](#2-a-quicker-tier-iii) | A cheaper Grav-Forging |
+| **5. Production** | All but one step, which Claude [proposes to drop](#2-a-quicker-tier-iii) | Nothing else |
 | **6. Living colonies** | Most | Spaceports (designed in a plan of their own), [colonies that run themselves](#3-empires-that-run-themselves), [landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
 | **7. Late game** | Raids, strongholds, all big ships | [Defence research and salvage](#4-defence-and-salvage), [doctrines](#5-doctrines), relay passes |
 | **8. Launch** | Moderation, alerts, accounts, notifications, a load test on a development machine | [Gaps to close](#1-before-strangers-join), then the stages in the [launch plan](launch.md#step-6-letting-people-in) |
@@ -19,7 +19,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 | # | Piece | Needs | Size | Before strangers? |
 |---|---|---|---|---|
 | **1** | [Before strangers join](#1-before-strangers-join): the safety gaps, and a friends list | – | Medium | **Yes.** Built |
-| **2** | [A quicker tier III](#2-a-quicker-tier-iii) | – | Small | Yes, it changes the first 30 hours |
+| **2** | [A quicker tier III](#2-a-quicker-tier-iii) | – | Small | Yes, it changes the first 30 hours. Built |
 | **3** | [Empires that run themselves](#3-empires-that-run-themselves) | – | Large | Better before |
 | **4** | [Defence and salvage](#4-defence-and-salvage) | – | Small | Either |
 | **5** | [Doctrines](#5-doctrines), one at a time | 1 (friends) for Pathfinder, 4 for Warden | Large | No |
@@ -28,7 +28,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 | **8** | [Public works](#8-public-works) | Players | Medium | No |
 
 - **Nothing here needs a new world.** Every piece adds fields with a safe default, so all of them can reach a live server as updates.
-- **Why this order.** Piece 1 is what goes wrong first once people Jack doesn't know can join. Piece 2 is two numbers, measured below. Piece 3 is what somebody with many colonies meets next, and it makes the game easier, not harder. Pieces 5 to 8 give long-time players something new after launch.
+- **Why this order.** Piece 1 is what goes wrong first once people Jack doesn't know can join. Piece 2 is three numbers, measured below. Piece 3 is what somebody with many colonies meets next, and it makes the game easier, not harder. Pieces 5 to 8 give long-time players something new after launch.
 - **Spaceports** have their own plan, and fit anywhere before piece 5. Trade Magnate and the trade speciality build on them.
 
 ## 1. Before strangers join
@@ -74,14 +74,18 @@ Saved with the pilot: `friends`, `friendRequests`, `hideWhere`. `AccessMode` gai
 
 ## 2. A quicker tier III
 
-The [ledger](ledger.md#relics-and-grav-forging) planned this fix in December, and it was never built: Grav-Forging still costs 340 Industrial and 60 Precursor Data, and one relic a week returns for each pilot. Measured again on today's rules, 30 days, 4 runs of each:
+**Built** on 2 January 2027. Grav-Forging costs **30,000 cr, 120 Industrial Data, 20 Precursor Data and 1 relic**, instead of 45,000 cr, 340, 60 and 1. **Two relics a week** return for each active pilot, instead of one. Two studied or saved relics are enough for it now, where it took four.
 
-| From a Meridian to a tier III drive | Today | 120 Industrial, 20 Precursor, and 2 relics a week | Target |
+Measured over 30 days with Spaceports in the game, 4 runs of each:
+
+| From a Meridian to a tier III drive | Before | Now | Target |
 |---|---|---|---|
-| 1 pilot | 6 h | 4 to 6 h | 4 to 6 h |
-| 10 pilots | 10 to 14 h | **6 to 8 h** | 4 to 6 h |
+| 1 pilot | 4 to 6 h | **2 to 4 h** | 4 to 6 h |
+| 10 pilots | 12 to 14 h | **4 to 6 h** | 4 to 6 h |
 
-- **Build it.** It touches two numbers, and the time to the Meridian stays as it is (14 h alone, 20 to 22 h with 10).
+- **The credits are new.** This page planned the data and the relics only. With those, 10 pilots still took 8 to 12 hours, because they then waited for 45,000 cr. At 30,000 cr it took 6 hours in each of 4 runs. Three relics a week instead of two added almost nothing.
+- **Growth is not clearly different.** Over 90 days with 10 pilots, credits grew by 1.9, 4.2, 6.0 and 7.8% a week, against 2.2, 2.7, 3.2 and 8.8% before. Runs of the same rules differ by as much as that.
+- **The time to the Meridian stays as it was:** about 14 h alone, and 20 to 22 h with 10.
 - **Relics no longer run short:** with 10 pilots about 80 lie in the galaxy after a month instead of 60. Watch that number, because the [Long Signal](#7-the-long-signal) and doctrines will use more.
 
 **AI ships stay at 150 cr an hour**, without maintenance parts. The ledger wanted 60 cr and parts. Growth in credits a week over the last 28 of 90 days, 10 pilots who all keep building, 4 runs of each:
@@ -89,7 +93,7 @@ The [ledger](ledger.md#relics-and-grav-forging) planned this fix in December, an
 | Rules | Growth a week | Middle |
 |---|---|---|
 | Today | 12.8, 12.9, 13.6 and 17.5% | 13% |
-| With the quicker tier III | 7.4, 9.0, 10.8 and 12.3% | 10% |
+| With the quicker tier III, still at 45,000 cr | 7.4, 9.0, 10.8 and 12.3% | 10% |
 | With both, AI ships at 60 cr (parts not counted) | 13.0, 14.7, 17.5 and 18.4% | 16% |
 
 - The quicker tier III does no harm to growth, and may help.

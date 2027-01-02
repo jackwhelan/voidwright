@@ -73,7 +73,7 @@ Landmarks break up the travel: black holes that fling you further, nebulae that 
 | Area | Problem | Change |
 |---|---|---|
 | **Relays** | One relay links to Cradle at any distance, so a single station would cancel out the whole galaxy. Travel time also grows with the square of distance: 2,000 LY would take about 20 hours. | Links reach **150 LY**, so players build chains and roads. Time grows steadily with distance. Existing longer links keep working. |
-| **Relics** | At today's rate, 50 times more systems means 50 times more relics | Outside the present map, relics appear mainly in ruin regions, tuned to keep about one a week per player |
+| **Relics** | At today's rate, 50 times more systems means 50 times more relics | Outside the present map, relics appear mainly in ruin regions, tuned to keep about one a week (two since 2 January 2027) per player |
 | **Players spread out** | A big empty galaxy feels lonely | Everyone still starts at Cradle, relay roads gather traffic, and the map shows busy systems |
 | **Insurance** | "Any distance" cover for 48% is too cheap 1,500 LY away | Price rises with the furthest distance you choose |
 | **AI ships and colonies** | Could be placed anywhere | Must be linked to your relay network, as colonies already are |

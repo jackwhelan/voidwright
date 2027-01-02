@@ -212,13 +212,9 @@ func planGoals() []simGoal {
 func usePlannedRules() (restore func()) {
 	rules, tree, cycle := catalog.Rules, catalog.ResearchTree, minerCycleSec
 	r := &catalog.Rules
-	r.Map.RelicsPerPlayerWeek = 2
 	r.Fleet.UpkeepPerShipHour = 60
 	minerCycleSec = 360
 	catalog.ResearchTree = maps.Clone(tree)
-	forging := tree[catalog.ResearchID("grav_forging")]
-	forging.Data = map[catalog.ResourceID]int{catalog.ResourceDataIndustrial: 120, catalog.ResourceDataPrecursor: 20}
-	catalog.ResearchTree[forging.ID] = forging
 	for _, def := range planResearch() {
 		catalog.ResearchTree[def.ID] = def
 	}

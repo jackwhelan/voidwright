@@ -21,7 +21,7 @@ See [where to find each kind of data](mining.md#research-data).
 | 1 | 1,000 | 5 min |
 | 2 | 4,000 | 30 min |
 | 3 | 14,000 | 2 h |
-| 4 | 45,000 and 1 relic. Without a relic: Sectional Hulls and Dry Docks 30,000, Heavy Drives and Heavy Batteries 35,000, Frigate Keels 40,000 | 8 h |
+| 4 | 45,000 and 1 relic. Grav-Forging 30,000 and 1 relic. Without a relic: Sectional Hulls and Dry Docks 30,000, Heavy Drives and Heavy Batteries 35,000, Frigate Keels 40,000 | 8 h |
 | 5 | 70,000 and 1 relic. Without a relic: Hangar Decks, Great Slips and Belt Armour 60,000 | 16 h |
 | 6 | 110,000 and 2 relics | 24 h |
 
@@ -37,7 +37,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Basic Refining** | 1 | [Make](crafting.md) plate, glass, coolant and alloy, and the Refinery tile | 20 Industrial | – |
 | **Component Assembly** | 2 | Make hull frames, circuitry, colony supplies, tank II, scanner II and tier I bay parts, and the Assembly Plant tile | 30 Industrial | Basic Refining |
 | **Fusion Assembly** | 3 | Make fusion cores, power units, the other tier II modules and shield III | 40 Industrial | Component Assembly |
-| **Grav-Forging** | 4 | Make lattice, grav coils, reactor cells and the rest of [tier III](crafting.md#tier-iii-modules-and-ships) | 340 Industrial, 60 Precursor, 1 relic | Fusion Assembly |
+| **Grav-Forging** | 4 | Make lattice, grav coils, reactor cells and the rest of [tier III](crafting.md#tier-iii-modules-and-ships) | 120 Industrial, 20 Precursor, 1 relic | Fusion Assembly |
 
 ### Shipwright
 

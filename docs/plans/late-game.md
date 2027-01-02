@@ -86,12 +86,13 @@ The wait is caused by the price of one project, Grav-Forging. Measured with the 
 
 | Price of Grav-Forging | 1 player | 3 players | 20 players |
 |---|---|---|---|
-| 340 Industrial, 60 Precursor, 1 relic (today) | 14 h | 12 h | 16 h |
+| 340 Industrial, 60 Precursor, 1 relic (until 2 January 2027) | 14 h | 12 h | 16 h |
 | **120 Industrial, 20 Precursor, 1 relic** | **4 h** | **2 h** | 14 h |
 | 120 Industrial, 20 Precursor, no relic | 4 h | 4 h | 10 h |
 
 These are the hours from a Meridian to the drive, against a target of 4 to 6. The simulator reports steps of 2 hours for these small groups, because it averages whole sessions of play.
 
+- **Built** on 2 January 2027, for 30,000 cr instead of 45,000 as well: [the results](what-is-left.md#2-a-quicker-tier-iii).
 - **Settled in the production plan:** 120 Industrial, 20 Precursor Data and 1 relic, and relics return twice as fast.
 - **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, which the simulator leaves out.
 - **Faster relics solve it.** With relics returning twice as fast as well, the production plan measured **6 hours with 20 players**, in one run. Runs differ by a few hours.

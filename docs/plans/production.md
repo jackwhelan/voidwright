@@ -199,7 +199,7 @@ After step 2, over 30 days:
 
 **A Meridian took 16 to 24 hours at first.** Most of that went into Industrial Data for the research, at about 75 an hour of mining, so the five projects after Basic Refining now take 150 instead of 460, and less survey and combat data.
 
-**In the game today, the tier III drive is still slower than planned.** The planned changes, cheaper Grav-Forging and faster relics, bring it to 2 to 6 hours in a test. They are not built. Today Grav-Forging keeps its usual price, 340 Industrial Data, 60 Precursor Data and a relic, and pilots now reach it with less data saved up. From the start of the game, the drive comes as soon as before or sooner.
+**The tier III drive was slower than planned until 2 January 2027.** Since then Grav-Forging is cheaper and relics return faster, and it takes [2 to 6 hours](what-is-left.md#2-a-quicker-tier-iii).
 
 The scripted players do not sell crates to each other yet, so the third target is not measured.
 

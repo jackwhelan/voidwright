@@ -110,7 +110,7 @@ Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard t
 - **Deep Void derelicts** ("Precursor Vaults") hold 2–3, but only about 4% hold any. Past the first 82 clusters it is 1%, or 6% in [Ruins regions](travel.md#regions).
 - **Sentinels** carry 1 relic about 4% of the time.
 - **Scan** to see which nearby systems have relics left.
-- Once looted, they come back slowly: about one a week for each active player, somewhere in the Deep Void.
+- Once looted, they come back slowly: about two a week for each active player, somewhere in the Deep Void.
 
 To loot a derelict, press **Salvage** and stay close for about 6 seconds. **Make room first: anything that does not fit in your hold is lost.**
 
