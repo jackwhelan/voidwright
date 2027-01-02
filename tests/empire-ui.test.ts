@@ -10,7 +10,7 @@ import {
 } from '../src/client-view/empire-ui';
 import { createInitialMpUiState, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml } from '../src/client-view/mp-ui';
 import { renderSettingsHtml } from '../src/client-view/settings-ui';
-import { raidText, raidToShow } from '../src/client-view/raids-ui';
+import { raidText, raidToShow, renderDefenceHtml } from '../src/client-view/raids-ui';
 import { partsOf, partsStanding, strongholdText } from '../src/client-view/strongholds-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -38,6 +38,12 @@ describe('drone raids', () => {
     expect(raidToShow(view({ raids: [raid] }), new Set(['r']))).toBeUndefined();
     expect(raidToShow(view({ raids: [{ ...raid, points: 8 }] }), new Set())).toBeUndefined();
     expect(raidToShow({ ...start, raids: undefined }, new Set())).toBeUndefined();
+  });
+
+  it('counts Fortified Outposts in what a defence level adds', () => {
+    const adds = (unlockedResearch: SimStateSnapshot['unlockedResearch']) => renderDefenceHtml(view({}, { unlockedResearch }), 'outpost-1', 'outpost', String);
+    expect(adds([])).toContain('each level of its defences adds 3');
+    expect(adds(['fortified_outposts'])).toContain('each level of its defences adds 4');
   });
 
   it('shows the last raids, the next one, and one button to repair', () => {

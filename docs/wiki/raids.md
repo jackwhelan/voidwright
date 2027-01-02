@@ -21,7 +21,7 @@ Your **first raid takes nothing**, so you can see what one is like. The Core is 
 - About every **24 hours of play**. For someone who plays 2 hours a day, that is every 3 days.
 - While you are away they come **4 days apart**, and **at most 3 times** until you return.
 - There is one raid at a time, on one of your places. Those with more levels and more ore are picked more often, and never the same one twice in a row unless it is your only one.
-- You get a warning **20 minutes** before the drones arrive, and none in your first 10 minutes back.
+- You get a warning **20 minutes** before the drones arrive, or 40 with [Siege Shielding](research.md#defence), and none in your first 10 minutes back.
 - The phone app can [tell you about 2 hours before](solo-and-app.md#notifications) a raid that your defences can't stop, while the game is closed.
 
 A raid that is on its way stands at the top of **Empire**, under **Needs you**. **Empire → Drone raids** shows about when the next one comes, how many of your places are not safe and which is the weakest, and how the last raids went.
@@ -32,19 +32,22 @@ Each place shows its points, such as "Against raids: 6 of 8", on its card in **E
 
 | Defence | Points |
 |---|---|
-| Each level of **Defence** on an outpost, or of **Turrets** in a colony, up to 3 | 3 |
+| Each level of **Defence** on an outpost, or of **Turrets** in a colony, up to 3 | 3, or 4 with [Fortified Outposts](research.md#defence) |
+| A [ward](colonies.md#a-ward-for-a-colony) in a colony's Storm Shield | 4 with a Voidglass Ward, 9 with a Neutronium Ward |
 | **Turret** on a station | 2 |
 | **Shield** on a station | 1 |
 | [AI escort](fleet.md#escorts) in the system | 2 |
 | An [Aegis Spire](colonies.md#grand-projects) in a City of the system | 6 |
 
-| Hazard of the system | Points to be safe | For example |
-|---|---|---|
-| H1 | 3 | Defence 1 |
-| H2 | 5 | Defence 2 |
-| H3 | 8 | Defence 3 |
-| H4 | 13 | Defence 3 and 2 escorts, or Defence 3 and an Aegis Spire |
-| H5 | 18 | Defence 3 and 5 escorts, or Defence 3 on two planets of the system |
+| Hazard of the system | Points to be safe | With Siege Shielding | For example |
+|---|---|---|---|
+| H1 | 3 | 3 | Defence 1 |
+| H2 | 5 | 4 | Defence 2 |
+| H3 | 8 | 6 | Defence 3 |
+| H4 | 13 | 10 | Turrets 3 and a Voidglass Ward, or Defence 3 and both research projects |
+| H5 | 18 | 14 | Turrets 3 and a Neutronium Ward, or Defence 3, both research projects and an escort |
+
+Far from the Core there are two ways to be safe, and you never need both. **Research** costs more data and protects everything you own. **A ward** protects one colony's system at once.
 
 | Your points | What happens |
 |---|---|

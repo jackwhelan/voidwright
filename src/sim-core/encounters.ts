@@ -67,7 +67,7 @@ export const ENCOUNTERS = encounters as unknown as {
     levels: { label: string; look: 'comb' | 'husk' | 'crown'; pilots: number; pylonAt: [number, number][]; hangarAt: [number, number][] }[];
   };
   raid: {
-    points: { turret: number; shield: number; defence: number; escort: number };
+    points: { turret: number; shield: number; defence: number; escort: number; wards: Record<string, number> };
     light: { ore: number; slower: number };
     heavy: { ore: number; slower: number };
   };

@@ -692,6 +692,23 @@
     {"do": "command", "command": {"type": "QUEUE_RESEARCH", "researchId": "caretaker_systems"}},
     {"do": "wait", "seconds": 29000},
     {"do": "command", "command": {"type": "SET_CARE_FUND", "credits": 5000}},
-    {"do": "check", "name": "Caretaker Systems and a reserve fund"}
+    {"do": "check", "name": "Caretaker Systems and a reserve fund"},
+    {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
+    {"do": "setCredits", "credits": 300000},
+    {"do": "setCargo", "cargo": {"relic": 1, "data_combat": 600, "data_industrial": 100}},
+    {"do": "command", "command": {"type": "QUEUE_RESEARCH", "researchId": "fortified_outposts"}},
+    {"do": "command", "command": {"type": "QUEUE_RESEARCH", "researchId": "siege_shielding"}},
+    {"do": "command", "command": {"type": "QUEUE_RESEARCH", "researchId": "shielded_holds"}},
+    {"do": "wait", "seconds": 45000},
+    {"do": "goto", "systemId": "cluster-vela-1", "stationId": null},
+    {"do": "tool", "tool": "colony"},
+    {"do": "command", "command": {"type": "SET_COLONY_WARD", "outpostId": "$here", "ward": "ward_t3"}, "refused": true},
+    {"do": "tool", "tool": "fortify"},
+    {"do": "command", "command": {"type": "SET_COLONY_WARD", "outpostId": "$here", "ward": "ward_t3"}},
+    {"do": "check", "name": "a ward in a colony, and research for defence"},
+    {"do": "salvage", "name": "a wreck searched to the end", "seconds": 21},
+    {"do": "setCargo", "cargo": {"ferrite": 41, "relic": 1}},
+    {"do": "loseShip"},
+    {"do": "check", "name": "Shielded Holds save a quarter"}
   ]
 }

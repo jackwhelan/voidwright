@@ -80,7 +80,17 @@ type DroneGroup struct {
 	Drones []string `json:"drones"`
 }
 
+type salvageRules struct {
+	DataSec    float64        `json:"dataSec"`    // beside a wreck, until its second lot of Combat Data
+	DataShare  float64        `json:"dataShare"`  // of what it had, for that
+	PartSec    float64        `json:"partSec"`    // until the wreck is searched
+	PartChance float64        `json:"partChance"` // that there is a part in it
+	Parts      [][]ResourceID `json:"parts"`      // which it may be, by hazard from 1
+	FadeSec    float64        `json:"fadeSec"`    // an empty wreck that nobody searched goes after this
+}
+
 type droneData struct {
+	Salvage         salvageRules `json:"salvage"`
 	WreckMergeRange float64      `json:"wreckMergeRange"` // a new wreck this close to another joins it
 	CoverDistance   float64      `json:"coverDistance"`   // how far behind a Warden supporters stay
 	Types           []DroneDef   `json:"types"`
@@ -112,6 +122,20 @@ func GuardGroups(hazard int) []DroneGroup {
 func validateDrones() error {
 	if Drones.WreckMergeRange <= 0 || Drones.CoverDistance <= 0 {
 		return fmt.Errorf("drones need a wreck merge range and a cover distance")
+	}
+	s := Drones.Salvage
+	if s.DataSec <= 0 || s.PartSec <= s.DataSec || s.DataShare <= 0 || s.PartChance <= 0 || s.PartChance > 1 || s.FadeSec <= 0 || len(s.Parts) != 5 {
+		return fmt.Errorf("the rules of salvage are incomplete")
+	}
+	for i, parts := range s.Parts {
+		if len(parts) == 0 {
+			return fmt.Errorf("wrecks at hazard %d have no parts", i+1)
+		}
+		for _, id := range parts {
+			if _, ok := Resources[id]; !ok {
+				return fmt.Errorf("wrecks at hazard %d have unknown part %q", i+1, id)
+			}
+		}
 	}
 	for id, d := range DroneTypes {
 		if d.Name == "" || d.Label == "" || d.Tip == "" || d.Hull <= 0 || d.Radius <= 0 || (d.Speed > 0) == d.Fixed || d.AggroRange <= 0 ||

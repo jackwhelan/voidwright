@@ -1,5 +1,13 @@
 {
   "wreckMergeRange": 150,
+  "salvage": {
+    "dataSec": 8,
+    "dataShare": 0.5,
+    "partSec": 20,
+    "partChance": 0.3,
+    "parts": [["hull_frame", "circuitry"], ["power_unit"], ["power_unit"], ["grav_coil"], ["grav_coil"]],
+    "fadeSec": 300
+  },
   "coverDistance": 75,
   "types": [
     {

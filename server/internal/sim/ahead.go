@@ -259,7 +259,7 @@ func (w *World) coloniesAheadLocked(ps *PlayerSession) []catalog.AheadNote {
 func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	rules, s := &catalog.Encounters.Raid, &ps.Raids
 	all, points := w.raidableLocked(ps), w.defencePointsLocked(ps)
-	weak := func(h holding) bool { return points[h.sysID] < rules.Levels[w.raidHazard(&h)-1].Strength }
+	weak := func(h holding) bool { return points[h.sysID] < raidNeed(ps, w.raidHazard(&h), 1) }
 	if !slices.ContainsFunc(all, weak) {
 		return nil
 	}
@@ -276,7 +276,7 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	}
 	for last := s.Last; n < rules.MostAway; n, number, last = n+1, number+1, "" {
 		told := at + clock/rules.AwayRate
-		arrives := told + rules.WarnMin*60
+		arrives := told + rules.WarnMin*60*ps.effect("raidWarning")
 		at, clock = arrives+rules.EmptySec, rules.EveryHours*3600
 		from := all
 		if len(all) > 1 {

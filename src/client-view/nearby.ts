@@ -102,7 +102,7 @@ export function nearby(snap: SimStateSnapshot, from: { x: number; y: number } = 
       title: 'Wrecks',
       lines: single([
         ...sys.derelicts.map((d) => item(d.id, d, { icon: 'relic', name: d.name, note: d.salvaged ? 'Already emptied' : 'Relics inside', tone: d.salvaged ? 'dim' : undefined })),
-        ...sys.wrecks.map((w) => item(w.id, w, { icon: 'ui_hold', name: w.name, note: 'Cargo to take' })),
+        ...sys.wrecks.map((w) => item(w.id, w, { icon: 'ui_hold', name: w.name, note: Object.keys(w.cargo).length ? 'Cargo to take' : 'Empty, but not searched' })),
       ]),
     },
   ];

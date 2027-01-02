@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colonyProblems, councilChoices, effectChips, newColonyState, problemsOf, renderHoldingsHtml, signsOf, wagesOf, whyNoGovernor, type ColonyUiState } from '../src/client-view/colony-ui';
+import { colonyProblems, councilChoices, effectChips, newColonyState, problemsOf, renderHoldingsHtml, signsOf, wagesOf, wardHtml, whyNoGovernor, type ColonyUiState } from '../src/client-view/colony-ui';
 import { planetStep, type PlanetFacts } from '../src/client-view/planet-next';
 import { collectable, needs } from '../src/sim-core/buildings';
 import { GOVERNORS } from '../src/sim-core/governors';
@@ -208,5 +208,24 @@ describe('the next step on a planet', () => {
     expect(planetStep({ ...facts, away: 'crew' }).title).toBe('Your crew is on another planet');
     expect(planetStep({ ...facts, outpost: true, noColony: 'Research domes first.' }).text).toContain('Research domes first.');
     expect(planetStep({ ...facts, outpostTech: false }).text).toContain('Automated Extraction Rigs');
+  });
+});
+
+describe('a ward in a colony', () => {
+  const shield = (level: number) => ({ buildings: [{ hex: 71, kind: 'storm_shield', level }] }) as Partial<OutpostState>;
+  const ward = (op: OutpostState, parts: Record<string, number> = {}, over: Partial<SimStateSnapshot> = {}) => wardHtml(world([op], { player: { ...base.player, parts }, ...over }), op);
+
+  it('is not mentioned before it means anything', () => {
+    expect(ward(town())).toBe('');
+    expect(ward(town(shield(3)))).toBe('');
+    expect(ward(town(shield(1)), {}, { unlockedResearch: ['deep_wards'] })).toContain('At level 3');
+  });
+
+  it('can be put in, changed and taken out, in its own system', () => {
+    const empty = ward(town(shield(3)), { ward_t2: 1 });
+    expect(empty).toMatch(/\+4 against raids, cancels 1 more hazard[^]*data-co-ward="op1" data-kind="ward_t2"/);
+    const full = ward(town({ ...shield(3), ward: 'ward_t3' }), { ward_t2: 1 });
+    expect(full).toMatch(/\+9 against raids[^]*Change it for the Voidglass Ward[^]*data-kind=""/);
+    expect(ward(town({ ...shield(3), ward: 'ward_t3', systemId: 'void-9999' }))).toMatch(/Fly to[^]*disabled/);
   });
 });

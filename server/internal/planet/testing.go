@@ -79,3 +79,32 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 	}
 	return false
 }
+
+// Fortify gives a colony the highest level of Storm Shield, and the power for it. It is for the test tools.
+func Fortify(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState) bool {
+	next := copyTown(op)
+	next.Roads = slices.Clone(op.Roads)
+	b := &planner{newTownBuilder(&next, s, others)}
+	b.best = catalog.BuildingLevels
+	for range 30 {
+		if WardShield(&next) != nil {
+			op.Buildings, op.Roads = next.Buildings, next.Roads
+			Rebuild(op, s)
+			return true
+		}
+		step := b.raise("storm_shield", catalog.BuildingLevels)
+		if b.count("storm_shield") == 0 {
+			step = b.add("storm_shield")
+		}
+		if step == nil {
+			return false
+		}
+		next.Roads = append(next.Roads, step.Roads...)
+		if o := BuildingAt(&next, step.Hex); o != nil {
+			o.Level = step.Level
+		} else {
+			next.Buildings = append(next.Buildings, catalog.Building{Hex: step.Hex, Kind: step.Kind, Level: step.Level})
+		}
+	}
+	return false
+}

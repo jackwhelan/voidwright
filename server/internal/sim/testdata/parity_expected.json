@@ -1887,6 +1887,1879 @@
     }
    }
   },
+  "Shielded Holds save a quarter": {
+   "allowance": 24000,
+   "cargo": {},
+   "credits": 209734,
+   "crew": {
+    "gear": {
+     "flares": 1,
+     "scanner": 1
+    },
+    "hired": [
+     30000,
+     30001,
+     30002
+    ],
+    "last": {
+     "crew": [
+      30000,
+      30001,
+      30002
+     ],
+     "goal": "under",
+     "items": {
+      "camp": 1,
+      "flares": 1,
+      "scanner": 1
+     }
+    },
+    "members": [
+     {
+      "face": 1069463467,
+      "habit": "collects",
+      "id": 30000,
+      "name": "Freya Weir",
+      "readyMs": 259243200000,
+      "role": "geologist",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 715830258,
+      "habit": "light",
+      "id": 30001,
+      "name": "Tomasz Castellan",
+      "readyMs": 259243200000,
+      "role": "engineer",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 16539046,
+      "habit": "light",
+      "id": 30002,
+      "name": "Saoirse Adeyemi",
+      "readyMs": 259243200000,
+      "role": "medic",
+      "skill": 1,
+      "trips": 1
+     }
+    ],
+    "trip": 1
+   },
+   "earned": 50380,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "weapon_t1"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.833333,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 915
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 4103
+    },
+    {
+     "cargo": {
+      "deuterium": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.875,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1042
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.888889,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2737
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.666667,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "vesper",
+   "hullPoints": 120,
+   "insurance": [
+    "none",
+    0,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.267336,
+     "biosample": 1,
+     "carbon": 1.75,
+     "chronite": 1.15,
+     "cobalt": 1.167909,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.585245,
+     "ferrite": 1.75,
+     "helion3": 1.117909,
+     "hive_core": 1,
+     "iridium": 1.267336,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.75,
+     "thorium": 1.217336,
+     "titanite": 1.137909,
+     "voidglass": 1.15
+    },
+    "core-0": {
+     "aetherite": 1.318,
+     "biosample": 1,
+     "carbon": 1.28,
+     "chronite": 1.22,
+     "cobalt": 1.362,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.28,
+     "ferrite": 1.28,
+     "helion3": 1.362,
+     "hive_core": 1,
+     "iridium": 1.318,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.28,
+     "thorium": 1.318,
+     "titanite": 1.332,
+     "voidglass": 1.22
+    },
+    "core-1": {
+     "aetherite": 1.318,
+     "biosample": 1,
+     "carbon": 1.28,
+     "chronite": 1.22,
+     "cobalt": 1.362,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.28,
+     "ferrite": 1.28,
+     "helion3": 1.362,
+     "hive_core": 1,
+     "iridium": 1.318,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.28,
+     "thorium": 1.318,
+     "titanite": 1.332,
+     "voidglass": 1.22
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    },
+    "core-3": {
+     "aetherite": 1.318,
+     "biosample": 1,
+     "carbon": 1.28,
+     "chronite": 1.22,
+     "cobalt": 1.362,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.28,
+     "ferrite": 1.28,
+     "helion3": 1.362,
+     "hive_core": 1,
+     "iridium": 1.318,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.28,
+     "thorium": 1.318,
+     "titanite": 1.332,
+     "voidglass": 1.22
+    },
+    "core-5": {
+     "aetherite": 1.296929,
+     "biosample": 1,
+     "carbon": 1.219797,
+     "chronite": 1.22,
+     "cobalt": 1.322868,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.219797,
+     "ferrite": 1.219797,
+     "helion3": 1.322868,
+     "hive_core": 1,
+     "iridium": 1.296929,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.219797,
+     "thorium": 1.296929,
+     "titanite": 1.292868,
+     "voidglass": 1.22
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": 12,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "buildings": [
+      {
+       "hex": 29,
+       "kind": "storm_shield",
+       "level": 3
+      },
+      {
+       "hex": 30,
+       "kind": "turret",
+       "level": 1
+      },
+      {
+       "hex": 55,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 81,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 82,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 3,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 4,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 5,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 31,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 54,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 58,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 83,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 107,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 108,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 109,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 6,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 28,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 80,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 2,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 53,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 27,
+       "kind": "farm",
+       "level": 3
+      },
+      {
+       "hex": 32,
+       "kind": "warehouse",
+       "level": 3
+      },
+      {
+       "hex": 59,
+       "kind": "clinic",
+       "level": 3
+      },
+      {
+       "hex": 79,
+       "kind": "park",
+       "level": 3
+      },
+      {
+       "hex": 106,
+       "kind": "lab",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.004444,
+     "defenseLevel": 1,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
+     "eventCount": 9,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
+     "extractorLevel": 0,
+     "founded": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "agenda": [
+       "quota",
+       "pantry"
+      ],
+      "missed": true,
+      "name": "Cato Lindqvist",
+      "recent": [
+       "few_hands",
+       "anniversary"
+      ],
+      "served": 11.986111,
+      "since": 10.944444,
+      "type": "tycoon"
+     },
+     "hex": 56,
+     "id": "outpost-1",
+     "mineAccum": {
+      "deuterium": 0.688432,
+      "silicate": 0.957673
+     },
+     "monument": {
+      "hex": 57,
+      "kind": "beacon"
+     },
+     "morale": 100,
+     "nextEventSec": 0,
+     "noLeader": true,
+     "noParts": true,
+     "planetId": "cluster-vela-1-p0",
+     "planetName": "Cradle Prime I",
+     "population": 5000,
+     "primaryResource": "deuterium",
+     "refineryLevel": 0,
+     "richness": 1.18,
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "stage": 3,
+     "stocked": true,
+     "storage": {
+      "aetherite": 24,
+      "consumer_goods": 21,
+      "data": 10,
+      "deuterium": 121,
+      "ferrite": 113,
+      "food": 209,
+      "life_support": 25,
+      "maintenance_parts": 61,
+      "silicate": 417
+     },
+     "storageCapacity": 1900,
+     "supplied": {
+      "consumer_goods": 1,
+      "food": 1,
+      "life_support": 1
+     },
+     "systemId": "cluster-vela-1",
+     "systemName": "Cradle Prime",
+     "systems": true,
+     "taxPoolCredits": 11.346388,
+     "tier": "colony",
+     "ward": "ward_t3",
+     "works": {
+      "data": 3,
+      "food": 5,
+      "hazard": 5,
+      "homes": 5380,
+      "jobs": 1480,
+      "levels": 73,
+      "mines": {
+       "deuterium": 137.28,
+       "silicate": 108.24
+      },
+      "morale": 9,
+      "powerMade": 66,
+      "powerUsed": 66
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.246946,
+     "extractAccumSecondary": 0.044991,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "id": "outpost-2",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 186,
+      "helion3": 36
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.001699,
+     "extractAccumSecondary": 0.002711,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 156,
+      "helion3": 56
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 100,
+     "buildings": [
+      {
+       "hex": 213,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 239,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 186,
+       "kind": "farm",
+       "level": 2
+      },
+      {
+       "hex": 264,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 212,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 265,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 185,
+       "kind": "warehouse",
+       "level": 2
+      },
+      {
+       "hex": 187,
+       "kind": "clinic",
+       "level": 2
+      },
+      {
+       "hex": 214,
+       "kind": "park",
+       "level": 3
+      },
+      {
+       "hex": 240,
+       "kind": "lab",
+       "level": 2
+      },
+      {
+       "hex": 263,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 236,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 161,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 266,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 289,
+       "kind": "warehouse",
+       "level": 2
+      },
+      {
+       "hex": 290,
+       "kind": "farm",
+       "level": 2
+      },
+      {
+       "hex": 291,
+       "kind": "turret",
+       "level": 2
+      }
+     ],
+     "dataAccum": 0.021355,
+     "defenseLevel": 2,
+     "delivery": {
+      "buy": true,
+      "keep": 10000,
+      "own": true
+     },
+     "eventCount": 3,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.179531,
+     "founded": 2,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "name": "Falk Moreau",
+      "recent": [
+       "leaking_roof",
+       "night_shift"
+      ],
+      "served": 5.902778,
+      "since": 0.856481,
+      "type": "steward"
+     },
+     "hex": 238,
+     "id": "outpost-4",
+     "mineAccum": {
+      "ferrite": 0.031532,
+      "silicate": 0.124667
+     },
+     "morale": 89,
+     "nextEventSec": 16560,
+     "partLeft": 0.10047,
+     "plan": {
+      "budget": 25000,
+      "id": "mining",
+      "kind": "mine",
+      "saved": 25000,
+      "state": "room"
+     },
+     "planetId": "core-0-p1",
+     "planetName": "Cradle Prime II",
+     "population": 1500,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 1.27,
+     "secondaryResource": "ferrite",
+     "siteGrowth": 124,
+     "speciality": "science",
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 6,
+      "data": 20,
+      "ferrite": 999,
+      "food": 109,
+      "life_support": 7,
+      "maintenance_parts": 14,
+      "silicate": 960
+     },
+     "storageCapacity": 2100,
+     "supplied": {
+      "consumer_goods": 0.291667,
+      "food": 1,
+      "life_support": 0.75
+     },
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "systems": true,
+     "taxPoolCredits": 0.415793,
+     "tier": "colony",
+     "variety": 4,
+     "works": {
+      "data": 2,
+      "food": 10.5,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 950,
+      "levels": 40,
+      "mines": {
+       "ferrite": 79.2,
+       "silicate": 79.2
+      },
+      "morale": 15,
+      "powerMade": 54,
+      "powerUsed": 31
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 100,
+     "buildings": [
+      {
+       "hex": 0,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 2,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 18,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 16,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 15,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 31,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 17,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 3,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 32,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 33,
+       "kind": "lab",
+       "level": 1
+      },
+      {
+       "hex": 34,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 4,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 14,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 19,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 35,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 30,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 49,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 47,
+       "kind": "turret",
+       "level": 1
+      }
+     ],
+     "dataAccum": 0.308,
+     "defenseLevel": 1,
+     "delivery": {
+      "buy": true,
+      "keep": 10000,
+      "own": true
+     },
+     "eventCount": 1,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.257625,
+     "founded": 3,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "home": "outpost-4",
+      "name": "Falk Moreau",
+      "served": 5.902778,
+      "since": 0.856481,
+      "type": "steward"
+     },
+     "hex": 1,
+     "id": "outpost-5",
+     "mineAccum": {
+      "deuterium": 0.675343,
+      "silicate": 0.03517
+     },
+     "morale": 81,
+     "nextEventSec": 22680,
+     "partLeft": 0.047532,
+     "plan": {
+      "budget": 1000,
+      "cost": 4618,
+      "id": "city",
+      "kind": "habitat",
+      "level": 3,
+      "saved": 1650.68287,
+      "state": "saving"
+     },
+     "planetId": "core-1-p3",
+     "planetName": "Anvil Belt IV",
+     "population": 1500,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 1.4,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 112,
+     "speciality": "trade",
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 6,
+      "data": 10,
+      "deuterium": 152,
+      "food": 70,
+      "life_support": 7,
+      "maintenance_parts": 15,
+      "silicate": 446
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.291667,
+      "food": 1,
+      "life_support": 0.75
+     },
+     "systemId": "core-1",
+     "systemName": "Anvil Belt",
+     "systems": true,
+     "taxPoolCredits": 23.402606,
+     "tier": "colony",
+     "variety": 4,
+     "works": {
+      "data": 1,
+      "food": 8,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 450,
+      "levels": 28,
+      "mines": {
+       "deuterium": 26.4,
+       "silicate": 84
+      },
+      "morale": 7,
+      "powerMade": 40,
+      "powerUsed": 25
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 106,
+     "buildings": [
+      {
+       "hex": 56,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 57,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 88,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 72,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 74,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 89,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 40,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 41,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 42,
+       "kind": "lab",
+       "level": 1
+      },
+      {
+       "hex": 55,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 58,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 24,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 71,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 75,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 76,
+       "kind": "mine",
+       "level": 2
+      }
+     ],
+     "dataAccum": 0.513194,
+     "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 10000,
+      "own": true
+     },
+     "eventCount": 1,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.654694,
+     "founded": 4,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "home": "outpost-4",
+      "name": "Falk Moreau",
+      "served": 5.902778,
+      "since": 0.856481,
+      "type": "steward"
+     },
+     "hex": 73,
+     "id": "outpost-6",
+     "mineAccum": {
+      "silicate": 0.076085
+     },
+     "morale": 85,
+     "nextEventSec": 24420,
+     "partLeft": 0.671009,
+     "planetId": "core-3-p1",
+     "planetName": "Loom Reach II",
+     "population": 1500,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 0.98,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 148,
+     "speciality": "science",
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 6,
+      "data": 10,
+      "food": 69,
+      "life_support": 7,
+      "maintenance_parts": 18,
+      "silicate": 595
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.291667,
+      "food": 1,
+      "life_support": 0.75
+     },
+     "systemId": "core-3",
+     "systemName": "Loom Reach",
+     "systems": true,
+     "taxPoolCredits": 0,
+     "tier": "colony",
+     "variety": 4,
+     "works": {
+      "data": 1,
+      "food": 3,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 340,
+      "levels": 29,
+      "mines": {
+       "silicate": 96
+      },
+      "morale": 11,
+      "powerMade": 74,
+      "powerUsed": 21
+     }
+    },
+    {
+     "boostPercent": -40,
+     "boostSec": 0,
+     "buildPercent": 100,
+     "buildings": [
+      {
+       "hex": 20,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 21,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 177,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 97,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 99,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 176,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 19,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 22,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 96,
+       "kind": "lab",
+       "level": 1
+      },
+      {
+       "hex": 100,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 175,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 23,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 178,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 253,
+       "kind": "generator",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.901111,
+     "defenseLevel": 0,
+     "event": {
+      "id": "festival",
+      "secLeft": 13584
+     },
+     "eventCount": 8,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.000312,
+     "founded": 5,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "hex": 98,
+     "id": "outpost-7",
+     "mineAccum": {
+      "silicate": 0.034318
+     },
+     "morale": 59,
+     "nextEventSec": 0,
+     "partLeft": 0.959609,
+     "planetId": "core-5-p2",
+     "planetName": "Meridian Edge III",
+     "population": 747.362226,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 1.11,
+     "secondaryResource": "ferrite",
+     "short": {
+      "consumer_goods": 12,
+      "life_support": 12
+     },
+     "siteGrowth": 160,
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "data": 20,
+      "food": 95,
+      "maintenance_parts": 16,
+      "silicate": 587
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "food": 1
+     },
+     "systemId": "core-5",
+     "systemName": "Meridian Edge",
+     "systems": true,
+     "taxPoolCredits": 12.906233,
+     "tier": "colony",
+     "works": {
+      "data": 1,
+      "food": 3,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 250,
+      "levels": 27,
+      "mines": {
+       "silicate": 19.2
+      },
+      "morale": 9,
+      "powerMade": 74,
+      "powerUsed": 18
+     }
+    }
+   ],
+   "ownedHulls": [
+    "vesper"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t2",
+    "hold_t2",
+    "booster_t3",
+    "ward_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2,
+    "ward_t2": 1
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": 28,
+     "towns": [
+      {
+       "hex": 238,
+       "stage": 2
+      }
+     ],
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "????????????????????????????????????????????????????????????O??????????????????OOO????????OO???????OO????????OOO??????OOO?????????OOO??????O??????????OO????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+     "passes": [
+      "signals:0",
+      "terrain:0",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOO??=33333333??OOOOOOOOOOOOO??=3333333?OOOOOOOOOOOOOOOO??3333333?OOOOOOOOOOOOOOOO?33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO??===333333333333GOOOOOOO??===333333333333333????????====3333333333333????????====33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      137,
+      140,
+      26,
+      76
+     ]
+    },
+    "core-0-p1": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-1-p3": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-3-p1": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111OOOO111111111111111111111111111111111111111111111111OOOOO11111111111111111111111111111111111111111111111OOOO1111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-5-p2": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 435,
+     "multiplier": 1.32,
+     "sellPrice": 54
+    },
+    "biosample": {
+     "buyPrice": 120,
+     "multiplier": 1,
+     "sellPrice": 15
+    },
+    "carbon": {
+     "buyPrice": 26,
+     "multiplier": 1.28,
+     "sellPrice": 2
+    },
+    "chronite": {
+     "buyPrice": 3416,
+     "multiplier": 1.22,
+     "sellPrice": 427
+    },
+    "cobalt": {
+     "buyPrice": 150,
+     "multiplier": 1.36,
+     "sellPrice": 18
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 30
+    },
+    "deuterium": {
+     "buyPrice": 52,
+     "multiplier": 1.28,
+     "sellPrice": 5
+    },
+    "ferrite": {
+     "buyPrice": 21,
+     "multiplier": 1.28,
+     "sellPrice": 2
+    },
+    "helion3": {
+     "buyPrice": 197,
+     "multiplier": 1.36,
+     "sellPrice": 24
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 375
+    },
+    "iridium": {
+     "buyPrice": 475,
+     "multiplier": 1.32,
+     "sellPrice": 59
+    },
+    "neutronium": {
+     "buyPrice": 9760,
+     "multiplier": 1.22,
+     "sellPrice": 1220
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 176
+    },
+    "silicate": {
+     "buyPrice": 36,
+     "multiplier": 1.28,
+     "sellPrice": 3
+    },
+    "thorium": {
+     "buyPrice": 554,
+     "multiplier": 1.32,
+     "sellPrice": 69
+    },
+    "titanite": {
+     "buyPrice": 120,
+     "multiplier": 1.33,
+     "sellPrice": 14
+    },
+    "voidglass": {
+     "buyPrice": 2196,
+     "multiplier": 1.22,
+     "sellPrice": 274
+    }
+   },
+   "readings": [
+    {
+     "id": "rba1a5b157f1f62f6",
+     "left": 0,
+     "radiusLY": 3,
+     "seenAtMs": 259200000000,
+     "x": 35.7,
+     "y": 71.8
+    }
+   ],
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "basic_refining",
+    "component_assembly",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards",
+    "colony_specialisation",
+    "caretaker_systems",
+    "fortified_outposts",
+    "siege_shielding",
+    "shielded_holds"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 500,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 14.5,
+    "shieldDamage": 1.2,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 0,
+    "turnRate": 4.5,
+    "weaponDps": 19.8,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 34,
+      "silicate": 306
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 20,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1910,
+     "helion3": 578,
+     "silicate": 223
+    },
+    "core-0": {
+     "aetherite": 100,
+     "alloy": 65,
+     "circuitry": 57,
+     "data_combat": 380,
+     "deuterium": 2358,
+     "ferrite": 10,
+     "heavy_frame": 45,
+     "helion3": 289,
+     "hive_core": 7,
+     "hull_frame": 71,
+     "power_unit": 40,
+     "relic": 63,
+     "silicate": 102
+    }
+   }
+  },
   "a booster among the spares": {
    "allowance": 24000,
    "cargo": {},
@@ -25866,6 +27739,1910 @@
     }
    }
   },
+  "a ward in a colony, and research for defence": {
+   "allowance": 24000,
+   "cargo": {
+    "data_combat": 120
+   },
+   "credits": 209734,
+   "crew": {
+    "gear": {
+     "flares": 1,
+     "scanner": 1
+    },
+    "hired": [
+     30000,
+     30001,
+     30002
+    ],
+    "last": {
+     "crew": [
+      30000,
+      30001,
+      30002
+     ],
+     "goal": "under",
+     "items": {
+      "camp": 1,
+      "flares": 1,
+      "scanner": 1
+     }
+    },
+    "members": [
+     {
+      "face": 1069463467,
+      "habit": "collects",
+      "id": 30000,
+      "name": "Freya Weir",
+      "readyMs": 259243200000,
+      "role": "geologist",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 715830258,
+      "habit": "light",
+      "id": 30001,
+      "name": "Tomasz Castellan",
+      "readyMs": 259243200000,
+      "role": "engineer",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 16539046,
+      "habit": "light",
+      "id": 30002,
+      "name": "Saoirse Adeyemi",
+      "readyMs": 259243200000,
+      "role": "medic",
+      "skill": 1,
+      "trips": 1
+     }
+    ],
+    "trip": 1
+   },
+   "earned": 50380,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "autocannon_t2"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.833333,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 915
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 4103
+    },
+    {
+     "cargo": {
+      "deuterium": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.875,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1042
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.888889,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2737
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.666667,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "halberd",
+   "hullPoints": 999976.25,
+   "insurance": [
+    "none",
+    0,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.267336,
+     "biosample": 1,
+     "carbon": 1.75,
+     "chronite": 1.15,
+     "cobalt": 1.167909,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.585245,
+     "ferrite": 1.75,
+     "helion3": 1.117909,
+     "hive_core": 1,
+     "iridium": 1.267336,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.75,
+     "thorium": 1.217336,
+     "titanite": 1.137909,
+     "voidglass": 1.15
+    },
+    "core-0": {
+     "aetherite": 1.318,
+     "biosample": 1,
+     "carbon": 1.28,
+     "chronite": 1.22,
+     "cobalt": 1.362,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.28,
+     "ferrite": 1.28,
+     "helion3": 1.362,
+     "hive_core": 1,
+     "iridium": 1.318,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.28,
+     "thorium": 1.318,
+     "titanite": 1.332,
+     "voidglass": 1.22
+    },
+    "core-1": {
+     "aetherite": 1.318,
+     "biosample": 1,
+     "carbon": 1.28,
+     "chronite": 1.22,
+     "cobalt": 1.362,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.28,
+     "ferrite": 1.28,
+     "helion3": 1.362,
+     "hive_core": 1,
+     "iridium": 1.318,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.28,
+     "thorium": 1.318,
+     "titanite": 1.332,
+     "voidglass": 1.22
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    },
+    "core-3": {
+     "aetherite": 1.318,
+     "biosample": 1,
+     "carbon": 1.28,
+     "chronite": 1.22,
+     "cobalt": 1.362,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.28,
+     "ferrite": 1.28,
+     "helion3": 1.362,
+     "hive_core": 1,
+     "iridium": 1.318,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.28,
+     "thorium": 1.318,
+     "titanite": 1.332,
+     "voidglass": 1.22
+    },
+    "core-5": {
+     "aetherite": 1.296929,
+     "biosample": 1,
+     "carbon": 1.219797,
+     "chronite": 1.22,
+     "cobalt": 1.322868,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.219797,
+     "ferrite": 1.219797,
+     "helion3": 1.322868,
+     "hive_core": 1,
+     "iridium": 1.296929,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.219797,
+     "thorium": 1.296929,
+     "titanite": 1.292868,
+     "voidglass": 1.22
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": 12,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "buildings": [
+      {
+       "hex": 29,
+       "kind": "storm_shield",
+       "level": 3
+      },
+      {
+       "hex": 30,
+       "kind": "turret",
+       "level": 1
+      },
+      {
+       "hex": 55,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 81,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 82,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 3,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 4,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 5,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 31,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 54,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 58,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 83,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 107,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 108,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 109,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 6,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 28,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 80,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 2,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 53,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 27,
+       "kind": "farm",
+       "level": 3
+      },
+      {
+       "hex": 32,
+       "kind": "warehouse",
+       "level": 3
+      },
+      {
+       "hex": 59,
+       "kind": "clinic",
+       "level": 3
+      },
+      {
+       "hex": 79,
+       "kind": "park",
+       "level": 3
+      },
+      {
+       "hex": 106,
+       "kind": "lab",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.004444,
+     "defenseLevel": 1,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
+     "eventCount": 9,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
+     "extractorLevel": 0,
+     "founded": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "agenda": [
+       "quota",
+       "pantry"
+      ],
+      "missed": true,
+      "name": "Cato Lindqvist",
+      "recent": [
+       "few_hands",
+       "anniversary"
+      ],
+      "served": 11.986111,
+      "since": 10.944444,
+      "type": "tycoon"
+     },
+     "hex": 56,
+     "id": "outpost-1",
+     "mineAccum": {
+      "deuterium": 0.688432,
+      "silicate": 0.957673
+     },
+     "monument": {
+      "hex": 57,
+      "kind": "beacon"
+     },
+     "morale": 100,
+     "nextEventSec": 0,
+     "noLeader": true,
+     "noParts": true,
+     "planetId": "cluster-vela-1-p0",
+     "planetName": "Cradle Prime I",
+     "population": 5000,
+     "primaryResource": "deuterium",
+     "refineryLevel": 0,
+     "richness": 1.18,
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "stage": 3,
+     "stocked": true,
+     "storage": {
+      "aetherite": 24,
+      "consumer_goods": 21,
+      "data": 10,
+      "deuterium": 121,
+      "ferrite": 113,
+      "food": 209,
+      "life_support": 25,
+      "maintenance_parts": 61,
+      "silicate": 417
+     },
+     "storageCapacity": 1900,
+     "supplied": {
+      "consumer_goods": 1,
+      "food": 1,
+      "life_support": 1
+     },
+     "systemId": "cluster-vela-1",
+     "systemName": "Cradle Prime",
+     "systems": true,
+     "taxPoolCredits": 11.346388,
+     "tier": "colony",
+     "ward": "ward_t3",
+     "works": {
+      "data": 3,
+      "food": 5,
+      "hazard": 5,
+      "homes": 5380,
+      "jobs": 1480,
+      "levels": 73,
+      "mines": {
+       "deuterium": 137.28,
+       "silicate": 108.24
+      },
+      "morale": 9,
+      "powerMade": 66,
+      "powerUsed": 66
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.246946,
+     "extractAccumSecondary": 0.044991,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "id": "outpost-2",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 186,
+      "helion3": 36
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.001699,
+     "extractAccumSecondary": 0.002711,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 156,
+      "helion3": 56
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 100,
+     "buildings": [
+      {
+       "hex": 213,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 239,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 186,
+       "kind": "farm",
+       "level": 2
+      },
+      {
+       "hex": 264,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 212,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 265,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 185,
+       "kind": "warehouse",
+       "level": 2
+      },
+      {
+       "hex": 187,
+       "kind": "clinic",
+       "level": 2
+      },
+      {
+       "hex": 214,
+       "kind": "park",
+       "level": 3
+      },
+      {
+       "hex": 240,
+       "kind": "lab",
+       "level": 2
+      },
+      {
+       "hex": 263,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 236,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 161,
+       "kind": "mine",
+       "level": 3
+      },
+      {
+       "hex": 266,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 289,
+       "kind": "warehouse",
+       "level": 2
+      },
+      {
+       "hex": 290,
+       "kind": "farm",
+       "level": 2
+      },
+      {
+       "hex": 291,
+       "kind": "turret",
+       "level": 2
+      }
+     ],
+     "dataAccum": 0.021355,
+     "defenseLevel": 2,
+     "delivery": {
+      "buy": true,
+      "keep": 10000,
+      "own": true
+     },
+     "eventCount": 3,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.179531,
+     "founded": 2,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "name": "Falk Moreau",
+      "recent": [
+       "leaking_roof",
+       "night_shift"
+      ],
+      "served": 5.902778,
+      "since": 0.856481,
+      "type": "steward"
+     },
+     "hex": 238,
+     "id": "outpost-4",
+     "mineAccum": {
+      "ferrite": 0.031532,
+      "silicate": 0.124667
+     },
+     "morale": 89,
+     "nextEventSec": 16560,
+     "partLeft": 0.10047,
+     "plan": {
+      "budget": 25000,
+      "id": "mining",
+      "kind": "mine",
+      "saved": 25000,
+      "state": "room"
+     },
+     "planetId": "core-0-p1",
+     "planetName": "Cradle Prime II",
+     "population": 1500,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 1.27,
+     "secondaryResource": "ferrite",
+     "siteGrowth": 124,
+     "speciality": "science",
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 6,
+      "data": 20,
+      "ferrite": 999,
+      "food": 109,
+      "life_support": 7,
+      "maintenance_parts": 14,
+      "silicate": 960
+     },
+     "storageCapacity": 2100,
+     "supplied": {
+      "consumer_goods": 0.291667,
+      "food": 1,
+      "life_support": 0.75
+     },
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "systems": true,
+     "taxPoolCredits": 0.415793,
+     "tier": "colony",
+     "variety": 4,
+     "works": {
+      "data": 2,
+      "food": 10.5,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 950,
+      "levels": 40,
+      "mines": {
+       "ferrite": 79.2,
+       "silicate": 79.2
+      },
+      "morale": 15,
+      "powerMade": 54,
+      "powerUsed": 31
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 100,
+     "buildings": [
+      {
+       "hex": 0,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 2,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 18,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 16,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 15,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 31,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 17,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 3,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 32,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 33,
+       "kind": "lab",
+       "level": 1
+      },
+      {
+       "hex": 34,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 4,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 14,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 19,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 35,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 30,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 49,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 47,
+       "kind": "turret",
+       "level": 1
+      }
+     ],
+     "dataAccum": 0.308,
+     "defenseLevel": 1,
+     "delivery": {
+      "buy": true,
+      "keep": 10000,
+      "own": true
+     },
+     "eventCount": 1,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.257625,
+     "founded": 3,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "home": "outpost-4",
+      "name": "Falk Moreau",
+      "served": 5.902778,
+      "since": 0.856481,
+      "type": "steward"
+     },
+     "hex": 1,
+     "id": "outpost-5",
+     "mineAccum": {
+      "deuterium": 0.675343,
+      "silicate": 0.03517
+     },
+     "morale": 81,
+     "nextEventSec": 22680,
+     "partLeft": 0.047532,
+     "plan": {
+      "budget": 1000,
+      "cost": 4618,
+      "id": "city",
+      "kind": "habitat",
+      "level": 3,
+      "saved": 1650.68287,
+      "state": "saving"
+     },
+     "planetId": "core-1-p3",
+     "planetName": "Anvil Belt IV",
+     "population": 1500,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 1.4,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 112,
+     "speciality": "trade",
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 6,
+      "data": 10,
+      "deuterium": 152,
+      "food": 70,
+      "life_support": 7,
+      "maintenance_parts": 15,
+      "silicate": 446
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.291667,
+      "food": 1,
+      "life_support": 0.75
+     },
+     "systemId": "core-1",
+     "systemName": "Anvil Belt",
+     "systems": true,
+     "taxPoolCredits": 23.402606,
+     "tier": "colony",
+     "variety": 4,
+     "works": {
+      "data": 1,
+      "food": 8,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 450,
+      "levels": 28,
+      "mines": {
+       "deuterium": 26.4,
+       "silicate": 84
+      },
+      "morale": 7,
+      "powerMade": 40,
+      "powerUsed": 25
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 106,
+     "buildings": [
+      {
+       "hex": 56,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 57,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 88,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 72,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 74,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 89,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 40,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 41,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 42,
+       "kind": "lab",
+       "level": 1
+      },
+      {
+       "hex": 55,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 58,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 24,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 71,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 75,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 76,
+       "kind": "mine",
+       "level": 2
+      }
+     ],
+     "dataAccum": 0.513194,
+     "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 10000,
+      "own": true
+     },
+     "eventCount": 1,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.654694,
+     "founded": 4,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "home": "outpost-4",
+      "name": "Falk Moreau",
+      "served": 5.902778,
+      "since": 0.856481,
+      "type": "steward"
+     },
+     "hex": 73,
+     "id": "outpost-6",
+     "mineAccum": {
+      "silicate": 0.076085
+     },
+     "morale": 85,
+     "nextEventSec": 24420,
+     "partLeft": 0.671009,
+     "planetId": "core-3-p1",
+     "planetName": "Loom Reach II",
+     "population": 1500,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 0.98,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 148,
+     "speciality": "science",
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 6,
+      "data": 10,
+      "food": 69,
+      "life_support": 7,
+      "maintenance_parts": 18,
+      "silicate": 595
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.291667,
+      "food": 1,
+      "life_support": 0.75
+     },
+     "systemId": "core-3",
+     "systemName": "Loom Reach",
+     "systems": true,
+     "taxPoolCredits": 0,
+     "tier": "colony",
+     "variety": 4,
+     "works": {
+      "data": 1,
+      "food": 3,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 340,
+      "levels": 29,
+      "mines": {
+       "silicate": 96
+      },
+      "morale": 11,
+      "powerMade": 74,
+      "powerUsed": 21
+     }
+    },
+    {
+     "boostPercent": -40,
+     "boostSec": 0,
+     "buildPercent": 100,
+     "buildings": [
+      {
+       "hex": 20,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 21,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 177,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 97,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 99,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 176,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 19,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 22,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 96,
+       "kind": "lab",
+       "level": 1
+      },
+      {
+       "hex": 100,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 175,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 23,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 178,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 253,
+       "kind": "generator",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.901111,
+     "defenseLevel": 0,
+     "event": {
+      "id": "festival",
+      "secLeft": 13584
+     },
+     "eventCount": 8,
+     "extractAccumPrimary": 0,
+     "extractAccumSecondary": 0,
+     "extractorLevel": 0,
+     "foodAccum": 0.000312,
+     "founded": 5,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "hex": 98,
+     "id": "outpost-7",
+     "mineAccum": {
+      "silicate": 0.034318
+     },
+     "morale": 59,
+     "nextEventSec": 0,
+     "partLeft": 0.959609,
+     "planetId": "core-5-p2",
+     "planetName": "Meridian Edge III",
+     "population": 747.362226,
+     "primaryResource": "silicate",
+     "refineryLevel": 0,
+     "richness": 1.11,
+     "secondaryResource": "ferrite",
+     "short": {
+      "consumer_goods": 12,
+      "life_support": 12
+     },
+     "siteGrowth": 160,
+     "stage": 2,
+     "stocked": true,
+     "storage": {
+      "data": 20,
+      "food": 95,
+      "maintenance_parts": 16,
+      "silicate": 587
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "food": 1
+     },
+     "systemId": "core-5",
+     "systemName": "Meridian Edge",
+     "systems": true,
+     "taxPoolCredits": 12.906233,
+     "tier": "colony",
+     "works": {
+      "data": 1,
+      "food": 3,
+      "hazard": 0,
+      "homes": 1600,
+      "jobs": 250,
+      "levels": 27,
+      "mines": {
+       "silicate": 19.2
+      },
+      "morale": 9,
+      "powerMade": 74,
+      "powerUsed": 18
+     }
+    }
+   ],
+   "ownedHulls": [
+    "vesper",
+    "halberd"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "booster_t3",
+    "ward_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2,
+    "ward_t2": 1
+   },
+   "planetInfo": {
+    "cluster-vela-1-p0": {
+     "atmosphere": "thin",
+     "gravity": 97,
+     "habitability": 73,
+     "hiddenTraits": 0,
+     "radiation": 3,
+     "stability": 2,
+     "surveyed": false,
+     "temperature": 10,
+     "traits": [
+      "unstable_crust"
+     ],
+     "water": 14,
+     "world": "Tidal Arid"
+    },
+    "cluster-vela-1-p1": {
+     "atmosphere": "thin",
+     "gravity": 128,
+     "habitability": 71,
+     "hiddenTraits": 2,
+     "radiation": 3,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 6,
+     "traits": [
+      "magnetic_storms"
+     ],
+     "water": 30,
+     "world": "Tidal Arid"
+    },
+    "cluster-vela-1-p2": {
+     "atmosphere": "toxic",
+     "gravity": 189,
+     "habitability": 5,
+     "hiddenTraits": 2,
+     "radiation": 2,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 118,
+     "traits": [
+      "magnetic_storms"
+     ],
+     "water": 3,
+     "world": "Iron Core"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "????????????????????????????????????????????????????????????O??????????????????OOO????????OO???????OO????????OOO??????OOO?????????OOO??????O??????????OO????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+     "passes": [
+      "signals:0",
+      "terrain:0",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOO??=33333333??OOOOOOOOOOOOO??=3333333?OOOOOOOOOOOOOOOO??3333333?OOOOOOOOOOOOOOOO?33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO??===333333333333GOOOOOOO??===333333333333333????????====3333333333333????????====33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      137,
+      140,
+      26,
+      76
+     ]
+    },
+    "core-0-p1": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-1-p3": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-3-p1": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111OOOO111111111111111111111111111111111111111111111111OOOOO11111111111111111111111111111111111111111111111OOOO1111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    },
+    "core-5-p2": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 419,
+     "multiplier": 1.27,
+     "sellPrice": 52
+    },
+    "biosample": {
+     "buyPrice": 120,
+     "multiplier": 1,
+     "sellPrice": 15
+    },
+    "carbon": {
+     "buyPrice": 35,
+     "multiplier": 1.75,
+     "sellPrice": 3
+    },
+    "chronite": {
+     "buyPrice": 3220,
+     "multiplier": 1.15,
+     "sellPrice": 402
+    },
+    "cobalt": {
+     "buyPrice": 129,
+     "multiplier": 1.17,
+     "sellPrice": 16
+    },
+    "data": {
+     "buyPrice": 88,
+     "multiplier": 1.1,
+     "sellPrice": 11
+    },
+    "data_combat": {
+     "buyPrice": 88,
+     "multiplier": 1.1,
+     "sellPrice": 11
+    },
+    "data_industrial": {
+     "buyPrice": 88,
+     "multiplier": 1.1,
+     "sellPrice": 11
+    },
+    "data_precursor": {
+     "buyPrice": 264,
+     "multiplier": 1.1,
+     "sellPrice": 33
+    },
+    "deuterium": {
+     "buyPrice": 64,
+     "multiplier": 1.59,
+     "sellPrice": 6
+    },
+    "ferrite": {
+     "buyPrice": 28,
+     "multiplier": 1.75,
+     "sellPrice": 2
+    },
+    "helion3": {
+     "buyPrice": 161,
+     "multiplier": 1.12,
+     "sellPrice": 20
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 375
+    },
+    "iridium": {
+     "buyPrice": 457,
+     "multiplier": 1.27,
+     "sellPrice": 57
+    },
+    "neutronium": {
+     "buyPrice": 9200,
+     "multiplier": 1.15,
+     "sellPrice": 1150
+    },
+    "relic": {
+     "buyPrice": 1334,
+     "multiplier": 1.15,
+     "sellPrice": 166
+    },
+    "silicate": {
+     "buyPrice": 49,
+     "multiplier": 1.75,
+     "sellPrice": 4
+    },
+    "thorium": {
+     "buyPrice": 512,
+     "multiplier": 1.22,
+     "sellPrice": 63
+    },
+    "titanite": {
+     "buyPrice": 103,
+     "multiplier": 1.14,
+     "sellPrice": 12
+    },
+    "voidglass": {
+     "buyPrice": 2070,
+     "multiplier": 1.15,
+     "sellPrice": 258
+    }
+   },
+   "readings": [
+    {
+     "id": "rba1a5b157f1f62f6",
+     "left": 0,
+     "radiusLY": 3,
+     "seenAtMs": 259200000000,
+     "x": 35.7,
+     "y": 71.8
+    }
+   ],
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "basic_refining",
+    "component_assembly",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards",
+    "colony_specialisation",
+    "caretaker_systems",
+    "fortified_outposts",
+    "siege_shielding",
+    "shielded_holds"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 500,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 6,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1",
+      "ward_t2",
+      "",
+      ""
+     ],
+     "chassis": "halberd",
+     "core": {},
+     "id": 6,
+     "mounts": [
+      "autocannon_t2",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.733,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 65.34,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 280,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 980,
+    "maxShield": 190,
+    "maxSpeed": 176.256,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 80915,
+    "turnRate": 2.69568,
+    "weaponDps": 65.34,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 280,
+    "weaponType": "autocannon"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 34,
+      "silicate": 306
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 20,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1910,
+     "helion3": 578,
+     "silicate": 223
+    },
+    "core-0": {
+     "aetherite": 100,
+     "alloy": 65,
+     "circuitry": 57,
+     "data_combat": 380,
+     "deuterium": 2358,
+     "heavy_frame": 45,
+     "helion3": 289,
+     "hive_core": 7,
+     "hull_frame": 71,
+     "power_unit": 40,
+     "relic": 63,
+     "silicate": 102
+    }
+   }
+  },
   "a whole layout bought": {
    "allowance": 24000,
    "cargo": {},
@@ -27725,6 +31502,180 @@
      "silicate": 102
     }
    }
+  },
+  "a wreck searched to the end": {
+   "risk": 0.047619,
+   "seconds": [
+    [
+     0.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     1.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     2.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     3.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     4.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     5.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     6.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     7.45,
+     {
+      "data_combat": 12,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     8.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     9.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     10.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     11.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     12.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     13.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     14.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     15.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     16.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     17.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     18.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     19.45,
+     {
+      "data_combat": 18,
+      "ferrite": 5
+     },
+     1
+    ],
+    [
+     0,
+     {
+      "data_combat": 18,
+      "ferrite": 5,
+      "hull_frame": 1
+     },
+     0
+    ]
+   ]
   },
   "after a Hive module": {
    "allowance": 24000,

@@ -1,6 +1,7 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { formatEta, sharedStations } from '../sim-core/queries';
+import { researchBonus } from '../sim-core/research';
 import type { Raid, RaidReport, ResourceId, SimStateSnapshot, Stronghold } from '../sim-core/types';
 import { icon } from './icons';
 import { calloutHtml, rowHtml } from './ui-kit';
@@ -68,7 +69,9 @@ export function renderDefenceHtml(snap: SimStateSnapshot, id: string, kind: 'out
   const { points, light } = ENCOUNTERS.raid;
   const half = d.points * 2 >= d.need;
   const more = d.need - d.points;
-  const adds = kind === 'station' ? `each turret adds ${points.turret} and each shield ${points.shield}` : kind === 'colony' ? `each Turrets level adds ${points.defence}, up to ${points.defence * 3}` : `each level of its defences adds ${points.defence}`;
+  const level = points.defence + researchBonus(snap.unlockedResearch, 'defencePoints');
+  const wards = kind === 'colony' && snap.unlockedResearch.includes('deep_wards') && !snap.outposts.find((o) => o.id === id)?.ward ? `, a ward in its Storm Shield ${Object.values(points.wards).join(' or ')}` : '';
+  const adds = kind === 'station' ? `each turret adds ${points.turret} and each shield ${points.shield}` : kind === 'colony' ? `each Turrets level adds ${level}, up to ${level * 3}${wards}` : `each level of its defences adds ${level}`;
   const raided = raidedOf(snap, id);
   return `<div data-testid="defence"><div class="vw-mono-dim vw-with-ico">${icon('st_shield')}<span>Against raids: <span class="${more <= 0 ? 'text-success' : half ? 'text-amber' : 'text-danger'}">${d.points} of ${d.need}${more <= 0 ? ', safe' : ''}</span>${
     more > 0 ? `. ${more} more keeps it safe: ${adds}, and an AI escort here ${points.escort}.` : ''}</span></div>

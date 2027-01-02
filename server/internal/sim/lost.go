@@ -204,6 +204,10 @@ func (w *World) releaseColonyLocked(ps *PlayerSession, at int, former string) *l
 // runs itself never falls below.
 func (w *World) releaseAsLocked(ps *PlayerSession, at int, former string, collapses bool, keeps float64) *lostColony {
 	op := ps.Outposts[at]
+	if op.Ward != "" && op.Hex != nil { // lost with the colony
+		op.Ward = ""
+		op.Works = planet.TownWorks(&op, w.surfaceLocked(w.planetLocked(op.PlanetID)))
+	}
 	l := &lostColony{Former: former, AtMs: w.now().UnixMilli()}
 	// Nothing about how its owner ran it, or that lay in its store, stays.
 	l.Colony = catalog.OutpostState{
@@ -261,6 +265,10 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.ID == c.OutpostID && o.Hex != nil })
 	if at < 0 {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Colony not found."}
+	}
+	if own := &ps.Outposts[at]; own.Ward != "" {
+		w.takeWardLocked(ps, own)
+		planet.Rebuild(own, w.surfaceLocked(w.planetLocked(own.PlanetID)))
 	}
 	op := ps.Outposts[at]
 	back := map[catalog.ResourceID]int{}

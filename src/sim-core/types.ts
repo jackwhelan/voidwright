@@ -599,6 +599,10 @@ export interface WreckEntity {
   y: number;
   cargo: Partial<Record<ResourceId, number>>;
   createdAt: number;
+  /** Nobody has searched it to the end yet. */
+  search?: boolean;
+  /** Combat Data for whoever stays beside it. */
+  more?: number;
 }
 
 export interface ProjectileEntity {
@@ -920,6 +924,8 @@ export interface PlayerState {
   ambushRisk: number;
   /** Seconds until drones arrive, 0 if none are coming. */
   ambushIn: number;
+  /** Seconds spent beside the wreck that is being searched. */
+  salvageSec?: number;
   /** 0 to 1: how much the Hive knows of a capital ship. */
   notice: number;
   /** Seconds until its carrier arrives, 0 if none is coming. */
@@ -1060,6 +1066,8 @@ export interface OutpostState {
   noParts?: boolean;
   noLeader?: boolean;
   raided?: RaidDamage;
+  /** A ship's ward in its Storm Shield. */
+  ward?: string;
   speciality?: string; // what it is for
   nextSpeciality?: string;
   specialitySec?: number; // until it changes to the next
@@ -1166,6 +1174,7 @@ export type ResearchId =
   | 'fusion_assembly'
   | 'light_hull_yards'
   | 'heavy_hull_yards'
+  | 'shielded_holds'
   | 'explorer_hull_yards'
   | 'freight_hull_yards'
   | 'sectional_hulls'
@@ -1177,6 +1186,7 @@ export type ResearchId =
   | 'hangar_decks'
   | 'great_slips'
   | 'belt_armour'
+  | 'fortified_outposts' | 'siege_shielding'
   | 'escort_wing' | 'wing_command'
   | 'capital_keels' | 'grand_reactors' | 'fleet_command' | 'leviathan'
   | 'grav_forging'
@@ -1206,7 +1216,7 @@ export type ResearchBranch = 'industry' | 'shipwright' | 'exploration' | 'defenc
 
 /** What research can multiply, and what it can allow more of. */
 export type ResearchMultiplier =
-  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain' | 'haulTime' | 'heavySpool';
+  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain' | 'haulTime' | 'heavySpool' | 'raidStrength' | 'raidWarning';
 export interface HoldingCosts {
   administration: number;
   /** What one more colony would add, near Cradle. */
@@ -1239,7 +1249,7 @@ export interface LostColony {
   job?: { resourceId?: ResourceId; need: number; done: number; hoursLeft: number };
 }
 
-export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals' | 'landerSlots' | 'crewRoster' | 'crewCamps';
+export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals' | 'landerSlots' | 'crewRoster' | 'crewCamps' | 'cargoSaved' | 'defencePoints';
 
 export interface ResearchDef {
   id: ResearchId;
@@ -1836,6 +1846,8 @@ export type SimCommand =
   | { type: 'APPOINT_GOVERNOR'; outpostId: string; governor: string; /** In every colony of its governor. */ all?: boolean }
   /** Puts a colony under the governor who lives in another. */
   | { type: 'JOIN_GOVERNOR'; outpostId: string; home: string }
+  /** Puts a spare ward into its Storm Shield. An empty one takes it out. */
+  | { type: 'SET_COLONY_WARD'; outpostId: string; ward: string }
   | { type: 'SET_SPECIALITY'; outpostId: string; speciality: string }
   /** What its governor builds, for up to `budget` a day. An empty plan is none. */
   | { type: 'SET_PLAN'; outpostId: string; plan: string; budget: number }
@@ -1877,7 +1889,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

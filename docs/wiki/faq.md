@@ -42,7 +42,7 @@ In your warehouse in the system where you made them.
 To your warehouse in the system where you placed the order.
 
 **My ship was destroyed. Is my cargo gone?**
-In the Core you keep it. Anywhere else it is in a wreck where you died, and anyone can take it.
+In the Core you keep it. Anywhere else it is in a wreck where you died, and anyone can take it. With [Shielded Holds](research.md#shipwright), a quarter of it is in your warehouse at Cradle Prime.
 
 **Why has my outpost stopped?**
 Its storage is full, or you have been away for more than 8 hours.
