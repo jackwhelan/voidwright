@@ -331,4 +331,10 @@ func TestSkyTools(t *testing.T) {
 	if v := use(sim.ToolSkySkip); v.Event != nil || len(v.Chronicle) != 1 {
 		t.Errorf("the event is not over: %+v", v)
 	}
+	if v := use(sim.ToolSkyTurn); v.Changes[0].Kind != catalog.SkyNebula {
+		t.Errorf("gone without a warning: %+v", v.Changes)
+	}
+	if v := use(sim.ToolSkyTurn); v.Changes[0].Kind != catalog.SkyStar || v.Chronicle[0].End != catalog.SkyGathered {
+		t.Errorf("still there: %+v", v)
+	}
 }

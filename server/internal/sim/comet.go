@@ -27,7 +27,9 @@ func (w *World) skyBusyLocked() map[string]bool {
 		busy[id] = true
 	}
 	for _, c := range w.sky.Changes {
-		busy[c.SystemID] = true
+		if c.Kind != catalog.SkyStar { // a star that shines again is like any other
+			busy[c.SystemID] = true
+		}
 	}
 	return busy
 }

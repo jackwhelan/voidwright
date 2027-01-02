@@ -71,7 +71,7 @@ Fly there, and choose. You can do both, and what was done more of **decides what
 | | Save the people | Measure the star |
 |---|---|---|
 | **How** | People wait at a camp. Take them aboard, at 3 m³ each in your hold, and dock at any station or Spaceport outside the system. Or give them food, ice, ore, medicine, Life Support or Maintenance Parts | Set out a probe in each of the three rings around the star, and stay 8 seconds in each. Near the star the heat burns your ship. A [ward](travel.md#hazards) halves it |
-| **Leaves for good** | A [nebula](travel.md#nebulae), and a new colony nearby with the helpers' names on it | A [black hole](travel.md#black-holes) |
+| **Leaves** | A [nebula](travel.md#nebulae), and a new colony nearby with the helpers' names on it | A [black hole](travel.md#black-holes) |
 
 If you lose your ship, the people aboard get away in escape pods and wait at the camp again.
 
@@ -79,7 +79,17 @@ If you lose your ship, the people aboard get away in escape pods and wait at the
 
 You get a warning a minute before. **Jump away**, or the burst throws your ship to the nearest system with a damaged hull. It never destroys a ship. For three days, pilots within 200 light years see the burst as a second light in the sky.
 
-If nobody helped at all, the star is gone and leaves nothing. A galaxy gets at most four new nebulae and black holes. After that only comets come.
+If nobody helped at all, the star is gone and leaves nothing.
+
+### The sky goes round
+
+A nebula or black hole that a star left lasts **five to seven months**. Then the nebula gathers into a star, or the black hole fades, and the star shines again. One day it may burst once more.
+
+- **You see it coming.** The page **In the sky** says how long each has. The news comes a week before, and a nebula thins out on the map in its last month.
+- **You lose nothing you built.** Colonies, outposts and stations stay, and so does the colony of the people you saved. Only what the nebula or black hole did for you ends: its cover, or its [fling](travel.md#black-holes).
+- **[Very rare ore](mining.md#very-rare-ore)** near it stays until all of it moves, which it does every 30 days.
+
+The nebulae and black holes that were there from the beginning stay for good.
 
 ## The chronicle
 

@@ -247,6 +247,8 @@ const ENDS: Record<ChronicleLine['end'], (l: ChronicleLine, star: string) => str
   saved: (l, star) => `${star} burst, and left a nebula. Its people founded ${l.colony ? escapeHtml(l.colony) : 'a colony'}`,
   seen: (_, star) => `${star} burst, and left a black hole`,
   quiet: (_, star) => `${star} burst, with nobody there`,
+  gathered: (_, star) => `Gathered into a star. ${star} shines again`,
+  faded: (_, star) => `Faded. ${star} shines again`,
 };
 
 export function chronicleHtml(snap: SimStateSnapshot): string {
@@ -255,15 +257,30 @@ export function chronicleHtml(snap: SimStateSnapshot): string {
       const more = l.pilots - (l.by?.length ?? 0);
       const by = l.by?.length && snap.multiplayer ? `<small>With ${l.by.map(escapeHtml).join(', ')}${more > 0 ? ` and ${more} more` : ''}</small>` : '';
       const on = new Date(l.atMs).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-      return `<li><span class="vw-mono-dim">${on}</span><strong>${WHAT[l.kind]} ${escapeHtml(l.name)}</strong><span>${ENDS[l.end](l, escapeHtml(starName(snap, l.systemId)))}.</span>${by}</li>`;
+      return `<li><span class="vw-mono-dim">${on}</span><strong>${l.end === 'gathered' ? 'The' : l.end === 'faded' ? 'Black hole' : WHAT[l.kind]} ${escapeHtml(l.name)}</strong><span>${ENDS[l.end](l, escapeHtml(starName(snap, l.systemId)))}.</span>${by}</li>`;
     })
     .join('');
+}
+
+const DAY = 86400;
+const untilTurn = (c: SkyChange): number => Math.max(0, (c.untilMs! - Date.now()) / 1000);
+const turnText = (c: SkyChange): string => {
+  const sec = untilTurn(c);
+  return `${c.kind === 'nebula' ? 'Gathers into a star' : 'Fades, and is a star again,'} in ${sec > 60 * DAY ? `about ${Math.round(sec / (30.4 * DAY))} months` : longTime(sec)}`;
+};
+
+/** The nebulae and black holes that events left, and how long each has. */
+function remnantsHtml(snap: SimStateSnapshot): string {
+  const all = (snap.sky?.changes ?? []).filter((c) => c.untilMs).sort((a, b) => a.untilMs! - b.untilMs!);
+  if (!all.length) return '';
+  return `<h3 class="vw-sub-head">What stars left</h3><p class="vw-muted-note">They don't last for ever. What you built there does.</p>
+    <ul class="vw-chronicle">${all.map((c) => `<li><strong>${c.kind === 'nebula' ? 'The' : 'Black hole'} ${escapeHtml(c.name)}</strong><span>${turnText(c)}.</span></li>`).join('')}</ul>`;
 }
 
 export function skyPageHtml(snap: SimStateSnapshot): string {
   const e = skyEvent(snap);
   const past = chronicleHtml(snap);
-  const history = past ? (e ? foldHtml('sky-past', 'The chronicle', `<ul class="vw-chronicle">${past}</ul>`) : `<h3 class="vw-sub-head">The chronicle</h3><ul class="vw-chronicle">${past}</ul>`) : '';
+  const history = remnantsHtml(snap) + (past ? (e ? foldHtml('sky-past', 'The chronicle', `<ul class="vw-chronicle">${past}</ul>`) : `<h3 class="vw-sub-head">The chronicle</h3><ul class="vw-chronicle">${past}</ul>`) : '');
   if (!e) return `<p class="vw-muted-note">All is quiet. Somebody will tell you when a comet comes, or when a star is about to burst.</p>${history}`;
   const who = personOf(e);
   const here = skyHere(snap);
@@ -280,7 +297,10 @@ export function skyPageHtml(snap: SimStateSnapshot): string {
 export function skyNote(snap: SimStateSnapshot, systemId: string): { label: string; text: string; color: string } | null {
   const e = skyEvent(snap);
   if (e?.systemId === systemId && e.phase !== 'light') return { label: e.kind === 'comet' ? `Comet ${e.name}` : 'Supernova', color: SKY_COLORS[e.kind], text: nowText(snap, e) + '.' };
+  const left = snap.sky?.changes.slice().reverse().find((c) => c.systemId === systemId && (c.untilMs || c.kind === 'new_star'));
+  if (left?.untilMs && untilTurn(left) < 60 * DAY) return { label: left.kind === 'nebula' ? `The ${left.name}` : 'Black hole', color: SKY_COLORS.nova, text: `${turnText(left)}.` };
   const ice = iceField(snap, systemId);
+  if (!ice && left?.kind === 'new_star') return { label: 'A star again', color: SKY_COLORS.nova, text: left.was === 'nebula' ? `It gathered from the ${escapeHtml(left.name)}.` : 'There was a black hole here.' };
   return ice ? { label: 'Comet ice', color: SKY_COLORS.comet, text: `${ice.name} broke open here. More Deuterium and Helion-3.` } : null;
 }
 

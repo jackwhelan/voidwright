@@ -303,12 +303,12 @@ func (w *World) burstLocked() {
 	case e.Saved >= e.Measured:
 		e.Left = catalog.SkySaved
 		change.Kind, change.Name, change.RadiusLY = catalog.SkyNebula, star.Name+" Veil", n.NebulaLY
-		w.sky.Changes = append(w.sky.Changes, change)
+		w.leaveRemnantLocked(change)
 		w.foundRefugeLocked(e, star)
 	default:
 		e.Left = catalog.SkySeen
 		change.Kind = catalog.SkyHole
-		w.sky.Changes = append(w.sky.Changes, change)
+		w.leaveRemnantLocked(change)
 	}
 	e.People = 0
 	w.changeSkyLocked()

@@ -95,6 +95,20 @@ describe('comets and supernovas', () => {
     expect(skyNote(snap, hole.id)?.label).toBe('Comet ice');
   });
 
+  it('say how long a nebula or black hole has, and what it was', () => {
+    const left = { systemId: 'core-3', name: 'Vela Veil', radiusLY: 25, atMs: 1 };
+    const soon = game({ changes: [{ ...left, kind: 'nebula', untilMs: Date.now() + 5.5 * 86400000 }] });
+    expect(skyPageHtml(soon)).toContain('Gathers into a star in 5 days');
+    expect(skyNote(soon, 'core-3')?.text).toContain('5 days');
+    const late = game({ changes: [{ ...left, kind: 'black_hole', untilMs: Date.now() + 150 * 86400000 }] });
+    expect(skyPageHtml(late)).toContain('in about 5 months');
+    expect(skyNote(late, 'core-3')).toBeNull();
+    const again = game({ changes: [{ ...left, kind: 'new_star', was: 'nebula' }], chronicle: [{ atMs: 1, kind: 'nova', name: 'Vela Veil', systemId: 'core-3', end: 'gathered', pilots: 0 }] });
+    expect(landmarksIn(again).nebulae.length).toBe(landmarksIn(game({})).nebulae.length);
+    expect(skyNote(again, 'core-3')?.label).toBe('A star again');
+    expect(skyPageHtml(again)).toContain('Gathered into a star');
+  });
+
   it('give times in words', () => {
     expect([3 * 86400, 7200, 600, 30].map(longTime)).toEqual(['3 days', '2 hours', '10 min', '30s']);
   });

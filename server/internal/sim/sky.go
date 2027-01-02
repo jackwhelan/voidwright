@@ -256,6 +256,7 @@ func (w *World) stepSkyLocked() {
 		s.NextAt = now + int64(catalog.Sky.FirstDays*dayMs)
 		w.saveSkyLocked()
 	}
+	w.stepRemnantsLocked(now)
 	if s.Now == nil {
 		if s.Paused || now < s.NextAt {
 			return
@@ -288,24 +289,22 @@ func (w *World) stepSkyLocked() {
 	}
 }
 
-// nextKindLocked takes turns. A comet that nobody opened goes first, so it is back about a month after it came. Once
-// the galaxy has enough new nebulae and black holes, only comets come.
+// nextKindLocked takes turns. A comet that nobody opened goes first, so it is back about a month after it came.
 func (w *World) nextKindLocked() catalog.SkyKind {
 	s := &w.sky
-	back := slices.ContainsFunc(s.Returning, func(r skyReturn) bool { return w.now().UnixMilli() >= r.AtMs })
-	if back || len(s.Chronicle) == 0 || s.Chronicle[0].Kind == catalog.SkyNova || w.remnantsLocked() >= catalog.Sky.MostRemnants {
+	if slices.ContainsFunc(s.Returning, func(r skyReturn) bool { return w.now().UnixMilli() >= r.AtMs }) {
 		return catalog.SkyComet
 	}
-	return catalog.SkyNova
-}
-
-func (w *World) remnantsLocked() (n int) {
-	for _, c := range w.sky.Changes {
-		if c.Kind == catalog.SkyHole || c.Kind == catalog.SkyNebula {
-			n++
+	for _, l := range s.Chronicle {
+		if l.End == catalog.SkyGathered || l.End == catalog.SkyFaded {
+			continue
 		}
+		if l.Kind == catalog.SkyComet {
+			return catalog.SkyNova
+		}
+		break
 	}
-	return n
+	return catalog.SkyComet
 }
 
 // startSkyLocked begins an event now, and reports whether the galaxy has a place for it.
@@ -371,11 +370,17 @@ func (w *World) advanceSkyLocked() bool {
 func (w *World) endSkyLocked(end catalog.SkyEnd) {
 	s, e, now := &w.sky, w.sky.Now, w.now().UnixMilli()
 	line := skyLine{ChronicleLine: catalog.ChronicleLine{AtMs: now, Kind: e.Kind, Name: e.Name, SystemID: e.sys(), End: end, Pilots: e.pilots(), Colony: e.Colony}, Who: w.skyHelpersLocked(e)}
-	s.Chronicle = append([]skyLine{line}, s.Chronicle...)
-	s.Chronicle = s.Chronicle[:min(len(s.Chronicle), catalog.Sky.Chronicle)]
+	w.writeSkyLocked(line)
 	quiet := w.skyRng(3).Range(catalog.Sky.QuietDays[0], catalog.Sky.QuietDays[1])
 	s.Now, s.NextAt, w.skyPlay = nil, now+int64(quiet*dayMs), skyPlay{}
 	w.saveSkyLocked()
+}
+
+func (w *World) writeSkyLocked(line skyLine) {
+	s := &w.sky
+	s.Chronicle = append([]skyLine{line}, s.Chronicle...)
+	s.Chronicle = s.Chronicle[:min(len(s.Chronicle), catalog.Sky.Chronicle)]
+	w.skyPlay.shared = nil
 }
 
 // skyHelpersLocked are those who did most at an event.

@@ -74,6 +74,7 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Make a star swell** | A [star](sky-events.md#a-star-about-to-burst) gets ready to burst. If you have a place outside the Core, it is a star close to it, so you can try the shields. Bring a strong ship, such as with **Fly the Monolith** |
 | **Do my part** | Does your part at the comet or the star. The comet then needs a few more seconds of mining or shooting to break |
 | **Skip ahead** | The comet moves to its next stop. A star bursts in a minute, or at once if you tap again. One more tap ends the event |
+| **Change a nebula or black hole back** | One that a [star left](sky-events.md#the-sky-goes-round) has a week to go. Tap again and it is a star. Make a star swell and do your part first, then skip ahead |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |

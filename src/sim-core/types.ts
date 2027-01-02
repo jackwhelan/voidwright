@@ -382,6 +382,8 @@ export interface Nebula {
   x: number;
   y: number;
   radiusLY: number;
+  /** When one from a supernova is gone. */
+  untilMs?: number;
 }
 
 /** A swap that a lone trader has today. */
@@ -1971,16 +1973,20 @@ export type SimCommand =
   | { type: 'TEST_TOOL'; tool: TestTool };
 
 export type SkyKind = 'comet' | 'nova';
-export type SkyEnd = 'broken' | 'away' | 'saved' | 'seen' | 'quiet';
+export type SkyEnd = 'broken' | 'away' | 'saved' | 'seen' | 'quiet' | 'gathered' | 'faded';
 
-/** What an event changed in the galaxy for good, on top of what comes from its seed. */
+/** What an event changed in the galaxy, on top of what comes from its seed. */
 export interface SkyChange {
   systemId: string;
-  kind: 'ice' | 'black_hole' | 'nebula' | 'colony';
+  kind: 'ice' | 'black_hole' | 'nebula' | 'colony' | 'new_star';
   name: string;
   radiusLY?: number;
   people?: number;
   atMs: number;
+  /** When a nebula or black hole becomes a star again. */
+  untilMs?: number;
+  /** Of a new star: what it was. */
+  was?: 'nebula' | 'black_hole';
 }
 
 export interface SkyRisk {
@@ -2064,7 +2070,7 @@ export interface StoryView {
   unread?: boolean;
 }
 
-export type TestTool = 'comet' | 'nova' | 'skyskip' | 'skypart' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+export type TestTool = 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

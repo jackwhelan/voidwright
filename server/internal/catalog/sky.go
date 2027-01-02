@@ -32,6 +32,7 @@ const (
 	SkyHole   = "black_hole"
 	SkyNebula = "nebula"
 	SkyColony = "colony"
+	SkyStar   = "new_star" // what was a nebula or black hole from an event
 )
 
 type SkyChange struct {
@@ -41,17 +42,22 @@ type SkyChange struct {
 	RadiusLY float64 `json:"radiusLY,omitempty"`
 	People   int     `json:"people,omitempty"`
 	AtMs     int64   `json:"atMs"`
+	UntilMs  int64   `json:"untilMs,omitempty"` // when a nebula or black hole changes back into a star
+	Was      string  `json:"was,omitempty"`     // of a new star, its kind before
+	Warned   bool    `json:"warned,omitempty"`
 }
 
 // SkyEnd is how an event ended.
 type SkyEnd string
 
 const (
-	SkyBroken SkyEnd = "broken" // the comet's heart lay open
-	SkyAway   SkyEnd = "away"   // it left whole
-	SkySaved  SkyEnd = "saved"  // a nebula and a colony
-	SkySeen   SkyEnd = "seen"   // a black hole, as pilots measured the star
-	SkyQuiet  SkyEnd = "quiet"  // nobody came
+	SkyBroken   SkyEnd = "broken"   // the comet's heart lay open
+	SkyAway     SkyEnd = "away"     // it left whole
+	SkySaved    SkyEnd = "saved"    // a nebula and a colony
+	SkySeen     SkyEnd = "seen"     // a black hole, as pilots measured the star
+	SkyQuiet    SkyEnd = "quiet"    // nobody came
+	SkyGathered SkyEnd = "gathered" // much later, its nebula became a star again
+	SkyFaded    SkyEnd = "faded"    // or its black hole did
 )
 
 // ChronicleLine is an event that is over, in the history of the galaxy.
@@ -129,7 +135,8 @@ type skyRules struct {
 	FirstDays    float64    `json:"firstDays"`    // until the first event of a world
 	QuietDays    [2]float64 `json:"quietDays"`    // between two events
 	ActiveDays   float64    `json:"activeDays"`   // a pilot who played within these counts towards how much is needed
-	MostRemnants int        `json:"mostRemnants"` // black holes and nebulae that events leave
+	RemnantDays  [2]float64 `json:"remnantDays"`  // how long a nebula or black hole from an event lasts
+	TurnWarnDays float64    `json:"turnWarnDays"` // before one changes back
 	FullPart     float64    `json:"fullPart"`     // minutes, or points, for the whole reward
 	Credits      int64      `json:"credits"`      // for a full part, and half of it for half
 	UseRange     float64    `json:"useRange"`
@@ -229,6 +236,9 @@ func validateSky() error {
 		if _, ok := PeopleByID[who]; !ok {
 			return fmt.Errorf("nobody called %q tells of it", who)
 		}
+	}
+	if s.TurnWarnDays <= 0 || s.RemnantDays[0] < 30+s.TurnWarnDays || s.RemnantDays[1] < s.RemnantDays[0] {
+		return fmt.Errorf("what events leave must last for more than a month")
 	}
 	if s.QuietDays[0] < 7 || s.QuietDays[1] < s.QuietDays[0] {
 		return fmt.Errorf("there must be a quiet week between two events")
