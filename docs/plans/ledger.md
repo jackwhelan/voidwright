@@ -284,7 +284,7 @@ Someone who plays 20 minutes a day can still sell 13,000 to 26,000 cr a day. The
 
 ## Relics and Grav-Forging
 
-**Built** on 2 January 2027, with the credits lowered too, from 45,000 to 30,000. [What was measured then](what-is-left.md#2-a-quicker-tier-iii) replaces the table below.
+**Built** on 2 January 2027, with the credits lowered too, from 45,000 to 30,000. Jack then took out the relic and halved the Industrial Data to 60. [What was measured then](what-is-left.md#2-a-quicker-tier-iii) replaces the table below.
 
 - **Grav-Forging costs 120 Industrial Data, 20 Precursor Data and 1 relic**, instead of 340, 60 and 1. Its credits stay at 45,000.
 - **Two relics a week return for each active pilot**, instead of one.

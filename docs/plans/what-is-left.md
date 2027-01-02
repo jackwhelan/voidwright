@@ -74,7 +74,7 @@ Saved with the pilot: `friends`, `friendRequests`, `showWhere`. `AccessMode` gai
 
 ## 2. A quicker tier III
 
-**Built** on 2 January 2027. Grav-Forging costs **30,000 cr, 120 Industrial Data, 20 Precursor Data and 1 relic**, instead of 45,000 cr, 340, 60 and 1. **Two relics a week** return for each active pilot, instead of one. Two studied or saved relics are enough for it now, where it took four.
+**Built** on 2 January 2027. Grav-Forging costs **30,000 cr, 60 Industrial Data and 20 Precursor Data**, and no relic, instead of 45,000 cr, 340, 60 and 1. It was first built with 120 Industrial Data and a relic, and Jack lowered both the same day. **Two relics a week** return for each active pilot, instead of one. One relic to study is enough for it now, where it took four.
 
 Measured over 30 days with Spaceports in the game, 4 runs of each:
 
@@ -84,7 +84,8 @@ Measured over 30 days with Spaceports in the game, 4 runs of each:
 | 10 pilots | 12 to 14 h | **4 to 6 h** | 4 to 6 h |
 
 - **The credits are new.** This page planned the data and the relics only. With those, 10 pilots still took 8 to 12 hours, because they then waited for 45,000 cr. At 30,000 cr it took 6 hours in each of 4 runs. Three relics a week instead of two added almost nothing.
-- **Growth is not clearly different.** Over 90 days with 10 pilots, credits grew by 1.9, 4.2, 6.0 and 7.8% a week, against 2.2, 2.7, 3.2 and 8.8% before. Runs of the same rules differ by as much as that.
+- **What Jack lowered makes it easier, not clearly quicker:** the same 2 to 4 hours alone, and 4 to 6 with 10 pilots.
+- **Growth is not clearly different.** With 120 Industrial Data and the relic, over 90 days with 10 pilots, credits grew by 1.9, 4.2, 6.0 and 7.8% a week, against 2.2, 2.7, 3.2 and 8.8% before. Runs of the same rules differ by as much as that.
 - **The time to the Meridian stays as it was:** about 14 h alone, and 20 to 22 h with 10.
 - **Relics no longer run short:** with 10 pilots about 80 lie in the galaxy after a month instead of 60. Watch that number, because the [Long Signal](#7-the-long-signal) and doctrines will use more.
 
