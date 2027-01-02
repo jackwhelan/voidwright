@@ -152,6 +152,8 @@ export interface SettingsView {
   rttMs: number | null;
   onlineCount: number;
   muted: boolean;
+  /** The part about music, from music.ts. */
+  music: string;
   /** The browser offers to install the game. */
   canInstall: boolean;
   native: boolean;
@@ -177,6 +179,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
     ${v.updateUrl ? `<a class="vw-start-update" href="${escapeHtml(v.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>` : ''}
     <div class="vw-settings">
       ${switchHtml('btn-toggle-audio', 'Sound', '', !v.muted)}
+      ${v.music}
       ${v.graphics}
       ${v.alerts ? alertsHtml(v.alerts, online) : ''}
       <h3 class="vw-sub-head">${online ? 'Online' : 'Offline'}</h3>

@@ -17,6 +17,11 @@ export class TacticalAudio {
     }
   }
 
+  /** Shared with the music. Null until the first tap. */
+  get context(): AudioContext | null {
+    return this.ctx;
+  }
+
   isMuted(): boolean {
     return this.muted;
   }

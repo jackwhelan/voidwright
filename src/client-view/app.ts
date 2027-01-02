@@ -85,6 +85,7 @@ import { starRowsHtml } from './star-list';
 import { shipSheetHtml, shipSheetTitle } from './ship-sheet';
 import { bindMapLegend } from './map-legend';
 import { hazardText } from './banner-text';
+import { Mood, Music, musicSays, musicSettingHtml } from './music';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { paintModels } from './monument-ui';
@@ -167,6 +168,8 @@ export class VoidwrightApp {
   private transport: SimTransport;
   private renderer: TacticalRenderer;
   private audio = new TacticalAudio();
+  private music = new Music(() => this.audio.context);
+  private mood = new Mood();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
   /** The login of the pilot in this tab. Another tab may have saved another one since. */
@@ -1185,6 +1188,7 @@ export class VoidwrightApp {
     });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
+        this.music.play(null, performance.now());
         this.transport.save?.();
         this.alertsWhileAway();
         void this.updateWakeLock(false);
@@ -1206,10 +1210,9 @@ export class VoidwrightApp {
       if (this.mpModalOpen) this.renderMpModal(true);
     });
 
-    // Unlock procedural Web Audio on first user gesture
+    // Browsers allow sound only after a tap or a key. A finger counts when it lifts, and a phone call can stop sound again.
     const unlockAudio = () => this.audio.unlock();
-    window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
-    window.addEventListener('keydown', unlockAudio, { once: true });
+    for (const sign of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(sign, unlockAudio, { passive: true });
 
     const toggleSpeed = () => {
       if (this.transport.mode !== 'solo') return;
@@ -2274,6 +2277,9 @@ export class VoidwrightApp {
       this.wasInTransit = inTransit;
     }
 
+    const quiet = this.audio.isMuted() || document.visibilityState === 'hidden';
+    this.music.play(quiet ? null : this.mood.now(snap, { menu: this.start.open, planet: this.planetScreen.isOpen, combat: this.combat.active }, now), now);
+
     // Subtle hazard alert SFX (throttled)
     if (snap.player.hazardDamageRate > 0 && now - this.lastHazardSoundAt > 3000) {
       this.lastHazardSoundAt = now;
@@ -2696,6 +2702,7 @@ export class VoidwrightApp {
         rttMs: this.transport.rttMs,
         onlineCount: mp?.onlineCount ?? 1,
         muted: this.audio.isMuted(),
+        music: musicSettingHtml(this.music, this.audio.isMuted()),
         canInstall: Boolean(this.deferredInstallPrompt),
         native: isNativeApp,
         session: loadSession(),
@@ -2757,6 +2764,10 @@ export class VoidwrightApp {
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
       this.audio.toggleMute();
       this.renderMpModal(true);
+    });
+    body.querySelector<HTMLInputElement>('#music-level')?.addEventListener('input', (e) => {
+      this.music.setLevel(Number((e.target as HTMLInputElement).value));
+      this.setText('music-says', musicSays(this.music.level, false));
     });
     for (const kind of ['colony', 'raid', 'done', 'quiet'] as const) {
       const el = body.querySelector<HTMLInputElement>(`#alert-${kind}`);

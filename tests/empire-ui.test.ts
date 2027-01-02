@@ -308,7 +308,7 @@ describe('chat moderation and deleting an account', () => {
     const settings = (guest: boolean | null, deleteOpen: boolean) =>
       renderSettingsHtml(
         {
-          mode: 'multiplayer', connState: 'connected', rttMs: 1, onlineCount: 1, muted: false, canInstall: false, native: false, mustRename: false, updateUrl: null, graphics: '',
+          mode: 'multiplayer', connState: 'connected', rttMs: 1, onlineCount: 1, muted: false, canInstall: false, native: false, mustRename: false, updateUrl: null, music: '', graphics: '',
           session: guest === null ? null : { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest },
         },
         { ...st, deleteOpen },
