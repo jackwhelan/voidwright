@@ -230,7 +230,7 @@ That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give mo
 Built on 31 December 2026, in one piece with the battles, as Jack chose. The rules are in `server/internal/sim/raids.go`, the numbers under `raid` in `encounters.json`, and the [wiki page](../wiki/raids.md) has them for players. The rest of this chapter is the plan. What differs from it:
 
 - **No coolant.** Turrets and pylons always count in full, because Jack chose that good defences keep a place safe for good.
-- **Colony wards and the Warden don't count yet**, because colony wards and doctrines aren't built. The Aegis Spire counts for 6. At hazard 4 and 5, escorts, a second planet or a station make up the points. Whoever builds those adds them in `defencePointsLocked`.
+- **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
 - **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest.
 - **Repair now** never costs more than 3,000 cr, and buys the parts that are missing. One button always works.
@@ -422,7 +422,7 @@ A Rampart alone takes about 2,800 damage a minute at the near one, and its shiel
 
 ## Salvage choices
 
-> Replaced by [one button and a ring](what-is-left.md#salvage-that-rewards-nerve).
+> Replaced by [one button and a ring](what-is-left.md#salvage-that-rewards-nerve), which is built.
 
 Left over from [combat](combat.md#reasons-to-fight). Today a wreck has one button. It gets three, and the choice is made once for each wreck:
 

@@ -60,17 +60,22 @@ func (s *raidState) rest(awaySec float64) {
 
 func (r *raid) level() catalog.RaidLevel { return catalog.Encounters.Raid.Levels[r.Hazard-1] }
 
+// raidNeed is the defence points that keep what a pilot owns safe from a raid of a hazard level.
+func raidNeed(owner *PlayerSession, hazard int, left float64) int {
+	return int(math.Ceil(float64(catalog.Encounters.Raid.Levels[hazard-1].Strength)*left*owner.effect("raidStrength") - 1e-9))
+}
+
 // strength is what is left of a raid. Each wave destroyed takes its share.
-func (r *raid) strength() int {
-	l := r.level()
-	return int(math.Ceil(float64(l.Strength*(max(0, len(l.Waves)-r.Cleared))) / float64(len(l.Waves))))
+func (r *raid) strength(owner *PlayerSession) int {
+	waves := len(r.level().Waves)
+	return raidNeed(owner, r.Hazard, float64(max(0, waves-r.Cleared))/float64(waves))
 }
 
 func (r *raid) beaten() bool { return r.Cleared >= len(r.level().Waves) }
 
 // loss is what a raid does to a holding defended by some points, or nil if they drive it off.
-func (r *raid) loss(points int) *catalog.RaidLoss {
-	rules, need := &catalog.Encounters.Raid, r.strength()
+func (r *raid) loss(owner *PlayerSession, points int) *catalog.RaidLoss {
+	rules, need := &catalog.Encounters.Raid, r.strength(owner)
 	switch {
 	case points >= need || r.beaten():
 		return nil
@@ -142,9 +147,10 @@ func (w *World) holdingLocked(ps *PlayerSession, id string) *holding {
 // defencePointsLocked adds up what defends a pilot's holdings, by system. In one system they defend each other.
 func (w *World) defencePointsLocked(ps *PlayerSession) map[string]int {
 	p, out := catalog.Encounters.Raid.Points, map[string]int{}
+	each := p.Defence + ps.bonus("defencePoints")
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
-		out[op.SystemID] += p.Defence * op.DefenseLevel
+		out[op.SystemID] += each*op.DefenseLevel + p.Wards[op.Ward]
 	}
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
@@ -223,7 +229,7 @@ func (w *World) stepRaidClockLocked(ps *PlayerSession, dt float64) {
 			}
 			dt, s.Clock = -s.Clock/rate, 0
 			if target := w.raidTargetLocked(ps); target != nil {
-				w.startRaidLocked(ps, target, rules.WarnMin*60)
+				w.startRaidLocked(ps, target, rules.WarnMin*60*ps.effect("raidWarning"))
 				s.Clock = rules.EveryHours * 3600
 			} else {
 				s.Clock = rules.RetrySec
@@ -325,16 +331,16 @@ func (w *World) startRaidLocked(ps *PlayerSession, h *holding, warnSec float64) 
 		in = fmt.Sprintf("%.0f seconds", warnSec)
 	}
 	msg, severity := fmt.Sprintf("Drones will raid %s in %s in %s. ", h.name, star.Name, in), "danger"
-	switch loss := r.loss(points); {
+	switch loss := r.loss(ps, points); {
 	case r.Free:
 		msg += "This first raid takes nothing, whatever happens."
 	case loss == nil:
-		msg, severity = msg+fmt.Sprintf("Your defences, %d of %d, are enough.", points, r.strength()), "warn"
+		msg, severity = msg+fmt.Sprintf("Your defences, %d of %d, are enough.", points, r.strength(ps)), "warn"
 	default:
-		msg += fmt.Sprintf("Your defences are %d of %d. Fight the drones off, or it loses %.0f%% of its ore.", points, r.strength(), loss.Ore*100)
+		msg += fmt.Sprintf("Your defences are %d of %d. Fight the drones off, or it loses %.0f%% of its ore.", points, r.strength(ps), loss.Ore*100)
 	}
 	w.pushEvent(ps, severity, msg)
-	if r.Free || r.loss(points) == nil {
+	if r.Free || r.loss(ps, points) == nil {
 		return
 	}
 	for _, o := range w.players {
@@ -374,8 +380,8 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 	}
 	points := w.defencePointsLocked(ps)[r.SystemID]
 	rep := catalog.RaidReport{Name: h.name, SystemID: h.sysID, SystemName: w.stars[h.sysID].Name, HoldingID: h.id, Away: !ps.Online,
-		Points: points, Need: r.strength(), Free: r.Free, Beaten: r.beaten()}
-	loss := r.loss(points)
+		Points: points, Need: r.strength(ps), Free: r.Free, Beaten: r.beaten()}
+	loss := r.loss(ps, points)
 	switch {
 	case r.beaten():
 		w.pushEvent(ps, "success", "The raid on "+h.name+" was beaten.")
@@ -654,7 +660,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 	all := w.raidableLocked(ps)
 	for i := range all {
 		h := &all[i]
-		d := catalog.HoldingDefence{Points: points[h.sysID], Need: rules.Levels[w.raidHazard(h)-1].Strength}
+		d := catalog.HoldingDefence{Points: points[h.sysID], Need: raidNeed(ps, w.raidHazard(h), 1)}
 		d.Credits, d.Parts, d.BoughtParts = w.repairCostLocked(ps, h)
 		v.Holdings[h.id] = d
 	}
@@ -681,12 +687,12 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		if !mine {
 			p = w.defencePointsLocked(owner)
 		}
-		loss := r.loss(p[r.SystemID])
+		loss := r.loss(owner, p[r.SystemID])
 		if !mine && !r.Arrived && loss == nil {
 			continue
 		}
 		one := catalog.Raid{ID: r.ID, HoldingID: r.HoldingID, Name: h.name, PlaceID: r.PlaceID, SystemID: r.SystemID, Owner: owner.Callsign, Mine: mine, Hazard: r.Hazard,
-			Need: r.strength(), Points: p[r.SystemID], Free: r.Free, Arrived: r.Arrived, SecLeft: math.Ceil(r.SecLeft), Wave: r.Wave, Waves: len(r.level().Waves),
+			Need: r.strength(owner), Points: p[r.SystemID], Free: r.Free, Arrived: r.Arrived, SecLeft: math.Ceil(r.SecLeft), Wave: r.Wave, Waves: len(r.level().Waves),
 			Credits: r.level().Credits, Paid: w.raidPaidLocked(ps), DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
 		if !r.Arrived && r.SecLeft > 120 {
 			one.SecLeft = about(r.SecLeft, 60)

@@ -1,6 +1,6 @@
 import { readingColor, readingText } from './deep-ui';
 import { HULLS, RESOURCES } from '../sim-core/catalog';
-import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
+import { DRONE_TYPES, DRONES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { starById, starsInBox } from '../sim-core/galaxy';
 import { parseGridKey } from '../sim-core/modular';
@@ -889,7 +889,8 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      if (selected) this.drawSelectionBrackets(wr.x, wr.y, 18, col, cam.sysZoom);
+      if (wr.search && p.order.type === 'SALVAGE' && p.order.targetId === wr.id && p.salvageSec) this.drawSearch(wr, p.salvageSec, cam.sysZoom);
+      else if (selected) this.drawSelectionBrackets(wr.x, wr.y, 18, col, cam.sysZoom);
       this.drawName(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
@@ -2517,6 +2518,35 @@ export class TacticalRenderer {
       ctx.stroke();
     }
 
+    ctx.restore();
+  }
+
+  /** The ring around a wreck that is being searched, with a mark for each thing there is to find. */
+  private drawSearch(wr: { x: number; y: number }, sec: number, zoom: number): void {
+    const { ctx } = this;
+    const { dataSec, partSec } = DRONES.salvage;
+    const r = Math.max(26, 22 / zoom);
+    const at = (s: number) => -Math.PI / 2 + Math.PI * 2 * Math.min(1, s / partSec);
+    ctx.save();
+    ctx.translate(wr.x, wr.y);
+    ctx.lineWidth = 4 / zoom;
+    ctx.strokeStyle = 'rgba(88, 105, 125, 0.5)';
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#f2cc8f';
+    ctx.beginPath();
+    ctx.arc(0, 0, r, at(0), at(sec));
+    ctx.stroke();
+    for (const s of [dataSec, partSec]) {
+      const [c, n] = [Math.cos(at(s)), Math.sin(at(s))];
+      ctx.strokeStyle = sec >= s ? '#f2cc8f' : '#dfe7ef';
+      ctx.lineWidth = 3 / zoom;
+      ctx.beginPath();
+      ctx.moveTo(c * (r - 6 / zoom), n * (r - 6 / zoom));
+      ctx.lineTo(c * (r + 6 / zoom), n * (r + 6 / zoom));
+      ctx.stroke();
+    }
     ctx.restore();
   }
 

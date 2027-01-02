@@ -974,10 +974,12 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		DestroyedDroneIDs:   destroyed,
 		SalvagedDerelictIDs: salvaged,
 		ReturnedDerelictIDs: returned,
-		Wrecks:              inst.State.Wrecks,
+		Wrecks:              make([]catalog.WreckEntity, 0),
 	}
-	if delta.Wrecks == nil {
-		delta.Wrecks = make([]catalog.WreckEntity, 0)
+	for _, wr := range inst.State.Wrecks {
+		if len(wr.Cargo) > 0 { // an empty one is only there for a moment longer
+			delta.Wrecks = append(delta.Wrecks, wr)
+		}
 	}
 	js, _ := json.Marshal(delta)
 	w.saved("system", w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli()))
@@ -1359,6 +1361,7 @@ func (w *World) Step(dt float64) {
 		w.stepActiveSystemFleetLocked(inst, w.fleetsSeen[sysID], sdt)
 		w.stepDronesLocked(inst, sdt)
 		stepVisitors(inst, sdt)
+		w.fadeWrecksLocked(inst)
 		w.stepHuntersLocked(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
@@ -1686,6 +1689,9 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 	p.Brace, p.BraceWait = math.Max(0, p.Brace-dt), math.Max(0, p.BraceWait-dt)
 
 	mag := math.Hypot(p.ManualThrust.X, p.ManualThrust.Y)
+	if p.Order.Type != "SALVAGE" || p.Helm != nil || mag > 0.01 {
+		p.SalvageSec = 0 // whoever flies off starts again
+	}
 	if p.Helm != nil {
 		stepHelm(p, p.Helm.Angle, p.Helm.Speed*stats.MaxSpeed, dt, stats)
 	} else if mag > 0.01 {
@@ -1877,14 +1883,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				continue
 			}
 			steerOrbit(p, wr.X, wr.Y, 48, dt, stats)
-			if math.Hypot(wr.X-p.X, wr.Y-p.Y) <= 135 {
-				w.transferLootLocked(ps, stats, wr.Cargo)
-				if len(wr.Cargo) == 0 {
-					inst.State.Wrecks = append(inst.State.Wrecks[:i], inst.State.Wrecks[i+1:]...)
-				}
-				p.Order = catalog.ShipOrder{Type: "IDLE"}
-				w.saveSalvageLocked(ps)
-			}
+			w.searchWreckLocked(ps, inst, stats, i, dt)
 			return
 		}
 		p.Order = catalog.ShipOrder{Type: "IDLE"}

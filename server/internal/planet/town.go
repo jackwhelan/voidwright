@@ -229,6 +229,7 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 		add(catalog.Ports.Building, catalog.Building{Hex: op.Port.Hex, Kind: catalog.Ports.Building.ID, Level: op.Port.Level})
 		out.Levels += op.Port.Level
 	}
+	out.Hazard += catalog.Modules[op.Ward].HazardRating
 	great := op.Project.Works()
 	out.Homes += great.Homes
 	if great.Labs > 0 {
@@ -251,6 +252,16 @@ func Rebuild(op *catalog.OutpostState, s *Surface) {
 		op.DefenseLevel += catalog.At(def.Defence, b.Level)
 	}
 	op.DefenseLevel = min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense))
+}
+
+// WardShield is the Storm Shield of a colony, if it can hold a ward.
+func WardShield(op *catalog.OutpostState) *catalog.Building {
+	for i := range op.Buildings {
+		if b := &op.Buildings[i]; b.Kind == "storm_shield" && b.Level >= catalog.BuildingLevels {
+			return b
+		}
+	}
+	return nil
 }
 
 // Needs lists what a colony's people want by now.

@@ -99,6 +99,9 @@ func TestRecordedResults(t *testing.T) {
 			if step.Command["structureId"] == "$last" {
 				step.Command["structureId"] = w.sharedStructures[len(w.sharedStructures)-1].ID
 			}
+			if step.Command["outpostId"] == "$here" { // the pilot's colony in this system
+				step.Command["outpostId"] = ps.Outposts[slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.SystemID == ps.CurrentSystemID && o.Hex != nil })].ID
+			}
 			if step.Command["hex"] == "$project" { // the nearest place for a grand project
 				op := ps.outpost(step.Command["outpostId"].(string))
 				step.Command["hex"] = planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
@@ -250,6 +253,24 @@ func TestRecordedResults(t *testing.T) {
 			}
 			got := object{"risks": risks, "drones": drones, "hits": 1e6 - p.Hull}
 			check(step.Name, got)
+		case "salvage": // the wreck that the test tool leaves, a second at a time
+			inst, p := parityPlace(w, ps, 2000)
+			inst.State.Drones, inst.State.Wrecks, p.Cargo = nil, nil, map[catalog.ResourceID]int{}
+			if err := w.UseTestTool(ps.ID, ToolWreck); err != nil {
+				t.Fatal(err)
+			}
+			raw, _ := json.Marshal(object{"type": "SALVAGE", "targetId": inst.State.Wrecks[0].ID})
+			if err := w.Dispatch(ps.ID, raw); err != nil {
+				t.Fatal(err)
+			}
+			seconds := []any{}
+			for range step.Seconds {
+				for range 20 {
+					w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
+				}
+				seconds = append(seconds, []any{p.SalvageSec, toJSON(p.Cargo), len(inst.State.Wrecks)})
+			}
+			check(step.Name, object{"seconds": seconds, "risk": p.AmbushRisk})
 		case "convoy":
 			inst, _ := parityPlace(w, ps, 9000)
 			call := newCall(&inst.State, 7)

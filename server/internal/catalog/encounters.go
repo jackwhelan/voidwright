@@ -48,6 +48,8 @@ type raidRules struct {
 		Defence int `json:"defence"` // each level of an outpost or colony
 		Escort  int `json:"escort"`
 		Spire   int `json:"spire"` // an Aegis Spire, for all its owner has in the system
+		// A ship's ward in the Storm Shield of a colony, by module.
+		Wards map[string]int `json:"wards"`
 	} `json:"points"`
 	Light       RaidLoss    `json:"light"` // with at least half of the points
 	Heavy       RaidLoss    `json:"heavy"`
@@ -331,6 +333,11 @@ func validateEncounters() error {
 	}
 	if len(r.Levels) != 5 || r.Heavy.Ore > 0.25 || r.Light.Ore > r.Heavy.Ore || r.Heavy.Slower >= 100 || r.Light.Slower > r.Heavy.Slower || r.MostAway > 3 {
 		return fmt.Errorf("raids need five levels, and never take more than a quarter of the ore or come more than 3 times in an absence")
+	}
+	for id, points := range r.Points.Wards {
+		if Modules[id].Slot != SlotWard || points <= 0 {
+			return fmt.Errorf("%q adds defence points to a colony, but is not a ward", id)
+		}
 	}
 	for i, l := range r.Levels {
 		if len(l.Waves) == 0 || l.Strength <= 0 || i > 0 && l.Strength <= r.Levels[i-1].Strength {

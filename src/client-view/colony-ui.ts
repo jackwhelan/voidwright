@@ -1,4 +1,4 @@
-import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import { MODULES, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import {
   CARE,
   careStage,
@@ -26,6 +26,7 @@ import {
 } from '../sim-core/buildings';
 import { getOutpostDefenseModifiers, getStorageUsed, hasSystemMarket, isSystemInRelayNetwork } from '../sim-core/empire';
 import { moraleLoss, moraleMult, restingMorale } from '../sim-core/expedition';
+import { ENCOUNTERS } from '../sim-core/encounters';
 import { starById } from '../sim-core/galaxy';
 import { COUNCILS, GOVERNORS, type GovernorDef } from '../sim-core/governors';
 import { getOutpostDeployCost, getOutpostUpgradeCost, getOutpostUpgradeMaxLevel, getSettlementCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
@@ -775,8 +776,24 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
       ${turrets > 0 ? line('Turrets in orbit', `${turrets} damage a second`) : ''}
       ${regionOf(op) ? line('Region', '', escapeHtml(regionOf(op)!.text)) : ''}
     </div>
-    <div class="vw-rows">${rowHtml({ icon: 'ui_repair', title: 'Repairs', sub: `Condition ${Math.floor(condition(op))} of 100`, attrs: toPage('repairs') })}</div>${renderDefenceHtml(snap, op.id, 'colony', escapeHtml)}
+    <div class="vw-rows">${rowHtml({ icon: 'ui_repair', title: 'Repairs', sub: `Condition ${Math.floor(condition(op))} of 100`, attrs: toPage('repairs') })}</div>${renderDefenceHtml(snap, op.id, 'colony', escapeHtml)}${wardHtml(snap, op)}
     <div class="co-foot">${letGo}</div>`;
+}
+
+/** The ship's ward in a colony's Storm Shield, and what can be done about it. Nothing until the shield can hold one. */
+export function wardHtml(snap: SimStateSnapshot, op: OutpostState): string {
+  const shield = op.buildings?.find((b) => b.kind === 'storm_shield');
+  if (!shield || (!op.ward && !snap.unlockedResearch.includes('deep_wards') && !Object.keys(ENCOUNTERS.raid.points.wards).some((id) => snap.player.parts[id]))) return '';
+  const does = (id: string) => `+${ENCOUNTERS.raid.points.wards[id]} against raids, cancels ${MODULES[id].hazardRating} more hazard`;
+  const here = op.systemId === snap.currentSystemId;
+  const spare = Object.keys(ENCOUNTERS.raid.points.wards).filter((id) => id !== op.ward && (snap.player.parts[id] ?? 0) > 0);
+  const put = (id: string, label: string, kind: string) => button(label, `data-co-ward="${escapeHtml(op.id)}" data-kind="${id}"`, kind, !here);
+  const body = op.ward
+    ? note(`${escapeHtml(MODULES[op.ward].name)}: ${does(op.ward)}. It is lost only if you lose the colony.`)
+    : shield.level < 3 ? note('At level 3, the Storm Shield can hold a ward made for a ship. It makes the colony safer.')
+      : note(spare.length ? 'The Storm Shield can hold one of your spare wards. You can take it out again at any time.' : 'The Storm Shield can hold a ward made for a ship. You have no spare one.');
+  const buttons = shield.level < 3 && !op.ward ? '' : spare.map((id) => `${op.ward ? '' : note(`${escapeHtml(MODULES[id].name)}: ${does(id)}.`)}${put(id, `${op.ward ? 'Change it for the' : 'Put in the'} ${escapeHtml(MODULES[id].name)}`, op.ward ? 'ghost' : 'primary')}`).join('') + (op.ward ? put('', 'Take it out', 'ghost') : '');
+  return `<div data-testid="colony-ward"><h3 class="vw-sub-head">Ward</h3>${body}${buttons && !here ? note(`Fly to ${escapeHtml(op.systemName)} to change it.`) : ''}${buttons}</div>`;
 }
 
 const TITLES: Record<Exclude<ColonyPage, 'main'>, string> = {
@@ -929,8 +946,8 @@ export function renderHoldingsHtml(snap: SimStateSnapshot, st: ColonyUiState): s
 export const colonyKey = (snap: SimStateSnapshot, st: ColonyUiState): string =>
   JSON.stringify([
     st.open, st.page, st.kind, st.budget, st.council, st.confirmLetGo, st.amount.open, st.amount.action, st.amount.amount === null,
-    snap.player.cargo, snap.warehouses, snap.relayLinks.length, snap.holdings, snap.raids?.raids.map((r) => [r.id, r.arrived, r.points, r.oreAtRisk, Math.ceil(r.secLeft / 60)]), snap.raids?.holdings,
-    snap.outposts.map((o) => [o.raided?.slower, Math.floor((o.raided?.repairSec ?? 0) / 3600), Math.floor(o.fuelStock), o.boostPercent, Math.floor(o.boostSec / 60), o.ownHand, o.governor?.home, o.governor?.name, o.speciality, o.nextSpeciality, Math.floor((o.specialitySec ?? 0) / 3600), o.plan, o.variety, o.region, o.systems]),
+    snap.player.cargo, snap.player.parts, snap.warehouses, snap.relayLinks.length, snap.holdings, snap.raids?.raids.map((r) => [r.id, r.arrived, r.points, r.oreAtRisk, Math.ceil(r.secLeft / 60)]), snap.raids?.holdings,
+    snap.outposts.map((o) => [o.raided?.slower, Math.floor((o.raided?.repairSec ?? 0) / 3600), Math.floor(o.fuelStock), o.boostPercent, Math.floor(o.boostSec / 60), o.ownHand, o.governor?.home, o.governor?.name, o.ward, o.speciality, o.nextSpeciality, Math.floor((o.specialitySec ?? 0) / 3600), o.plan, o.variety, o.region, o.systems]),
   ]);
 
 /** Binds everything on these pages. `rerender` draws the screen again. */
@@ -1015,6 +1032,7 @@ export function bindColonyEvents(
     openHolding(st, st.open);
     dispatch({ type: 'SET_SPECIALITY', outpostId: b.dataset.coSpeciality!, speciality: b.dataset.kind! });
   });
+  each('[data-co-ward]', (b) => dispatch({ type: 'SET_COLONY_WARD', outpostId: b.dataset.coWard!, ward: b.dataset.kind! }));
   each('[data-co-budget]', (b) => { st.budget = Number(b.dataset.coBudget); });
   each('[data-co-plan]', (b) => {
     openHolding(st, st.open);

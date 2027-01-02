@@ -403,6 +403,7 @@ func leadAngle(dr *catalog.DroneEntity, target *catalog.PlayerState, sec float64
 func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
 	ps.CombatLeft = combatTimeoutSec
 	ps.Player.HitDelay = catalog.Rules.Combat.HitDelaySec
+	w.stopSearchLocked(ps)
 	if ps.Player.Brace > 0 {
 		damage *= catalog.Rules.Combat.Heavy.BraceShare
 	}
@@ -447,7 +448,8 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 	if loot == nil {
 		loot = map[catalog.ResourceID]int{}
 	}
-	loot[catalog.ResourceDataCombat] += catalog.DroneTypes[dr.Variant].Data
+	data := catalog.DroneTypes[dr.Variant].Data
+	loot[catalog.ResourceDataCombat] += data
 	near := slices.IndexFunc(inst.State.Wrecks, func(wr catalog.WreckEntity) bool {
 		return wr.Origin == "drone" && math.Hypot(wr.X-dr.X, wr.Y-dr.Y) <= catalog.Drones.WreckMergeRange
 	})
@@ -455,14 +457,18 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 		near = len(inst.State.Wrecks)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
 			ID: w.genID("wreck"), Name: dr.Name + " Wreck",
-			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime,
+			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime, Search: true,
 		})
+		inst.State.Wrecks[near].Part = w.partInWreckLocked(inst.State.Star, inst.State.Wrecks[near].ID)
 	} else {
 		wr := &inst.State.Wrecks[near]
 		wr.Name, wr.Cargo = "Drone Wreckage", maps.Clone(wr.Cargo)
 		for id, n := range loot {
 			wr.Cargo[id] += n
 		}
+	}
+	if wr := &inst.State.Wrecks[near]; wr.Search {
+		wr.More += int(math.Ceil(float64(data) * catalog.Drones.Salvage.DataShare))
 	}
 	wreckID := inst.State.Wrecks[near].ID
 	for _, p := range w.players {
@@ -873,6 +879,9 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	}
 
 	if !inCore && len(p.Cargo) > 0 {
+		w.saveCargoLocked(ps)
+	}
+	if !inCore && len(p.Cargo) > 0 {
 		inst := w.ensureSystem(lostIn.ID)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
 			ID: w.genID("wreck-player"), Name: playerWreckName(ps.Callsign),
@@ -975,7 +984,7 @@ func outOfFight(ps *PlayerSession) {
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
 	p.EmergenceFlash, p.HazardDamageRate, p.AmbushRisk, p.AmbushIn = 0, 0, 0, 0
-	p.Notice, p.NoticeIn = 0, 0
+	p.Notice, p.NoticeIn, p.SalvageSec = 0, 0, 0
 	p.Aim, p.WeaponHeat, p.Overheated, p.HitDelay, p.LanceFocus = nil, 0, false, 0, 0
 	ps.CombatLeft = 0
 	standDown(p)

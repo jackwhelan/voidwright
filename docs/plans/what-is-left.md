@@ -1,17 +1,17 @@
 # Plan: what is left, and in which order
 
-[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Pieces 1 to 3 are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
+[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Pieces 1 to 4 are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
 
-What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q. On the same day Jack chose what to build first (piece 1, then 2, then 3), one governor for several colonies, and that there will be an ending.
+What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q. On the same day Jack chose what to build first (piece 1, then 2, then 3, then 4 after a bug hunt), one governor for several colonies, and that there will be an ending.
 
 ## Where the phases stand
 
 | Phase | Built | Left |
 |---|---|---|
-| 0 to 4, 4A, 4B, 4C, 5A, 9 | All of it | One salvage idea from 4A, and what lies at the rim from 4B |
+| 0 to 4, 4A, 4B, 4C, 5A, 9 | All of it | What lies at the rim from 4B |
 | **5. Production** | All but one step, which Claude [proposes to drop](#2-a-quicker-tier-iii) | Nothing else |
 | **6. Living colonies** | Most, with [colonies that run themselves](#3-empires-that-run-themselves) | [Landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
-| **7. Late game** | Raids, strongholds, all big ships | [Defence research and salvage](#4-defence-and-salvage), [doctrines](#5-doctrines), relay passes |
+| **7. Late game** | Raids, strongholds, all big ships | [Doctrines](#5-doctrines), relay passes |
 | **8. Launch** | Moderation, alerts, accounts, notifications, a load test on a development machine | [Gaps to close](#1-before-strangers-join), then the stages in the [launch plan](launch.md#step-6-letting-people-in) |
 
 ## The order
@@ -21,7 +21,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 | **1** | [Before strangers join](#1-before-strangers-join): the safety gaps, and a friends list | – | Medium | **Yes.** Built |
 | **2** | [A quicker tier III](#2-a-quicker-tier-iii) | – | Small | Yes, it changes the first 30 hours. Built |
 | **3** | [Empires that run themselves](#3-empires-that-run-themselves) | – | Large | Better before. Built |
-| **4** | [Defence and salvage](#4-defence-and-salvage) | – | Small | Either |
+| **4** | [Defence and salvage](#4-defence-and-salvage) | – | Small | Either. Built |
 | **5** | [Doctrines](#5-doctrines), one at a time | 1 (friends) for Pathfinder, 4 for Warden | Large | No |
 | **6** | [Worlds worth the trip](#6-worlds-worth-the-trip) | – | Large | No |
 | **7** | [The Long Signal](#7-the-long-signal), an ending at the rim | 6 helps, 5 makes the trip shorter | Large | No |
@@ -197,6 +197,17 @@ Everything above, without a new world. The rules are in `planet/governor.go`, `p
 So it brings no more growth than before, and growth stays above the 5% target, which [Jack chose to leave](README.md#growth-with-projects-monuments-and-wards) until there are real players.
 
 ## 4. Defence and salvage
+
+**Built** on 2 January 2027. It needs no new world, but the server and the app must be updated together. The rules are in `server/internal/sim/salvage.go` and `raids.go`, the numbers in `drones.json`, `encounters.json` and `research.json`. What was settled while building, or differs from the plan below:
+
+- **One chance of a part for each wreck**, not for each drone. Drones destroyed close together share a wreck, and the first one settles it.
+- **Being hit or flying off starts the ring again.** The wreck keeps what was not taken. An empty wreck that nobody searches fades after 5 minutes, and is not saved.
+- **A ward goes in and out for free**, in the colony's own system. It also comes back when the shield is removed or the colony is let go.
+- **Siege Shielding lowers the points needed**, to 3, 4, 6, 10 and 14. The waves that pilots fight stay the same.
+- **Shielded Holds** also work for a crippled cruiser or capital ship, and never save goods carried for haul jobs.
+- **What salvage is worth:** the chance of a part comes to about 60 cr a wreck at hazard 1, 155 at 2 and 3 and 375 at 4 and 5, for 20 seconds of work. This is worked out from base values. The simulated pilots don't search wrecks, so its effect on growth is not measured.
+
+The rest of this chapter is the plan.
 
 ### Safe at the far end too
 

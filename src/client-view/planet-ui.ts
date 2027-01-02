@@ -52,7 +52,7 @@ import { regionOf } from '../sim-core/colonies';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
 import type { AccessMode, MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, pooledCount } from './empire-ui';
-import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, portDoes, visitorsText, foldHtml, jobText, newColonyState, openHolding, supplyChoice } from './colony-ui';
+import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, portDoes, visitorsText, foldHtml, jobText, newColonyState, openHolding, supplyChoice, wardHtml } from './colony-ui';
 import { planetStep } from './planet-next';
 import { icon } from './icons';
 import { calloutHtml, lockedHtml, rowHtml } from './ui-kit';
@@ -1121,7 +1121,7 @@ export class PlanetScreen {
       const now = does(def, b.level);
       return `<p class="co-note">${escapeHtml(def.text)}</p>${now ? `<p class="co-note">${sentence(now)}.</p>` : ''}
         ${up ? `<h3 class="vw-sub-head">Level ${b.level + 1}</h3><p class="co-note">${sentence(does(def, b.level + 1))}.</p>${lack ? `<p class="co-note text-amber">${escapeHtml(lack)}</p>` : ''}
-          <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="upgrade" ${lack ? 'disabled' : ''}>Upgrade, ${price(up.credits, up.goods)}</button>` : '<p class="co-note">It has the highest level.</p>'}
+          <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="upgrade" ${lack ? 'disabled' : ''}>Upgrade, ${price(up.credits, up.goods)}</button>` : '<p class="co-note">It has the highest level.</p>'}${b.kind === 'storm_shield' ? wardHtml(snap, op) : ''}
         <div class="vw-btn-row">${btn('move', `Move, ${getMoveCost(def, b.level, op.buildPercent, costMult).toLocaleString()} cr`)}${remove(`Remove, +${getRefund(def, b.level, op.buildPercent, costMult).toLocaleString()} cr`)}</div>${stays}`;
     }
     if (!spots.has(hex)) return '';

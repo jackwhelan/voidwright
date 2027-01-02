@@ -284,7 +284,7 @@ func TestPartOfARaidBeaten(t *testing.T) {
 		w.destroyDroneLocked(inst, i, ps)
 	}
 	steps(w, 1)
-	if r := ps.Raids.Now; r == nil || r.strength() != 6 {
+	if r := ps.Raids.Now; r == nil || r.strength(ps) != 6 {
 		t.Fatalf("%+v", r)
 	}
 	ps.CurrentSystemID = catalog.CoreHomeSystemID // the pilot leaves

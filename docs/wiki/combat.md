@@ -240,7 +240,28 @@ Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the
 
 ## Wrecks
 
-A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Take the cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
+A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Salvage** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
+
+**Stay beside the wreck to find more.** A ring with two marks fills around it:
+
+| You stay for | You get |
+|---|---|
+| A moment | The goods |
+| 8 seconds | Half the Combat Data again |
+| 20 seconds | A 30% chance of a [part](crafting.md#components) |
+
+| Hazard | Part |
+|---|---|
+| 1 | A Hull Frame or a Circuitry |
+| 2 and 3 | A Power Unit |
+| 4 and 5 | A Grav Coil |
+
+- **Being hit or flying off ends the search.** You keep what you have, and can start the ring again.
+- Your [ambush risk](#ambushes) rises while you search.
+- Whether there is a part was settled when the drone died, so searching twice does not help. Drones that share a wreck share one chance.
+- Anyone may search a wreck. Whoever gets to a mark first has what is there.
+- An empty wreck that nobody searches is gone after 5 minutes.
+- Wrecks of ships have nothing hidden in them. There the button says **Take the cargo**.
 
 ## Repairs
 
@@ -261,6 +282,8 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 A [cruiser](cruisers.md#losing-one) or a [capital ship](capital-ships.md#losing-one) is never lost, only crippled. If you lose a small ship near your [Haven](capital-ships.md#the-haven-as-a-home), you wake aboard.
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
+
+With **[Shielded Holds](research.md#shipwright)**, a quarter of each good in your hold goes to your warehouse at Cradle Prime instead of the wreck. Relics, Hive cores, very rare ore, crates and goods you carry for a [haul job](hauling.md) are never saved.
 
 Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back and look under **Nearby** to find it.
 
