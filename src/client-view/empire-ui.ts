@@ -3,6 +3,7 @@ import { bindColonyAmounts, bindColonyEvents, colonyKey, newColonyState, openHol
 import { monumentsHtml } from './monument-ui';
 import { renderRaidsHtml } from './raids-ui';
 import { renderHomeHtml, homeKey } from './empire-home';
+import { renderCrewHtml } from './crew-page';
 import { bindFleetEvents, renderFleetHtml } from './fleet-ui';
 import { bindResearchEvents, renderResearchHtml, researchKey } from './research-ui';
 import { bindStationsEvents, editedStation, renderStationsHtml, stopEditing } from './stations-ui';
@@ -14,7 +15,7 @@ import type { AutomatedShipRole, GridTileType, MultiplayerCommand, ResourceId, S
 
 export { bestTake, bindFleetCommissionEvents, fleetStateLabel, isDockedAtShipyard, renderFleetCommissionCardHtml, scrapSummary } from './fleet-ui';
 
-export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'monuments' | 'raids';
+export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'crew' | 'monuments' | 'raids';
 
 export interface EmpireUiState {
   /** The page. `summary` is the first. */
@@ -42,6 +43,8 @@ export interface EmpireUiState {
   scrapShipId: string | null;
   /** The AI ship the fleet form is choosing a new job for. */
   jobShipId: string | null;
+  /** The AI ship, or the one of the crew, for which the player is choosing who takes command. */
+  captainFor: string | null;
   /** The colony whose owner has pressed Let go once. */
   /** The colony or outpost that is open, and where the player is in its pages. */
   colony: ColonyUiState;
@@ -69,6 +72,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     confirmMonument: null,
     scrapShipId: null,
     jobShipId: null,
+    captainFor: null,
     colony: newColonyState(),
     fleetRole: 'miner',
     fleetHomeId: currentSystemId,
@@ -113,7 +117,7 @@ export const empirePage = (snap: SimStateSnapshot, st: EmpireUiState): string =>
 /** Opens a page with everything on it folded. */
 export function goTab(st: EmpireUiState, tab: EmpireTab): void {
   if (tab !== 'build') stopEditing(st);
-  Object.assign(st, { tab, open: null, moreNeeds: false, confirmDecommStructId: null, scrapShipId: null, jobShipId: null, confirmMonument: null });
+  Object.assign(st, { tab, open: null, moreNeeds: false, confirmDecommStructId: null, scrapShipId: null, jobShipId: null, captainFor: null, confirmMonument: null });
   openHolding(st.colony, null);
 }
 
@@ -139,7 +143,8 @@ export function empireKey(snap: SimStateSnapshot, st: EmpireUiState): string {
     { ...st, draftName: '', scrollTo: 0, colony: 0 },
     Math.floor(snap.player.credits), snap.currentSystemId, snap.player.dockedStationId, snap.player.cargo, snap.warehouses, snap.unlockedResearch, snap.holdings,
     snap.structures.map((s) => [s.id, Math.round(s.shield), s.storageCapacity, getStorageUsed(s.storage), s.raided?.slower, s.grid, s.name]),
-    snap.fleetUnpaid, snap.fleetShips.map((f) => [f.id, f.state, Math.round(f.cycleProgress * 10), getStorageUsed(f.cargo)]),
+    snap.fleetUnpaid, snap.fleetShips.map((f) => [f.id, f.state, Math.round(f.cycleProgress * 10), getStorageUsed(f.cargo)]), snap.fleetUpkeep, snap.captains,
+    st.tab === 'crew' && [snap.crew, snap.crewSettled], snap.crew?.members.length,
     researchKey(snap), homeKey(snap),
     unshielded(snap).map((r) => [r.starId, r.id, r.cost, Math.ceil(r.inSec / 600)]),
     snap.raids && [snap.raids.raids.map((r) => [r.id, r.points, r.arrived, r.wave, Math.ceil(r.secLeft / 60)]), snap.raids.reports.length, snap.raids.nextMin, snap.raids.peaceHours, snap.raids.holdings],
@@ -161,6 +166,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     build: () => renderStationsHtml(snap, st),
     research: () => renderResearchHtml(snap, st),
     fleet: () => renderFleetHtml(snap, st),
+    crew: () => renderCrewHtml(snap, st),
     monuments: () => monumentsHtml(snap, st),
     raids: () => head('Drone raids', 'Who attacks you, and how safe you are') + renderRaidsHtml(snap, escapeHtml),
   }[st.tab]();
@@ -202,7 +208,7 @@ export function bindEmpireEvents(
   on('[data-emp-back]', () => empireBack(snap, st));
   on('[data-emp-open]', (d) => {
     const was = st.open === d.empOpen || d.empOpen === `ship:${st.jobShipId}` || d.empOpen === `ship:${st.scrapShipId}`;
-    Object.assign(st, { open: was ? null : d.empOpen!, confirmDecommStructId: null, jobShipId: null, scrapShipId: null });
+    Object.assign(st, { open: was ? null : d.empOpen!, confirmDecommStructId: null, jobShipId: null, scrapShipId: null, captainFor: null });
   });
   on('[data-emp-more]', () => (st.moreNeeds = !st.moreNeeds));
   on('[data-emp-project]', (d) => {

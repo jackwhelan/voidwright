@@ -1,4 +1,6 @@
 /** The first page of the Empire screen: what needs the player, then a line for each area. */
+import { crewRowHtml } from './crew-page';
+import { fleetUpkeep } from './fleet-ui';
 import { CARE, careStage, condition, deliveryPlan, getDeliveryCost, needs, PART, repairCost, shortText, TOWN } from '../sim-core/buildings';
 import { RESOURCES } from '../sim-core/catalog';
 import { getStorageUsed, hasSystemMarket, hasSystemShipyard, isSystemInRelayNetwork } from '../sim-core/empire';
@@ -8,7 +10,6 @@ import { COUNCILS, GOVERNORS } from '../sim-core/governors';
 import { MONUMENT_RULES, MONUMENTS_BY_ID, isOwnMonument } from '../sim-core/monuments';
 import { FLEET_RESEARCH, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { COLONY_EVENTS } from '../sim-core/planets';
-import { RULES } from '../sim-core/rules';
 import type { OutpostState, ResearchId, SimStateSnapshot } from '../sim-core/types';
 import { daysText, holdsFor, jobText, joinedToCradle, partsAt } from './colony-ui';
 import { fundHtml } from './colony-team-ui';
@@ -87,7 +88,7 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
   }
 
   if (snap.fleetUnpaid) {
-    out.push({ id: 'fleet-unpaid', icon: 'ui_fleet', tone: 'bad', title: 'Your AI ships have stopped', text: `Their upkeep of ${cr(snap.fleetShips.length * RULES.fleet.upkeepPerShipHour)} an hour is unpaid.`, button: 'See ships', does: { 'data-emp-tab': 'fleet' } });
+    out.push({ id: 'fleet-unpaid', icon: 'ui_fleet', tone: 'bad', title: 'Your AI ships have stopped', text: `Their upkeep of ${cr(fleetUpkeep(snap))} an hour is unpaid.`, button: 'See ships', does: { 'data-emp-tab': 'fleet' } });
   }
   if (snap.holdings.unpaid) {
     out.push({ id: 'holdings-unpaid', icon: 'ui_colony', tone: 'bad', title: 'You can\'t pay for all your colonies', text: `They cost ${cr(snap.holdings.administration + snap.holdings.outposts)} an hour. Some have stopped.`, button: 'See them', does: { 'data-emp-tab': 'outposts' } });
@@ -239,8 +240,9 @@ function areasHtml(snap: SimStateSnapshot): string {
 
   const ships = snap.fleetShips;
   add(ships.length > 0 || Object.values(FLEET_RESEARCH).some((r) => snap.unlockedResearch.includes(r)),
-    rowHtml({ icon: 'ui_fleet', title: 'AI ships', sub: ships.length ? `${ships.length} of ${snap.fleetLimit}, ${cr(ships.length * RULES.fleet.upkeepPerShipHour)} an hour` : 'None yet. They dig and carry for you', attrs: go('fleet'), tone: snap.fleetUnpaid ? 'bad' : '' }),
+    rowHtml({ icon: 'ui_fleet', title: 'AI ships', sub: ships.length ? `${ships.length} of ${snap.fleetLimit}, ${cr(fleetUpkeep(snap))} an hour` : 'None yet. They dig and carry for you', attrs: go('fleet'), tone: snap.fleetUnpaid ? 'bad' : '' }),
     lockedHtml('AI ships', after(FLEET_RESEARCH.miner)));
+  rows.push(crewRowHtml(snap));
 
   const own = (snap.monuments ?? []).filter((m) => isOwnMonument(snap, m) && MONUMENTS_BY_ID[m.kind]).length;
   add(own > 0 || snap.player.credits >= MONUMENT_RULES.credits,

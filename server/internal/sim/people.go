@@ -135,12 +135,7 @@ func (w *World) stepStoriesLocked(ps *PlayerSession) {
 	if !ps.Online || w.simulated {
 		return
 	}
-	unread := 0
-	for _, s := range ps.Story.Of {
-		if s.Waiting && !s.Read {
-			unread++
-		}
-	}
+	unread := ps.unreadMessages()
 	now := w.now().UnixMilli()
 	for i := range catalog.People.People {
 		if unread >= catalog.People.Unread {

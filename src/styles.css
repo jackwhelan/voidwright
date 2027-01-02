@@ -1556,6 +1556,10 @@ body {
 #empire-modal {
   z-index: 34;
 }
+/* Also over Empire, whose Crew page leads to it. */
+#people-modal {
+  z-index: 35;
+}
 #mp-modal {
   z-index: 38;
 }

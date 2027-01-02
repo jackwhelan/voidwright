@@ -49,6 +49,7 @@ type PlayerSession struct {
 	NPCTrade          npcTrade
 	Haul              haulState
 	Story             storyState
+	Lives             livesState     // of their crew and captains
 	offers            haulOffers     // as last worked out
 	boughtFrom        map[string]int // of what an NPC colony sold them, by colony and supply, to not count when it goes back
 	UpkeepAccum       float64        // seconds since AI ships were last paid for
@@ -241,6 +242,7 @@ type World struct {
 	deepPrepared     int64                  // the turn whose places have been worked out ahead of time
 	openedVaults     map[string]bool        // planet ID, or hallKey for its hall -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
+	veterans         bool                   // captains are veterans from the start, to measure what they change
 	simulated        bool                   // by the economy simulator: only the ledger is kept
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
@@ -532,7 +534,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
 				ps.NPCTrade, ps.boughtFrom, ps.Haul = saved.NPCTrade, saved.BoughtFrom, saved.Haul
-				ps.Story = saved.Story
+				ps.Story, ps.Lives = saved.Story, saved.Lives
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 				ps.LossWaitSec = saved.LossWaitSec
@@ -591,6 +593,7 @@ type persistedPlayerState struct {
 	BoughtFrom        map[string]int                        `json:"boughtFrom,omitempty"`
 	Haul              haulState                             `json:"haul"`
 	Story             storyState                            `json:"story,omitzero"`
+	Lives             livesState                            `json:"lives,omitzero"`
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
@@ -870,6 +873,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		NPCTrade:          ps.NPCTrade,
 		BoughtFrom:        ps.stillBought(),
 		Haul:              ps.Haul,
+		Lives:             ps.Lives,
 		Story:             ps.Story,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
@@ -1603,6 +1607,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepRaidClockLocked(ps, dt)
 	w.stepCrewLocked(ps)
 	w.stepStoriesLocked(ps)
+	w.stepLivesLocked(ps)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlansLocked(ps, dt)

@@ -1267,6 +1267,7 @@ type OutpostState struct {
 	SiteGrowth            int                    `json:"siteGrowth"`        // percent, from the ground around it
 	Founded               int                    `json:"founded,omitempty"` // when it became a colony, among those of its owner
 	Morale                float64                `json:"morale"`            // 0..100
+	Settled               int                    `json:"settled,omitempty"` // how many from their owner\'s crew live there
 	BoostPercent          int                    `json:"boostPercent"`      // a temporary change in output
 	BoostSec              float64                `json:"boostSec"`
 	EventCount            int                    `json:"eventCount"`
@@ -1705,6 +1706,10 @@ type SimStateSnapshot struct {
 	Orders       []MarketOrder             `json:"orders"`
 	TradeHistory map[ResourceID][]TradeDay `json:"tradeHistory"`
 	Hauls        HaulView                  `json:"hauls"`
+	Captains     []Captain                 `json:"captains"`       // of their AI ships, and those who wait for one
+	FleetUpkeep  float64                   `json:"fleetUpkeep"`    // credits an hour for all AI ships
+	Letters      []Letter                  `json:"letters"`        // from crew and captains, oldest first
+	CrewSettled  []Settler                 `json:"crewSettled"`    // who live in their colonies
 	Stories      map[string]StoryView      `json:"stories"`        // by person, in people.json
 	Sky          SkyView                   `json:"sky"`            // comets and supernovas, and what they left
 	Landmark     *LandmarkView             `json:"landmark"`       // of the current system

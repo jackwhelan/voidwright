@@ -383,6 +383,7 @@ Morale starts at 70 and moves towards a resting point. That is **40, plus up to 
 - **Clinics and Parks** raise it.
 - **A Habitat beside a Park or water** adds 2.
 - **A Habitat beside a mine** takes 2 away.
+- **Somebody from your crew who [settled](crew.md#settling-down) there** adds 2, for at most three of them.
 
 | Morale | Output, growth and wages |
 |---|---|

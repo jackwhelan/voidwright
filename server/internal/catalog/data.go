@@ -732,6 +732,9 @@ func validate() error {
 	if err := validatePeople(); err != nil {
 		return err
 	}
+	if err := validateLives(); err != nil {
+		return fmt.Errorf("lives.json: %w", err)
+	}
 	if err := validateGovernors(); err != nil {
 		return err
 	}

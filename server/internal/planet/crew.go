@@ -26,7 +26,9 @@ func fit(e *catalog.Expedition, role string) *catalog.CrewMember {
 func habits(e *catalog.Expedition, of func(catalog.CrewHabit) int) int {
 	n := 0
 	for _, m := range e.Crew {
-		n += of(catalog.CrewHabits[m.Habit])
+		for _, h := range m.Habits() {
+			n += of(h)
+		}
 	}
 	return n
 }
@@ -178,6 +180,9 @@ func Odds(e *catalog.Expedition, c catalog.CrewChoice) int {
 	}
 	if c.Danger && fit(e, catalog.RoleGuard) != nil {
 		odds += r.GuardOdds
+	}
+	if catalog.FriendsAlong(e.Crew) {
+		odds += catalog.Lives.FriendOdds
 	}
 	return min(r.MostOdds, odds)
 }

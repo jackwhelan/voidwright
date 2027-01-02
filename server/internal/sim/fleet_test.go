@@ -43,6 +43,7 @@ func TestFleetLimitGrowsWithResearch(t *testing.T) {
 
 func TestFleetStopsWhenUpkeepIsUnpaid(t *testing.T) {
 	w, ps := fleetWorld(t, 3)
+	plainCaptains(w, ps)
 	before := ps.Player.Credits
 	pass(w, 3600)
 	if got := before - ps.Player.Credits; got != 450 {
@@ -174,7 +175,7 @@ func TestDronesReturnWithoutRelics(t *testing.T) {
 func TestNewJobsDoNotMoveAIShipsAtOnce(t *testing.T) {
 	w, ps := fleetWorld(t, 1)
 	near, far := w.stars["core-0"], w.stars["cluster-vela-0"]
-	leg := w.legSecondsLocked(ps, near, far)
+	leg := w.legSecondsLocked(ps, &ps.FleetShips[0], near, far)
 	ship := func(role catalog.AutomatedShipRole, state, home, target string, ore int) *catalog.AutomatedShip {
 		s := &ps.FleetShips[0]
 		s.Role, s.State, s.HomeSystemID, s.TargetSystemID, s.CycleProgress, s.CycleDuration = role, state, home, target, 0, 4
@@ -215,7 +216,7 @@ func TestNewJobsDoNotMoveAIShipsAtOnce(t *testing.T) {
 func TestScrappingTakesARecallAndAVisit(t *testing.T) {
 	w, ps := fleetWorld(t, 1)
 	near, far := w.stars["core-0"], w.stars["cluster-vela-0"]
-	leg := w.legSecondsLocked(ps, near, far)
+	leg := w.legSecondsLocked(ps, &ps.FleetShips[0], near, far)
 	s := &ps.FleetShips[0]
 	recall := `{"type":"RECALL_FLEET_SHIP","shipId":"` + s.ID + `"}`
 	scrap := func(take string) string {

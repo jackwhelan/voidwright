@@ -46,6 +46,20 @@ You get a gift when you answer the message it comes with. Along the way they are
 
 A big gift waits in your warehouse in the system you are in, or at Cradle Prime if there is no market where you are. Open a [crate](crafting.md#crates) at any market, under **Make**.
 
+## Messages from your crew and captains
+
+Your [crew](crew.md#their-lives) and the [captains](fleet.md#captains) of your AI ships write too. Their messages are in the same places, under **Crew and captains**. The last 20 are kept.
+
+| Who | Writes when |
+|---|---|
+| Somebody in your crew | They have a [wish](crew.md#wishes), or it came true. They would like to [settle down](crew.md#settling-down). A friend of theirs died |
+| A captain | Something came up on the way. At most one of them asks you something every 1 to 2 days, and only while you play |
+| Somebody who has settled | Every 10 to 18 days, to tell you how it is |
+
+They share the limit of three unread messages with the five people, and come at least 20 minutes apart.
+
+**No answer to a captain is wrong.** The worst that happens is that the ship is late, by half an hour at most. Nothing you answer ever loses a ship. If you don't answer within a day, the captain does the safe thing and tells you so. Everybody else waits as long as you like.
+
 ## If you don't want them
 
-Switch off **Messages from people** in the [settings](controls.md#settings). The face, the **Messages** row under Jobs and the dot go away. Your stories are kept, and go on when you switch it back on. The switch belongs to the device you play on.
+Switch off **Messages from people** in the [settings](controls.md#settings). This also counts for your crew and captains, whose messages you can still read from **Empire → Crew**. The face, the **Messages** row under Jobs and the dot go away. Your stories are kept, and go on when you switch it back on. The switch belongs to the device you play on.
