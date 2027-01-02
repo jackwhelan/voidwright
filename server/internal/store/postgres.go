@@ -449,7 +449,7 @@ func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem
 }
 
 func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, CASE WHEN proven_only THEN 5 ELSE least_done END, CASE WHEN proven_only THEN 90 ELSE least_kept END FROM contracts WHERE status IN ('open', 'accepted')`)
+	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, CASE WHEN proven_only THEN 5 ELSE least_done END, CASE WHEN proven_only THEN 90 ELSE least_kept END FROM contracts WHERE status IN ('open', 'accepted') ORDER BY created_at_ms, id`)
 	if err != nil {
 		return nil, err
 	}
