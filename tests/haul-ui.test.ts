@@ -62,8 +62,6 @@ describe('haul jobs', () => {
     expect(haulBar(camp, new Set())!.action).toBe('Fly to the planet');
     press(camp);
     expect(sent).toMatchObject([{ type: 'DOCK', targetId: 'port:pl:3' }, { type: 'ORBIT', targetId: 'pl' }]);
-    const station = { ...camp, activeSystem: { ...camp.activeSystem, star: { ...camp.activeSystem.star, hasCoreStation: true } } };
-    expect(haulBar(station, new Set())).toMatchObject({ action: '', text: expect.stringContaining('Dock to load it') });
     expect(haulBar(at({ planetId: 'pl', ready: true }), new Set())!.action).toMatch(/^Load/);
   });
 

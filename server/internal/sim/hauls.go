@@ -404,8 +404,8 @@ func (w *World) haulGoodsLocked(ps *PlayerSession) map[catalog.ResourceID]int {
 	return out
 }
 
-// atStopLocked says why a pilot cannot load or unload in a system. The ship must dock or land there. If there is
-// nowhere to, a colony sends a shuttle to a ship beside its planet, and the goods of players change hands in space.
+// atStopLocked says why a pilot cannot load or unload in a system. The ship must dock or land there. A colony without a
+// spaceport also sends a shuttle to a ship beside its planet. Without a station, the goods of players change hands in space.
 func (w *World) atStopLocked(ps *PlayerSession, h *haul, sysID string) *CmdError {
 	if ps.CurrentSystemID != sysID || ps.Player.JumpTransit != nil {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Fly to " + w.stars[sysID].Name + " first."}
@@ -417,14 +417,13 @@ func (w *World) atStopLocked(ps *PlayerSession, h *haul, sysID string) *CmdError
 	if h.job != nil {
 		op = w.colonyThereLocked(sysID)
 	}
-	if op != nil && op.Port != nil {
+	switch {
+	case op != nil && op.Port != nil:
 		return &CmdError{Code: "NOT_DOCKED", Message: "Land at the Spaceport of " + w.npcColonyNameLocked(op) + " first."}
-	}
-	if w.hasPublicDockLocked(sysID) {
-		return &CmdError{Code: "NOT_DOCKED", Message: "Dock in " + w.stars[sysID].Name + " first."}
-	}
-	if op != nil && !w.besidePlanetLocked(ps, op) {
+	case op != nil && !w.besidePlanetLocked(ps, op):
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Fly to " + op.PlanetName + " first. The colony sends a shuttle up to you."}
+	case op == nil && w.hasPublicDockLocked(sysID):
+		return &CmdError{Code: "NOT_DOCKED", Message: "Dock in " + w.stars[sysID].Name + " first."}
 	}
 	return nil
 }

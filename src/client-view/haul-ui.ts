@@ -106,11 +106,22 @@ export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
   return { what: 'stuck', why: `${aboard} ${RESOURCES[h.resourceId].name} of this job are not in your hold. Get them back, or your record will show it.` };
 }
 
+/** The job for which a shuttle comes up to the ship, if any: at a colony without a Spaceport, beside its planet. */
+export function shuttleJob(snap: SimStateSnapshot): { planetId: string; then: 'load' | 'deliver'; resourceId: ResourceId } | null {
+  const stop = snap.hauls?.stop;
+  if (!stop?.ready || !stop.planetId || stop.stationId || (snap.player.dockedStationId && !isAboard(snap.player))) return null;
+  for (const h of (snap.hauls!.taken ?? []).map(fromJob)) {
+    const { what } = nextStep(snap, h);
+    if (what === 'load' || what === 'deliver') return { planetId: stop.planetId, then: what, resourceId: h.resourceId };
+  }
+  return null;
+}
+
 /** How the ship gets to where a colony loads and unloads. Without a way, the pilot picks a station themselves. */
 function wayTo(snap: SimStateSnapshot): { label: string; cmd: SimCommand } | null {
   const stop = snap.hauls?.stop;
   if (stop?.stationId) return { label: 'Land there', cmd: { type: 'DOCK', targetId: stop.stationId } };
-  return stop?.planetId && !hasOpenDock(snap) ? { label: 'Fly to the planet', cmd: orbitPlanet(snap, stop.planetId) as SimCommand } : null;
+  return stop?.planetId ? { label: 'Fly to the planet', cmd: orbitPlanet(snap, stop.planetId) as SimCommand } : null;
 }
 const onTheWay = (snap: SimStateSnapshot, cmd: SimCommand) => snap.player.order.type === cmd.type && 'targetId' in snap.player.order && 'targetId' in cmd && snap.player.order.targetId === cmd.targetId;
 

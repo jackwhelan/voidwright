@@ -15,7 +15,7 @@ Each station offers three jobs, and new ones every 4 hours, from one [colony tha
 3. **Land** at its [Spaceport](colonies.md#spaceport), then press **Load**.
 4. Fly to the colony that wants them, land there and press **Deliver**. You are paid when all of it is there.
 
-**If a colony has no Spaceport,** dock at a station in its system. If there is none either, press **Fly to the planet**: the colony sends a shuttle up to you once you are beside it. Every ship can do all three, also the biggest. The bar always shows the one you need.
+**If a colony has no Spaceport,** press **Fly to the planet**. Once you are beside it, the colony sends a shuttle up to you, and **Load** or **Deliver** appears at once: you need not wait for it to arrive. Its crates change hands beside your ship, and it flies back down. Docking at a station in the system works too. Every ship can do all of this, also the biggest. The bar always shows the one you need.
 
 - The first two jobs bring what a colony is running out of, so they also [help it grow](colonies.md#colonies-that-are-already-there), and count towards your name on it. The last one goes further, and brings goods to build with.
 - **Pay** comes out of the 5,000 cr that colonies pay you in a day, together with the supplies you sell them, and counts towards [what the exchange pays you](trading.md#your-allowance). It is set aside when you take the job.

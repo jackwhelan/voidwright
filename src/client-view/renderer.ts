@@ -1,3 +1,4 @@
+import type { Shuttle } from './shuttle';
 import type { DigView, Painter } from './dig-view';
 import { readingColor, readingText } from './deep-ui';
 import { HULLS, RESOURCES } from '../sim-core/catalog';
@@ -278,6 +279,9 @@ export class TacticalRenderer {
       calm: this.effects.calm,
     };
   }
+
+  /** The shuttle of a colony that brings or fetches goods. */
+  shuttle: Shuttle | null = null;
 
   /** What a pilot who mines by hand sees, if anything. */
   dig: DigView | null = null;
@@ -842,6 +846,7 @@ export class TacticalRenderer {
     }
 
     this.drawVessels(snap, cam.sysZoom);
+    this.drawShuttle(snap, cam.sysZoom);
 
     // Remote Multiplayer Peers
     if (snap.multiplayer?.peers?.length) {
@@ -2084,6 +2089,35 @@ export class TacticalRenderer {
     ctx.fillRect(-32, -28, 64 * Math.max(0, call.hull / call.maxHull), 5);
     ctx.restore();
     this.drawName(call.x, call.y + 32 / Math.min(1, zoom), `Convoy ${call.name}`, '#f2cc8f', zoom);
+  }
+
+  /** It grows as it climbs, and hands over crates in the colour of the goods. */
+  private drawShuttle(snap: SimStateSnapshot, zoom: number): void {
+    const at = this.shuttle?.view(snap, performance.now(), this.effects.calm);
+    const ctx = this.ctx;
+    if (!at) {
+      // Has its picture made on the way there, so that it is ready in time.
+      if (!snap.hauls?.stop || snap.hauls.stop.stationId) return;
+      ctx.save();
+      ctx.globalAlpha = 0;
+      this.picture('kestrel', snap.player.x, snap.player.y, SHIP_UNIT * 0.6, 0, '#e5a445', zoom);
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, at.near * 5);
+    this.drawPlayerShip(at.x, at.y, at.angle, 'kestrel', at.moving ? 120 : 0, 0, zoom, '#e5a445', 0, '', 0.2 + 0.4 * at.near);
+    ctx.restore();
+    ctx.fillStyle = RESOURCES[at.resourceId].color;
+    ctx.strokeStyle = '#0a1018';
+    ctx.lineWidth = 0.8;
+    for (const c of at.crates) {
+      ctx.fillRect(c.x - 2.6, c.y - 2.6, 5.2, 5.2);
+      ctx.strokeRect(c.x - 2.6, c.y - 2.6, 5.2, 5.2);
+    }
+    // On the side away from the ship, whose picture would cover it.
+    const up = at.y < snap.player.y ? -1 : 1;
+    this.drawName(at.x, at.y + up * (12 + 8 / zoom), 'Shuttle', '#e6edf3', zoom);
   }
 
   /** A red ring around what drones raid, closing in until they arrive. */

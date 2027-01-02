@@ -102,7 +102,7 @@ Measured on 2 January 2027 with the server's rules: the jobs that Cradle's board
 - **Pay** follows the same formula. It comes out of the 5,000 cr a day that NPC colonies pay each pilot and out of the exchange's allowance. It is set aside when the job is taken, and given back if the pilot gives up the same day.
 - **Growth:** delivered supplies count in full towards [growth](npcs.md#growth-as-built) and the founders' names. Building goods don't.
 - **A missed job:** no colony gives the pilot another for 3 days.
-- **The ship must dock or land to load and unload**, as Jack chose: at the colony's Spaceport, or at any station in the system. Most colonies have neither. Those send a shuttle to a ship beside their planet, so that no colony and no ship is shut out.
+- **The ship must dock or land to load and unload**, as Jack chose: at the colony's Spaceport, or at any station in the system. A colony without a Spaceport sends a shuttle to a ship beside its planet, which Jack asked to see flying. So no colony and no ship is shut out. The shuttle is only a picture (`src/client-view/shuttle.ts`): the goods move when the pilot presses the button. Other pilots don't see it.
 
 
 ## On a phone

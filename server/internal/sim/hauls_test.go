@@ -225,7 +225,7 @@ func TestJobsThatAskForARecord(t *testing.T) {
 	refuse(t, w, "worker", accept(3))
 }
 
-// Goods of a colony change hands where the ship can get to: its spaceport, a station, or beside its planet.
+// Goods of a colony change hands where the ship can get to: its spaceport, or beside its planet without one.
 func TestWhereColoniesLoad(t *testing.T) {
 	w, _ := NewWorld(42077, 20, nil)
 	w.PlaceNPCs()
@@ -238,7 +238,7 @@ func TestWhereColoniesLoad(t *testing.T) {
 	for _, id := range slices.Sorted(maps.Keys(w.npcColonies)) {
 		w.ensureSystem(id)
 		op := w.colonyThereLocked(id)
-		if op == nil || w.stars[id].HasCoreStation {
+		if op == nil {
 			continue
 		}
 		job := catalog.HaulJob{ID: "job:x", FromSystemID: id, ToSystemID: "core-0", ResourceID: ferrite, Quantity: 1, RewardCredits: 1, DueAtMs: 1 << 60}
@@ -256,8 +256,6 @@ func TestWhereColoniesLoad(t *testing.T) {
 			ports++
 			refuse(t, w, "p", load)
 			ps.Player.DockedStationID = &stop.StationID
-		} else if w.hasPublicDockLocked(id) {
-			continue
 		} else {
 			camps++
 		}
