@@ -545,7 +545,7 @@ With many colonies, let one governor run several of them. You then hold **one co
 - **How far:** all colonies must be within 150 LY of the one where the governor lives.
 - **A council counts for every colony,** and costs as much for each. The page shows the costs for all of them together. If a council is late, all of them feel it.
 - **Pay** stays 40 cr an hour from the wages of each colony.
-- **Each colony keeps its own** people, supplies, parts and condition. Under **Supplies and deliveries** one button gives all of them the same deliveries.
+- **Each colony keeps its own** people, supplies, parts and condition. You set [deliveries](#deliveries) for each one by itself.
 - **A colony can't change governors while a council is late.** Hold the council first. A colony that leaves a Steward needs 7 days of service first, unless it goes to a Caretaker or another Steward.
 - **If the colony where the governor lives is lost** or leaves, they move to another of their colonies.
 - **Appointing someone new** offers to do it for one colony, or for all that the governor runs now. That costs 1,000 cr for each.

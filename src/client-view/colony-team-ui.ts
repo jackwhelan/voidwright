@@ -75,15 +75,6 @@ export const councilFor = (snap: SimStateSnapshot, op: OutpostState): string => 
   return team.length > 1 ? note(`Your answers count for all ${team.length} colonies: ${names(team).join(', ')}. The costs below are for all of them.`) : '';
 };
 
-/** One press to give all colonies of a governor the same deliveries. */
-export function sameDeliveriesHtml(snap: SimStateSnapshot, op: OutpostState): string {
-  const team = teamOf(snap, op);
-  if (!op.governor || team.length < 2) return '';
-  const key = (o: OutpostState) => JSON.stringify([o.delivery?.own ?? true, o.delivery?.buy ?? false, o.delivery?.keep ?? TOWN.delivery.keeps[0]]);
-  const same = team.every((o) => key(o) === key(op));
-  return same ? note(`All ${team.length} colonies of ${escapeHtml(op.governor.name)} do the same.`) : button(`Do the same in all ${team.length} colonies of ${escapeHtml(op.governor.name)}`, `data-co-same="${escapeHtml(op.id)}"`, 'ghost');
-}
-
 // ---- What a colony is for
 
 /** What each kind of work of a colony is worth in an hour, in credits. */
