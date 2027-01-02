@@ -101,7 +101,7 @@ type PlayerSession struct {
 	Blocked           []catalog.BlockedPilot
 	Friends           []string    // IDs of pilots who have this one in theirs too
 	FriendAsks        []friendAsk // from others
-	HideWhere         bool        // from friends
+	ShowWhere         bool        // to friends, who otherwise see them as offline
 	askFreeAt         float64
 	GaveNew           int64 // what they sent others on their first day, in credits
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
@@ -483,7 +483,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
 				w.loadRaidsLocked(ps, saved.Raids)
-				ps.Friends, ps.FriendAsks, ps.HideWhere = saved.Friends, saved.FriendAsks, saved.HideWhere
+				ps.Friends, ps.FriendAsks, ps.ShowWhere = saved.Friends, saved.FriendAsks, saved.ShowWhere
 				ps.Blocked, ps.MutedUntilMs, ps.GaveNew = saved.Blocked, saved.MutedUntilMs, saved.GaveNew
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
 				ps.Notices = saved.Notices
@@ -600,7 +600,7 @@ type persistedPlayerState struct {
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
 	Friends           []string                              `json:"friends,omitempty"`
 	FriendAsks        []friendAsk                           `json:"friendRequests,omitempty"`
-	HideWhere         bool                                  `json:"hideWhere,omitempty"`
+	ShowWhere         bool                                  `json:"showWhere,omitempty"`
 	GaveNew           int64                                 `json:"gaveNew,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
@@ -879,7 +879,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Blocked:           ps.Blocked,
 		Friends:           ps.Friends,
 		FriendAsks:        ps.FriendAsks,
-		HideWhere:         ps.HideWhere,
+		ShowWhere:         ps.ShowWhere,
 		GaveNew:           ps.GaveNew,
 		MutedUntilMs:      ps.MutedUntilMs,
 		BannedUntilMs:     ps.BannedUntilMs,

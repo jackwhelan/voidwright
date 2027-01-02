@@ -42,6 +42,14 @@ describe('the Friends page', () => {
   });
 });
 
+describe('showing where you are', () => {
+  it('is off until the pilot ticks it', () => {
+    const box = (hideWhere?: boolean) => renderFriendsHtml(snapOf({ hideWhere }), closed).match(/id="friends-show"[^>]*>/)![0];
+    expect(box(true)).not.toContain('checked');
+    expect(box()).toContain('checked');
+  });
+});
+
 describe('what friends may use', () => {
   const station = (accessMode: AccessMode, ownerId = 'a') => ({ id: 's', systemId: 'there', hasJumpRelay: true, ownerId, ownerCallsign: ownerId, accessMode, tollCredits: 90 }) as SharedModularStructure;
   const friends = [{ playerId: 'a', callsign: 'Ann' }];

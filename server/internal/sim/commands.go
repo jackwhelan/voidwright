@@ -230,7 +230,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
 			Guest: ps.Guest, MustAccept: !ps.acceptedRules(), MustRename: ps.MustRename, ChatClosed: w.chatClosed, Push: w.push,
 			Notices: append([]catalog.Notice{}, ps.Notices...), GiftsFromMs: giftsFrom,
-			Friends: w.friendsViewLocked(ps), FriendAsks: w.friendAsksViewLocked(ps), HideWhere: ps.HideWhere,
+			Friends: w.friendsViewLocked(ps), FriendAsks: w.friendAsksViewLocked(ps), HideWhere: !ps.ShowWhere,
 		},
 	}
 }

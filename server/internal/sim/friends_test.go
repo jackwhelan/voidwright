@@ -61,13 +61,18 @@ func TestBecomingFriends(t *testing.T) {
 	// Whoever said no can still ask, and then it is the other's turn.
 	do(t, w, "issuer", `{"type":"ASK_FRIEND","callsign":"worker"}`)
 	do(t, w, "worker", ask) // the same as a yes
-	if f := seen(t, w, "issuer").Friends; len(f) != 1 || !f[0].Online || f[0].SystemID != frontierSys {
-		t.Errorf("friends: %+v", f)
+	where := func(shown bool) {
+		t.Helper()
+		f := seen(t, w, "issuer").Friends
+		if len(f) != 1 || f[0].Online != shown || (f[0].SystemID == frontierSys) != shown || seen(t, w, "worker").HideWhere == shown {
+			t.Errorf("friends: %+v, want shown %v", f, shown)
+		}
 	}
+	where(false) // until they turn it on
+	do(t, w, "worker", `{"type":"HIDE_WHERE","on":false}`)
+	where(true)
 	do(t, w, "worker", `{"type":"HIDE_WHERE","on":true}`)
-	if f := seen(t, w, "issuer").Friends; len(f) != 1 || f[0].Online || f[0].SystemID != "" {
-		t.Errorf("a friend who hides: %+v", f)
-	}
+	where(false)
 	do(t, w, "issuer", `{"type":"DROP_FRIEND","playerId":"worker"}`)
 	if len(seen(t, w, "worker").Friends)+len(seen(t, w, "issuer").Friends) != 0 {
 		t.Error("still friends")
@@ -181,7 +186,7 @@ func TestFriendsAfterARestart(t *testing.T) {
 	}
 	befriend(t, w, "p-a", "p-b")
 	do(t, w, "p-c", `{"type":"ASK_FRIEND","callsign":"A-pilot"}`)
-	w.players["p-a"].HideWhere = true
+	w.players["p-a"].ShowWhere = true
 	w.players["p-c"].Friends = []string{"p-b"} // only one of the two saves has it
 	w.FlushAll()
 	w.WaitForSaves()
@@ -191,7 +196,7 @@ func TestFriendsAfterARestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := seen(t, w2, "p-a")
-	if len(a.Friends) != 1 || a.Friends[0].Callsign != "B-pilot" || len(a.FriendAsks) != 1 || !a.HideWhere {
+	if len(a.Friends) != 1 || a.Friends[0].Callsign != "B-pilot" || len(a.FriendAsks) != 1 || a.HideWhere || !seen(t, w2, "p-b").HideWhere {
 		t.Errorf("after a restart: %+v, asked by %+v, hides %v", a.Friends, a.FriendAsks, a.HideWhere)
 	}
 	if c := seen(t, w2, "p-c").Friends; len(c) != 0 {
