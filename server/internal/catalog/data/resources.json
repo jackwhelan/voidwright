@@ -1070,7 +1070,7 @@
     "basePrice": 900,
     "color": "#7d6bff",
     "tier": 3,
-    "description": "Black glass that light falls into. Ships can hide from storms behind it. Mined only by hand, in very few systems, and most often inside nebulae. A vein takes a week to grow back.",
+    "description": "Black glass that light falls into. Ships can hide from storms behind it. Mined only by hand, in very few systems, and most often inside nebulae. A vein grows back in 30 hours.",
     "buyable": false,
     "keep": true,
     "mineableIn": [],
@@ -1088,7 +1088,7 @@
       8,
       15
     ],
-    "refillHours": 168
+    "refillHours": 30
   },
   {
     "id": "chronite",
@@ -1099,7 +1099,7 @@
     "basePrice": 1400,
     "color": "#ff9ec7",
     "tier": 3,
-    "description": "Crystal in which time runs a little late. Mined only by hand, in very few systems, and most often near black holes. A vein takes a week to grow back.",
+    "description": "Crystal in which time runs a little late. Mined only by hand, in very few systems, and most often near black holes. A vein grows back in 36 hours.",
     "buyable": false,
     "keep": true,
     "mineableIn": [],
@@ -1117,7 +1117,7 @@
       8,
       15
     ],
-    "refillHours": 168
+    "refillHours": 36
   },
   {
     "id": "neutronium",
@@ -1128,7 +1128,7 @@
     "basePrice": 4000,
     "color": "#eef4ff",
     "tier": 3,
-    "description": "A splinter of a dead star, too heavy for its size. Mined only by hand past 350 LY. Its veins drift, and turn up in other systems each month.",
+    "description": "A splinter of a dead star, too heavy for its size. Mined only by hand past 350 LY. A vein takes two days to grow back, and each month they all turn up in other systems.",
     "buyable": false,
     "keep": true,
     "mineableIn": [],
@@ -1145,7 +1145,7 @@
       3,
       6
     ],
-    "refillHours": 720
+    "refillHours": 48
   },
   {
     "id": "packed_ward_t2",

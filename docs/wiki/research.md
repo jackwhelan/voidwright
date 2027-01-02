@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Research**. There are 54 projects in 6 branches. You can finish all of them.
+Open **Empire → Research**. There are 55 projects in 6 branches. You can finish all of them.
 
 What runs now is at the top, then the projects **you can start now**, and those to **save up for**. Tap one to see what it gives and takes, and press **Start**. The rest waits under **Opens later**, by branch.
 
@@ -21,7 +21,7 @@ See [where to find each kind of data](mining.md#research-data).
 | 1 | 1,000 | 5 min |
 | 2 | 4,000 | 30 min |
 | 3 | 14,000 | 2 h |
-| 4 | 45,000 and 1 relic. Without a relic: Grav-Forging, Sectional Hulls and Dry Docks 30,000, Heavy Drives and Heavy Batteries 35,000, Frigate Keels 40,000 | 8 h |
+| 4 | 45,000 and 1 relic. Without a relic: Grav-Forging, Sectional Hulls and Dry Docks 30,000, Heavy Drives and Heavy Batteries 35,000, Frigate Keels 40,000. Voidglass Wards 20,000 and 1 relic, Neutronium Wards 25,000 | 8 h, or 4 h for each of the two for wards |
 | 5 | 70,000 and 1 relic. Without a relic: Hangar Decks, Great Slips and Belt Armour 60,000 | 16 h |
 | 6 | 110,000 and 2 relics | 24 h |
 
@@ -56,7 +56,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Dry Docks** | 4 | The [Dry Dock tile](cruisers.md#building-one) | 400 Industrial | Frigate Keels |
 | **Heavy Drives** | 4 | Make the [heavy drive, tank and hold](crafting.md#heavy-parts) | 100 Industrial, 300 Survey | Frigate Keels |
 | **Heavy Batteries** | 4 | Make batteries, and the heavy shield, armour and booster | 400 Combat | Frigate Keels |
-| **Cruiser Keels** | 5 | Build the [Rampart and the Caravan](cruisers.md) | 500 Industrial, 200 Combat, 1 relic | Dry Docks, Heavy Drives, Heavy Batteries, Deep Wards |
+| **Cruiser Keels** | 5 | Build the [Rampart and the Caravan](cruisers.md) | 500 Industrial, 200 Combat, 1 relic | Dry Docks, Heavy Drives, Heavy Batteries, Voidglass Wards |
 | **Hangar Decks** | 5 | Ships in a [hangar](capital-ships.md#the-hangar) are repaired as you fly | 300 Industrial, 300 Survey | Cruiser Keels |
 | **Great Slips** | 5 | The [Great Slip tile](capital-ships.md#building-one) | 600 Industrial | Cruiser Keels |
 | **Belt Armour** | 5 | Make [armour belts](crafting.md#components) | 300 Combat, 100 Precursor | Cruiser Keels |
@@ -74,8 +74,9 @@ See [where to find each kind of data](mining.md#research-data).
 | **Survey Probes** | 2 | 2 more close scans per planet, from anywhere in the system | 60 Survey | Signal Triangulation |
 | **Expedition Rovers** | 3 | For [crews](crew.md): 4 more lander slots, 2 more crew, and a third camp | 160 Survey | Survey Probes |
 | **Quiet Running** | 2 | Drones notice you at 30% shorter range | 40 Survey, 20 Combat | Signal Triangulation |
-| **Anomaly Mapping** | 3 | Pings find [very rare ore](mining.md#very-rare-ore) in their whole range, and name its system | 60 Survey | Survey Probes |
-| **Deep Wards** | 4 | Make both [wards](ships.md#wards), for hazards 4 and 5 | 120 Industrial, 200 Survey, 1 relic | Grav-Forging |
+| **Anomaly Mapping** | 3 | The circles on your map that show where [very rare ore](mining.md#very-rare-ore) is are half as wide | 60 Survey | Survey Probes |
+| **Voidglass Wards** | 4 | Make the [Voidglass Ward](ships.md#wards) | 60 Industrial, 80 Survey, 1 relic | Grav-Forging |
+| **Neutronium Wards** | 4 | Make the [Neutronium Ward](ships.md#wards), for hazard 5 | 60 Industrial, 120 Survey | Voidglass Wards |
 | **Precursor Slipstream Matrix** | 4 | +20% jump range, +25% mining speed, 4 more AI ships, 15% less administration | 340 Survey, 60 Precursor, 1 relic | Survey Probes, Quiet Running |
 
 ### Defence
@@ -118,7 +119,7 @@ See [where to find each kind of data](mining.md#research-data).
 | Mining | Deposit Analysis, then Autonomous Fleet Cores |
 | Building an empire | Automated Extraction Rigs and Component Assembly, then Closed-Loop Colony Domes |
 | Exploring | Signal Triangulation, then Survey Probes and Expedition Rovers |
-| The outer galaxy | Anomaly Mapping and Deep Wards, once you have Grav-Forging |
+| The outer galaxy | Anomaly Mapping, then Voidglass Wards and Neutronium Wards, once you have Grav-Forging |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
 | Settling far from the Core | Fortified Outposts, then Siege Shielding |
 | Making things | Basic Refining, then Component Assembly |

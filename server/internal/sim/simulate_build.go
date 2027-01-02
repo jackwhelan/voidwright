@@ -233,8 +233,8 @@ func (s *simulation) boardWithParts(b *simPlayer, to *catalog.Ship) {
 	}
 }
 
-// fetchHidden looks for a very rare ore as a pilot with Anomaly Mapping does: they ping from system to system, fly
-// to what they find and mine it. They keep what they come across for the same ward.
+// fetchHidden looks for a very rare ore as a pilot does: they ping from system to system, visit the systems in a
+// circle until one has a vein, and mine it. They keep what they come across for the same ward.
 func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map[catalog.ResourceID]int) bool {
 	if s.now < b.oreAgain || s.broke(b) {
 		return false
@@ -257,23 +257,36 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 	}
 	b.doing = "very rare ore"
 	safe := func(id string) bool { return s.w.stars[id].HazardLevel <= stats.HazardRating }
-	// The app shows these: systems with readings, or with a vein of this ore that had some left.
-	marked := map[string]bool{}
-	for _, r := range s.w.readingsLocked(b.ps) {
-		old := s.now*1000-float64(r.SeenAtMs) > catalog.Resources[rid].RefillHours*3600_000/2
-		if r.SystemID != "" && (r.Ore == "" || r.Ore == rid && (r.Left > 0 || old && rid != movingOre)) {
-			marked[r.SystemID] = true
+	// The app shows these: circles with systems to visit, and veins of this ore that had some left.
+	left := maps.Clone(short)
+	wanted := func() func(id string) bool {
+		marked := map[string]bool{}
+		for _, r := range s.w.readingsLocked(b.ps) {
+			old := s.now*1000-float64(r.SeenAtMs) > catalog.Resources[rid].RefillHours*3600_000/2
+			if r.SystemID == "" {
+				s.w.starIndex.Near(r.X, r.Y, r.RadiusLY, func(st catalog.StarSystemDef, _ float64) {
+					at, been := b.deepScanned[st.ID]
+					if st.Security == catalog.SecurityDeepVoid && !(been && s.now-at < 7*simDaySec) {
+						marked[st.ID] = true
+					}
+				})
+			} else if r.Ore == "" || r.Ore == rid && (r.Left > 0 || old) {
+				marked[r.SystemID] = true
+			}
 		}
+		return func(id string) bool { return safe(id) && marked[id] }
 	}
-	route := s.routeTo(b, stats, func(id string) bool { return safe(id) && marked[id] })
+	route := s.routeTo(b, stats, wanted())
 	if route == nil {
 		// The next place to ping from is half a ping away from the last ones.
+		reach := stats.ScanRangeLY * catalog.Rules.DeepVeins.PingShare
 		route = s.routeTo(b, stats, func(id string) bool {
-			if !safe(id) || s.w.stars[id].Security != catalog.SecurityDeepVoid {
+			// They know from the wiki how far out an ore begins.
+			if !safe(id) || catalog.Resources[rid].Spread[universe.RingOf(s.w.stars[id])] <= 0 {
 				return false
 			}
 			for other, at := range b.deepScanned {
-				if s.now-at < 7*simDaySec && starDist(s.w.stars[id], s.w.stars[other]) < stats.ScanRangeLY/2 {
+				if s.now-at < 7*simDaySec && starDist(s.w.stars[id], s.w.stars[other]) < reach/2 {
 					return false
 				}
 			}
@@ -281,19 +294,66 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 		})
 	}
 	if route == nil {
+		// Nothing on their map is that far out yet, so they scan their way there.
+		var edge *catalog.StarSystemDef
+		for id := range b.ps.Charted {
+			st := s.w.stars[id]
+			if _, been := b.deepScanned[id]; !been && safe(id) && (edge == nil || st.DistanceLY > edge.DistanceLY || st.DistanceLY == edge.DistanceLY && id < edge.ID) &&
+				s.iceIn(id) >= 0 {
+				edge = &st
+			}
+		}
+		if edge != nil {
+			route = s.routeTo(b, stats, func(id string) bool { return id == edge.ID })
+		}
+	}
+	if route == nil {
 		b.hiddenAgain = s.now + 6*3600
 		return false
 	}
-	for i, id := range route {
-		if !s.jump(b, id) {
-			route = route[:i]
+	moved, flying := false, true
+	for leg := 0; len(route) > 0 && flying; leg++ {
+		for i, id := range route {
+			if !s.jump(b, id) {
+				flying = false
+				break
+			}
+			moved = true
+			s.scan(b)
+			b.deepScanned[id] = s.now
+			if i == len(route)-1 || len(s.w.deepLocked().bySystem[id]) > 0 {
+				s.mineHidden(b, stats, left)
+			}
+			s.refuelFromIce(b, stats)
+		}
+		if left[rid] <= 0 || leg == simSearchLegs {
 			break
 		}
-		s.scan(b)
-		b.deepScanned[id] = s.now
+		// On to the next system of the circle, as long as it is close by.
+		if route = s.routeFrom(b, b.ps.CurrentSystemID, stats, wanted()); len(route) > 3 {
+			break
+		}
+	}
+	back := s.routeTo(b, stats, func(id string) bool { return id == b.ps.CurrentSystemID })
+	for i := len(back) - 2; i >= 0; i-- {
+		if !s.jump(b, back[i]) {
+			break
+		}
 		s.refuelFromIce(b, stats)
 	}
-	inst, left := s.system(b.ps.CurrentSystemID), maps.Clone(short)
+	s.goHome(b)
+	if !moved {
+		b.oreAgain = s.now + 1800
+	}
+	return true
+}
+
+// simSearchLegs is how many more places a scripted pilot goes to on one search.
+const simSearchLegs = 8
+
+// mineHidden takes what is left to fetch of the ores in this system.
+func (s *simulation) mineHidden(b *simPlayer, stats catalog.ComputedShipStats, left map[catalog.ResourceID]int) {
+	inst := s.system(b.ps.CurrentSystemID)
 	for i := len(inst.State.Asteroids) - 1; i >= 0; i-- {
 		a := inst.State.Asteroids[i]
 		units := min(a.Amount, left[a.ResourceID], s.w.cargoFitLocked(b.ps, a.ResourceID))
@@ -308,15 +368,4 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 		s.w.mineAsteroidLocked(b.ps, inst, i, units)
 		left[a.ResourceID] -= units
 	}
-	for i := len(route) - 2; i >= 0; i-- {
-		if !s.jump(b, route[i]) {
-			break
-		}
-		s.refuelFromIce(b, stats)
-	}
-	s.goHome(b)
-	if len(route) == 0 {
-		b.oreAgain = s.now + 1800
-	}
-	return true
 }

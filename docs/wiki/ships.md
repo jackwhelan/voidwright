@@ -47,7 +47,7 @@ What each one is for:
 - **Vesper**: free, quick, and you always have one.
 - **Kestrel**: mining and hauling.
 - **Aegis**: fighting drones.
-- **Meridian**: exploring. The only ship that can survive hazard 3 without a [ward](#wards), and the only one that can survive hazard 5 at all.
+- **Meridian**: exploring. It jumps the furthest of the small ships, and is the only one of them that can survive hazard 3 without a [ward](#wards), or hazard 4 with the first one. That takes it to the ore for the second ward.
 - **Freighter**: hauling. With a cargo hold in every bay it carries more than any other small ship, but it is slow, turns slowly and hits weakly. Bigger holds save trips. They do not make [the exchange](trading.md) buy more.
 - **Halberd**: big fights. It does more damage than an Aegis and survives far more, but it is slower and easier to hit.
 - **Auger**: mining at twice a Vesper's speed, with a hold twice as big as a Kestrel's.
@@ -95,9 +95,9 @@ Your ship's hazard rating is that of its shield, its hull and its ward together.
 | With shield III | No ward | Voidglass Ward | Neutronium Ward |
 |---|---|---|---|
 | **Meridian** | 3 | 4 | 5 |
-| **Any other ship** | 2 | 3 | 4 |
+| **Any other ship up to a cruiser** | 2 | 3 | 5 |
 
-A spare ward can also [protect a colony](colonies.md#a-ward-for-a-colony). On a ship, a ward stops the hazard, not the drones. You need rating 4 for the outer arms and 5 for the far reaches. See [hazards](travel.md#hazards).
+A spare ward can also [protect a colony](colonies.md#a-ward-for-a-colony). On a ship, a ward stops the hazard, not the drones. You need rating 4 for the outer arms and 5 for the far reaches. 5 is the highest there is. See [hazards](travel.md#hazards).
 
 ### Trying parts first
 

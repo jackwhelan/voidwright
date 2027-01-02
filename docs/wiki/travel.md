@@ -104,7 +104,7 @@ Your ship has a **hazard rating**, from 0 to 5. If a system's hazard is higher, 
 | 2 | Shield III, or shield II on a Meridian |
 | 3 | Shield III on a Meridian, or shield III and a Voidglass Ward on another ship |
 | 4 | Shield III and a [Voidglass Ward](ships.md#wards) on a Meridian, or shield III and a Neutronium Ward on another ship |
-| 5 | Shield III and a Neutronium Ward on a Meridian |
+| 5 | Shield III and a Neutronium Ward, on any ship |
 
 A red message at the top of the screen says how fast you lose shield or hull.
 

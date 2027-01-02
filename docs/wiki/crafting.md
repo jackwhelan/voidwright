@@ -127,10 +127,10 @@ The time does not include making the parts.
 
 | Item | Made from | Value | Time | Research |
 |---|---|---|---|---|
-| **Voidglass Ward** | 12 Voidglass, 4 Grav Coil, 6 Heavy Frame | 19,228 cr | 4 h | Deep Wards |
-| **Neutronium Ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 Grav Coil, 6 Reactor Cell | 60,778 cr | 8 h | Deep Wards |
+| **Voidglass Ward** | 12 Voidglass, 4 Grav Coil, 6 Heavy Frame | 19,228 cr | 4 h | Voidglass Wards |
+| **Neutronium Ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 Grav Coil, 6 Reactor Cell | 60,778 cr | 8 h | Neutronium Wards |
 
-[Wards](ships.md#wards) go into a bay and let your ship live in hazards 4 and 5. Their ore has to be [searched for](mining.md#very-rare-ore). With the tier III shield and drive, a Meridian can reach enough Voidglass for the first ward, and with that ward it can reach everything for the second.
+[Wards](ships.md#wards) go into a bay and let your ship live in hazards 4 and 5. Their ore has to be [searched for](mining.md#very-rare-ore). With the tier III shield and drive, a Meridian can usually reach enough Voidglass for the first ward, and with that ward everything for the second. Where the ore is depends on chance, so now and then you have to look further, or buy some from another pilot.
 
 ## How long, and what first
 

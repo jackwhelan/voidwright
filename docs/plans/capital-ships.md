@@ -107,7 +107,7 @@ Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, bat
 
 - A scanner stays an ordinary part, and so does a ward, which takes one bay.
 - Extra parts of a kind give less, [as on small ships](shipyard.md#rules).
-- Class 5 and 6 hulls add 1 to the hazard rating, like the Meridian, so with a Neutronium ward they are safe everywhere. The Meridian stays the only **small** ship that is. Classes 3 and 4 add nothing and stop at hazard 4.
+- Class 5 and 6 hulls add 1 to the hazard rating, like the Meridian, so with a Neutronium ward they are safe everywhere. So is every other ship with that ward, since 2 January 2027. What the Meridian and these classes keep is hazard 4 with the first ward.
 
 **Why 55 LY.** With a jump range of 40 LY only 209 systems can be reached without relays, and with 53 LY 17,381. A big ship that is stuck near home is no fun, and its owner can already cross the galaxy in a Meridian, so this opens nothing early.
 
@@ -138,7 +138,7 @@ Three also need a project from another branch, as the late game plan asks. All t
 
 | Project | Also needs | Why |
 |---|---|---|
-| Cruiser Keels | Deep Wards | A cruiser is meant for hazard 4 |
+| Cruiser Keels | Voidglass Wards | A cruiser is meant for hazard 4 |
 | Capital Keels | Siege Shielding | A capital ship is meant for strongholds |
 | The Leviathan | Precursor Slipstream Matrix | Its drive has to move the largest hull there is |
 

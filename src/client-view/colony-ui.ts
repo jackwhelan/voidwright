@@ -41,6 +41,7 @@ import type { LostColony, MultiplayerCommand, OutpostState, OutpostUpgradeTrack,
 import { hydrateStarSystem } from '../sim-core/universe';
 import { governorDef, homeOf, regionOf, SPECIALITIES, specialityMult, teamOf } from '../sim-core/colonies';
 import { councilFor, fundDays, othersHtml, planHtml, planRow, specialityHtml, specialityRow, teamHtml } from './colony-team-ui';
+import { WORST_HAZARD } from '../sim-core/ships';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
@@ -783,8 +784,8 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
 /** The ship's ward in a colony's Storm Shield, and what can be done about it. Nothing until the shield can hold one. */
 export function wardHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const shield = op.buildings?.find((b) => b.kind === 'storm_shield');
-  if (!shield || (!op.ward && !snap.unlockedResearch.includes('deep_wards') && !Object.keys(ENCOUNTERS.raid.points.wards).some((id) => snap.player.parts[id]))) return '';
-  const does = (id: string) => `+${ENCOUNTERS.raid.points.wards[id]} against raids, cancels ${MODULES[id].hazardRating} more hazard`;
+  if (!shield || (!op.ward && !snap.unlockedResearch.includes('voidglass_wards') && !Object.keys(ENCOUNTERS.raid.points.wards).some((id) => snap.player.parts[id]))) return '';
+  const does = (id: string) => `+${ENCOUNTERS.raid.points.wards[id]} against raids, cancels ${Math.min(MODULES[id].hazardRating!, WORST_HAZARD - 3)} more hazard`;
   const here = op.systemId === snap.currentSystemId;
   const spare = Object.keys(ENCOUNTERS.raid.points.wards).filter((id) => id !== op.ward && (snap.player.parts[id] ?? 0) > 0);
   const put = (id: string, label: string, kind: string) => button(label, `data-co-ward="${escapeHtml(op.id)}" data-kind="${id}"`, kind, !here);

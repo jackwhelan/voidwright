@@ -122,7 +122,7 @@ The exchange does not buy refined goods, components or modules. Making things is
 
 ## Wards
 
-**Built.** The full plan is in [maintenance parts, wards and very rare ores](wear-and-wards.md#wards). A ward only adds to the hazard rating: Voidglass 1, Neutronium 2. With both shield III and the right ward, the Meridian reaches hazard 5 and other small hulls hazard 4.
+**Built.** The full plan is in [maintenance parts, wards and very rare ores](wear-and-wards.md#wards). A ward only adds to the hazard rating: Voidglass 1, Neutronium 3. With shield III and the Neutronium ward every ship reaches hazard 5. With the Voidglass ward the Meridian reaches hazard 4, and other small hulls 3.
 
 ## Maintenance parts
 
@@ -152,9 +152,9 @@ These arrive with the recipes that need them, at the usual price of their tier. 
 | 3 | Fusion Assembly | Fusion cores, power units, tier II modules, shield III |
 | 3 | Heavy Hull Yards | Heavy frames, Aegis |
 | 3 | Explorer Hull Yards | Meridian. Moved down from tier 4, because the ladder depends on it. |
-| 3 | Anomaly Mapping | Pings point towards unusual readings |
+| 3 | Anomaly Mapping | Smaller circles around unusual readings |
 | 4 | Grav-Forging | Lattice, grav coils, reactor cells, the rest of tier III |
-| 4 | Deep Wards | Both wards |
+| 4 | Voidglass Wards, Neutronium Wards | One ward each |
 
 The other tier 3 projects belong to exploring, defence, colonies and trade, and wait for phases 6 and 7.
 
@@ -170,7 +170,7 @@ Each step is playable and released by itself.
 1. (Done) **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel. Lattice, heavy frames, reactor cells and grav coils come with step 2, and maintenance parts with step 3, because nothing uses them before. Finished modules and ships are crates, so pilots can trade them.
 2. (Done) **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance. The four tier III weapons have recipes of their own, close to the one above.
 3. (Claude proposes to drop this, [measured on 2 January 2027](what-is-left.md#2-a-quicker-tier-iii)) **Maintenance parts** for AI fleets, with cheaper AI ship upkeep. [Plan](wear-and-wards.md#build-steps).
-4. (Done) **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [What was built](wear-and-wards.md#what-was-built).
+4. (Done) **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards, with a research project for each. [What was built](wear-and-wards.md#what-was-built).
 5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
 
 Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, [ship slots](shipyard.md#steps) (built), ledger 2 with maintenance parts, guest gift limit, wards (built), ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.

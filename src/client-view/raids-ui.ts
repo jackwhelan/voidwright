@@ -70,7 +70,7 @@ export function renderDefenceHtml(snap: SimStateSnapshot, id: string, kind: 'out
   const half = d.points * 2 >= d.need;
   const more = d.need - d.points;
   const level = points.defence + researchBonus(snap.unlockedResearch, 'defencePoints');
-  const wards = kind === 'colony' && snap.unlockedResearch.includes('deep_wards') && !snap.outposts.find((o) => o.id === id)?.ward ? `, a ward in its Storm Shield ${Object.values(points.wards).join(' or ')}` : '';
+  const wards = kind === 'colony' && snap.unlockedResearch.includes('voidglass_wards') && !snap.outposts.find((o) => o.id === id)?.ward ? `, a ward in its Storm Shield ${Object.values(points.wards).join(' or ')}` : '';
   const adds = kind === 'station' ? `each turret adds ${points.turret} and each shield ${points.shield}` : kind === 'colony' ? `each Turrets level adds ${level}, up to ${level * 3}${wards}` : `each level of its defences adds ${level}`;
   const raided = raidedOf(snap, id);
   return `<div data-testid="defence"><div class="vw-mono-dim vw-with-ico">${icon('st_shield')}<span>Against raids: <span class="${more <= 0 ? 'text-success' : half ? 'text-amber' : 'text-danger'}">${d.points} of ${d.need}${more <= 0 ? ', safe' : ''}</span>${

@@ -218,7 +218,7 @@ describe('a ward in a colony', () => {
   it('is not mentioned before it means anything', () => {
     expect(ward(town())).toBe('');
     expect(ward(town(shield(3)))).toBe('');
-    expect(ward(town(shield(1)), {}, { unlockedResearch: ['deep_wards'] })).toContain('At level 3');
+    expect(ward(town(shield(1)), {}, { unlockedResearch: ['voidglass_wards'] })).toContain('At level 3');
   });
 
   it('can be put in, changed and taken out, in its own system', () => {

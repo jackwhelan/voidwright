@@ -35,6 +35,19 @@ func upgradeResearch(done []catalog.ResearchID) []catalog.ResearchID {
 	return done
 }
 
+// splitWards replaces Deep Wards, which opened both wards, by the two projects it became. Who paid for it gets both.
+func splitWards(done []catalog.ResearchID, queue []catalog.ResearchJob) ([]catalog.ResearchID, []catalog.ResearchJob) {
+	const old = "deep_wards"
+	if i := slices.Index(done, old); i >= 0 {
+		done = slices.Replace(done, i, i+1, catalog.ResearchVoidglassWards, catalog.ResearchNeutroniumWards)
+	}
+	if i := slices.IndexFunc(queue, func(j catalog.ResearchJob) bool { return j.ID == old }); i >= 0 {
+		queue[i].ID = catalog.ResearchVoidglassWards
+		queue = slices.Insert(queue, i+1, catalog.ResearchJob{ID: catalog.ResearchNeutroniumWards}) // done right after
+	}
+	return done, queue
+}
+
 func (w *World) queueResearchLocked(ps *PlayerSession, id catalog.ResearchID) *CmdError {
 	def, ok := catalog.ResearchTree[id]
 	if !ok {
