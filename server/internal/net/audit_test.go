@@ -103,7 +103,7 @@ func TestSilentConnectionsAreClosed(t *testing.T) {
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
 	dial := func() *websocket.Conn {
-		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+tok, nil)
+		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?p=2&token="+tok, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -156,7 +156,7 @@ func TestUnreadablePilotKeepsTheirLogin(t *testing.T) {
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
 	for token, want := range map[string]int{tok: websocket.CloseTryAgainLater, "nonsense": closeSignInAgain} {
-		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+token, nil)
+		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?p=2&token="+token, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -175,7 +175,7 @@ func TestCompressedMessagesAreLimitedByRealSize(t *testing.T) {
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
 	dialer := websocket.Dialer{EnableCompression: true}
-	for _, query := range []string{"?z=1", "?z=1&token=" + tok} { // before and after signing in
+	for _, query := range []string{"?p=2&z=1", "?p=2&z=1&token=" + tok} { // before and after signing in
 		c, _, err := dialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws"+query, nil)
 		if err != nil {
 			t.Fatal(err)

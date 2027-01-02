@@ -103,7 +103,6 @@ type PlayerSession struct {
 	FriendAsks        []friendAsk // from others
 	ShowWhere         bool        // to friends, who otherwise see them as offline
 	askFreeAt         float64
-	GaveNew           int64 // what they sent others on their first day, in credits
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
 	BanReason         string
@@ -484,7 +483,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Friends, ps.FriendAsks, ps.ShowWhere = saved.Friends, saved.FriendAsks, saved.ShowWhere
-				ps.Blocked, ps.MutedUntilMs, ps.GaveNew = saved.Blocked, saved.MutedUntilMs, saved.GaveNew
+				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
 				ps.Notices = saved.Notices
 				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
@@ -601,7 +600,6 @@ type persistedPlayerState struct {
 	Friends           []string                              `json:"friends,omitempty"`
 	FriendAsks        []friendAsk                           `json:"friendRequests,omitempty"`
 	ShowWhere         bool                                  `json:"showWhere,omitempty"`
-	GaveNew           int64                                 `json:"gaveNew,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
 	BanReason         string                                `json:"banReason,omitempty"`
@@ -880,7 +878,6 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Friends:           ps.Friends,
 		FriendAsks:        ps.FriendAsks,
 		ShowWhere:         ps.ShowWhere,
-		GaveNew:           ps.GaveNew,
 		MutedUntilMs:      ps.MutedUntilMs,
 		BannedUntilMs:     ps.BannedUntilMs,
 		BanReason:         ps.BanReason,

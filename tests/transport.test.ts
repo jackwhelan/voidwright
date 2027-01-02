@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { escapeHtml } from '../src/client-view/empire-ui';
 import { isNewerBuild } from '../src/client-view/native';
@@ -430,12 +431,13 @@ describe('SimTransport & multiplayer helpers', () => {
     });
 
     it('stops retrying when the server is full or needs a newer game', () => {
+      const server = /ClientVersion = (\d+)/.exec(readFileSync('server/internal/net/server.go', 'utf8'))!; // both must say the same, or nobody gets in
       for (const [code, outdated] of [[4004, false], [4005, true]] as const) {
         FakeSocket.all = [];
         const t = open();
         const away = vi.fn();
         t.onTurnedAway = away;
-        expect(FakeSocket.all[0].url).toContain('&p=1');
+        expect(FakeSocket.all[0].url).toContain(`&p=${server[1]}`);
         FakeSocket.all[0].onclose?.({ code, reason: 'Wait.' });
         vi.advanceTimersByTime(60_000);
         expect(away).toHaveBeenCalledWith('Wait.', outdated);

@@ -59,7 +59,7 @@ func (a *accounts) post(path, token string, want int, body map[string]any) map[s
 
 func (a *accounts) dial(token string) *websocket.Conn {
 	a.Helper()
-	conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(a.url, "http")+"/ws?token="+token, nil)
+	conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(a.url, "http")+"/ws?token="+token+"&p=2", nil)
 	if err != nil {
 		a.Fatal(err)
 	}

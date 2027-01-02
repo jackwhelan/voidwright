@@ -16,9 +16,6 @@ import (
 // newcomerFor is how long a pilot counts as new.
 const newcomerFor = 24 * time.Hour
 
-// newcomerGifts is how many credits' worth a new pilot with a password can send others in that time.
-const newcomerGifts = 10_000
-
 // fairTimes is how far from its base price a new guest may trade a good with another pilot:
 // at most this many times as much when they buy, and at least one part in this many when they sell.
 const fairTimes = 3
@@ -49,13 +46,9 @@ func newGuestErr(what string) *CmdError {
 	return &CmdError{Code: "NEW_GUEST", Message: fmt.Sprintf("Guests can %s after their first day. Keep your pilot with a password in settings to do it now.", what)}
 }
 
-// mayGiveLocked checks a gift of credits and goods, worth this much in all.
-func (w *World) mayGiveLocked(ps *PlayerSession, worth int64) *CmdError {
+func (w *World) mayGiveLocked(ps *PlayerSession) *CmdError {
 	if w.newGuestLocked(ps) {
 		return newGuestErr("send credits and goods")
-	}
-	if left := newcomerGifts - ps.GaveNew; w.newUntilMsLocked(ps) > 0 && worth > left {
-		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("On your first day you can send credits and goods worth %s cr. You have %s cr left.", commas(newcomerGifts), commas(left))}
 	}
 	return nil
 }

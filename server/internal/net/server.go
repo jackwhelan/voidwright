@@ -43,7 +43,7 @@ type Server struct {
 	shardName   string
 	corsOrigins string
 	maxPlayers  int // online at once, or 0 for no limit
-	minClient   int // the oldest clientVersion that can play
+	minClient   int // the oldest ClientVersion that can play
 	startedAt   time.Time
 	upgrader    websocket.Upgrader
 	zipUpgrader websocket.Upgrader // compresses messages, for players on mobile data
@@ -252,7 +252,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"tickHz":          s.world.GetTickHz(),
 		"protocolVersion": 1,
 		"maxPlayers":      s.maxPlayers,
-		"clientVersion":   clientVersion,
+		"clientVersion":   ClientVersion,
 		"oldestClient":    s.minClient,
 	})
 }
@@ -549,11 +549,11 @@ const (
 )
 
 const (
-	// clientVersion is what clients of today send as p when they connect. Raise it here and in
+	// ClientVersion is what clients of today send as p when they connect. Raise it here and in
 	// src/client-view/transport.ts when commands or messages change so that an older client would fail.
-	clientVersion = 1
+	ClientVersion = 2
 	// oldestClient is the oldest that can still play. Clients from before there was a version count as 0.
-	oldestClient = 0
+	oldestClient = 2
 )
 
 const (

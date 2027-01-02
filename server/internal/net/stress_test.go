@@ -65,7 +65,7 @@ func TestConcurrentSnapshotsCommandsAndDisconnects(t *testing.T) {
 			_ = json.NewDecoder(resp.Body).Decode(&body)
 			_ = resp.Body.Close()
 			for time.Now().Before(deadline) {
-				conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+body.Token+fmt.Sprintf("&d=%d&z=%d", i%2, i/2%2), nil)
+				conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?p=2&token="+body.Token+fmt.Sprintf("&d=%d&z=%d", i%2, i/2%2), nil)
 				if err != nil {
 					t.Errorf("dial: %v", err)
 					return

@@ -32,7 +32,7 @@ For 24 hours after a guest is made, they can give nothing away. This stops peopl
 - buy from other pilots at more than 3 times the usual price of a good, or sell to them for less than a third of it
 - pay a relay toll above 200 cr
 
-Everything else works, and guests can receive gifts. **A password ends this at once:** press **Keep your pilot** where the game tells you about it. Pilots with a password can send credits and goods worth up to 10,000 cr on their first day, and any amount after it.
+Everything else works, and guests can receive gifts. **A password ends this at once:** press **Keep your pilot** where the game tells you about it. Pilots with a password can send as much as they like from the start.
 
 ### If you forget your password
 
@@ -113,7 +113,7 @@ The server takes a limited number of pilots at once. If it is full, the game say
 
 ## When the game is too old
 
-After a big change the server needs the newest version of the game. The main menu then shows **Update the game**. Press it to load the website again, or to download the newest app. You keep your pilot and everything you have.
+The server only lets in versions of the game that it knows, so after a big change you need the newest one. The main menu then shows **Update the game**. Press it to load the website again, or to download the newest app. You keep your pilot and everything you have.
 
 ## What you share, and what is yours
 
