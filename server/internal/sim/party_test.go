@@ -337,6 +337,52 @@ func TestWingChatStaysInTheWing(t *testing.T) {
 	do(t, w, "worker", `{"type":"WING_CALL","call":"thanks"}`) // which guests can
 }
 
+// Whoever writes something harmful and leaves, or is blocked for it, can still be reported.
+func TestReportingAfterTheWing(t *testing.T) {
+	for how, command := range map[string][2]string{
+		"the writer leaves":         {"issuer", `{"type":"LEAVE_WING"}`},
+		"the writer takes them out": {"issuer", `{"type":"DROP_FROM_WING","playerId":"worker"}`},
+		"the reader blocks":         {"worker", `{"type":"BLOCK_PLAYER","playerId":"issuer","on":true}`},
+	} {
+		t.Run(how, func(t *testing.T) {
+			w, _, _ := wingWorld(t, "c", "d")
+			flyTogether(t, w, "issuer", "worker")
+			do(t, w, "issuer", `{"type":"SEND_CHAT","channel":"wing","text":"something harmful"}`)
+			do(t, w, command[0], command[1])
+			past := seen(t, w, "worker").WingPast
+			if seen(t, w, "worker").Wing != nil || len(past) != 1 {
+				t.Fatalf("left to report: %+v", past)
+			}
+			if n := len(seen(t, w, "issuer").WingPast); n != 0 {
+				t.Error("a pilot's own words are kept for them to report")
+			}
+			report := `{"type":"REPORT_CHAT","messageId":"` + past[0].ID + `","reason":"danger"}`
+			refused(t, w, "d", report, "NOT_FOUND")
+			do(t, w, "worker", report)
+			if n := len(seen(t, w, "worker").WingPast); n != 0 {
+				t.Error("a message about danger still shows")
+			}
+			if len(w.openReports) != 1 {
+				t.Errorf("%d reports reach the operator", len(w.openReports))
+			}
+		})
+	}
+	w, _, _ := wingWorld(t)
+	flyTogether(t, w, "issuer", "worker")
+	do(t, w, "issuer", `{"type":"SEND_CHAT","channel":"wing","text":"hello"}`)
+	do(t, w, "issuer", `{"type":"LEAVE_WING"}`)
+	id := seen(t, w, "worker").WingPast[0].ID
+	w.simTime += catalog.Rules.Wing.PastChatSec + 1
+	if n := len(seen(t, w, "worker").WingPast); n != 0 {
+		t.Error("kept for too long")
+	}
+	refused(t, w, "worker", `{"type":"REPORT_CHAT","messageId":"`+id+`","reason":"spam"}`, "NOT_FOUND")
+	w.simTime = 0
+	if _, err := w.RemoveChat(id, "test"); err != nil || len(seen(t, w, "worker").WingPast) != 0 {
+		t.Errorf("the operator can't remove it after the wing: %v", err)
+	}
+}
+
 func TestCalls(t *testing.T) {
 	w, _, _ := wingWorld(t)
 	flyTogether(t, w, "issuer", "worker")

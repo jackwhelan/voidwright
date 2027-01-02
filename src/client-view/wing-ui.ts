@@ -29,9 +29,11 @@ export interface WingUiState {
   dropMember: string | null;
   /** The calls on the flight screen are open. */
   callsOpen: boolean;
+  /** The messages from wings they left are open. */
+  pastOpen: boolean;
 }
 
-export const newWingUiState = (): WingUiState => ({ openMember: null, dropMember: null, callsOpen: false });
+export const newWingUiState = (): WingUiState => ({ openMember: null, dropMember: null, callsOpen: false, pastOpen: false });
 
 export const wingOf = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'testWing'>): Wing | null => flyers(snap)?.wing ?? null;
 
@@ -66,7 +68,7 @@ export function followLine(snap: SimStateSnapshot): string {
 export const wingKey = (snap: SimStateSnapshot): unknown => {
   const mp = flyers(snap);
   const nearby = mp?.wing ? '' : (mp?.peers ?? []).map((p) => p.playerId).join();
-  return [mp?.wing, mp?.wingAsks, nearby, snap.currentSystemId];
+  return [mp?.wing, mp?.wingAsks, snap.multiplayer?.wingPast, nearby, snap.currentSystemId];
 };
 
 /** Pilots who can be asked: those here, and friends who show that they are online. */
@@ -119,7 +121,7 @@ function memberHtml(snap: SimStateSnapshot, m: WingMember, st: WingUiState): str
 }
 
 /** The Wing page. `chat` is the wing's own channel, which the chat module draws. */
-export function renderWingHtml(snap: SimStateSnapshot, st: WingUiState, chat: string): string {
+export function renderWingHtml(snap: SimStateSnapshot, st: WingUiState, chat: string, past = ''): string {
   const mp = flyers(snap);
   if (!mp?.wingAsks) return '';
   const wing = mp.wing;
@@ -133,7 +135,8 @@ export function renderWingHtml(snap: SimStateSnapshot, st: WingUiState, chat: st
   if (!wing) {
     return `<div class="vw-friends vw-wing">${asksHtml(mp)}
       <p class="vw-muted-note">Fly with up to ${RULES.wing.most - 1} others for an evening. You see where everyone is, can jump together, and are all paid in full for what you fight together.</p>
-      ${ask || nobody}</div>`;
+      ${ask || nobody}
+      ${past}</div>`;
   }
   const me = wing.members.find((m) => m.playerId === mp.playerId);
   const leader = wing.members.find((m) => m.playerId === wing.leaderId);
@@ -151,6 +154,7 @@ export function renderWingHtml(snap: SimStateSnapshot, st: WingUiState, chat: st
     ${chat}
     ${ask ? `<h4 class="vw-wing-head">Ask somebody else</h4>${ask}` : ''}
     <button type="button" class="vw-btn ${leaving ? 'vw-btn-danger' : 'vw-btn-ghost'}" data-wing-leave="1">${leaving ? 'Really leave the wing?' : 'Leave the wing'}</button>
+    ${past}
   </div>`;
 }
 
@@ -197,6 +201,7 @@ export function bindWing(root: HTMLElement, st: WingUiState, act: WingActions, m
     else if (d.wingLead) act.dispatch({ type: 'LEAD_WING', playerId: d.wingLead });
     else if (d.wingMember) st.openMember = st.openMember === d.wingMember ? null : d.wingMember;
     else if (d.wingCalls !== undefined) st.callsOpen = !st.callsOpen;
+    else if (d.wingPast) st.pastOpen = !st.pastOpen;
     else if (d.wingCourse) return act.setCourse(d.wingCourse);
     else if (d.wingOpen) {
       st.openMember = d.wingOpen;

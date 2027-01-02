@@ -49,6 +49,13 @@ type partyMember struct {
 	charging string // the system that they charge their drive for because the leader goes there
 }
 
+// pastWing is what a pilot could read in a wing that they are no longer in. Otherwise somebody could write something
+// harmful and leave, and nobody could report it.
+type pastWing struct {
+	chat  []catalog.ChatMessage
+	until float64 // simTime
+}
+
 // hop is one trip of the leader: a jump, or several relays in a row.
 type hop struct {
 	from  string
@@ -316,6 +323,7 @@ func (w *World) leavePartyLocked(ps *PlayerSession, toThem, toOthers string) {
 		return
 	}
 	m := g.member(ps.ID)
+	w.keepPartyChatLocked(ps)
 	w.stopChargingLocked(m)
 	g.touch()
 	g.members = slices.DeleteFunc(g.members, func(o *partyMember) bool { return o == m })
@@ -333,6 +341,7 @@ func (w *World) leavePartyLocked(ps *PlayerSession, toThem, toOthers string) {
 	}
 	for _, last := range g.members {
 		w.stopChargingLocked(last)
+		w.keepPartyChatLocked(last.ps)
 		last.ps.party = nil
 		w.pushEvent(last.ps, "info", toOthers+" You fly alone again.")
 	}
@@ -399,6 +408,47 @@ func (w *World) partyChatLocked(ctx context.Context, g *party, msg catalog.ChatM
 	g.touch()
 }
 
+// keepPartyChatLocked keeps what a pilot can read in their wing for a while after they leave it.
+func (w *World) keepPartyChatLocked(ps *PlayerSession) {
+	since := ps.party.member(ps.ID).joinedMs
+	var chat []catalog.ChatMessage
+	for _, m := range ps.party.chat {
+		if m.TS >= since {
+			chat = append(chat, m)
+		}
+	}
+	ps.pastWings = slices.DeleteFunc(ps.pastWings, func(o pastWing) bool { return o.until <= w.simTime })
+	if slices.ContainsFunc(chat, func(m catalog.ChatMessage) bool { return m.FromPlayerID != ps.ID }) {
+		ps.pastWings = append(ps.pastWings, pastWing{chat, w.simTime + catalog.Rules.Wing.PastChatSec})
+	}
+}
+
+// pastMessagesLocked are those from wings that a pilot left a short while ago.
+func (w *World) pastMessagesLocked(ps *PlayerSession) (out []catalog.ChatMessage) {
+	for _, o := range ps.pastWings {
+		for _, m := range o.chat {
+			if o.until > w.simTime && !w.hiddenLocked(m.ID) {
+				out = append(out, m)
+			}
+		}
+	}
+	return out
+}
+
+// chatsLocked are all lists that hold messages.
+func (w *World) chatsLocked() []*[]catalog.ChatMessage {
+	lists := []*[]catalog.ChatMessage{&w.chat}
+	for _, g := range w.parties {
+		lists = append(lists, &g.chat)
+	}
+	for _, ps := range w.players {
+		for i := range ps.pastWings {
+			lists = append(lists, &ps.pastWings[i].chat)
+		}
+	}
+	return lists
+}
+
 // partyMessagesLocked are those that a pilot can read: none from before they joined.
 func (w *World) partyMessagesLocked(ps *PlayerSession) []catalog.ChatMessage {
 	out := []catalog.ChatMessage{}
@@ -415,7 +465,7 @@ func (w *World) partyMessagesLocked(ps *PlayerSession) []catalog.ChatMessage {
 }
 
 func (w *World) partyMessageLocked(ps *PlayerSession, id string) (catalog.ChatMessage, bool) {
-	for _, m := range w.partyMessagesLocked(ps) {
+	for _, m := range append(w.partyMessagesLocked(ps), w.pastMessagesLocked(ps)...) {
 		if m.ID == id {
 			return m, true
 		}

@@ -390,6 +390,7 @@ type GameRules struct {
 		LeastShare  float64 `json:"leastShare"`  // of the damage that earns a reward alone, for those whose wing did the rest
 		CallSec     float64 `json:"callSec"`     // that a call shows
 		TargetSec   float64 `json:"targetSec"`   // the same for what somebody pointed at
+		PastChatSec float64 `json:"pastChatSec"` // that pilots can still read and report the chat of a wing they left
 	} `json:"wing"`
 	Insurance struct {
 		PayShare   float64 `json:"payShare"`   // of the value of the ship

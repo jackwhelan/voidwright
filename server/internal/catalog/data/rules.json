@@ -249,7 +249,8 @@
     "followToll": 500,
     "leastShare": 0.2,
     "callSec": 12,
-    "targetSec": 60
+    "targetSec": 60,
+    "pastChatSec": 1800
   },
   "insurance": {
     "payShare": 0.6,

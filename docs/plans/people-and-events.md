@@ -252,6 +252,7 @@ Up to **6 pilots who fly together for an evening**. Players only.
 - **Strongholds** keep their own way of sharing.
 - **Follow never pays over 500 cr in tolls**, and never goes through a black hole.
 - **Each pilot who is offline for 15 minutes leaves**, and the lead passes on after one minute.
+- **What was said in a wing can be reported for 30 minutes after leaving it**, or a pilot could write something harmful and leave at once.
 - Wings are never saved, so a restart of the server ends them. Wing chat is stored like other chat, for reports, but never shown again after a restart.
 
 In the code a wing of pilots is a `party` (`sim/party.go`), because `wing.go` is about AI escorts. Numbers are under `wing` in `rules.json`.

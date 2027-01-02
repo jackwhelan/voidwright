@@ -108,6 +108,7 @@ type PlayerSession struct {
 	askFreeAt         float64
 	party             *party // the wing of pilots they fly with
 	partyAsks         []partyAsk
+	pastWings         []pastWing // the latest last
 	partyAskFreeAt    float64
 	callFreeAt        float64
 	pretendFor        float64 // seconds that one of them has been where the others are

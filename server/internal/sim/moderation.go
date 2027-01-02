@@ -695,15 +695,10 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 			w.saveSystemDeltaLocked(ctx, sysID)
 		}
 	}
-	for i := range w.chat {
-		if w.chat[i].FromPlayerID == id {
-			w.chat[i].FromCallsign = to
-		}
-	}
-	for _, g := range w.parties {
-		for i := range g.chat {
-			if g.chat[i].FromPlayerID == id {
-				g.chat[i].FromCallsign = to
+	for _, list := range w.chatsLocked() {
+		for i := range *list {
+			if (*list)[i].FromPlayerID == id {
+				(*list)[i].FromCallsign = to
 			}
 		}
 	}
@@ -849,12 +844,8 @@ func (w *World) RemoveChat(id, reason string) (string, error) {
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	lists := []*[]catalog.ChatMessage{&w.chat}
-	for _, g := range w.parties {
-		lists = append(lists, &g.chat)
-	}
 	var m catalog.ChatMessage
-	for _, list := range lists {
+	for _, list := range w.chatsLocked() {
 		if i := slices.IndexFunc(*list, func(m catalog.ChatMessage) bool { return m.ID == id }); i >= 0 {
 			m = (*list)[i]
 			*list = slices.Delete(*list, i, i+1)
@@ -943,7 +934,9 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	if helped {
 		w.saveLandmarksLocked()
 	}
-	w.chat = slices.DeleteFunc(w.chat, func(m catalog.ChatMessage) bool { return m.FromPlayerID == id })
+	for _, list := range w.chatsLocked() {
+		*list = slices.DeleteFunc(*list, func(m catalog.ChatMessage) bool { return m.FromPlayerID == id })
+	}
 	delete(w.bpcs, id)
 	w.unsettleLocked(ps)
 	w.forgetFriendLocked(ctx, id)

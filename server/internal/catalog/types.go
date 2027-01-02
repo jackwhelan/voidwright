@@ -1628,9 +1628,10 @@ type MultiplayerSnapshotExt struct {
 	FriendAsks        []Friend                   `json:"friendAsks"` // who waits for an answer
 	HideWhere         bool                       `json:"hideWhere,omitempty"`
 	Wing              *Wing                      `json:"wing,omitempty"`
-	WingAsks          []WingAsk                  `json:"wingAsks"`   // that wait for an answer
-	Guest             bool                       `json:"guest"`      // who can write and name nothing
-	MustAccept        bool                       `json:"mustAccept"` // the rules of conduct, before they write or name anything
+	WingPast          []ChatMessage              `json:"wingPast,omitempty"` // from wings that the pilot is no longer in, to report
+	WingAsks          []WingAsk                  `json:"wingAsks"`           // that wait for an answer
+	Guest             bool                       `json:"guest"`              // who can write and name nothing
+	MustAccept        bool                       `json:"mustAccept"`         // the rules of conduct, before they write or name anything
 	MustRename        bool                       `json:"mustRename"`
 	ChatClosed        bool                       `json:"chatClosed"`
 	Notices           []Notice                   `json:"notices"`

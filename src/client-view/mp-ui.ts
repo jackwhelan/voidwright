@@ -327,6 +327,15 @@ export function wingChatHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatMe
   return `<div class="vw-chat-log vw-wing-chat">${chatRowsHtml(mp, mp.wing.chat, st.chatMenuId) || '<p class="vw-muted-note">Only your wing reads what you write here.</p>'}</div>${chatInputHtml(mp, 'wing')}`;
 }
 
+/** What was said in wings that the pilot is no longer in. Those they blocked since are in it, as it is there to report them. */
+export function wingPastHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatMenuId' | 'wing'>): string {
+  const past = snap.multiplayer?.wingPast;
+  if (!past?.length) return '';
+  return `<button type="button" class="vw-link-btn" data-wing-past="1" aria-expanded="${st.wing.pastOpen}">Messages from a wing you left</button>${
+    st.wing.pastOpen ? `<p class="vw-muted-note">They stay here for half an hour, so that you can still report one with ⋯.</p><div class="vw-chat-log vw-wing-chat">${chatRowsHtml(snap.multiplayer, past, st.chatMenuId)}</div>` : ''
+  }`;
+}
+
 export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatChannel' | 'chatMenuId' | 'showBlocked' | 'showPilots' | 'nameMenuId'>): string {
   const mp = snap.multiplayer;
   const pilots = (mp?.peers ?? []).filter((p) => canReportName(mp, p.playerId) && !mp.blocked?.some((b) => b.playerId === p.playerId));

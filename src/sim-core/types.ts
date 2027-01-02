@@ -1653,6 +1653,8 @@ export interface MultiplayerSnapshotExt {
   hideWhere?: boolean;
   /** Who flies with this pilot. Missing if nobody does. */
   wing?: Wing;
+  /** What others wrote in wings that this pilot left in the last half hour, to report. */
+  wingPast?: ChatMessage[];
   /** Who asks this pilot to fly along. Missing on a server older than wings. */
   wingAsks?: WingAsk[];
   /** Has no password, so can only read what others write. Missing on an older server, like the next three. */

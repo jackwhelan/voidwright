@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { commsTabsHtml } from '../src/client-view/friends-ui';
+import { wingPastHtml } from '../src/client-view/mp-ui';
 import { newWingUiState, renderWingHtml, wingAskHtml, wingStripHtml } from '../src/client-view/wing-ui';
 import type { MultiplayerSnapshotExt, SimStateSnapshot, Wing, WingMember } from '../src/sim-core/types';
 
@@ -43,6 +44,18 @@ describe('the Wing page', () => {
     expect(commsTabsHtml(snapOf({ wingAsks }).multiplayer, 'chat')).toContain('Wing (1 new)');
     expect(commsTabsHtml(snapOf({ wingAsks: undefined }).multiplayer, 'chat')).not.toContain('Wing');
     expect(wingAskHtml(snapOf({ wingAsks }).multiplayer)).toMatch(/Ann.*with Bo.*see where you are/);
+  });
+});
+
+describe('messages from a wing that is over', () => {
+  it('stay to be reported, also those of a pilot who was blocked since', () => {
+    const wingPast = [{ id: 'm1', channel: 'wing', fromPlayerId: 'a', fromCallsign: 'Ann', text: 'harm', ts: 1 }] as unknown as MultiplayerSnapshotExt['wingPast'];
+    const snap = snapOf({ wingPast, blocked: [{ playerId: 'a', callsign: 'Ann' }], guest: false });
+    const past = (pastOpen: boolean) => wingPastHtml(snap, { chatMenuId: 'm1', wing: { ...newWingUiState(), pastOpen } });
+    expect(past(false)).not.toContain('harm');
+    expect(past(true)).toMatch(/harm[\s\S]*data-chat-report/);
+    expect(renderWingHtml(snap, newWingUiState(), '', past(true))).toContain('harm');
+    expect(wingPastHtml(snapOf({}), { chatMenuId: null, wing: newWingUiState() })).toBe('');
   });
 });
 

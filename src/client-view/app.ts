@@ -65,6 +65,7 @@ import {
   readableChat,
   renderChatPanelHtml,
   wingChatHtml,
+  wingPastHtml,
   nameMenuActions,
   nameMenuButton,
 
@@ -2990,7 +2991,7 @@ export class VoidwrightApp {
     const listAt = body.querySelector('.vw-friends')?.scrollTop ?? 0;
     body.innerHTML =
       (solo ? '' : commsTabsHtml(mp, tab)) +
-      (tab === 'wing' ? renderWingHtml(snap, this.mpState.wing, solo ? '' : wingChatHtml(snap, this.mpState)) : tab === 'friends' ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
+      (tab === 'wing' ? renderWingHtml(snap, this.mpState.wing, solo ? '' : wingChatHtml(snap, this.mpState), wingPastHtml(snap, this.mpState)) : tab === 'friends' ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
     const log = body.querySelector('.vw-chat-log');
     if (log) log.scrollTop = scrolled ?? log.scrollHeight;
     const list = body.querySelector('.vw-friends');

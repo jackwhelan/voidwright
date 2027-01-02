@@ -67,7 +67,7 @@
   - `FOLLOW_WING { on }`: the server then jumps this pilot when the leader jumps, after at least 3 s of charging. Any steering or `CANCEL_JUMP` meanwhile ends it.
   - `WING_COURSE { route }`: the leader's stops, up to 60 system IDs, and `[]` for none. The server warns the leader and followers whose ships can't make it.
   - `WING_CALL { call, targetId? }`: `help`, `target`, `wait`, `dock`, `go` or `thanks`. `target` uses the selected target if none is given.
-  - `snapshot.multiplayer.wing` has `id`, `leaderId`, `members` (`hull` and `shield` from 0 to 1, `jumpTo`, `docked`, `fighting`, `follows`, and `waits`: `docked`, `fight` or `ground`), `course`, the latest `calls`, and `chat` since this pilot joined. `wingAsks` lists who asks, and is missing on a server without wings. `SEND_CHAT` with the channel `wing` writes to it.
+  - `snapshot.multiplayer.wing` has `id`, `leaderId`, `members` (`hull` and `shield` from 0 to 1, `jumpTo`, `docked`, `fighting`, `follows`, and `waits`: `docked`, `fight` or `ground`), `course`, the latest `calls`, and `chat` since this pilot joined. `wingPast` has the messages of wings the pilot left in the last 30 minutes, which `REPORT_CHAT` still takes. `wingAsks` lists who asks, and is missing on a server without wings. `SEND_CHAT` with the channel `wing` writes to it.
   - Damage of a wing counts together. Each member needs a fifth of the usual amount for calls, nests and raids, and any damage for bounties. Everyone gets the full reward.
 - `SET_RELAY_ACCESS { structureId, accessMode, tollCredits }`: who besides the owner may dock at a station and use its relay, `PUBLIC`, `FRIENDS` or `PRIVATE`. Friends of the owner never pay its toll. Others don't get a station in `sharedStructures` that they may not use.
 

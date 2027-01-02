@@ -52,4 +52,4 @@ Press **Call** on the flight screen. The others see it over your ship and as a m
 | **This one** | A ring around what you have selected, for a minute |
 | **Wait**, **Dock**, **Go**, **Thanks** | Just that |
 
-The **Wing** page also has a chat that only your wing reads. The [rules and the filter](multiplayer.md#chat) are the same as in every chat, and you can report messages. New members don't see what was written before. Guests can fly along and call, but need a password to write.
+The **Wing** page also has a chat that only your wing reads. The [rules and the filter](multiplayer.md#chat) are the same as in every chat, and you can report messages. Once you are out of a wing, **Messages from a wing you left** on the **Wing** page keeps them for half an hour, so you can still report one, even after blocking its writer. New members don't see what was written before. Guests can fly along and call, but need a password to write.
