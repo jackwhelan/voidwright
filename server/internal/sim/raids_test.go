@@ -2,9 +2,11 @@ package sim
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
@@ -69,7 +71,7 @@ func TestRaidTakesOnlyOre(t *testing.T) {
 		}
 		// Nothing else is touched.
 		if op.Neglect != before.Neglect || op.Morale != before.Morale || op.Population != before.Population || op.DefenseLevel != before.DefenseLevel ||
-			len(op.Buildings) != len(before.Buildings) || ps.Player.Credits != credits || ps.Warehouses[op.SystemID][ferrite] != 1000 {
+			len(op.Buildings) != len(before.Buildings) || ps.Player.Credits != credits+ps.Raids.Reports[0].Paid || ps.Warehouses[op.SystemID][ferrite] != 1000 {
 			t.Errorf("hazard %d, defence %d: a raid took more than ore", c.hazard, c.defence)
 		}
 	}
@@ -256,7 +258,7 @@ func TestFightingARaid(t *testing.T) {
 		if ps.Raids.Now != nil || len(ps.Raids.Reports) != 1 || !ps.Raids.Reports[0].Beaten || op.Raided.Slower != 0 || ps.Player.Credits < credits+level.Credits { // and bounties
 			t.Errorf("hazard %d: %+v, %d cr", hazard, ps.Raids, ps.Player.Credits-credits)
 		}
-		// The second raid of a day pays nothing.
+		// A second raid on the same day pays in full again.
 		credits = ps.Player.Credits
 		w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 1)
 		for range 100 {
@@ -266,7 +268,7 @@ func TestFightingARaid(t *testing.T) {
 			ps.Player.Hull = 1e6
 			kill(w, ps, inst)
 		}
-		if ps.Raids.Now != nil || ps.Player.Credits >= credits+level.Credits {
+		if ps.Raids.Now != nil || ps.Player.Credits < credits+level.Credits {
 			t.Errorf("hazard %d: the second raid paid %d cr", hazard, ps.Player.Credits-credits)
 		}
 	}
@@ -310,6 +312,34 @@ func TestFightEndsInTime(t *testing.T) {
 	}
 	if steps(w, 15); ps.Raids.Now != nil || op.Raided.Slower != 50 {
 		t.Errorf("after 10 minutes: %+v", ps.Raids.Now)
+	}
+}
+
+// Drones shoot down turrets in a fight, but a place that is safe on paper is safe in the fight too.
+func TestTurretsAreShotDown(t *testing.T) {
+	for _, c := range []struct{ hazard, down, slower int }{{1, 1, 0}, {3, 1, 0}, {5, 3, 25}} {
+		w, ps, op := raided(t)
+		inst := w.ensureSystem(op.SystemID)
+		setHazard(w, op.SystemID, c.hazard)
+		op.DefenseLevel = 3
+		ps.Player.X, ps.Player.Y = 1e5, 1e5 // watches from afar
+		w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 1)
+		most, standing := 0, 1.0
+		for range 620 {
+			for i := range inst.State.Drones {
+				inst.State.Drones[i].Hull, inst.State.Drones[i].MaxHull = 1e9, 1e9
+			}
+			ps.Player.Hull = 1e9
+			if steps(w, 1); ps.Raids.Now != nil {
+				most, standing = max(most, ps.Raids.Now.Down), min(standing, w.standingLocked(op.SystemID, op.ID))
+			}
+		}
+		if most != c.down || math.Abs(standing-float64(3-c.down)/3) > 1e-9 || op.Raided.Slower != c.slower || ps.Raids.Now != nil {
+			t.Errorf("hazard %d: %d of 3 shot down, %.2f standing, %d%% slower", c.hazard, most, standing, op.Raided.Slower)
+		}
+		if w.standingLocked(op.SystemID, op.ID) != 1 || op.DefenseLevel != 3 {
+			t.Errorf("hazard %d: they are not back after the fight", c.hazard)
+		}
 	}
 }
 
@@ -366,6 +396,296 @@ func TestRepairNow(t *testing.T) {
 	}
 }
 
+func TestDefencesWane(t *testing.T) {
+	w, ps, op := raided(t)
+	days := func(hazard, defence int) int {
+		setHazard(w, op.SystemID, hazard)
+		op.DefenseLevel, ps.Raids.Unkept = defence, nil
+		d := w.raidsViewLocked(ps).Holdings[op.ID]
+		if d.Full != d.Points || d.Points < d.Need {
+			t.Fatalf("hazard %d, defence %d: %+v", hazard, defence, d)
+		}
+		return d.SafeDays
+	}
+	for _, c := range [][3]int{{1, 1, 5}, {2, 2, 8}, {3, 3, 9}, {1, 3, 14}} {
+		if got := days(c[0], c[1]); got != c[2] {
+			t.Errorf("hazard %d, defence %d: safe for %d days, not %d", c[0], c[1], got, c[2])
+		}
+	}
+
+	// Left alone, online or not, they wane, and their owner is told once before they are too weak.
+	days(3, 3)
+	ps.Events = nil
+	ps.Raids.Peace = 1000 * raidDay // no raids
+	for range 7 * 24 {
+		w.stepRaidClockLocked(ps, 3600)
+	}
+	if len(ps.Events) != 0 || w.defencePointsLocked(ps)[op.SystemID] != 9 {
+		t.Errorf("after 7 days: %d points, %v", w.defencePointsLocked(ps)[op.SystemID], ps.Events)
+	}
+	for range 2 * 24 {
+		w.stepRaidClockLocked(ps, 3600)
+	}
+	if len(ps.Events) != 1 || w.raidsViewLocked(ps).Holdings[op.ID].SafeDays != 0 {
+		t.Errorf("after 9 days: %v", ps.Events)
+	}
+	for range 40 * 24 {
+		w.stepRaidClockLocked(ps, 3600)
+	}
+	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 0 || d.Full != 9 {
+		t.Errorf("after 49 days: %+v", d)
+	}
+
+	// Escorts do not stand guard for ever either.
+	ps.FleetShips = append(ps.FleetShips, catalog.AutomatedShip{ID: "e", Role: catalog.RoleEscort, TargetSystemID: op.SystemID})
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 0 {
+		t.Errorf("%d points from an escort at a forgotten place", got)
+	}
+}
+
+func TestRestoringDefences(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 3)
+	op.DefenseLevel, ps.Raids.Peace = 3, 1000*raidDay
+	restore := func() *CmdError { return w.Dispatch(ps.ID, json.RawMessage(`{"type":"RESTORE_DEFENCES"}`)) }
+	pass := func(days int) {
+		for range days * 24 {
+			w.stepRaidClockLocked(ps, 3600)
+		}
+	}
+	pass(3)
+	if restore() == nil || w.raidsViewLocked(ps).Upkeep != nil {
+		t.Error("restored defences that need nothing yet")
+	}
+	pass(13)
+	ps.Player.Cargo, ps.Warehouses = map[catalog.ResourceID]int{partID: 1}, map[string]map[catalog.ResourceID]int{catalog.CoreHomeSystemID: {partID: 1}}
+	v := w.raidsViewLocked(ps)
+	if v.Upkeep == nil || *v.Upkeep != (catalog.DefenceUpkeep{Places: 1, Credits: 216, Parts: 3, BoughtParts: 1}) || v.Holdings[op.ID].Points >= 8 {
+		t.Fatalf("%+v, %+v", v.Upkeep, v.Holdings[op.ID])
+	}
+	ps.Player.Credits = 215
+	if restore() == nil {
+		t.Error("restored without enough credits")
+	}
+	ps.Player.Credits = 216
+	if err := restore(); err != nil {
+		t.Fatal(err)
+	}
+	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays != 9 || ps.Player.Credits != 0 || ps.Player.Cargo[partID] != 0 || len(ps.Warehouses) != 0 {
+		t.Errorf("%+v, %d cr", d, ps.Player.Credits)
+	}
+
+	// With too little for everything, the place that needs it most comes first.
+	other := *op
+	other.ID = "other"
+	ps.Outposts = append(ps.Outposts, other)
+	pass(10)
+	ps.Raids.Unkept["other"] += 5 * raidDay
+	ps.Player.Credits = 3 * 216
+	if err := restore(); err != nil || ps.Raids.Unkept["other"] != 0 || ps.Raids.Unkept[op.ID] == 0 || ps.Player.Credits != 0 {
+		t.Errorf("%v: %v, %d cr", err, ps.Raids.Unkept, ps.Player.Credits)
+	}
+}
+
+// A governor keeps defences up from the colony's own store, until it runs low or nobody holds a council.
+func TestGovernorsKeepDefencesUp(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 3)
+	op.DefenseLevel, ps.Raids.Peace = 3, 1000*raidDay
+	op.Governor = &catalog.Governor{Name: "G", Type: catalog.GovernorCaretaker}
+	op.Storage[partID], op.Stocked = 100, true
+	w.stepRaidClockLocked(ps, 1)
+	d := w.raidsViewLocked(ps).Holdings[op.ID]
+	if !d.Kept || d.SafeDays <= 9 {
+		t.Errorf("%+v", d)
+	}
+	for range 40 * 24 {
+		w.stepRaidClockLocked(ps, 3600)
+		if got := w.defencePointsLocked(ps)[op.SystemID]; got != 9 {
+			t.Fatalf("%d points", got)
+		}
+	}
+	if op.Storage[partID] != 85 || w.raidsViewLocked(ps).Upkeep != nil {
+		t.Errorf("%d parts left of 100", op.Storage[partID])
+	}
+	keep := int(math.Ceil(planet.PartsPerDay(op) * catalog.Town.Care.WarnDays))
+	op.Storage[partID] = keep + 2
+	for range 20 * 24 {
+		w.stepRaidClockLocked(ps, 3600)
+	}
+	if op.Storage[partID] != keep+2 || w.defencePointsLocked(ps)[op.SystemID] == 9 || w.raidsViewLocked(ps).Upkeep == nil {
+		t.Errorf("a governor took what the colony lives on: %d parts, %+v", op.Storage[partID], w.raidsViewLocked(ps))
+	}
+	op.Storage[partID], op.Governor.Since = 100, 1000
+	w.stepRaidClockLocked(ps, 3600)
+	if op.Storage[partID] != 100 {
+		t.Error("a governor without a council kept the defences up")
+	}
+}
+
+// What is built after a long time is new, and a governor also uses the warehouse in the system.
+func TestNewDefencesAreNew(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 3)
+	op.DefenseLevel, ps.Raids.Peace = 0, 1000*raidDay
+	pass := func(days int) {
+		for range days * 24 {
+			w.stepRaidClockLocked(ps, 3600)
+		}
+	}
+	pass(40)
+	op.DefenseLevel = 1
+	pass(5)
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 3 {
+		t.Errorf("new defences are worth %d points", got)
+	}
+	op.DefenseLevel = 3
+	pass(1)
+	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays < 6 {
+		t.Errorf("better defences: %+v", d)
+	}
+
+	op.Governor = &catalog.Governor{Name: "G", Type: catalog.GovernorCaretaker}
+	op.Storage[partID], op.Stocked = 0, true
+	ps.Warehouses = map[string]map[catalog.ResourceID]int{op.SystemID: {partID: 50}}
+	pass(40)
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 9 || ps.Warehouses[op.SystemID][partID] != 35 {
+		t.Errorf("%d points, %d parts left", got, ps.Warehouses[op.SystemID][partID])
+	}
+}
+
+// Deliveries bring a governor enough for the defences too, all year round.
+func TestDeliveriesKeepDefencesUp(t *testing.T) {
+	w, ps, op := raided(t)
+	w.relayNetworkLocked(ps.ID)[op.SystemID] = true // remembered until relays change
+	if !w.relayNetworkLocked(ps.ID)[op.SystemID] {
+		t.Fatal("no relays")
+	}
+	setHazard(w, op.SystemID, 5)
+	for _, levels := range []int{5, 25} {
+		op.Works.Levels = levels
+		op.DefenseLevel, op.Ward, ps.Raids = 3, "ward_t3", raidState{Peace: 1000 * raidDay}
+		op.Governor = &catalog.Governor{Name: "G", Type: catalog.GovernorCaretaker}
+		op.Delivery = &catalog.DeliveryPlan{Buy: true}
+		op.Storage, op.Stocked, op.PartsWaitSec = map[catalog.ResourceID]int{}, true, 0
+		ps.Player.Credits = 1e9
+		for hour := range 365 * 24 {
+			w.stepCareLocked(ps, 3600)
+			w.stepRaidClockLocked(ps, 3600)
+			if got := w.defencePointsLocked(ps)[op.SystemID]; got != 18 {
+				t.Fatalf("%d levels: %d points after %d days, with %d parts", levels, got, hour/24, op.Storage[partID])
+			}
+		}
+	}
+}
+
+func TestMorePlacesDrawMoreRaids(t *testing.T) {
+	for places, want := range map[int]float64{1: 1, 3: 1, 4: 2, 6: 2, 7: 3, 10: 4, 30: 10} {
+		if got := raidRate(places); got != want {
+			t.Errorf("%d places: %v raids in 24 hours", places, got)
+		}
+	}
+}
+
+func TestDefencesEarnAShare(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 3) // 8 points, 1,000 cr
+	raid := func(defence, cleared int, damage float64) int64 {
+		t.Helper()
+		op.DefenseLevel = defence
+		w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 60)
+		ps.Raids.Now.Cleared, ps.Raids.Now.Damage = cleared, map[string]float64{ps.ID: damage}
+		had := ps.Player.Credits
+		w.endRaidLocked(ps)
+		if paid := ps.Raids.Reports[0].Paid; cleared < 3 && paid != ps.Player.Credits-had {
+			t.Errorf("the report says %d cr", paid)
+		}
+		return ps.Player.Credits - had
+	}
+	data := func() int { return ps.Warehouses[catalog.CoreHomeSystemID]["data_combat"] }
+
+	if got := raid(3, 0, 0); got != 250 || data() != 12 {
+		t.Errorf("safe: %d cr and %d data", got, data())
+	}
+	if got := raid(3, 0, 0); got != 250 || data() != 24 {
+		t.Errorf("safe again on the same day: %d cr", got)
+	}
+	if got := raid(3, 3, 200); got != 1000 || data() != 74 {
+		t.Errorf("a full win after it: %d cr and %d data", got, data())
+	}
+	if got := raid(3, 3, 200); got != 1000 {
+		t.Errorf("a second full win: %d cr", got)
+	}
+	if got := raid(3, 0, 0); got != 250 {
+		t.Errorf("safe after a full win: %d cr", got)
+	}
+	if got := raid(3, 1, 200); got != 250 {
+		t.Errorf("helping defences that need no help: %d cr", got)
+	}
+	if got := raid(2, 1, 200); got != 0 {
+		t.Errorf("defences that needed help: %d cr", got)
+	}
+	if got := raid(0, 0, 0); got != 0 {
+		t.Errorf("a lost raid: %d cr", got)
+	}
+	if got := raid(0, 3, 200); got != 1000 {
+		t.Errorf("a full win: %d cr", got)
+	}
+	ps.Online = false
+	if got := raid(3, 0, 0); got != 250 {
+		t.Errorf("safe while away: %d cr", got)
+	}
+}
+
+// A solo game plays all raids of a long absence at once.
+func TestSoloEarnsAShareOfEachRaid(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 1)
+	op.DefenseLevel = 3
+	ps.Raids.Number, ps.Raids.Clock = 1, 3600
+	w.leaveSoloLocked(ps, 0, 13*raidDay)
+	if n := len(ps.Raids.Reports); n != 3 {
+		t.Fatalf("%d raids", n)
+	}
+	for i, r := range ps.Raids.Reports {
+		if r.Paid != 75 {
+			t.Errorf("raid %d paid %d cr", i, r.Paid)
+		}
+	}
+}
+
+func TestRepairCostsMoreForABiggerPlace(t *testing.T) {
+	w, ps, op := raided(t)
+	ps.Player.Cargo = map[catalog.ResourceID]int{partID: 4}
+	last := int64(0)
+	dearer := func(h holding, slower int) {
+		t.Helper()
+		h.damage.Slower = slower
+		credits, _, bought := w.repairCostLocked(ps, &h)
+		if credits <= last || bought != 0 {
+			t.Errorf("%d cr after %d", credits, last)
+		}
+		last = credits
+	}
+	for _, slower := range []int{25, 50} {
+		last = 0
+		op.Tier = catalog.OutpostTierOutpost
+		dearer(outpostHolding(op), slower)
+		op.Tier = catalog.OutpostTierColony
+		for op.Stage = range catalog.Town.Stages {
+			dearer(outpostHolding(op), slower)
+		}
+	}
+	if last != 10000 {
+		t.Errorf("a city costs %d cr", last)
+	}
+	var st catalog.SharedModularStructure
+	st.Grid = map[string]catalog.GridTileType{"0,0": catalog.TileCore, "0,1": catalog.TileTurret}
+	if got := repairPrice(&holding{st: &st}); got != 120 {
+		t.Errorf("two modules cost %d cr", got)
+	}
+}
+
 func TestDamageSlowsDiggingOnly(t *testing.T) {
 	w, ps, op := raided(t)
 	op.Tier, op.Hex, op.ExtractorLevel, op.StorageCapacity = catalog.OutpostTierOutpost, nil, 1, 1e9
@@ -401,7 +721,7 @@ func TestRaidIsSaved(t *testing.T) {
 	op := addColony(t, w, "p", ps.CurrentSystemID)
 	op.Raided.Slower, op.Raided.RepairSec = 25, 5000
 	setHazard(w, op.SystemID, 3)
-	ps.Raids = raidState{Number: 3, Clock: 5000, Away: 1, PaidDay: 9, Reports: []catalog.RaidReport{{Name: "A"}}}
+	ps.Raids = raidState{Number: 3, Clock: 5000, Away: 1, Reports: []catalog.RaidReport{{Name: "A"}}}
 	w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 1)
 	steps(w, 3)
 	inst.State.Drones = nil
@@ -417,7 +737,7 @@ func TestRaidIsSaved(t *testing.T) {
 	w = start()
 	ps = w.players["p"]
 	r := ps.Raids.Now
-	if r == nil || r.Cleared != 1 || r.Wave != 1 || !r.Arrived || r.Damage["p"] != 120 || w.raids[r.SystemID] != ps || ps.Raids.PaidDay != 9 || len(ps.Raids.Reports) != 1 || ps.Outposts[0].Raided.Slower != 25 {
+	if r == nil || r.Cleared != 1 || r.Wave != 1 || !r.Arrived || r.Damage["p"] != 120 || w.raids[r.SystemID] != ps || len(ps.Raids.Reports) != 1 || ps.Outposts[0].Raided.Slower != 25 {
 		t.Fatalf("after a restart: %+v", ps.Raids)
 	}
 	w.SetPlayerOnline("p", true)

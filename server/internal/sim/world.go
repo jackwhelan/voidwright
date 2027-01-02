@@ -768,7 +768,7 @@ func (w *World) setOnlineLocked(playerID string, online bool) {
 		if ps.Connections == 0 {
 			ps.Player.Aim, ps.Player.Helm = nil, nil
 			ps.Raids.Away = 0
-			ps.Raids.rest(ps.OfflineSec)
+			w.restFromRaidsLocked(ps)
 			w.noticeDeepLocked(ps)
 		}
 		ps.Connections++
