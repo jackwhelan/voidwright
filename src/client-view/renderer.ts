@@ -141,7 +141,7 @@ const planetOrbit = (pl: PlanetBody): number => Math.round(pl.radius * PLANET_DR
 const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`;
 
 /** How far a monument in space reaches from its middle, in the units of a system. */
-const MONUMENT_HALF = 120;
+const MONUMENT_HALF = 44;
 
 export function orbitPlanet(snap: SimStateSnapshot, id: string): { type: 'ORBIT'; targetId: string; radius?: number } {
   const pl = snap.activeSystem.planets.find((x) => x.id === id);
@@ -2124,8 +2124,8 @@ export class TacticalRenderer {
 
   /** A monument in space, with its owner's name. */
   private drawMonument(m: MonumentView, snap: SimStateSnapshot, zoom: number): void {
-    if (!this.art.drawMonument(this.ctx, m.kind, TOWN_LOOKS['Rocky Barren'], m.x, m.y, MONUMENT_HALF, snap.simTime)) drawBuilding(this.ctx, m.kind, 1, m.x, m.y, 48, 0);
-    this.drawName(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
+    if (!this.art.drawMonument(this.ctx, m.kind, TOWN_LOOKS['Rocky Barren'], m.x, m.y, MONUMENT_HALF, snap.simTime)) drawBuilding(this.ctx, m.kind, 1, m.x, m.y, 24, 0);
+    this.drawName(m.x, m.y + 36 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
   }
 
   /** A Precursor relay, dark until it is repaired, or a trader's old hauler. */

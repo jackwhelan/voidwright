@@ -103,7 +103,7 @@ Phase 1 put the data in JSON files that both the client and the server load. The
 
 ### Still to settle
 
-Both gaps that stood here have a proposed answer. The [Orbital Berth](what-is-left.md#dropped) is dropped, because the Great Slip builds the largest ships. The Prototype Bureau [changes one slot of a ship](what-is-left.md#5-doctrines).
+Both gaps that stood here have a proposed answer. The [Orbital Berth](../wiki/colonies.md#the-orbital-berth) is built, and helps the yards that build large ships. The Prototype Bureau [changes one slot of a ship](what-is-left.md#5-doctrines).
 
 ## Where the rules live
 

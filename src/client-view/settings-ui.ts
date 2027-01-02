@@ -30,7 +30,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['empire', 'Found 4 Towns at once', 'In this system and the nearest ones, so that one governor can run them all. Each further tap adds four more'],
     ['project', 'Finish a grand project', 'Builds one in your City here, or finishes the one you began. Each further tap shows the next kind'],
     ['port', 'Build a Spaceport', 'In your Town or City here, at once. Each further tap raises its level. Then open the planet and tap Land'],
-    ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
+    ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind: statues in your colony here, if you have one, and the others in space'],
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
     ['oldhands', 'Make my crew old hands', 'Everybody has 20 trips, a friend, a wish and the skill to run an AI ship, and your captains are veterans. Without a crew, you get one. See Empire, Crew'],
     ['wish', 'Make a wish come true', 'The next one in your crew, without the journey. Each further tap does the next'],

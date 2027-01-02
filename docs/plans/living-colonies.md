@@ -214,7 +214,9 @@ Built on 31 December 2026, all five at once. How they work for players is in [th
 
 | Plan | Built | Why |
 |---|---|---|
-| Six projects | Five, without the Orbital Berth | Nothing needs it before the capital ships |
+| Six projects | Five at first. The Orbital Berth came on 2 January 2027, as Jack chose | Nothing needed it before the capital ships |
+| Each kind once | Any kind in any City, and effects add up | Jack chose this on 2 January 2027 |
+| Orbital Berth: a place to build ships | It helps a Dry Dock or Great Slip in its system: half the time, parts out of the warehouse, and a free crew | The Great Slip builds the largest ships already |
 | A ring of 7 hexes inside the border | Its middle may be one hex past the border, and only the middle needs ground to build on | A full City rarely has seven free hexes together. All 21 cities tried now have room |
 | Others can deliver | Others give goods, only the owner pays credits | So that nobody can use one to move credits between pilots |
 | Space Elevator: goods move without a trip | The city's goods go up by themselves, and the warehouse holds 10,000 m³ more | Less to press |

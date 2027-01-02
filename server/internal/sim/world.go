@@ -581,6 +581,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.catchUpTimersLocked(w.players[id], ms)
 	}
 	for _, ps := range w.players {
+		w.landStatuesLocked(ps)
 		w.showRecordLocked(ps)
 	}
 	w.mendFriendsLocked()

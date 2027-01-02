@@ -238,20 +238,30 @@ A City can build one **grand project**: a work so large that it covers seven hex
 | **University** | 300 Circuitry, 400 Optical Glass, 110 Consumer Goods | All your [research](research.md) is 25% faster. Labs in this city make twice as much Survey Data |
 | **Deep Core** | 90 Heavy Frames, 50 Power Units, 130 Titan Alloy | One Mine more in this city, and all its Mines dig 10% more |
 | **Aegis Spire** | 90 Power Units, 170 Circuitry, 145 Titan Alloy | Cancels 3 hazard levels for each colony and outpost you have in this system. It shoots at drones up to 900 around the planet, for 84 damage a second, and is worth 6 points against [raids](raids.md#being-safe) |
+| **Orbital Berth** | 100 Heavy Frames, 117 Circuitry, 45 Power Units | Your [cruisers](cruisers.md) and [capital ships](capital-ships.md) in this system are built in half the time. Its halls make their heaviest parts, and the city's people are their crew. [How it works](#the-orbital-berth) |
 
 Each also costs **150,000 cr**.
 
-1. Open the planet of your City and tap **Build a grand project**. Tap one of the five to read about it, then press **Choose a place**.
+1. Open the planet of your City and tap **Build a grand project**. Tap one of the six to read about it, then press **Choose a place**.
 2. Places for its middle glow on the map, and the nearest is already chosen. Tap another if you like, then press **Begin here**. Beginning is free.
 3. **Bring what it needs, as slowly as you like.** Tap the project and press **Pay** or **Give** beside a line, or **Give all the goods I have here**. Goods come from your hold and then from your warehouse in this system.
 4. It rises as you give: foundations first, half built once half is paid by worth, and finished with the last piece.
 
 - **The ground:** it needs a hex you can build on and the six around it with nothing on them. Those six may be mountain or water, because the ground is levelled. The middle can be up to one hex outside your border, and it has to touch the rest of the city.
 - **It takes none of your 36 building places,** and no power.
-- **One to a City,** and you can begin each kind once. It can't be moved.
+- **One to a City,** of any kind. You can build the same kind in several Cities, and their effects add up: with two Universities, all your research is 50% faster. It can't be moved.
 - **Other pilots can help.** Anyone in the system can tap the project and give goods, but only the owner pays credits. Goods given are a gift. Work stops if the City leaves its owner. The names of up to 8 helpers stay on it, in the order they first gave.
 - **Take it down** and half of the credits and goods come back, whether it is finished or not. If something needs it, such as a fifth Mine, remove that first.
 - **If you lose the City,** the project stays with it, and is yours again if you [win the City back](#winning-a-colony-back).
+
+#### The Orbital Berth
+
+It helps a yard, and doesn't replace one. You still lay the keel at a [Dry Dock](cruisers.md) or a [Great Slip](capital-ships.md#building-one) of a station in the same system.
+
+- **Half the time.** A cruiser takes 18 hours instead of 36. A City without a Berth saves only a quarter.
+- **It makes parts:** the Keel Sections, Main Reactors and Armour Belts that a ship still needs. Put what they are [made of](crafting.md#heavy-parts) in your warehouse in this system, and have the research for them. It makes one after the other, as fast as a station, also while you are away. Each part goes straight into the ship.
+- **It makes nothing for stock.** Without a ship that needs these parts, your warehouse stays as it is.
+- **Free crew.** A finished ship gets its whole crew from the city, if at least twice as many people live there. Otherwise you hire the crew yourself.
 
 ### Monuments
 
@@ -260,16 +270,17 @@ A **monument** is only for show. It does nothing, needs no upkeep, and stays on 
 | Monument | What it looks like | Goods |
 |---|---|---|
 | **Great Beacon** | A lighthouse for ships, with a lamp whose beams sweep through space | 40 Power Units, 90 Circuitry, 120 Optical Glass, 22 Fusion Cores |
-| **Colossus** | A pilot as tall as a tower, holding up a star | 160 Titan Alloy, 22 Heavy Frames, 56 Circuitry |
-| **Halo Ring** | A great ring around a small world | 80 Hull Frames, 30 Power Units, 100 Circuitry |
+| **Colossus** | A hooded guard as tall as a tower, with hands on a glowing sword | 160 Titan Alloy, 22 Heavy Frames, 56 Circuitry |
+| **Halo Ring** | A great ring that never stops turning | 80 Hull Frames, 30 Power Units, 100 Circuitry |
 | **Star Obelisk** | Black stone, covered in writing that shines | 90 Titan Alloy, 130 Circuitry, 36 Fusion Cores |
-| **Flagship Memorial** | A golden-winged ship that climbs away on its own light | 45 Heavy Frames, 25 Power Units, 32 Fusion Cores |
+| **Flagship Memorial** | A whole flagship set upright in the ground, like a cathedral | 45 Heavy Frames, 25 Power Units, 32 Fusion Cores |
 
 Each also costs **100,000 cr**, however many you have.
 
 1. Bring the goods to the system. They can lie in your hold, and in your warehouse, colonies and stations there, so you can make several trips.
-2. Open **Empire → Monuments** and choose one. **Build in space** puts it in a clear place in the system. If you have a colony there, the button beside it opens your colony: tap a glowing hex and press **Build here**.
+2. Open **Empire → Monuments** and choose one. To build it in a colony of yours there, press **Build on** with the name of the planet, tap a glowing hex and press **Build here**. For the Great Beacon and the Halo Ring there is also **Build in space**, which puts it in a clear place in the system.
 
+- **Statues stand on the ground.** Only the Great Beacon and the Halo Ring can float in space. In space both look different from how they do in a colony. If you have another kind in space from before, it is taken down and all that it cost comes back: the goods are in your warehouse in that system.
 - **One in each system,** in space or in a colony. Up to 6 pilots can have one floating in the same system. Colonies have no such limit.
 - **In a colony** it needs one free hex that touches the rest. It takes none of your building places and no power. Any stage will do, even a Camp.
 - **On the map** a gold needle marks each system with a monument, with the callsigns beside it. Select the system to read what stands there.

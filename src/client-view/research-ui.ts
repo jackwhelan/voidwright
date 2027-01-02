@@ -41,8 +41,8 @@ export function researchRoute(snap: SimStateSnapshot, id: ResearchId): ResearchI
   return route;
 }
 
-/** How much faster research is for a University. */
-const schooling = (snap: SimStateSnapshot) => Math.max(0, ...snap.outposts.map((o) => projectWorks(o).research ?? 0));
+/** How much faster research is for all Universities. */
+const schooling = (snap: SimStateSnapshot) => snap.outposts.reduce((more, o) => more + (projectWorks(o).research ?? 0), 0);
 /** How many seconds of research a second brings. */
 export const researchPace = (snap: SimStateSnapshot): number => researchSpeed(snap.labs ?? 0, schooling(snap));
 
@@ -125,7 +125,7 @@ export function renderResearchHtml(snap: SimStateSnapshot, st: EmpireUiState): s
         <button type="button" class="vw-btn vw-btn-ghost" data-research-cancel="${j.id}" aria-label="Cancel ${escapeHtml(def.name)}">Cancel</button></div>`;
     })
     .join('');
-  const faster = [labs > 0 && `${labs} ${labs === 1 ? 'lab makes' : 'labs make'} it ${Math.round((speed - 1 - school) * 100)}% faster`, school && `your University ${Math.round(school * 100)}% faster`].filter(Boolean).join(', ');
+  const faster = [labs > 0 && `${labs} ${labs === 1 ? 'lab makes' : 'labs make'} it ${Math.round((speed - 1 - school) * 100)}% faster`, school && `your ${snap.outposts.filter((o) => projectWorks(o).research).length > 1 ? 'Universities' : 'University'} ${Math.round(school * 100)}% faster`].filter(Boolean).join(', ');
   const running = `<div data-testid="research-queue" class="vw-rows">${jobs || '<p class="vw-muted-note">Nothing in progress. You pay when you start, and it goes on while you are away.</p>'}</div>`;
 
   const relics = snap.player.cargo.relic ?? 0;

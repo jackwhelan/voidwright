@@ -77,3 +77,8 @@ func CheckMonument(op *catalog.OutpostState, s *Surface, others []*catalog.Outpo
 	next.Monument = &catalog.Monument{Hex: hex}
 	return TryTown(&next, s)
 }
+
+// MonumentSpot is the nearest place to the Hub for a monument, or -1.
+func MonumentSpot(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState) int {
+	return nearestSpot(op, s, 0, func(hex int) bool { return CheckMonument(op, s, others, hex) == "" })
+}

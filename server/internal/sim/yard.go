@@ -19,9 +19,10 @@ import (
 const (
 	yardAccount  = "npc:yard"
 	yardReason   = "yard"
-	crewPrice    = 50   // credits a head
-	cityHaste    = 0.75 // of the time, with a City of the owner in the system
-	repairShare  = 0.15 // of the parts, for a crippled ship
+	crewPrice    = 50    // credits a head
+	cityHaste    = 0.75  // of the time, with a City of the owner in the system
+	berthStep    = 600.0 // seconds
+	repairShare  = 0.15  // of the parts, for a crippled ship
 	repairedHull = 0.25
 	towShare     = 0.01 // of the ship's value
 	towPerLY     = 20
@@ -67,11 +68,18 @@ func siteReady(s *catalog.Site) bool {
 	return true
 }
 
-// siteSped is whether a City of the owner helps to build.
-func siteSped(ps *PlayerSession, s *catalog.Site) bool {
-	return slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
-		return o.SystemID == s.SystemID && o.Stage >= catalog.Projects.Stage
-	})
+// siteSpeed is how fast a site is built. Any City of the owner in the system helps, and every Orbital Berth there adds to that.
+func siteSpeed(ps *PlayerSession, s *catalog.Site) float64 {
+	speed, berths := 1.0, 0.0
+	for i := range ps.Outposts {
+		if op := &ps.Outposts[i]; op.SystemID == s.SystemID {
+			if op.Stage >= catalog.Projects.Stage {
+				speed = 1 / cityHaste
+			}
+			berths += op.Project.Works().Yard
+		}
+	}
+	return speed + berths
 }
 
 func siteOf(ps *PlayerSession, id int) *catalog.Site {
@@ -220,6 +228,23 @@ func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 
 // stepSitesLocked builds on, whether or not the owner is here.
 func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
+	if len(ps.Player.Sites) == 0 {
+		return
+	}
+	// A long time is taken in short steps, as an Orbital Berth may make parts on the way.
+	step := dt
+	if slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return len(o.Project.Works().Parts) > 0 }) {
+		step = berthStep
+	}
+	for ; dt > step; dt -= step {
+		w.stepBerthsLocked(ps, step)
+		w.buildSitesLocked(ps, step)
+	}
+	w.stepBerthsLocked(ps, dt)
+	w.buildSitesLocked(ps, dt)
+}
+
+func (w *World) buildSitesLocked(ps *PlayerSession, dt float64) {
 	done := false
 	for i := range ps.Player.Sites {
 		s := &ps.Player.Sites[i]
@@ -227,10 +252,7 @@ func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
 		if h.Yard == nil {
 			continue
 		}
-		left := dt
-		if siteSped(ps, s) {
-			left /= cityHaste
-		}
+		left := dt * siteSpeed(ps, s)
 		for s.Stage < len(yardStages) && left > 0 && siteReady(s) {
 			if s.SecLeft > left {
 				s.SecLeft -= left
@@ -252,9 +274,15 @@ func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
 		ship := &ps.Player.Ships[len(ps.Player.Ships)-1]
 		ship.Helpers = s.Helpers
 		ship.Place = &catalog.ShipPlace{SystemID: s.SystemID, StationID: s.StationID, X: s.X, Y: s.Y, Fuel: ship.FuelCapacity(), Cargo: map[catalog.ResourceID]int{}}
+		waits := "its crew and its parts"
+		if from := crewFrom(ps, s.SystemID, h.Crew, true); from != nil {
+			from.Population -= float64(h.Crew)
+			ship.Crew = h.Crew
+			waits = "its parts. " + fmt.Sprintf("%d people from %s are its crew", h.Crew, from.PlanetName)
+		}
 		for _, other := range w.players {
 			if other == ps {
-				w.pushEvent(ps, "success", fmt.Sprintf("Your %s is finished! It waits in %s for its crew and its parts.", h.Name, w.stars[s.SystemID].Name))
+				w.pushEvent(ps, "success", fmt.Sprintf("Your %s is finished! It waits in %s for %s.", h.Name, w.stars[s.SystemID].Name, waits))
 			} else if other.Online && h.Yard.Most == 1 { // there is no larger ship, so everyone hears of it
 				w.pushEvent(other, "success", fmt.Sprintf("%s has launched a %s in %s!", ps.Callsign, h.Name, w.stars[s.SystemID].Name))
 			} else if other.Online && other.CurrentSystemID == s.SystemID {
@@ -268,6 +296,17 @@ func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
 	}
 }
 
+// crewFrom is the pilot's largest colony in a system that can spare a crew, or nil. `berth` asks for one with an Orbital Berth.
+func crewFrom(ps *PlayerSession, sysID string, need int, berth bool) (from *catalog.OutpostState) {
+	for i := range ps.Outposts {
+		o := &ps.Outposts[i]
+		if o.SystemID == sysID && o.Population >= float64(2*need) && (from == nil || o.Population > from.Population) && (!berth || o.Project.Works().Yard > 0) {
+			from = o
+		}
+	}
+	return from
+}
+
 // crewShipLocked fills a ship's bunks, for credits or with people from the pilot's own colony in the system.
 func (w *World) crewShipLocked(ps *PlayerSession, s *catalog.Ship, colony bool) *CmdError {
 	h := catalog.Hulls[s.Chassis]
@@ -279,12 +318,7 @@ func (w *World) crewShipLocked(ps *PlayerSession, s *catalog.Ship, colony bool) 
 		return err
 	}
 	if colony {
-		var from *catalog.OutpostState
-		for i := range ps.Outposts {
-			if o := &ps.Outposts[i]; o.SystemID == ps.CurrentSystemID && o.Population >= float64(2*need) && (from == nil || o.Population > from.Population) {
-				from = o
-			}
-		}
+		from := crewFrom(ps, ps.CurrentSystemID, need, false)
 		if from == nil {
 			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You need a colony in this system with at least %d people.", 2*need)}
 		}

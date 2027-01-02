@@ -23,6 +23,8 @@ type ProjectDef struct {
 	Hazard      int                `json:"hazard"`      // levels cancelled for all its owner has in the system
 	Damage      float64            `json:"damage"`      // a second to drones,
 	Range       float64            `json:"range"`       // this far from the planet
+	Yard        float64            `json:"yard"`        // how much faster its owner's big ships are built in the system, on top of what any City does
+	Parts       []ResourceID       `json:"parts"`       // that it makes for those ships, out of its owner's warehouse there
 }
 
 type ProjectData struct {
@@ -130,6 +132,11 @@ func validateProjects() error {
 	for _, p := range d.Projects {
 		if p.Name == "" || p.Effect == "" || len(p.Goods) == 0 {
 			return fmt.Errorf("project %q is incomplete", p.ID)
+		}
+		for _, id := range p.Parts {
+			if Recipes[id].Makes == "" {
+				return fmt.Errorf("project %q makes %q, which has no recipe", p.ID, id)
+			}
 		}
 		for id, n := range p.Goods {
 			if Resources[id].BasePrice <= 0 || n <= 0 {

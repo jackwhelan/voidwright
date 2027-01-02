@@ -7,6 +7,8 @@ export interface MonumentDef {
   name: string;
   text: string;
   goods: Partial<Record<ResourceId, number>>;
+  /** It can float in space. The others only stand in colonies. */
+  space?: boolean;
 }
 
 export const MONUMENT_RULES = data;
