@@ -1,6 +1,6 @@
 # Plan: the late game
 
-[Back to overview](README.md). Phase **7**. **Nothing here is built.** Numbers are starting points for the simulators, unless marked as measured.
+[Back to overview](README.md). Phase **7**. Raids, strongholds and the big ships are built. **For the rest, [what is left](what-is-left.md) goes before this page:** it changes the doctrines and salvage, and drops relay passes and Convoy Doctrine. Numbers are starting points for the simulators, unless marked as measured.
 
 This page also owns two things the other plans share: [the shape of the research tree](#the-research-tree-from-tier-3-up) and [the progression timeline](#the-progression-timeline).
 
@@ -189,6 +189,8 @@ A long lane of its own at the end of Shipwright. The ship plan owns its ships an
 - **Frigates and cruisers** come before strangers join, so tiers 4 and 5 of this line, Deep Wards and Grav-Forging must be ready by then. Capital ships and the flagship come with this phase.
 
 ### Doctrines
+
+> The effects below are out of date. [The newer ones](what-is-left.md#5-doctrines) fit the game as it was built.
 
 A doctrine is a choice, not a tier. Each needs one tier 4 project of its branch, and costs **120,000 cr, 1,000 data, 24 hours and 2 relics**. The research plan said 3 relics, but two doctrines would then cost as many relics as the whole ship line.
 
@@ -419,6 +421,8 @@ A Rampart alone takes about 2,800 damage a minute at the near one, and its shiel
 
 ## Salvage choices
 
+> Replaced by [one button and a ring](what-is-left.md#salvage-that-rewards-nerve).
+
 Left over from [combat](combat.md#reasons-to-fight). Today a wreck has one button. It gets three, and the choice is made once for each wreck:
 
 | Choice | Time | You get |
@@ -439,6 +443,8 @@ Left over from [combat](combat.md#reasons-to-fight). Today a wreck has one butto
 - Parts cannot be sold to the exchange, so this adds goods and no credits.
 
 ## Relay passes
+
+> Dropped. The [friends list](what-is-left.md#one-friends-list) takes their place.
 
 Needs Relay Networks. For the owner of a relay with a toll:
 

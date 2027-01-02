@@ -1,6 +1,6 @@
 # Handover
 
-Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 31 December 2026, 02:40 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 2 January 2027.** Pull requests move faster than this page, so check their state on GitHub first.
 
 Whoever finishes or starts a piece of work updates this page in the same pull request.
 
@@ -16,13 +16,13 @@ Whoever finishes or starts a piece of work updates this page in the same pull re
 
 ## Where the game stands
 
-Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion, moderation and alerts are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
+Built: phases 0 to 4, 4A to 4C, 5A and 9, nearly all of phase 5, most of phase 6, and the largest parts of 7 and 8. Everything that is not built is planned on one page: **[what is left, and in which order](plans/what-is-left.md)**.
 
 The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. **The next update of the live server needs a [new world](DEPLOYMENT.md#starting-a-new-world)**, because planets have other sizes since 31 December 2026: every account, ship and colony on it starts again. Until someone does that, the new server refuses to start and leaves the old data alone. [Back up first](DEPLOYMENT.md#starting-a-new-world). The last version that can still be put on the old world is the commit just before pull request 73 on main, `47c0324`. The new app still plays on an old server. Only building towns waits for the server's update. Solo games start again when the app updates. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Item 4, [the look of cities](plans/colonisation.md#how-towns-are-drawn), is built too, and waits for Jack to try it on a phone. [Grand projects](plans/living-colonies.md#grand-projects-as-built) and [monuments](plans/ledger.md#monuments-as-built) from item 6 are built. Drone raids should count an Aegis Spire as 6 defence points. Item 2, [expeditions with crew](plans/expeditions.md#what-was-built), is built too: surface trips, camps, caves, mines, lava tubes and Precursor halls.
+**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. Jack has not confirmed the order yet. Spaceports have a plan of their own, and moving Hive bases and the bug bash were under way the same night.
 
 ## Open work
 
@@ -56,13 +56,13 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What comes next
 
-The [next ten builds](plans/next-ten.md) come first. This older list says how it got there:
+[What is left, and in which order](plans/what-is-left.md). In short:
 
-1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
-2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
-3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. The next steps lead towards the first frigates.
-4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. [Cruisers](plans/next-ten.md#5-cruisers) are built too. Jack tried the steering on a phone ("heavy in a good way"). [Capital ships](plans/capital-ships.md#step-9-in-detail) are built, and so is the [flagship](plans/capital-ships.md#step-10-in-detail), which ends that plan.
-5. The rest of production, then launch and the late game, as in the [build order](plans/README.md#build-order).
+1. Before strangers join: a gift limit for new guests, a closed port, a limit on players, land kept for new pilots, and a friends list.
+2. A quicker tier III, which is two numbers and measured.
+3. Empires that run themselves: one governor for several colonies, what a colony is for, and building plans.
+4. Defence research, wards for colonies, and salvage.
+5. Doctrines. 6. Landmarks and creatures. 7. An ending at the rim. 8. Public works.
 
 These wait for nothing and can be done at any time:
 
@@ -81,7 +81,7 @@ Never put the value of a secret in the repository, a pull request or a chat.
 
 ## Questions waiting for Jack
 
-- The gaps under [Still to settle](plans/README.md#still-to-settle). None blocks the next steps.
+- The order of [what is left](plans/what-is-left.md#the-order), whether one governor may run several colonies, and whether the game gets [an ending](plans/what-is-left.md#7-the-long-signal). None blocks pieces 1 and 2.
 - The launch proposals that [the next ten builds](plans/next-ten.md) don't settle: iPhone before iPad, and phone notifications without email.
 
 ## Decided by Jack, or only proposed
@@ -121,4 +121,5 @@ Easily mistaken for decisions, but chosen by Claude:
 - **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.
-- The Compose file opens port 8080 to every network. The fix is in the [launch plan](plans/launch.md).
+- The Compose file opens port 8080 to every network. The fix is in [what is left](plans/what-is-left.md#safety-gaps).
+- **A new guest can send any amount of credits to another pilot.** The limit was planned for before launch and is [not built](plans/what-is-left.md#safety-gaps).
