@@ -25,9 +25,23 @@ What follows assumes the proposed answers.
 ### Building it
 
 - **From Town on,** one to a colony. It takes none of the building places, so that a full City can still add one. It does need power (3 / 4 / 5) and people (40 / 90 / 160 jobs).
-- **Ground:** the rule of [grand projects](living-colonies.md#grand-projects-as-built). Its middle needs ground to build on, may lie one hex past the border, and has to touch the town. A City can have both. **Not checked yet:** whether nearly every Town has room, and whether a City still has after a grand project. Measure this first. If it fails, try two hexes past the border.
+- **Ground:** the rule of [grand projects](living-colonies.md#grand-projects-as-built). Its middle needs ground to build on, has to touch the town, and may lie **two hexes past the border** instead of one. A City can have both. [There is room](#is-there-room).
 - **Price:** 12,000 cr, 40 Ferrite Plate, 20 Hull Frames and 10 Circuitry. Levels 2 and 3 cost 1.6 and 2.6 times the credits and 2 and 3 times the goods, as for other buildings.
 - **Levels** add pads that are in use, lights and visitors. Any number of pilots can land at every level. Those without a pad are shown waiting above it.
+
+### Is there room?
+
+Measured on every planet of 150 systems picked at random, without neighbours. In each colony every building place was taken, and it had no roads. The share that had room for seven hexes:
+
+| Colony | Middle up to 1 hex past the border | Up to 2 |
+|---|---|---|
+| Town laid out by the game (535) | 100% | 100% |
+| Town on a random spot, built closely (1,436) | 94% | 100% |
+| Town on a random spot, buildings scattered (1,436) | 91% | 100% |
+| City on a random spot, scattered (1,275) | 94% | 100% |
+| City that has a grand project too, scattered (1,200) | 86% | 100% |
+
+Random spots where a full Town or City could not fit at all were left out. **Not measured:** colonies with a neighbour close by, whose land is theirs, and towns with many roads. Those may have to move a building first.
 
 ### The port
 
@@ -75,7 +89,7 @@ What follows assumes the proposed answers.
 
 ## Steps
 
-1. Measure room for it in Towns and Cities, as above.
+1. (Done) Measure [room for it](#is-there-room) in Towns and Cities.
 2. Rules, prices and the hidden station, with tests. Extend the scenario and record it again.
 3. Building it, the models with three levels, and ships on the pads.
 4. Landing and taking off.
