@@ -171,11 +171,15 @@ func (w *World) helpStrengthLocked(n *hiveNest) float64 {
 
 // nestHarmLocked is how many times as hard the drones of a nest that is awake hit a pilot, by the ship they fly.
 func (w *World) nestHarmLocked(ps *PlayerSession) float64 {
-	if strengthOf(ps) <= float64(catalog.Encounters.Nest.Pilots) {
+	return w.nestHarmTo(ps.CurrentSystemID, ps.Player.HullID)
+}
+
+func (w *World) nestHarmTo(sysID string, hull catalog.HullID) float64 {
+	if catalog.Hulls[hull].Pilots <= float64(catalog.Encounters.Nest.Pilots) {
 		return 1
 	}
-	if n := w.nestInLocked(ps.CurrentSystemID); n != nil && n.awake() {
-		return cmp.Or(catalog.Encounters.Nest.Levels[n.Level-1].BigShipHarm[ps.Player.HullID], 1)
+	if n := w.nestInLocked(sysID); n != nil && n.awake() {
+		return cmp.Or(catalog.Encounters.Nest.Levels[n.Level-1].BigShipHarm[hull], 1)
 	}
 	return 1
 }

@@ -268,3 +268,34 @@ func TestCrewWages(t *testing.T) {
 		t.Error("a Vesper pays wages")
 	}
 }
+
+// Whoever braces cannot fire, but what shoots by itself goes on.
+func TestBracedShipsShootByThemselves(t *testing.T) {
+	w, ps, inst := cruiserAmong(t, "sentinel", "swarm")
+	p := &ps.Player
+	big, small := &inst.State.Drones[0], &inst.State.Drones[1]
+	p.X, p.Y = big.X+150, big.Y
+	small.X, small.Y = p.X+60, p.Y
+	p.GunAngle = math.Pi
+	do(t, w, ps.ID, `{"type":"BRACE"}`)
+	do(t, w, ps.ID, `{"type":"AIM","angle":0,"firing":true,"targetId":"`+big.ID+`"}`)
+	before, smallBefore, shots := big.Hull+big.Shield, small.Hull+small.Shield, 0
+	hurt := false
+	stepFor(w, 4, func() {
+		if p.WeaponHeat > 0 {
+			t.Fatal("fired by hand while bracing")
+		}
+		for _, pr := range inst.State.Projectiles {
+			if pr.FromPlayer {
+				shots++
+			}
+		}
+		hurt = hurt || len(inst.State.Drones) < 2 || inst.State.Drones[1].Hull+inst.State.Drones[1].Shield < smallBefore
+	})
+	if !hurt {
+		t.Error("the small guns were silent")
+	}
+	if shots == 0 || inst.State.Drones[0].Hull+inst.State.Drones[0].Shield >= before {
+		t.Error("the batteries did not return fire")
+	}
+}

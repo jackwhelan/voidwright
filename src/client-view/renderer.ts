@@ -842,6 +842,11 @@ export class TacticalRenderer {
     }
 
     this.drawVessels(snap, cam.sysZoom);
+    const { boat } = snap.player;
+    if (boat && !snap.player.jumpTransit) {
+      this.drawPlayerShip(boat.x, boat.y, boat.angle, boat.hullId, 120, 0, cam.sysZoom, '#4cc9c0', 0, '');
+      this.drawName(boat.x, boat.y + SHIP_UNIT * sizeOf(boat.hullId) + 8 / cam.sysZoom, 'Your crew', '#4cc9c0', cam.sysZoom);
+    }
 
     // Remote Multiplayer Peers
     if (snap.multiplayer?.peers?.length) {
@@ -2795,7 +2800,14 @@ export class TacticalRenderer {
       else this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, color, v.crippled ? 2 : 0, lookOf({ mounts: v.mounts, bays: v.bays }), undefined, v.angle);
       const reach = SHIP_UNIT * sizeOf(v.hullId);
       if (snap.player.selectedTargetId === v.id) this.drawSelectionBrackets(v.x, v.y, reach, color, zoom);
-      this.drawName(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
+      this.drawName(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : v.hull ? ', under attack' : ''}`, v.crippled || v.hull ? '#e05a4f' : color, zoom);
+      if (v.hull) {
+        const [wide, high] = [70 / zoom, 5 / zoom];
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        this.ctx.fillRect(v.x - wide / 2, v.y - reach - 12 / zoom, wide, high);
+        this.ctx.fillStyle = '#e05a4f';
+        this.ctx.fillRect(v.x - wide / 2, v.y - reach - 12 / zoom, wide * v.hull, high);
+      }
     }
     const more = new Map<string, number>();
     for (const v of snap.activeSystem.vessels ?? []) if (v.stationId) more.set(v.stationId, (more.get(v.stationId) ?? 0) + 1);

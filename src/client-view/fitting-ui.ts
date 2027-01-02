@@ -535,13 +535,13 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: st
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
     const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
     const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
-    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : aboard ? `${aboard}${away ? ` in ${where}` : ''}` : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
+    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : ship.place?.fight ? 'Under attack' : ship.away ? 'Out with your crew' : needs ? 'Needs a crew' : aboard ? `${aboard}${away ? ` in ${where}` : ''}` : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
     return openRowHtml(
       { icon: ship.chassis, title: escapeHtml(shipName(p, ship)), sub, end: `Hull ${hull}%`, tone: flying ? 'good' : needs ? 'warn' : '', attrs: `data-yard-row="${shipRow(ship)}"`, open: open === shipRow(ship) },
       () => `
         <p class="vw-muted-note">${parts.length > 0 ? `Fitted: ${escapeHtml(parts.join(', '))}.` : 'It has only its basic parts.'}${INSURANCE_POLICIES[tier]?.premiumRate > 0 ? ` ${coverText(tier)}.` : worthless ? '' : ' Not insured.'}</p>
         ${
-          needs || (away
+          ship.away ? '<p class="vw-muted-note">It is free again once your crew is back.</p>' : needs || (away
             ? `<p class="vw-muted-note" data-testid="ship-place">Fly to ${where} to board it.</p>`
             : flying
               ? '<button type="button" class="vw-btn vw-btn-accent" data-station-page="fitting">Change its parts</button>'

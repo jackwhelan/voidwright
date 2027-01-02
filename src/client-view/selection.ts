@@ -147,7 +147,7 @@ export const planetSpot = (pl: { orbitAngle: number; orbitRadius: number }) => (
 function vesselText(snap: SimStateSnapshot, v: Vessel): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
   const p = snap.player;
   const name = HULLS[v.hullId]?.name ?? 'Ship';
-  const sub = v.stationId ? 'Moored' : 'Waiting, with nobody aboard';
+  const sub = v.hull ? `Under attack, hull ${Math.round(v.hull * 100)}%` : v.stationId ? 'Moored' : 'Waiting, with nobody aboard';
   const mine = v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
   if (v.siteId) {
     const missing = v.missing ?? {};
@@ -165,6 +165,7 @@ function vesselText(snap: SimStateSnapshot, v: Vessel): { title: string; sub: st
   if (v.crippled) {
     return { title: `Your ${name}`, sub: 'Crippled', act: near ? { label: 'Repair', cmd: { type: 'REPAIR_SHIP', shipId: v.shipId } } : { label: 'Go to it', cmd: go } };
   }
+  if (v.hull) return { title: `Your ${name}`, sub };
   return {
     title: `Your ${name}`,
     sub,

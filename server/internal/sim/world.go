@@ -64,6 +64,7 @@ type PlayerSession struct {
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Monuments         []catalog.SpaceMonument
 	Expedition        *catalog.Expedition
+	workWait          float64 // seconds since a crew by itself last did something
 	Crew              catalog.CrewState
 	offer             crewOffer
 	CombatLeft        float64                           // seconds until the player counts as out of combat
@@ -1307,6 +1308,7 @@ func (w *World) Step(dt float64) {
 		}
 		w.payCrewLocked(ps, dt)
 		w.mendHangarLocked(ps, dt)
+		w.stepBoatLocked(ps, dt)
 		w.stepNoticeLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if p := &ps.Player; p.Dig != nil && (p.Order.Type != "MINE" || p.Order.Way == "" || p.DockedStationID != nil || p.JumpTransit != nil) {
@@ -1371,6 +1373,20 @@ func (w *World) Step(dt float64) {
 	// Tier-1 active-system defenses, AI fleet & drone combat (runs even while player is docked)
 	if w.fleetsSeen == nil || w.simTime >= w.fleetsDue {
 		w.fleetsSeen, w.fleetsDue = w.fleetsSeenLocked(activeSystems), w.simTime+0.25
+	}
+	left := w.leftInFightsLocked()
+	for sysID, ships := range left {
+		if w.stars[sysID].ID == "" {
+			continue // from another map
+		}
+		inst := w.ensureSystem(sysID)
+		sdt := dt * inst.TimeScale
+		if !activeSystems[sysID] { // its pilot got away, but the drones are still at it
+			w.stepSystemDefensesLocked(inst, sdt)
+			w.stepDronesLocked(inst, sdt)
+			stepVisitors(inst, sdt)
+		}
+		w.stepLeftLocked(inst, ships, sdt)
 	}
 	for sysID := range activeSystems {
 		inst := w.ensureSystem(sysID)
@@ -1741,7 +1757,7 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		p.Angle = p.Aim.Angle
 	}
 	w.stepWeaponLocked(ps, inst, stats, dt)
-	w.stepPointDefenceLocked(ps, inst, dt)
+	w.pointDefenceLocked(inst, p, ps.ID, &ps.defenceWait, dt)
 	w.stepAmbushLocked(ps, inst, dt)
 
 	p.X += p.VX * dt

@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strconv"
@@ -165,14 +166,14 @@ func TestAHangar(t *testing.T) {
 		t.Fatalf("carries %d", small)
 	}
 	board := func(id int) string { return `{"type":"BOARD_SHIP","shipId":` + strconv.Itoa(id) + `}` }
-	captain.CombatLeft = 5
-	refuse(t, w, captain.ID, board(small))
-	captain.CombatLeft = 0
 	do(t, w, captain.ID, board(small)) // far from any shipyard
 	c := p.ShipByID(caravan)
 	if p.ShipID != small || c.Place == nil || c.Place.StationID != "" || len(c.Carries) != 0 {
 		t.Errorf("flies %d, the Caravan is %+v", p.ShipID, c)
 	}
+	captain.CombatLeft = 5
+	refuse(t, w, captain.ID, board(caravan))
+	captain.CombatLeft = 0
 	do(t, w, captain.ID, board(caravan))
 	if p.ShipID != caravan || !slices.Contains(p.Flown().Carries, small) {
 		t.Error("the small ship did not come aboard")
@@ -299,7 +300,8 @@ func TestASmallShipIsPutInTheHangar(t *testing.T) {
 	captain.CurrentSystemID, p.DockedStationID = "core-0", &cradle.ID
 	refuse(t, w, captain.ID, stow(p.ShipOf(catalog.HullRampart).ID))
 	refuse(t, w, captain.ID, stow(99))
-	do(t, w, captain.ID, stow(kestrel))
+	refuse(t, w, captain.ID, stow(kestrel)) // it is full, and nobody said which to take out
+	do(t, w, captain.ID, fmt.Sprintf(`{"type":"STOW_SHIP","shipId":%d,"out":%d}`, kestrel, vesper))
 	if !slices.Equal(p.Flown().Carries, catalog.Hangar{kestrel}) || carrierOf(p, vesper) != nil {
 		t.Errorf("carries %d, not the Kestrel", p.Flown().Carries)
 	}

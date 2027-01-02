@@ -196,7 +196,8 @@ func (w *World) givePartsLocked(ps, owner *PlayerSession, id int) *CmdError {
 	return nil
 }
 
-// scrapSiteLocked takes a site down. Every part goes to the owner, whoever brought it.
+// scrapSiteLocked takes a site down. A quarter of each kind of part is lost, rounded to whole ones, and the rest goes to the
+// owner, whoever brought it. lostParts in src/client-view/yard-ui.ts says so beforehand.
 func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 	s := siteOf(ps, id)
 	if s == nil {
@@ -204,7 +205,7 @@ func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 	}
 	var entries []store.LedgerEntry
 	for _, rid := range catalog.ResourceOrder {
-		if n := s.Given[rid]; n > 0 {
+		if n := s.Given[rid] - (s.Given[rid]+2)/4; n > 0 {
 			ps.addToWarehouse(s.SystemID, rid, n)
 			entries = append(entries, moveEntries(yardAccount, "player:"+ps.ID, string(rid), int64(n))...)
 		}
@@ -212,7 +213,7 @@ func (w *World) scrapSiteLocked(ps *PlayerSession, id int) *CmdError {
 	if len(entries) > 0 {
 		w.recordLedger(context.Background(), yardReason, entries)
 	}
-	w.pushEvent(ps, "info", fmt.Sprintf("Your %s is taken down. Its parts are in your warehouse in %s.", catalog.Hulls[s.Chassis].Name, w.stars[s.SystemID].Name))
+	w.pushEvent(ps, "info", fmt.Sprintf("Your %s is taken down. What was left of its parts is in your warehouse in %s.", catalog.Hulls[s.Chassis].Name, w.stars[s.SystemID].Name))
 	ps.Player.Sites = slices.DeleteFunc(slices.Clone(ps.Player.Sites), func(s catalog.Site) bool { return s.ID == id })
 	return nil
 }
@@ -312,9 +313,12 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 	stowPolicy(p, from)
 	to, fuel := p.ShipOf(catalog.HullVesper), p.Fuel
 	boat := (*catalog.Ship)(nil)
-	if n := len(from.Carries); n > 0 { // the others stay in its hangar
-		boat = p.ShipByID(from.Carries[n-1])
+	for _, id := range slices.Backward(from.Carries) { // the others stay in its hangar
+		if s := p.ShipByID(id); s != nil && (boat == nil || boat.Away && !s.Away) {
+			boat = s
+		}
 	}
+	fetched := boat != nil && boat.Away // the crew leaves the planet to fetch their pilot, if there is no other ship
 	if boat != nil {
 		to = boat
 	}
@@ -333,6 +337,11 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 		stats := w.computeStats(ps)
 		p.Hull, p.Shield, p.Fuel = left*stats.MaxHull, stats.MaxShield, min(fuel, stats.MaxFuel)
 		w.pushEvent(ps, "danger", fmt.Sprintf("Your %s is crippled (%s). You got away in your %s. It waits here until you repair it.", name, source, catalog.Hulls[to.Chassis].Name))
+		if fetched {
+			w.pushEvent(ps, "info", "Your crew broke off their trip to fetch you.")
+			w.bringCrewHomeLocked(ps, 0)
+			return
+		}
 		w.meetCrewLocked(ps) // their ship is gone, but the pilot is not
 		return
 	}

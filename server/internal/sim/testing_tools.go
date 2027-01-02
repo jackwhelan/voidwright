@@ -298,7 +298,7 @@ func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *C
 	own = p.Flown()
 	for _, s := range p.Ships {
 		if len(own.Carries) < catalog.Hulls[chassis].Hangar && !catalog.Hulls[s.Chassis].Heavy && carrierOf(p, s.ID) == nil {
-			enterHangar(p, own, s.ID)
+			enterHangar(p, own, s.ID, 0)
 		}
 	}
 	w.restoreShipLocked(ps)

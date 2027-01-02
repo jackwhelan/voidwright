@@ -853,6 +853,8 @@ export interface Ship {
   place?: ShipPlace;
   /** The ships in its hangar, the last one to come in at the end. */
   carries?: number[];
+  /** Down on a planet with a crew, or on its way. */
+  away?: boolean;
   /** Hired for a heavy ship. */
   crew?: number;
   /** Beaten, and of no use until it is repaired. */
@@ -871,6 +873,8 @@ export interface ShipPlace {
   angle: number;
   fuel: number;
   cargo: Partial<Record<ResourceId, number>>;
+  /** While it is still in the fight that its pilot left. */
+  fight?: { left: number; shield: number; maxHull: number };
 }
 
 /** A heavy ship without its pilot, as everyone in the system sees it. */
@@ -900,6 +904,8 @@ export interface Vessel {
   mounts: string[];
   bays: string[];
   crippled?: boolean;
+  /** The share of its hull that is left, while it is under attack. */
+  hull?: number;
   /** Only of a ship being built. */
   siteId?: number;
   stage?: number;
@@ -1002,6 +1008,8 @@ export interface PlayerState {
     fuelFrom?: RelayFuelSource;
   } | null;
   jumpTransit: JumpTransitState | null;
+  /** The small ship that flies a crew between the big one and a planet. */
+  boat?: { hullId: HullId; x: number; y: number; angle: number } | null;
   emergenceFlash: number;
   hazardDamageRate: number;
   /** Where the risk was built up. */
@@ -1912,9 +1920,9 @@ export type SimCommand =
   /** Keeps a layout under a name, in place of the build of that name for the same chassis. */
   | ({ type: 'SAVE_BUILD' } & Build)
   | { type: 'DELETE_BUILD'; chassis: HullId; name: string }
-  | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
+  | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean; /** The ship to take out of a full hangar. */ out?: number }
   /** Puts a small ship in the hangar of the one flown, at a shipyard. */
-  | { type: 'STOW_SHIP'; shipId: number }
+  | { type: 'STOW_SHIP'; shipId: number; out?: number }
   | { type: 'EQUIP_MODULE'; moduleId: string }
   | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }
   | { type: 'EQUIP_HULL'; hullId: HullId }
@@ -1958,7 +1966,9 @@ export type SimCommand =
   | { type: 'HOLD_COUNCIL'; outpostId: string; choices: number[] }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
-  | { type: 'START_EXPEDITION'; planetId: string; hex: number; crew?: number[]; items?: Record<string, number>; goal?: string }
+  | { type: 'START_EXPEDITION'; planetId: string; hex: number; crew?: number[]; items?: Record<string, number>; goal?: string; /** The ship from the hangar that takes them. */ boat?: number }
+  /** Has a crew with a ship of its own work by itself, or wait for orders. */
+  | { type: 'CREW_ALONE'; on: boolean }
   | { type: 'HIRE_CREW' | 'DISMISS_CREW'; crewId: number }
   | { type: 'USE_ITEM'; item: string }
   | { type: 'MOVE_LANDER' }

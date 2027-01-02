@@ -145,18 +145,18 @@ func (w *World) fadeWrecksLocked(inst *SystemInstance) {
 
 // saveCargoLocked sends a share of the cargo of a ship that is lost to the pilot's warehouse at Cradle, but never
 // relics or Hive cores. What they carry for a job is saved too: they still owe all of it, as if they had sold it.
-func (w *World) saveCargoLocked(ps *PlayerSession) {
+func (w *World) saveCargoLocked(ps *PlayerSession, cargo map[catalog.ResourceID]int) {
 	share := ps.bonus("cargoSaved")
 	if share == 0 {
 		return
 	}
-	p, units := &ps.Player, 0
-	for _, rid := range slices.Sorted(maps.Keys(p.Cargo)) {
-		n := p.Cargo[rid] * share / 100
+	units := 0
+	for _, rid := range slices.Sorted(maps.Keys(cargo)) {
+		n := cargo[rid] * share / 100
 		if n <= 0 || rid == catalog.ResourceRelic || rid == catalog.ResourceHiveCore {
 			continue
 		}
-		takeGoods(p.Cargo, rid, n)
+		takeGoods(cargo, rid, n)
 		ps.addToWarehouse(catalog.CoreHomeSystemID, rid, n)
 		units += n
 	}

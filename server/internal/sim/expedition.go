@@ -293,12 +293,13 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, co
 		Action    string `json:"action"`
 		CrewID    int    `json:"crewId"`
 		Item      string `json:"item"`
+		On        bool   `json:"on"`
 		catalog.CrewPack
 	}
 	switch head {
 	case "VIEW_PLANET", "SURVEY_PLANET", "START_EXPEDITION", "MOVE_ROVER", "RESOLVE_SITE", "VAULT_ACTION",
 		"END_EXPEDITION", "FOUND_SETTLEMENT", "RESOLVE_COLONY_EVENT",
-		"HIRE_CREW", "DISMISS_CREW", "USE_ITEM", "MOVE_LANDER", "MOVE_CREW":
+		"HIRE_CREW", "DISMISS_CREW", "USE_ITEM", "MOVE_LANDER", "MOVE_CREW", "CREW_ALONE":
 	default:
 		return false, nil
 	}
@@ -352,6 +353,9 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, co
 		if ps.Expedition != nil {
 			return true, &CmdError{Code: "CONFLICT", Message: "You already have an expedition on the ground."}
 		}
+		if c.Boat != 0 {
+			return true, w.sendBoatLocked(ps, c.PlanetID, hex, c.CrewPack)
+		}
 		g := w.groundLocked(ps, c.PlanetID, false)
 		if g == nil {
 			return true, &CmdError{Code: "FORBIDDEN", Message: "Scan the planet before landing."}
@@ -370,6 +374,11 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, co
 	e := ps.Expedition
 	if e == nil {
 		return true, &CmdError{Code: "INVALID_INPUT", Message: "You have no expedition on the ground."}
+	}
+	if e.Ship != 0 {
+		if done, err := w.dispatchBoatLocked(ps, head, c.On); done {
+			return true, err
+		}
 	}
 	if e.UntilMs > 0 {
 		if head != "END_EXPEDITION" {
@@ -430,6 +439,13 @@ func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError
 	}
 	if r.Message != "" {
 		w.pushEvent(ps, r.Severity, r.Message)
+	}
+	if e != nil && e.Ship != 0 {
+		if r.Ended != "" { // their own ship comes for them
+			clear(e.Haul)
+			w.liftOffLocked(ps)
+		}
+		return nil
 	}
 	if e != nil && e.MaxHull > 0 { // a crew's
 		switch r.Ended {

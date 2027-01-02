@@ -858,6 +858,7 @@ type PlayerState struct {
 	ClaimWaitSec     float64           `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown
 	JumpSpool        *JumpSpoolState   `json:"jumpSpool"`
 	JumpTransit      *JumpTransitState `json:"jumpTransit"`
+	Boat             *Boat             `json:"boat"` // in flight with a crew
 	EmergenceFlash   float64           `json:"emergenceFlash"`
 	HazardDamageRate float64           `json:"hazardDamageRate"`
 	AmbushSystemID   string            `json:"ambushSystemId"` // where the risk was built up
@@ -896,10 +897,19 @@ type Ship struct {
 	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
 	Place   *ShipPlace `json:"place,omitempty"`
 	Carries Hangar     `json:"carries,omitempty"`
+	Away    bool       `json:"away,omitempty"` // down on a planet with a crew, or on its way. Its place in the hangar is kept.
 	Crew    int        `json:"crew,omitempty"` // of a heavy ship, once hired
 	// A heavy ship that was beaten stays where it was, and nobody can fly it until it is repaired.
 	Crippled bool          `json:"crippled,omitempty"`
 	Helpers  []RelayHelper `json:"helpers,omitempty"` // who brought parts when it was built
+}
+
+// Boat is a small ship from a hangar while it flies a crew between a big ship and a planet.
+type Boat struct {
+	HullID HullID  `json:"hullId"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Angle  float64 `json:"angle"`
 }
 
 // Hangar lists the ships inside another by their IDs, the one that came in last at the end. Saves from when
@@ -942,6 +952,15 @@ type ShipPlace struct {
 	Angle     float64            `json:"angle"`
 	Fuel      float64            `json:"fuel"`
 	Cargo     map[ResourceID]int `json:"cargo"`
+	Fight     *ShipFight         `json:"fight,omitempty"`
+}
+
+// ShipFight is what goes on with a heavy ship that its pilot left in the middle of a fight, until drones lose sight of it.
+type ShipFight struct {
+	Left        float64 `json:"left"` // seconds, if no drone sees it
+	Shield      float64 `json:"shield"`
+	MaxHull     float64 `json:"maxHull"`
+	DefenceWait float64 `json:"-"` // until its small guns can shoot another mine
 }
 
 // Vessel is a heavy ship without its pilot, as everyone in the system sees it.
@@ -958,6 +977,7 @@ type Vessel struct {
 	Mounts    []string `json:"mounts"`
 	Bays      []string `json:"bays"`
 	Crippled  bool     `json:"crippled,omitempty"`
+	Hull      float64  `json:"hull,omitempty"` // share of its hull that is left, while it is under attack
 	// Only of a ship being built.
 	SiteID  int                `json:"siteId,omitempty"`
 	Stage   int                `json:"stage,omitempty"`
