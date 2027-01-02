@@ -70,6 +70,7 @@ export const ENCOUNTERS = encounters as unknown as {
     points: { turret: number; shield: number; defence: number; escort: number; wards: Record<string, number> };
     light: { ore: number; slower: number };
     heavy: { ore: number; slower: number };
+    wane: { warnDays: number };
   };
   board: { hours: number; killShare: number; slots: Bounty[][] };
 };

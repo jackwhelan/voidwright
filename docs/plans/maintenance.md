@@ -47,7 +47,7 @@ Decline is slow and visible, and it can make good stories: a city that threw you
 2. **A colony in good order lasts at least 50 days**, with nothing automated at all. The one exception is a [Tycoon](governors.md), who earns more and can lose a colony after 23 days. The game says so before you choose one.
 3. **You see it coming.** Empire always shows how many days your colonies can run without you.
 4. **No debt, and nobody dies.** People move away or choose their own government.
-5. **Raids play no part.** They never touch condition, morale, supplies or the reserve of parts, and cannot push a colony towards revolt or ruin. Neglect in turn doesn't lower defence points. The two slowdowns don't multiply: [the worse one applies](living-colonies.md#defence-and-damage), never below half.
+5. **Raids play no part.** They never touch condition, morale, supplies or the reserve of parts, and cannot push a colony towards revolt or ruin. Neglect in turn doesn't lower defence points, which [wane by themselves](late-game.md#raids-as-built). The two slowdowns don't multiply: [the worse one applies](living-colonies.md#defence-and-damage), never below half.
 
 ## What keeps going while you are away
 
