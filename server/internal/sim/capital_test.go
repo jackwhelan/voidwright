@@ -247,20 +247,31 @@ func TestMeasuredCapitalShips(t *testing.T) {
 	}
 	for name, group := range groups {
 		for _, tool := range []string{ToolCruiser, ToolCaravan, ToolMonolith, ToolHaven} {
-			w, ps, inst := flying(t, tool, group...)
-			for i := range ps.Player.Flown().Mounts {
-				ps.Player.Flown().Mounts[i] = "railgun_h"
-			}
-			pilot, was, sec := scriptedPilot{ps: ps}, vitality(ps), 0.0
-			for ; sec < 120 && len(inst.State.Drones) > 0; sec += 0.05 {
-				if ps.Player.Aim != nil && len(inst.State.Drones) > 0 {
-					ps.Player.Aim.TargetID = inst.State.Drones[0].ID
+			// One start says little: a few steps to the side can double the time. So this is the mean of nine.
+			const starts = 9
+			total, left, was := 0.0, 0.0, 0.0
+			for start := range starts {
+				w, ps, inst := flying(t, tool, group...)
+				for i := range ps.Player.Flown().Mounts {
+					ps.Player.Flown().Mounts[i] = "railgun_h"
 				}
-				pilot.act(t, w, inst, sec)
-				w.Step(0.05)
+				for i := range inst.State.Drones {
+					inst.State.Drones[i].X += float64(start*13 - 52)
+					inst.State.Drones[i].Y += float64(start%3*17 - 17)
+				}
+				pilot, sec := scriptedPilot{ps: ps}, 0.0
+				was = vitality(ps)
+				for ; sec < 300 && len(inst.State.Drones) > 0; sec += 0.05 {
+					if ps.Player.Aim != nil {
+						ps.Player.Aim.TargetID = inst.State.Drones[0].ID
+					}
+					pilot.act(t, w, inst, sec)
+					w.Step(0.05)
+				}
+				total, left = total+sec/starts, left+vitality(ps)/starts
 			}
-			t.Logf("%-24s %-9s %5.1f s, %.0f of %.0f left", name, tool, sec, vitality(ps), was)
-			if sec >= 120 {
+			t.Logf("%-24s %-9s %5.1f s, %.0f of %.0f left", name, tool, total, left, was)
+			if total >= 120 {
 				t.Errorf("a %s does not beat %s in two minutes", tool, name)
 			}
 		}

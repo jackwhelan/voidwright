@@ -87,7 +87,7 @@ const TILT = 0.5;
 /** In a jump you look at the ship from behind and a little above, so that its nose points at the light ahead. */
 const CHASE_TILT = 1.12;
 /** World units to one of the nest's picture, and its mouth and sacs there: x, y and how far each shines. */
-const NEST_UNIT = 86;
+const NEST_UNIT = 120;
 const NEST_LIGHTS = [[0, 0, 0.6], [0.5, 0.42, 0.34], [-0.62, 0.28, 0.3], [-0.2, -0.62, 0.24]];
 /** How wide one tile of a player's station is, in world units. */
 const TILE_SIZE = 18;
@@ -954,7 +954,7 @@ export class TacticalRenderer {
       const big = Math.max(1, scale / 1.5);
       const bw = 28 * big;
       const bx = dr.x - bw / 2;
-      const by = dr.y - (big > 1 ? DRONE_TYPES[dr.variant].radius + 10 : 24);
+      const by = dr.y - radius - 8;
       if (fixed) {
         // Over the busy picture of a stronghold only a thick bar can be read, and the bar at the top says what to shoot at.
         const [wide, high] = [radius * 2, 7 / cam.sysZoom];
@@ -973,7 +973,7 @@ export class TacticalRenderer {
       ctx.fillRect(bx, by + 3, bw * (dr.hull / dr.maxHull), 2);
 
       if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24 * big, '#e05a4f', cam.sysZoom);
-      if (dr.variant !== 'swarm' || selected) this.drawName(dr.x, dr.y + (big > 1 ? 40 : 0) + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
+      if (dr.variant !== 'swarm' || selected) this.drawName(dr.x, dr.y + radius + 10 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
     }
 
     // Active Mining & Salvage Beams
@@ -2081,7 +2081,7 @@ export class TacticalRenderer {
       ctx.drawImage(this.art.glow('#ff7a4a'), x * NEST_UNIT - size, y * NEST_UNIT - size, size * 2, size * 2);
     });
     ctx.restore();
-    this.drawName(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `Hive nest ${nest.name}`, '#e06fa8', zoom);
+    this.drawName(nest.x, nest.y + NEST_UNIT * 1.25 + 12 / Math.min(1, zoom), `Hive nest ${nest.name}`, '#e06fa8', zoom);
   }
 
   /** A fortress, with lines from the parts that cover others to those they cover. */
@@ -2108,7 +2108,7 @@ export class TacticalRenderer {
       ctx.stroke();
       for (const p of parts) {
         if (!p.stands) continue;
-        this.drawPolygon(p.x, p.y, p.pylon ? 34 : 52, p.pylon ? 4 : 6);
+        this.drawPolygon(p.x, p.y, size * (p.pylon ? 0.12 : 0.19), p.pylon ? 4 : 6);
         ctx.stroke();
       }
     }
@@ -2120,7 +2120,7 @@ export class TacticalRenderer {
     ctx.drawImage(this.art.glow('#ff7a4a'), s.x - r, s.y - r, r * 2, r * 2);
     if (s.state === 'fight' && s.phase < 3) {
       const open = parts.filter((p) => p.stands && p.pylon === (s.phase === 1));
-      const covered = [{ x: s.x, y: s.y, reach: 82 }, ...(s.phase === 1 ? parts.filter((p) => !p.pylon).map((p) => ({ ...p, reach: 60 })) : [])];
+      const covered = [{ x: s.x, y: s.y, reach: size * 0.29 }, ...(s.phase === 1 ? parts.filter((p) => !p.pylon).map((p) => ({ ...p, reach: size * 0.215 })) : [])];
       ctx.strokeStyle = HIVE_COLOR;
       ctx.lineWidth = 2.5 / zoom;
       ctx.globalAlpha = 0.3 + 0.35 * glow;
@@ -2742,8 +2742,8 @@ export class TacticalRenderer {
 
     for (const dr of s.drones) {
       if (dr.covered) continue;
-      const { fixed, radius } = DRONE_TYPES[dr.variant];
-      if (Math.hypot(dr.x - wx, dr.y - wy) <= (fixed ? radius : 20) + pad) return { id: dr.id, kind: 'drone' };
+      const { radius } = DRONE_TYPES[dr.variant];
+      if (Math.hypot(dr.x - wx, dr.y - wy) <= Math.max(radius, 20) + pad) return { id: dr.id, kind: 'drone' };
     }
     for (const ship of snap.fleetShips) {
       if (getAutomatedShipVisibleSystemId(ship) !== s.star.id) continue;

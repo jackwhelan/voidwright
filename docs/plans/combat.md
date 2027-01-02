@@ -114,3 +114,20 @@ Each step can be released on its own.
 4. **Nests and the Hive carrier**: built.
 
 The existing defence research keeps its effects. Missiles, nest scanners and stronger abilities become tier 3 projects.
+
+## Bigger Hive ships
+
+On 2 January 2027 Jack asked for bigger Hive ships and bases, with fights about as hard as before. A drone's `radius` sets both its picture and how easy it is to hit, so both grew.
+
+| | Before | Now |
+|---|---|---|
+| Ships and the nest | 1 | 1.4 times as big |
+| Strongholds and their parts | 1 | 1.25 times as big |
+| Hull and shield of all ships but the carrier | 1 | about 1.1 times |
+| Drones that heavy guns hit for only 35% | under 20 in radius | under 28, the same kinds |
+| A stronghold's distance outside the last planet's path | 480 | 550 |
+
+- **Size alone** made fights 0 to 11% shorter for a pilot who aims well, and 14 to 30% shorter for one whose aim wanders by up to 7 degrees.
+- **With 10% more hull and shield** a good shot needs about as long as before, from 1% less to 14% more, and a wandering one 7 to 22% less. With 20% more, good shots needed 9 to 21% longer, which Jack did not ask for.
+- **The carrier and the strongholds** kept their hull: they were already too big to miss. Nests take from 3% less to 8% more time, and sieges 6% less to 6% more.
+- **Strongholds grew less** than the ships, because at 1.4 times they no longer fit on a phone at the widest zoom.

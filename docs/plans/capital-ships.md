@@ -225,7 +225,7 @@ Class 3 flies like today's ships. From class 4 the ship no longer turns to where
 
 | Target | Damage of a battery |
 |---|---|
-| Small: under 20 in radius, which is every drone except the Sentinel and the carrier | 35% |
+| Small: under 28 in radius, which is every drone except the Sentinel and the carrier | 35% |
 | Sentinels and Hive carriers | 100% |
 | Things that cannot move, which are the parts of [strongholds](late-game.md#hive-strongholds) | 200% (built) |
 

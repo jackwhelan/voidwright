@@ -90,14 +90,14 @@ A Marksman or Mender hides behind a Warden if its group has one. A Snare hides b
 
 | | Hull | Shield | Armour | Damage a second | Heavy hit | Weapon range | Speed | Notices you at |
 |---|---|---|---|---|---|---|---|---|
-| Patrol drone | 150 | 90 | – | 11 | – | 240 | 155 | 320 |
-| Swarm drone | 38 | – | – | 4 | – | 150 | 205 | 340 |
-| Marksman | 130 | 80 | 15% | – | 65 | 504 | 110 | 480 |
-| Warden | 220 | 160 | 30% | 7 | – | 250 | 130 | 360 |
-| Mender | 110 | 60 | – | 4 | – | 320 | 140 | 360 |
-| Minelayer | 140 | 90 | – | 7 | 55 a mine | 280 | 185 | 380 |
-| Snare | 240 | 120 | 15% | 4 | – | 320 | 90 | 640 |
-| Sentinel | 420 | 240 | 35% | 24 | 120 | 310 (beam 420) | 125 | 380 |
+| Patrol drone | 165 | 100 | – | 11 | – | 240 | 155 | 320 |
+| Swarm drone | 42 | – | – | 4 | – | 150 | 205 | 340 |
+| Marksman | 145 | 90 | 15% | – | 65 | 504 | 110 | 480 |
+| Warden | 240 | 175 | 30% | 7 | – | 250 | 130 | 360 |
+| Mender | 120 | 65 | – | 4 | – | 320 | 140 | 360 |
+| Minelayer | 155 | 100 | – | 7 | 55 a mine | 280 | 185 | 380 |
+| Snare | 265 | 130 | 15% | 4 | – | 320 | 90 | 640 |
+| Sentinel | 460 | 265 | 35% | 24 | 120 | 310 (beam 420) | 125 | 380 |
 | Hive carrier | 16,000 or 22,000 | 1,500 or 2,500 | 30% | 30 | 140 | 420 (beam 700) | 55 | 800 |
 
 **Armour** keeps out that share of damage to the hull. It does nothing for shields.
