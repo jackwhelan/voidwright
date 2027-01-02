@@ -89,14 +89,20 @@ func TestASmallShipTakesACrewDown(t *testing.T) {
 // A crew by itself comes home with something from any planet, and nobody is hurt.
 func TestACrewByItself(t *testing.T) {
 	trips, goals, lost, found := 0, 0, 0, 0.0
-	for _, sys := range []string{"core-2", "core-3", "core-5", "core-8", "core-12"} {
-		for n := 1; n <= 3; n++ {
-			for _, goal := range []string{"sites", "far", "ore"} {
-				id := fmt.Sprintf("%s-p%d", sys, n)
-				w := newContractWorld(t)
-				if w.planetLocked(id) == nil {
-					continue
+	var planets []string
+	t.Run("planets", func(t *testing.T) {
+		w := newContractWorld(t)
+		for _, sys := range []string{"core-2", "core-3", "core-5", "core-8", "core-12"} {
+			for n := 1; n <= 3; n++ {
+				if id := fmt.Sprintf("%s-p%d", sys, n); w.planetLocked(id) != nil {
+					planets = append(planets, id)
 				}
+			}
+		}
+	})
+	for _, id := range planets {
+		for _, goal := range []string{"sites", "far", "ore"} {
+			t.Run(id+" "+goal, func(t *testing.T) { // each on its own, or their worlds all stay open at once
 				w, ps, _ := havenWorld(t, id)
 				ps.Player.Cargo = map[catalog.ResourceID]int{}
 				sendBoat(t, w, ps, id, goal)
@@ -115,10 +121,10 @@ func TestACrewByItself(t *testing.T) {
 					lost++
 				}
 				if value == 0 || slices.ContainsFunc(ps.Crew.Members, func(m catalog.CrewMember) bool { return m.Hurt }) {
-					t.Errorf("%s, %s: worth %.0f, %+v", id, goal, value, e)
+					t.Errorf("worth %.0f, %+v", value, e)
 				}
-				t.Logf("%-10s %-5s %3d steps, goal %2d, worth %6.0f", id, goal, e.Steps, e.Done, value)
-			}
+				t.Logf("%d steps, goal %d, worth %.0f", e.Steps, e.Done, value)
+			})
 		}
 	}
 	t.Logf("%d trips, %d goals, worth %.0f on average", trips, goals, found/float64(trips))
