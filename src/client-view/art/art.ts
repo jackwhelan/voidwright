@@ -47,6 +47,8 @@ export interface BuildingLook {
   seed: number;
   /** Nobody looks after it: it is dark and grimy. */
   worn: boolean;
+  /** It has collapsed. */
+  ruin?: boolean;
 }
 
 interface Program {
@@ -562,7 +564,7 @@ export class Art {
    * `final` is false while a better one is on its way.
    */
   building(look: BuildingLook, style: TownStyle, night: boolean, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
-    const kind = TOWN_KINDS.indexOf(look.kind) + (style.gentle ? TOWN_KINDS.length : 0);
+    const kind = TOWN_KINDS.indexOf(look.kind) + ((style.gentle ? 1 : 0) + (look.ruin ? 2 : 0)) * TOWN_KINDS.length;
     if (!TOWN_KINDS.includes(look.kind)) return { canvas: null, final: true }; // from a newer server
     const size = this.sizeFor(Math.min(px, LARGE_KINDS.includes(look.kind) ? { high: 512, medium: 384, low: 256 }[this.quality] : this.quality === 'high' ? 384 : 256));
     const prefix = `town|${kind}|${look.level}|${look.seed}|${look.worn}|${night}|${style.tint}|${style.cap}|`;

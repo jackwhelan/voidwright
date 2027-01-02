@@ -2,7 +2,7 @@ import type { SurfaceRuin, SurfaceSettlement } from '../../sim-core/expedition';
 import { TOWN } from '../../sim-core/buildings';
 import { hexNeighbors } from '../../sim-core/planets';
 import { type Art, type BuildingLook, idNumber, TOWN_REACH, TOWN_RISE, type TownStyle } from './art';
-import { drawBuilding, drawPort, drawProject, drawRoad } from './buildings';
+import { drawBuilding, drawPort, drawProject, drawRoad, drawRubble } from './buildings';
 import { PORT_KIND, portPads } from './port-models';
 import { PROJECT_SCALE } from './project-models';
 import type { ObjectKind } from './shaders';
@@ -256,7 +256,11 @@ export class Towns {
       for (const hex of roads ?? []) if (!ruin || (!this.plots.has(hex) && !this.roads.has(hex))) this.roads.set(hex, { ruin, dark: ruin || look >= 3 });
     };
     for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false, s);
-    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true, r);
+    for (const r of v.ruins ?? []) {
+      // Nobody says how far it had grown, but what it had built does.
+      const stage = TOWN.stages.findIndex((s) => s.places >= (r.buildings?.length ?? 0));
+      put(r.hex, stage < 0 ? TOWN.stages.length - 1 : stage, r.buildings, r.roads, 3, true, r);
+    }
     // How busy the streets of each colony are, by the plots beside them.
     this.busy.clear();
     for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : []), ...(s.port ? portHexes(s.port.hex, v.width, v.height) : [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
@@ -323,7 +327,7 @@ export class Towns {
       ctx.globalAlpha = 1;
       const shown = this.picture(ctx, t.plot, look, t.x, t.y, t.size, dark, dpr);
       if (!shown && t.at) this.stand(ctx, t.at, size, dark);
-      if (shown && t.plot.kind === 'space_elevator' && t.plot.level === 3) this.cable(ctx, t.x, t.y, size, dark, t.plot);
+      if (shown && t.plot.kind === 'space_elevator' && t.plot.level === 3 && !t.plot.ruin) this.cable(ctx, t.x, t.y, size, dark, t.plot);
       if (t.plot.kind === 'generator' && !t.plot.worn && t.plot.level > 1) {
         for (const [dx, dy] of t.plot.level > 2 ? [[-0.36, 0.2], [0.34, 0.28]] : [[-0.36, 0.2]]) {
           this.steam.push({ x: t.x + dx * size, y: t.y - (dy + 0.72) * size, phase: idNumber(v.planetId, Math.round(t.at!.hex * 3 + dx * 9)), night: dark });
@@ -342,13 +346,12 @@ export class Towns {
     this.missing ||= day?.final === false || night?.final === false;
     const r = size * TOWN_REACH;
     const top = y - size * TOWN_RISE - r;
-    const full = plot.ruin ? 0.7 : 1;
     if (day?.canvas) {
-      ctx.globalAlpha = full;
+      ctx.globalAlpha = 1;
       ctx.drawImage(day.canvas, x - r, top, r * 2, r * 2);
     }
     if (night?.canvas) {
-      ctx.globalAlpha = full * (day?.canvas ? dark : 1);
+      ctx.globalAlpha = day?.canvas ? dark : 1;
       ctx.drawImage(night.canvas, x - r, top, r * 2, r * 2);
     }
     return Boolean(day?.canvas ?? night?.canvas);
@@ -362,17 +365,21 @@ export class Towns {
       const fade = ctx.createLinearGradient(0, from, 0, to);
       fade.addColorStop(0, `${color}ff`);
       fade.addColorStop(1, `${color}00`);
-      ctx.globalAlpha = plot.ruin || plot.worn ? 0.25 : 0.9;
+      ctx.globalAlpha = plot.worn ? 0.25 : 0.9;
       ctx.fillStyle = fade;
       ctx.fillRect(x - (wide * unit) / 2, to, wide * unit, from - to);
     }
     ctx.globalAlpha = 1;
-    if (!plot.ruin && !plot.worn) this.cables.push({ x, y, night });
+    if (!plot.worn) this.cables.push({ x, y, night });
   }
 
   /** The plain drawing, for small hexes, for devices without a graphics chip, and until a picture is ready. */
-  private stand(ctx: Ctx, { x, y, plot }: Placed, size: number, dark: number): void {
-    ctx.globalAlpha = plot.ruin ? 0.45 : plot.worn ? 0.6 : 1;
+  private stand(ctx: Ctx, { hex, x, y, plot }: Placed, size: number, dark: number): void {
+    if (plot.ruin) {
+      if (plot.kind !== GROUND) drawRubble(ctx, plot.kind, hex, x, y, size * (plot.large ? PROJECT_SCALE : 1));
+      return;
+    }
+    ctx.globalAlpha = plot.worn ? 0.6 : 1;
     if (plot.kind === PORT_KIND) drawPort(ctx, this.gentle, plot.level, x, y, size, plot.worn ? 0 : dark);
     else if (plot.large) drawProject(ctx, plot.kind, plot.level, x, y, size, plot.worn ? 0 : dark);
     else if (plot.kind !== GROUND) drawBuilding(ctx, plot.kind, plot.kind === 'hub' ? 1 : plot.level, x, y, size, plot.worn ? 0 : dark);
@@ -439,7 +446,7 @@ export class Towns {
   private streets(ctx: Ctx, look: Look, placed: readonly Placed[], size: number, night: (x: number) => number, id: string): { x: number; y: number; size: number; plot: Plot }[] {
     ctx.fillStyle = look.street;
     for (const p of placed) {
-      ctx.globalAlpha = p.plot.ruin ? 0.6 : 1;
+      ctx.globalAlpha = p.plot.ruin ? 0.25 : 1;
       hexagon(ctx, p.x, p.y, size * 1.055);
       ctx.fill();
     }

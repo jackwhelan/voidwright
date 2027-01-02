@@ -146,6 +146,10 @@ describe('towns', () => {
       expect(kind, b.id).toBeGreaterThanOrEqual(0);
       expect(shaderSource('town', kind)).toContain(`#define KIND ${kind}\n#define GENTLE 0\n`);
       expect(shaderSource('town', kind + TOWN_KINDS.length)).toContain(`#define KIND ${kind}\n#define GENTLE 1\n`);
+      // Those of lost colonies are rubble, and only they pay for it.
+      expect(shaderSource('town', kind)).toContain('#define RUIN 0\n');
+      expect(shaderSource('town', kind + TOWN_KINDS.length * 2)).toContain(`#define KIND ${kind}\n#define GENTLE 0\n#define RUIN 1\n`);
+      expect(shaderSource('town', kind + TOWN_KINDS.length * 3)).toContain(`#define KIND ${kind}\n#define GENTLE 1\n#define RUIN 1\n`);
     }
     expect(Object.keys(TOWN_LOOKS).sort()).toEqual([...PLANET_KINDS].sort());
   });

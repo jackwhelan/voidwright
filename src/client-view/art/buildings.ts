@@ -31,6 +31,31 @@ export function drawBuilding(ctx: Ctx, kind: string, level: number, x: number, y
   ctx.restore();
 }
 
+/** The plain drawing of a ruin: broken walls and stones, a few in the building's colour. `size` is that of what stood there. */
+export function drawRubble(ctx: Ctx, kind: string, hex: number, x: number, y: number, size: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = 'rgba(14,20,28,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0.1, 0.84, 0.68, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const luck = (n: number) => ((Math.sin((hex % 97) * 12.9 + n * 78.2) * 43758.5) % 1 + 1) % 1;
+  for (let i = 0; i < 9; i++) {
+    const turn = i * 2.4 + luck(0) * 6;
+    const far = 0.62 * Math.sqrt(i / 9);
+    const r = 0.1 + 0.12 * luck(i + 1);
+    const [px, py] = [Math.cos(turn) * far, Math.sin(turn) * far * 0.85];
+    for (const [color, up] of [[DARK, 0], [i % 4 === 1 ? COLORS[kind] ?? SHADE : i % 2 ? SHADE : '#9aa3ac', 0.09]] as const) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let k = 0; k < 5; k++) ctx.lineTo(px + r * (0.7 + 0.5 * luck(i * 5 + k)) * Math.cos(k * 1.257), py - up + r * (0.7 + 0.5 * luck(i * 5 + k)) * Math.sin(k * 1.257));
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 /** The plain drawing of a spaceport, with its pads where ships stand. */
 export function drawPort(ctx: Ctx, gentle: boolean, level: number, x: number, y: number, size: number, night: number): void {
   const unit = Math.sqrt(7);

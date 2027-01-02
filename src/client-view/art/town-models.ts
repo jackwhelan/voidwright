@@ -9,6 +9,40 @@ import { PROJECT_KINDS, PROJECT_MAP, PROJECT_SHAPES } from './project-models';
 export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS, ...MONUMENT_KINDS, PORT_KIND];
 /** Those that cover seven hexes. */
 export const LARGE_KINDS = [...PROJECT_KINDS, PORT_KIND];
+
+/**
+ * Turns a model, whose distance and material are in `was`, into its ruin: walls round nothing, broken off at uneven heights, and
+ * what fell lying in and around them. So each building's ruin has its own outline and colours.
+ */
+const RUBBLE = `
+  float salt=uSeed*3.7+float(KIND)*1.9;
+  float at=noise(p.xy*2.7/WS+salt), nick=noise(p.xy*13./WS+salt);
+  float broken=WS*(.07+.85*smoothstep(.42,.74,at)+.13*nick)*(.70+.15*uLevel);
+#if KIND==5 || KIND==9
+  broken=min(broken,.52); // or dishes and barrels would hang in the air
+#endif
+  float wall=max(max(was.x,-was.x-.045*WS),p.z-broken);
+  ADD(wall*.7,was.y);
+  // A heap, highest in the middle, and lumps on it.
+  float l=length(p.xy), heap=WS*(.26*smoothstep(.78,.10,l)*noise(p.xy*3.6/WS+salt+9.)-.035+.05*nick);
+#if KIND==3
+  heap-=smoothstep(pit+.06,pit,length(p.xy-vec2(-.12,-.05))); // a pit stays open
+#elif KIND==15 || HARBOUR
+  heap-=smoothstep(KIND==15?.58:.84,KIND==15?.52:.78,l);
+#endif
+  if(p.z<heap+.35*WS&&l<.95){
+    ADD(max(p.z-heap,l-.84)*.6,CON);
+    for(int k=0;k<2;k++){
+      float cell=(k==0?.27:.17)*WS; vec2 c=floor(p.xy/cell+float(k)*.5), o=(c+.5-float(k)*.5)*cell; float luck=h2(c+salt+float(k)*17.);
+      if(luck<.52||length(o)>.76) continue;
+      vec3 q=p-vec3(o,heap+cell*.08); q.xy=rot(luck*19.)*q.xy; q.xz=rot((luck-.6)*1.7)*q.xz;
+      ADD(rbox(q,cell*vec3(.16+.20*fract(luck*7.),.12+.12*fract(luck*13.),.05+.13*fract(luck*23.)),.006)*.7,luck>.90?STEEL:luck>.74?was.y:CON);
+    }
+  }
+  // Girders that came down across it.
+  for(int k=0;k<2;k++){ float a=h1(salt+float(k)*5.)*6.2832; vec2 u=vec2(cos(a),sin(a)), o=vec2(-u.y,u.x)*(h1(salt+float(k))-.5)*.7;
+    ADD(cap(p,vec3(o-u*.42*(WS+.3),.05*WS),vec3(o+u*.34*(WS+.3),WS*(.12+.30*h1(salt+float(k)*3.))),.016*WS+.004),STEEL); }
+`;
 const MODELS = `
 precision highp float;
 uniform vec2 uRes; uniform float uNight, uSeed, uMode;
@@ -115,6 +149,9 @@ ${PORT_PAD}
   ADD(pad,PAD);
   // A kerb round every plot.
   ADD(max(hexp(p-vec3(0,0,.03),.925,.03),-hexp(p-vec3(0,0,.03),.885,.1)),CON); }
+#endif
+#if RUIN
+  vec2 under=R; R=vec2(9.,0.); vec3 place=p; // some models move p
 #endif
 #if KIND==0
   #if GENTLE
@@ -225,6 +262,9 @@ house(p-vec3(L3?-.12:0.,-.38,.02),vec3(L2?.42:.26,.14,L2?.13:.08)); ADD(box(p-ve
   #endif
 ${PROJECT_MAP}${MONUMENT_MAP}#elif PORT
 ${PORT_MAP}#endif
+#if RUIN
+  { vec2 was=R; R=under; p=place; ${RUBBLE} }
+#endif
   return R;
 }
 vec3 normal(vec3 p){ vec2 e=vec2(.003,-.003); return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }
@@ -336,7 +376,14 @@ void paint(vec3 p, vec3 n, float m, out vec3 a, out vec3 e, out float gloss){
 #elif KIND==19
   if(m>27.2&&m<27.8){ float k=noise(p.xz*9.)*.6+noise(p.xz*21.)*.4; a=mix(vec3(.08,.32,.55),vec3(.32,.62,.30),smoothstep(.48,.58,k)); a=mix(a,vec3(.95),smoothstep(.62,.72,noise(p.xz*vec2(6.,17.)+4.))); e=a*.35; gloss=.6; }
 #endif
+#if RUIN
+  // Plants have died. Over time the world covers what lies flat: with sand or snow, moss on green worlds, or ash.
+  if(m>5.5&&m<6.5||m>21.5&&m<22.5) a=mix(vec3(.34,.27,.16),vec3(.52,.44,.27),g)*(.6+.5*n.z);
+  { vec3 cover=uCap.a>.01?uCap.rgb:GENTLE==1?vec3(.27,.38,.17):vec3(.25,.23,.23); a=mix(a,cover*(.8+.35*g),.65*smoothstep(.45,.9,n.z)*smoothstep(.42,.66,noise(p.xy*5.+11.)+.25*g)); }
+  a=mix(vec3(dot(a,vec3(.3,.59,.11))),a,.62)*(.52+.3*noise(p.xy*6.+p.z*5.)); e=vec3(0.); gloss*=.2;
+#else
   if(uWorn>.5){ float grime=noise(p.xy*8.+p.z*6.); a=mix(vec3(dot(a,vec3(.3,.59,.11))),a,.42)*(.38+.34*grime); a=mix(a,vec3(.23,.15,.10),smoothstep(.55,.8,grime)*.55); e=vec3(0.); gloss*=.15; }
+#endif
 }
 void main(){
   vec2 uv=(gl_FragCoord.xy/uRes*2.-1.)*1.6; uv.y+=.4;
@@ -357,9 +404,19 @@ void main(){
     l+=gloss*(day*pow(max(dot(r,SUN),0.),26.)*s*.9 + sky*fr*.55 + sky*max(r.z,0.)*.10);
     l+=e*e*mix(.06,1.35,uNight)*(.7+.3*occ);
     vec3 c=l/(l+.74)*1.40; c=pow(max(c,0.),vec3(.5)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.12);
-    o=vec4(c,1.); if(uMode>.5){ o=vec4(pow(e,vec3(1.2)),max(e.x,max(e.y,e.z))); o.rgb*=1.; }
+    o=vec4(c,1.);
+#if RUIN
+    { // The plot's edge crumbles, and the ground comes back through it.
+#if GREAT
+    float in_=-flower(p.xy);
+#else
+    float in_=-hexa(p.xy,.94);
+#endif
+    o.a=mix(1.,smoothstep(.16,.42,noise(p.xy*5./WS+uSeed*9.)+in_*3./WS-.42),smoothstep(.12*WS,.05*WS,p.z)); }
+#endif
+    if(uMode>.5){ o=vec4(pow(e,vec3(1.2)),max(e.x,max(e.y,e.z))); o.rgb*=1.; }
   } else if(uMode<.5&&!SPACE){ vec3 p=ro+rd*tg; float s=shadow(p+vec3(0,0,.01)); float edge=smoothstep(1.35,1.,length(p.xy)); o=vec4(vec3(.01,.02,.04)*.0,(1.-s)*.5*(1.-uNight*.5)*edge); }
-#if KIND==10 || (KIND==7 && !GENTLE) || KIND==13
+#if (KIND==10 && !RUIN) || (KIND==7 && !GENTLE) || KIND==13
   { // a bubble over the whole plot
     #if KIND==10
     vec3 c=vec3(0,0,.02); float r=.71+.05*uLevel; vec3 tint=vec3(.62,.40,1.);
@@ -385,11 +442,18 @@ void main(){
       float w=max(smoothstep(.465,.49,abs(fract(az*12./6.2832)-.5)+.05*(1.-cos(el))),smoothstep(.46,.485,abs(fract(el*2.6)-.5))); float sp=pow(max(dot(reflect(rd,n),SUN),0.),30.)*(1.-uNight); float al=.07+.34*f+.55*w+.6*sp; vec3 col=mix(tint,vec3(1.),w*.4+sp)*mix(.92,.42,uNight);
       if(uMode>.5) al=0.;
       #endif
+      #if RUIN
+      // Only shards of the glass are left, above a ragged edge.
+      al*=step(p.z,.10+.55*noise(vec2(az*2.2+4.,1.))*noise(vec2(az*7.,3.))*2.); col*=.6;
+      #endif
       al=clamp(al,0.,.9); o.rgb=mix(o.rgb,col,al); o.a=o.a+(1.-o.a)*al; } }
   }
 #endif
   gl_FragColor=vec4(o.rgb*o.a,o.a);
 }`;
 
-/** `kind` counts the kinds in the harsh style and then again in the gentle one. */
-export const townSource = (kind: number): string => `#define KIND ${kind % TOWN_KINDS.length}\n#define GENTLE ${kind < TOWN_KINDS.length ? 0 : 1}\n${MODELS}`;
+/** `kind` counts the kinds in the harsh style, then again in the gentle one, and then both once more as ruins. */
+export const townSource = (kind: number): string => {
+  const style = Math.floor(kind / TOWN_KINDS.length);
+  return `#define KIND ${kind % TOWN_KINDS.length}\n#define GENTLE ${style % 2}\n#define RUIN ${style > 1 ? 1 : 0}\n${MODELS}`;
+};
