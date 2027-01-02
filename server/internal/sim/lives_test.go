@@ -167,14 +167,14 @@ func TestCaptainsAskAtMostOnceADay(t *testing.T) {
 
 // Every answer to every word can be given, and no ship is lost by any.
 func TestEveryWordCanBeAnswered(t *testing.T) {
+	w, ps := fleetWorld(t, 1) // one for all, as each world opens a database
+	w.manShipsLocked(ps)
 	for _, word := range catalog.Lives.Captains.Words {
 		for answer, a := range word.Answers {
 			replies := map[string]bool{}
 			for try := range 40 {
-				w, ps := fleetWorld(t, 1)
-				w.manShipsLocked(ps)
 				ps.FleetShips[0].Role = word.Roles[0]
-				ps.Lives.NextLetter = try
+				ps.Lives.NextLetter, ps.Lives.Letters, ps.Lives.Words = try, nil, nil
 				for _, other := range catalog.Lives.Captains.Words {
 					if other.ID != word.ID {
 						ps.Lives.Words = append(ps.Lives.Words, other.ID)
@@ -205,7 +205,7 @@ func TestEveryWordCanBeAnswered(t *testing.T) {
 		}
 	}
 	// A late ship does nothing for that time, and then goes on.
-	w, ps := fleetWorld(t, 1)
+	w, ps = fleetWorld(t, 1)
 	plainCaptains(w, ps)
 	ps.Lives.Captains[0].LateSec = 600
 	pass(w, 590)
