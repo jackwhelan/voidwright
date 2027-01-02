@@ -145,12 +145,12 @@ function cometHtml(snap: SimStateSnapshot, e: SkyEvent): string {
   return `
     ${e.phase === 'shell' ? `<div class="vw-sky-part"><div class="vw-give"><strong>The shell</strong><span>${Math.floor(e.done * 100)}% cracked</span></div>${meterHtml(e.done, 1, 'warn')}<small>${crew}${snap.multiplayer ? `It takes about ${e.need} minutes of work, for everybody together.` : `It takes about ${e.need} minutes of work.`} Nothing you do is lost when it moves on.</small></div>` : ''}
     ${partHtml(e)}
-    <h3 class="vw-sub-head">How to open it</h3>
+    ${e.paid && e.phase === 'heart' ? '' : `<h3 class="vw-sub-head">${e.phase === 'shell' ? 'How to open it' : 'How to do your part'}</h3>
     <ul class="vw-sky-steps">
       ${step('deuterium', 'Mine the ice around it', 'You keep what you mine. By hand it goes faster')}
       ${step('autocannon-1', 'Or shoot the comet', 'Tap Combat, and aim at it')}
       ${e.stop + 1 >= SKY.comet.hive.fromStop ? step('ui_shield', 'Drive off the Hive', 'It wants the comet too, this far out') : ''}
-    </ul>
+    </ul>`}
     ${e.phase === 'shell' ? `<h3 class="vw-sub-head">Where to open it</h3><p class="vw-muted-note">Further out, the heart is rarer, and the Hive comes from stop ${SKY.comet.hive.fromStop} on. Where it breaks, the system keeps a field of ice for good.</p><ol class="vw-sky-path">${stops}</ol>` : ''}`;
 }
 

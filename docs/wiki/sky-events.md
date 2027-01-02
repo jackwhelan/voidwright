@@ -54,7 +54,7 @@ Without it, this happens when the star bursts:
 | Your | Without shields |
 |---|---|
 | Outpost | Is destroyed, with what is in its store |
-| Colony | Is lost [as if you had neglected it](colonies.md): a small one falls into ruin, where only you can settle again for 30 days at half the price. A bigger one runs itself, and you can win it back |
+| Colony | Is lost [as if you had neglected it](colonies.md#losing-a-colony): a small one falls into ruin, where only you can settle again for 30 days at half the price. A bigger one runs itself, and you can win it back |
 | Station | Works 60% slower for three days, unless you repair it under **Empire** |
 
 Your ships, warehouses and monuments are always safe, and so is everything in the Core.
