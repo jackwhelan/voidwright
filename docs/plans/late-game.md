@@ -92,7 +92,7 @@ The wait is caused by the price of one project, Grav-Forging. Measured with the 
 
 These are the hours from a Meridian to the drive, against a target of 4 to 6. The simulator reports steps of 2 hours for these small groups, because it averages whole sessions of play.
 
-- **Built** on 2 January 2027, for 30,000 cr instead of 45,000 as well: [the results](what-is-left.md#2-a-quicker-tier-iii).
+- **Built** on 2 January 2027, for 30,000 cr, 60 Industrial and 20 Precursor Data, without a relic: [the results](what-is-left.md#2-a-quicker-tier-iii).
 - **Settled in the production plan:** 120 Industrial, 20 Precursor Data and 1 relic, and relics return twice as fast.
 - **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, which the simulator leaves out.
 - **Faster relics solve it.** With relics returning twice as fast as well, the production plan measured **6 hours with 20 players**, in one run. Runs differ by a few hours.
@@ -183,7 +183,7 @@ A long lane of its own at the end of Shipwright. The ship plan owns its ships an
 | 7 | Flagship | 225 h | **Precursor Slipstream Matrix** | 180,000 cr, 2 relics, 12 Hive cores |
 | | **Total** | | | **894,000 cr, 5 relics, 16 Hive cores** |
 
-- With Grav-Forging's own relic that makes the agreed 6.
+- That is one less than the agreed 6, because Grav-Forging needs no relic since 2 January 2027.
 - **Each class from cruisers up needs one project from another branch.** The way to the flagship then passes through mining, exploring and defending, instead of being one long bar to fill.
 - **Data** comes to about 8,300, of which 5,500 Industrial. That is 73 hours of mining, spread over the 160 hours after the tier III drive.
 - **Time:** at most 24 hours for one project, except 72 for the last.
@@ -214,14 +214,14 @@ With the production plan's faster rate, about two relics a week return for each 
 
 | Use | Relics |
 |---|---|
-| Ship line and Grav-Forging | 6 |
+| Ship line | 5 |
 | Deep Wards, Siege Shielding, Slipstream | 3 |
-| **Needed for a flagship** | **9** |
+| **Needed for a flagship** | **8** |
 | Climate Works, Caretaker Systems, Remote Trading | 3 |
 | Two doctrines | 4 |
-| **Everything** | **16**, plus some to study for Precursor Data |
+| **Everything** | **15**, plus some to study for Precursor Data |
 
-That leaves about 10 to study or trade. [Strongholds](#hive-strongholds) give more, for pilots who fight instead of search.
+That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give more, for pilots who fight instead of search.
 
 ## Raids
 
