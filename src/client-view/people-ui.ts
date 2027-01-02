@@ -83,7 +83,7 @@ const answeredHtml = (p: Person, chapter: number, answers: readonly number[]): s
   const c = p.chapters[chapter];
   const a = c.answers[answers[chapter]];
   const gift = giftText(c);
-  return `<div class="vw-talk">${linesHtml(textOf(p, chapter, answers))}<p class="vw-talk-you"><small>You</small>${a.text}</p><p>${spoken(a.reply)}</p>${gift ? `<p class="vw-talk-gift">${icon('ui_check')}They gave you ${gift}.</p>` : ''}</div>`;
+  return `<div class="vw-talk">${linesHtml(textOf(p, chapter, answers))}<p class="vw-talk-you"><small>You</small>${a.text}</p><p>${spoken(a.reply)}</p>${gift ? `<p class="vw-talk-gift">${icon('ui_check')}They gave you ${gift}.${c.gift?.big ? ' Look in your warehouse.' : ''}</p>` : ''}</div>`;
 };
 
 /** Everybody who has written so far. */
@@ -192,6 +192,8 @@ export class People {
     this.last = html;
     body.innerHTML = html;
     bindFolds(body);
+    // Right after an answer, the reply and the gift must not hide below the screen.
+    if (p && this.just !== null) body.querySelector('.vw-letter')?.scrollIntoView({ block: 'end' });
   }
 
   private onPage(at: Element): void {

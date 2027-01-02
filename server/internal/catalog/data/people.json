@@ -48,17 +48,17 @@
         },
         {
           "title": "A light in the window",
-          "when": [{ "what": "hauls", "n": 10 }, { "what": "earned", "n": 750000 }],
+          "when": [{ "what": "hauls", "n": 25 }, { "what": "earned", "n": 750000 }],
           "text": [],
           "endings": [
-            ["A hauler brought in an old beacon today. Patient Margin, it says, and under that, scratched in by hand: *landed, all forty, tell Maren the soup was fine*. It's seven years old. It took the slow way.", "So she's out there, growing things. Nine stays free. She's not late any more. She's just far."],
-            ["The kids named their ship the Second Margin. They asked first. I said I didn't mind, and then I had to go and shout at a crane. It had done nothing. It knows that.", "Yesterday they hauled in an old beacon. Scratched in by hand: *landed, all forty, tell Maren the soup was fine*. If nine had been empty, nobody would have brought it."]
+            ["A hauler brought in an old beacon today. Patient Margin, it says, and under that, scratched in by hand: *landed, all forty, tell Maren the soup was fine*. It's seven years old. It took the slow way.", "So she's out there, growing things. Nine stays free. She's not late any more. She's just far.", "There's a Freighter in berth four. Her owner swapped her for a boat. Yours now. I did the form."],
+            ["The kids named their ship the Second Margin. They asked first. I said I didn't mind, and then I had to go and shout at a crane. It had done nothing. It knows that.", "Yesterday they hauled in an old beacon. Scratched in by hand: *landed, all forty, tell Maren the soup was fine*. If nine had been empty, nobody would have brought it.", "There's a Freighter in berth four. Her owner swapped her for a boat. Yours now. I did the form."]
           ],
           "answers": [
             { "text": "So she's alive.", "reply": "She's alive, and she still owes me a dinner. Go on. You have a schedule, and I have something in my eye. It's the dock. The dock is in my eye." },
             { "text": "What about the soup?", "reply": "I told her it was too salty. Nine years ago. She did hear me, then." }
           ],
-          "gift": { "goods": { "food": 20 } }
+          "gift": { "big": true, "goods": { "packed_freighter": 1 } }
         }
       ]
     },
@@ -110,14 +110,14 @@
           "when": [{ "what": "ore", "n": 16000 }, { "what": "veins", "n": 3 }],
           "text": [],
           "endings": [
-            ["Eleven ships have been to see it. I listened in on the beacon. One had a cutter. Sat there an hour, that one did, then switched the lights off and went home.", "Somebody left a mug for Wren. Clean one, too, so it wasn't a miner. I never told anybody that name but you. Here, take my old chart. There's a vein on it that doesn't sing. That one you can cut."],
-            ["I sleep well now. First time since Wren. It's a weight, a thing only you know, and you've got the other end of it.", "If you sit there a while, hum something. Nothing with a chorus. It answers a little late, like somebody thinking about it. Here, take my old chart. There's a vein on it that doesn't sing. That one you can cut."]
+            ["Eleven ships have been to see it. I listened in on the beacon. One had a cutter. Sat there an hour, that one did, then switched the lights off and went home.", "Somebody left a mug for Wren. Clean, so not a miner. I never told anybody that name but you. Here, take my old chart. There's a vein on it that doesn't sing. That one you can cut.", "And a ward, from the last glass Wren and I dug up. Doesn't do knees."],
+            ["I sleep well now. First time since Wren. It's a weight, a thing only you know, and you've got the other end of it.", "If you sit there a while, hum something. Nothing with a chorus. It answers a little late, like somebody thinking about it. Here, take my old chart. There's a vein on it that doesn't sing. That one you can cut.", "And a ward, from the last glass Wren and I dug up. Doesn't do knees."]
           ],
           "answers": [
             { "text": "I'll say hello from you.", "reply": "Say it to both of them." },
             { "text": "Get some rest, Rook.", "reply": "Rest? I've a dock full of youngsters here who've never met a rock. One of them waved at a crate." }
           ],
-          "gift": { "vein": true }
+          "gift": { "big": true, "vein": true, "goods": { "packed_ward_t2": 1 } }
         }
       ]
     },
@@ -169,14 +169,14 @@
           "when": [{ "what": "kills", "n": 70 }, { "what": "nests", "n": 2 }],
           "text": [],
           "endings": [
-            ["Eleven out. Eleven home. The medicine got there, and a girl on the dock gave me a drawing of my ship with a face on it. It looks cross. It's a good likeness.", "The scarred one has moved on. It's out there, and I'm not done with it. But I said fourteen in my sleep for six years, and last night I said eleven."],
-            ["Four out. Four home. We hurt it badly, and it ran. It didn't look at me this time. Rude.", "The medicine flew without us and arrived two days late. Nobody died of it. I asked. I'll keep asking myself as well. It has two scars now. When it turns up again, I want you there."]
+            ["Eleven out. Eleven home. The medicine got there, and a girl on the dock gave me a drawing of my ship with a face on it. It looks cross. It's a good likeness.", "The scarred one has moved on. It's out there, and I'm not done with it. But I said fourteen in my sleep for six years, and last night I said eleven.", "I'm sending you a gun, and eight cores to feed it. Don't name it. The cook will want to."],
+            ["Four out. Four home. We hurt it badly, and it ran. It didn't look at me this time. Rude.", "The medicine flew without us and arrived two days late. Nobody died of it. I asked. I'll keep asking myself as well. It has two scars now. When it turns up again, I want you there.", "I'm sending you a gun, and eight cores to feed it. Don't name it. The cook will want to."]
           ],
           "answers": [
             { "text": "Next time, count me in.", "reply": "I already did. I also put you down for washing-up." },
             { "text": "A good day, then.", "reply": "The numbers match. So, yes. A good day." }
           ],
-          "gift": { "goods": { "hive_core": 1 } }
+          "gift": { "big": true, "goods": { "packed_railgun_t3": 1, "hive_core": 8 } }
         }
       ]
     },
@@ -228,14 +228,14 @@
           "when": [{ "what": "trips", "n": 12 }, { "what": "relics", "n": 15 }],
           "text": [],
           "endings": [
-            ["They argue! It is wonderful. Two people have thrown soup, and one of them was not even at the lecture. And a child on a far colony wrote to me: “If the ruins answer, why don't we?”", "I read that and had to sit down. In forty years I have listened to them, recorded them and measured them. I never once thought of answering. I have started on the first line."],
-            ["I waited, as you said, and in the quiet I heard it. Between the call and the answer there is a breath. Somebody breathes in before they speak!", "I would have missed it, had I been busy being famous, which I am told involves lunches. It is not a machine, my friend. Or it is one that somebody loved very much. I have told nobody but you and my assistant, who cried."]
+            ["They argue! It is wonderful. Two people have thrown soup, and one of them was not even at the lecture. And a child on a far colony wrote to me: “If the ruins answer, why don't we?”", "I read that and had to sit down. Forty years I have listened to them, and I never once thought of answering. I have started on the first line.", "I enclose six relics. I am told one does not post relics. One does!"],
+            ["I waited, as you said, and in the quiet I heard it. Between the call and the answer there is a breath. Somebody breathes in before they speak!", "I would have missed it, had I been busy being famous, which I am told involves lunches. It is not a machine. Or it is one that somebody loved very much. I have told nobody but you and my assistant, who cried.", "I enclose six relics. I am told one does not post relics. One does!"]
           ],
           "answers": [
             { "text": "What happens now?", "reply": "Now we find out who is asking. It is very far. I shall need a pilot, one day. Do you know one?" },
             { "text": "Was that a short letter?", "reply": "For me? It was a telegram. My assistant has framed it." }
           ],
-          "gift": { "goods": { "data_precursor": 2 } }
+          "gift": { "big": true, "goods": { "relic": 6 } }
         }
       ]
     },
@@ -287,14 +287,14 @@
           "when": [{ "what": "colonies", "n": 3 }, { "what": "stage", "n": 5 }],
           "text": [],
           "endings": [
-            ["Thirty-one of us landed at Hollow Lamp. First thing we did was count the food, out loud, all together. It took an hour, and somebody cried, and then we ate some of it.", "The lantern's lit. If you're ever out past everything and you see one light that shouldn't be there, that's us. There's soup. It's mostly root."],
-            ["We went for a day, all of us, and wrote the names on the wall. Sixty, not only the ones we lost. They all lived there, after all.", "Then the youngest lit the lantern. We let it burn while we ate, and we put it out ourselves when we left. I didn't know how much I needed to be the one who put it out."]
+            ["Thirty-one of us landed at Hollow Lamp. First thing we did was count the food, out loud, all together. It took an hour, and somebody cried, and then we ate some of it.", "The lantern's lit. If you're ever out past everything and you see one light that shouldn't be there, that's us. There's soup. It's mostly root.", "I've sent you enough frames and power units to make a Town a City. Not bad for a shed."],
+            ["We went for a day, all of us, and wrote the names on the wall. Sixty, not only the ones we lost. They all lived there, after all.", "Then the youngest lit the lantern. We let it burn while we ate, and we put it out ourselves when we left. I didn't know how much I needed to be the one who put it out.", "I've sent you enough frames and power units to make a Town a City. Not bad for a shed."]
           ],
           "answers": [
             { "text": "I'd like to see it one day.", "reply": "Then you will. We'll leave a light on. It's what we do. That and roots." },
             { "text": "How are you, Tully?", "reply": "You know what? Good. It's very odd. Ask me again sometime, though." }
           ],
-          "gift": { "goods": { "maintenance_parts": 6, "food": 10 } }
+          "gift": { "big": true, "goods": { "heavy_frame": 20, "power_unit": 10 } }
         }
       ]
     }
