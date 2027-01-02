@@ -1,26 +1,42 @@
 # Plan: spaceports
 
-[Back to colonisation](colonisation.md). The rest of step 7 of phase 6. **Design only: nothing is built, and the five big questions below are with Jack.** Every number is a proposal by Claude.
+[Back to colonisation](colonisation.md). The rest of step 7 of phase 6. **Built on 2 January 2027.** Jack decided the five big questions, and the numbers are Claude's choices. [What was built](#what-was-built) lists what differs from the rules below.
 
 ## What it adds
 
 A station with a Market costs 3,400 cr and can stand anywhere, so a Spaceport that only trades would add little. What no station has is a city around it. So the aim is a **place**: you land among other ships, the city lives from its visitors, and there are people who want to go somewhere.
 
-## Questions for Jack
+## Decided by Jack, 2 January 2027
 
-| | Options | Proposed |
+| | Options | Jack's choice |
 |---|---|---|
 | **1. What does it do?** | Only a port; a port with visiting ships; both and passengers, built in one go | All of it |
-| **2. What does it look like?** | Landing field; harbour in the ground; sky docks; by planet | By planet: sky docks on the four gentle worlds, the harbour on the six harsh ones. Cities already follow their planet, by Jack's choice |
+| **2. What does it look like?** | Landing field; harbour in the ground; sky docks; by planet | By planet: sky docks on the four gentle worlds, the harbour on the six harsh ones |
 | **3. How large is it?** | One hex; seven, like a grand project | Seven, so that real ships fit on the pads |
 | **4. What happens when you arrive?** | You dock in orbit; you land in the city and see your ship there | Landing |
 | **5. Who has one?** | Only players' colonies; those of the game too | Both |
 
-The pictures are in the project's shared folder, under `spaceports/`, with the models and scripts that made them in `source/`. They were drawn by the game itself, in a changed copy.
+The first pictures are in the project's shared folder, under `spaceports/`, with the models and scripts that made them in `source/`.
+
+## What was built
+
+All of the rules below, in one go. The rules are in `server/internal/sim/ports.go` and `planet/port.go`, the numbers in `ports.json`, the landing view in `src/client-view/city-view.ts` and the models in `art/port-models.ts`. What differs or was left open in the plan:
+
+- **No station is stored.** The port's station is worked out from its colony each time. Its ID is `port:<planet>:<hub hex>`, so it lasts as long as the colony does.
+- **Landing shows the city first.** A tap on it, or **Open Spaceport**, opens the tabs of a station. Pilots' names always stand over their ships, so a tap on a ship opens the port too.
+- **Only ships on pads are drawn,** not those that wait above. There are 2 / 4 / 6 pads at the sky docks and 2 / 4 / 5 in the harbour. Any number of pilots can land.
+- **Passengers** board at once and get off by themselves. There are three groups a day at each port, going up to 100 LY. Jobs that were not finished count as missed, as for goods.
+- **Settlements run by the game** grow as fast as before. Visitors change nothing there.
+- **Landing explores the ground** around the city, or a pilot who never scanned the planet would land in the dark.
+- **Levels of a port count as building levels** for upkeep and maintenance.
+- **Anything in the city's storage** can be moved to the warehouse and back.
+- **Test tools → Build a Spaceport** builds one, and raises its level.
+
+**Left to do:** trying it on a real phone, above all how smooth a full City with a port is. Landing online with many pilots at once has only been tested in the rules, not looked at.
 
 ## Rules
 
-What follows assumes the proposed answers.
+As planned before it was built.
 
 ### Building it
 
@@ -87,15 +103,9 @@ Random spots where a full Town or City could not fit at all were left out. **Not
 - **Everyone who looks at the planet** needs the hulls of landed ships. Send hull and callsign for at most 12 ships.
 - **Drawing:** the three models fit the shader of grand projects, `project-models.ts`. Level 3 is drawn, levels 1 and 2 are not. A model costs about as much as a grand project. It has not been tried on a real phone.
 
-## Steps
+## The economy
 
-1. (Done) Measure [room for it](#is-there-room) in Towns and Cities.
-2. Rules, prices and the hidden station, with tests. Extend the scenario and record it again.
-3. Building it, the models with three levels, and ships on the pads.
-4. Landing and taking off.
-5. Colonies run by the game.
-6. Visiting ships and passengers.
-7. An economy simulator run, at least 4 of each. Pages for colonies, stations, travel and hauling in the wiki. A test tool that builds one.
+Being measured.
 
 ## Risks
 

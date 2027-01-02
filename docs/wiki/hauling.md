@@ -4,7 +4,7 @@
 
 Get paid to carry goods that belong to someone else. You need no credits to start, only room in your hold. Colonies run by the game have jobs from your first day, also when you play offline. Online, other pilots have jobs too, and you can pay them to move goods of yours.
 
-All of it is under **Jobs** at any station. Tap a job to see its route, how many trips your ship needs, and the hazard on the way.
+All of it is under **Jobs** at any station or [Spaceport](colonies.md#spaceport). Tap a job to see its route, how many trips your ship needs, and the hazard on the way.
 
 ## Jobs from colonies
 
@@ -16,6 +16,20 @@ Each station offers three jobs a day, from one [colony that is already there](co
 
 - The first two jobs bring what a colony is running out of, so they also [help it grow](colonies.md#colonies-that-are-already-there), and count towards your name on it. The last one goes further, and brings goods to build with.
 - **Pay** comes out of the 2,500 cr that colonies pay you in a day, together with the supplies you sell them, and counts towards [what the exchange pays you](trading.md#your-allowance). It is set aside when you take the job.
+
+## Passengers
+
+People wait at every [Spaceport](colonies.md#spaceport) for a ship to take them to another one. There are up to three groups a day at each, going up to 100 LY. You only see trips to systems on your map.
+
+1. Land at a Spaceport and open **Jobs**. Tap a group, then **Take them along**. They board at once.
+2. Fly to where they want to go and **land** there. They get off by themselves, and you are paid.
+
+- Each of them takes **5 m³** of your hold until they get off.
+- They pay as much as goods that fill the same room, without the 2% for the value: 150 cr and 12 cr a light year for every 135 m³, which is 27 people.
+- The pay comes out of the same 2,500 cr a day as other jobs from colonies, and they count towards how many jobs you can have at once.
+- **Settlers** stay if you bring them to a colony of yours that has homes and supplies for them.
+- **Giving up** costs nothing while you are still at the Spaceport where they boarded, or if the one they want to go to has closed. Otherwise it counts as a missed job, and colonies give you no others for 3 days.
+- If you lose your ship, they get away in escape pods, and the job counts as missed.
 
 ## Jobs from pilots (multiplayer)
 

@@ -1445,7 +1445,8 @@ export interface HaulJob {
   /** Names of the colonies. */
   from: string;
   to: string;
-  resourceId: ResourceId;
+  /** Passengers are no goods, and have none. */
+  resourceId?: ResourceId;
   quantity: number;
   loaded: number;
   delivered: number;

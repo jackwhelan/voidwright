@@ -73,6 +73,14 @@ func (s *simulation) wishCredits(b *simPlayer, op *catalog.OutpostState) int64 {
 	if w.kind == simSupplies || w.kind == simProject {
 		return 0
 	}
+	if def := catalog.Ports.Building; w.kind == def.ID {
+		level := 1
+		if op.Port != nil {
+			level = min(op.Port.Level+1, catalog.BuildingLevels)
+		}
+		credits, _ := catalog.BuildingCost(def, level, op.BuildPercent, b.ps.effect("buildCost"))
+		return credits
+	}
 	level := 1
 	if at := lowest(op, w.kind); w.upgrade && at >= 0 {
 		level = op.Buildings[at].Level + 1
@@ -134,6 +142,9 @@ func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWi
 			return wish
 		}
 	}
+	if wish := s.portWish(b, op, ground); wish != nil {
+		return wish
+	}
 	if op.Stage == len(catalog.Town.Stages)-1 {
 		return s.nextInCity(op, ground, count, build, upgrade)
 	}
@@ -167,6 +178,30 @@ func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWi
 		}
 	}
 	return nil
+}
+
+// portWish is a spaceport, or its next level, once there is power and there are people for it.
+func (s *simulation) portWish(b *simPlayer, op *catalog.OutpostState, ground *planet.Surface) *simWish {
+	def, level, uses := catalog.Ports.Building, 1, 0
+	if s.opts.NoPorts || op.Stage < catalog.Ports.Stage || planet.Staffed(op) < 0.9 {
+		return nil
+	}
+	if op.Port != nil {
+		if level = op.Port.Level + 1; level > catalog.BuildingLevels {
+			return nil
+		}
+		uses = -def.Power[op.Port.Level-1]
+	} else if planet.PortSpot(op, ground, s.w.othersOnLocked(op)) < 0 {
+		return nil
+	}
+	if op.Works.PowerMade-op.Works.PowerUsed < -def.Power[level-1]-uses {
+		return nil
+	}
+	_, goods := catalog.BuildingCost(def, level, 100, 1)
+	if !s.canMake(b, goods) {
+		return nil
+	}
+	return &simWish{outpost: op.ID, kind: def.ID, upgrade: level > 1, goods: goods}
 }
 
 // lowest is the building of a kind with the fewest levels, or -1 if none can be upgraded.
@@ -318,6 +353,12 @@ func (s *simulation) carryWish(b *simPlayer, op *catalog.OutpostState) {
 	case wish.kind == simProject:
 		for rid, n := range wish.goods {
 			s.do(b, "GIVE_TO_PROJECT", map[string]any{"planetId": op.PlanetID, "hex": *op.Hex, "resourceId": rid, "units": n})
+		}
+	case wish.kind == catalog.Ports.Building.ID:
+		if op.Port != nil {
+			s.do(b, "UPGRADE_BUILDING", map[string]any{"outpostId": op.ID, "hex": op.Port.Hex})
+		} else if hex := planet.PortSpot(op, ground, s.w.othersOnLocked(op)); hex >= 0 {
+			s.do(b, "PLACE_BUILDING", map[string]any{"outpostId": op.ID, "kind": wish.kind, "hex": hex})
 		}
 	case wish.kind == "":
 		s.do(b, "ADVANCE_STAGE", map[string]any{"outpostId": op.ID})

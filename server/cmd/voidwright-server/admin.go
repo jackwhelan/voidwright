@@ -54,13 +54,14 @@ const usage = `usage:
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server exchange-allowance <percent|auto> fix how much the exchange buys from each player, as a
                                                       percentage of normal, or let the server adjust it
-  voidwright-server simulate-economy [players] [days] [run] [stop|monuments] [no-wards]
+  voidwright-server simulate-economy [players] [days] [run] [stop|monuments] [no-wards] [no-ports]
                                                       test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days). Each
                                                       run number is played with other dice. With
                                                       stop, one in five soon buys nothing more,
                                                       or with monuments nothing else. With
-                                                      no-wards, nobody builds wards
+                                                      no-wards, nobody builds wards, and with
+                                                      no-ports, nobody builds spaceports
   voidwright-server simulate-plans <scenario|all> [runs]
                                                       test the prices planned in docs/plans/, which the
                                                       game does not have yet (default 3 runs)
@@ -192,6 +193,8 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 				opts.Stop, opts.Monuments = true, true
 			} else if last == "no-wards" {
 				opts.NoWards = true
+			} else if last == "no-ports" {
+				opts.NoPorts = true
 			} else {
 				break
 			}

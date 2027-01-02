@@ -144,7 +144,7 @@ In the simulator, both Mayors' Towns became Cities within 30 days in 7 of 8 runs
 
 **Left of step 5:** order groups for workers, and 18 events.
 
-**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. [How towns are drawn](#how-towns-are-drawn) says more. [Spaceports](spaceports.md) are designed, not built.
+**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. [How towns are drawn](#how-towns-are-drawn) says more. [Spaceports](spaceports.md#what-was-built) are built too, so step 7 is done.
 
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 

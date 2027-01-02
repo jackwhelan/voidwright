@@ -320,3 +320,20 @@ func TestPortIsSaved(t *testing.T) {
 		t.Errorf("%v: %+v", err, back.Port)
 	}
 }
+
+// Who lands in a city sees it, without having scanned the planet, but not what lies in the ground.
+func TestLandingShowsTheCity(t *testing.T) {
+	w, _, friend, op, id := portCity(t)
+	landAt(t, w, "q", id)
+	g := w.groundLocked(friend, op.PlanetID, false)
+	if g == nil {
+		t.Fatal("knows nothing of the planet")
+	}
+	v := planet.View(g, false, false, []catalog.SurfaceSettlement{{Hex: *op.Hex, Buildings: op.Buildings, Port: &catalog.PortView{Hex: op.Port.Hex, Level: 1}}})
+	if len(v.Settlements[0].Buildings) == 0 || v.Settlements[0].Port == nil || v.Tiles[op.Port.Hex] == '?' {
+		t.Errorf("the city is hidden: %+v", v.Settlements[0])
+	}
+	if f, ok := v.Features[op.Port.Hex]; ok && f.Deposit != nil {
+		t.Error("sees what lies in the ground")
+	}
+}

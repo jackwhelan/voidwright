@@ -90,6 +90,8 @@ A system has **1 to 10 planets**. Most have 2 to 5, and only 1 in 25 has 8 or mo
 
 Every system has its own size, which never changes. In the widest, planets and asteroids are more than twice as far apart as in the tightest. In a starter ship, flying from one asteroid to the next takes about 3 seconds in a small system and 8 in a large one. Planets never touch as they pass each other, so systems with many planets are usually the widest. Zoom out to see the whole system. Zoom out further and the map opens.
 
+**Landing:** you can land on planets that have a [Spaceport](colonies.md#spaceport). Tap the planet, or find it under **Nearby**, and press **Land**. While landed you stay with the planet as it circles the star. **Take off** puts you back beside it.
+
 ## Hazards
 
 Your ship has a **hazard rating**, from 0 to 5. If a system's hazard is higher, you take **15 damage a second for each level you are short**, and your shield stops recharging. A starter ship lasts about 14 seconds in the Frontier.
@@ -106,7 +108,7 @@ A red message at the top of the screen says how fast you lose shield or hull.
 
 The map draws a ring where hazard 4 begins, at 350 LY, and one for hazard 5, at 1,000 LY. A ring turns green once your ship can live past it. A few regions are [stormier or calmer](#regions) than the rest. If a system is too dangerous for your ship, its panel says what is missing. It also warns you when the route to a system stops in a place like that on the way.
 
-You are safe from hazards while docked. If your ship can't live in the system, **Undock** warns you first, and a second press leaves.
+You are safe from hazards while docked, and while landed at a [Spaceport](colonies.md#spaceport). If your ship can't live in the system, **Undock** warns you first, and a second press leaves.
 
 ## The map
 
