@@ -105,7 +105,18 @@ Random spots where a full Town or City could not fit at all were left out. **Not
 
 ## The economy
 
-Being measured.
+Measured with 10 scripted pilots for 90 days, four runs each. With ports they built one in a Town as soon as they could, 3 to 6 in a run.
+
+| On average | With ports | Without |
+|---|---|---|
+| Growth in credits a week, over 28 days | 6.8% (0.2 to 14.4) | 11.4% (5.8 to 19.0) |
+| Credits in the game at the end | 187,000 | 166,000 |
+| Earned from wages | 159,000 | 206,000 |
+| Cities | 1.5 | 3.8 |
+
+Runs of the same rules differ so much that the first two rows show only that ports do not flood the game with credits. The last two are clearer: a pilot who builds a port first reaches City later, so wages are lower for a while. The scripted pilots don't carry passengers or land. The first share their daily limit with haul jobs, so they can't add more than those.
+
+To repeat it, run `simulate-economy 10 90` with and without `no-ports`.
 
 ## Risks
 
