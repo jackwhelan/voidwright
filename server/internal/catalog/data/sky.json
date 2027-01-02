@@ -2,7 +2,7 @@
   "firstDays": 2,
   "quietDays": [18, 24],
   "activeDays": 7,
-  "remnantDays": [150, 210],
+  "remnantDays": [75, 105],
   "turnWarnDays": 7,
   "fullPart": 30,
   "credits": 3000,

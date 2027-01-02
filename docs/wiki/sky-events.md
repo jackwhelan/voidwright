@@ -83,7 +83,7 @@ If nobody helped at all, the star is gone and leaves nothing.
 
 ### The sky goes round
 
-A nebula or black hole that a star left lasts **five to seven months**. Then the nebula gathers into a star, or the black hole fades, and the star shines again. One day it may burst once more.
+A nebula or black hole that a star left lasts **about three months**. Then the nebula gathers into a star, or the black hole fades, and the star shines again. One day it may burst once more.
 
 - **You see it coming.** The page **In the sky** says how long each has. The news comes a week before, and a nebula thins out on the map in its last month.
 - **You lose nothing you built.** Colonies, outposts and stations stay, and so does the colony of the people you saved. Only what the nebula or black hole did for you ends: its cover, or its [fling](travel.md#black-holes).

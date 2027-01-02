@@ -35,7 +35,7 @@ func TestWhatAStarLeavesBecomesAStarAgain(t *testing.T) {
 			return clouded || s.landmarks.Sites[site] == catalog.LandmarkBlackHole
 		}
 		c := &s.sky.Changes[0]
-		if days := (c.UntilMs - c.AtMs) / dayMs; days < 150 || days > 210 || !marked() {
+		if days := (c.UntilMs - c.AtMs) / dayMs; days < 75 || days > 105 || !marked() {
 			t.Fatalf("%s lasts %d days", c.Kind, days)
 		}
 		until := c.UntilMs

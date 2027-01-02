@@ -7,7 +7,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
 
-// The sky goes round. A nebula or black hole that an event left lasts about half a year, and then becomes a star
+// The sky goes round. A nebula or black hole that an event left lasts about three months, and then becomes a star
 // again, which may burst one day. Nothing that anybody built is lost by it, and the colony of those who were saved
 // stays. What comes from the galaxy's seed never changes.
 
