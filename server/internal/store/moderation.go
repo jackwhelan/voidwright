@@ -29,8 +29,11 @@ type Report struct {
 	ClosedAtMs       int64  `json:"closedAtMs"` // when the operator dealt with it, or 0
 }
 
+// ReasonDanger is for what cannot wait: someone in danger, or harm to a child.
+const ReasonDanger = "danger"
+
 const (
-	// A player can report a text once. The table is older than reports of names, hence its name.
+	// A player can report a text once, and only make it more urgent afterwards. The table is older than reports of names, hence its name.
 	reportsTable = `CREATE TABLE IF NOT EXISTS chat_reports (
 		id TEXT PRIMARY KEY,
 		message_id TEXT NOT NULL,
@@ -50,7 +53,7 @@ const (
 	)`
 	saveReportSQL = `INSERT INTO chat_reports (id, message_id, channel, text, sent_at_ms, reported_id, reported_callsign,
 		reporter_id, reporter_callsign, reason, created_at_ms, kind, target_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-		ON CONFLICT (message_id, reporter_id) DO NOTHING`
+		ON CONFLICT (message_id, reporter_id) DO UPDATE SET reason = excluded.reason WHERE excluded.reason = '` + ReasonDanger + `' AND chat_reports.closed_at_ms = 0`
 	loadReportsSQL = `SELECT id, message_id, channel, text, sent_at_ms, reported_id, reported_callsign,
 		reporter_id, reporter_callsign, reason, created_at_ms, kind, target_id, closed_at_ms FROM chat_reports ORDER BY created_at_ms DESC, id DESC`
 	closeReportsSQL = `UPDATE chat_reports SET closed_at_ms = $1 WHERE closed_at_ms = 0 AND kind = $2 AND target_id = $3`

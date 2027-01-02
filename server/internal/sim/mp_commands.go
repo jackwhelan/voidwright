@@ -47,6 +47,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if ps.MutedUntilMs > now {
 			return true, &CmdError{Code: "FORBIDDEN", Message: "You are muted in chat for another " + hoursLeft(ps.MutedUntilMs-now) + "."}
 		}
+		if w.pausedLocked(ps, now) {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "You cannot write in chat until we have looked at your messages that others reported."}
+		}
 		if err := w.mayWriteLocked(ps, text, TextChat); err != nil {
 			return true, err
 		}

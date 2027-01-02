@@ -93,7 +93,7 @@ Plan: [getting ready for strangers](launch.md).
 
 - Guests can read chat, but write and name nothing until they set a password.
 - The minimum age is 13.
-- Jack answers reports within 24 hours, with a reminder after 20.
+- Jack answers reports within 24 hours, with a reminder after 20. Changed on 2 January 2027 to 72 and 48 hours, as 24 can't always be kept.
 - The contact address is a new one only for the game, which Jack creates. The privacy policy waits for it.
 
 ## 10. Drone raids

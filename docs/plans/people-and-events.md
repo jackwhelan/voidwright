@@ -59,9 +59,11 @@ Built, in two ways. Jack tried both on 2 January 2027 and wanted to keep both, s
 
 Seconds to fill the starter ship, 60 m³, played by a script that hardly makes mistakes:
 
-| Plain Mine | Aim and crack | The same, without touching it | Break and chase |
-|---|---|---|---|
-| 92 | 40 | 88 | 38 |
+| Plain Mine | Aim and crack | The same, without touching it | Break and chase, the ship aims | Break and chase, the pilot aims |
+|---|---|---|---|---|
+| 92 | 40 | 88 | 40 | 37 |
+
+Jack decided on 2 January 2027 that both ways are equally fast while the ship aims, and that aiming yourself is marginally faster. `TestBothWaysAreAsFast` holds the numbers to that, as an average of ten asteroids.
 
 **Credits.** `simulate-economy 10 90` ran four times as before and four times with pilots who mine 1.6 times as fast. Credits grew by 9.8% and 8.2% a week, with single runs between -0.4% and 13%. So no extra growth shows, as what pilots sell above their [allowance](economy.md) earns less.
 
