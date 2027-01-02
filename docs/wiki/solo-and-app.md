@@ -35,6 +35,8 @@ The two never mix. Your solo pilot cannot be moved to a server.
 
 When you come back, the game catches up on up to 8 hours of work by your outposts and fleet, and on all of your research.
 
+A pause of 10 minutes or more counts as time away too. If you give an order during the pause, such as new research, the game catches up first, and the new work starts from then.
+
 On the website, the first game downloads about 3 MB. After that, solo works without a connection too. It can be open in one tab at a time.
 
 If your save can't be opened, the main menu says so and offers **Start a new offline game**, which keeps a copy of the old save on the device. The same happens when an update redraws the galaxy, as your ship and colonies would be in systems that have moved.

@@ -455,7 +455,7 @@ func TestTradesShowInTime(t *testing.T) {
 			}
 			f := clients[id].apply(t, w.EncodeFrame(&clients[id].feed))
 			if id == "worker" {
-				own = f.Own["offers.ferrite"] != nil
+				own = f.Own["orders"] != nil // their own are not among the offers
 			} else {
 				others = f.Own["offers.ferrite"] != nil
 			}

@@ -289,6 +289,11 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		return &CmdError{Code: "FORBIDDEN", Message: "Server clock is authoritative in multiplayer."}
 	}
 
+	switch head.Type {
+	case "TAKE_HAUL", "LOAD_HAUL", "DELIVER_HAUL", "DROP_HAUL", "ACCEPT_CONTRACT", "COMPLETE_CONTRACT", "CANCEL_CONTRACT":
+		w.expireHaulsLocked(context.Background()) // or a command could beat the next sweep to a job whose time is up
+	}
+
 	// Check multiplayer-only commands first
 	if handled, err := w.dispatchMultiplayerLocked(ps, head.Type, raw); handled {
 		if err != nil {

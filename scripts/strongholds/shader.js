@@ -1,7 +1,7 @@
 // The three looks of a Hive stronghold: the comb, the crown and the husk. They are made of the same flesh as the
 // Hive's ships, in src/client-view/art/hive-hulls.ts, with far more detail than a phone could draw by itself.
 // One unit is ENCOUNTERS.stronghold.size in the game. With `dead` its pylons and hangars are burnt out.
-import { HELPERS, SURFACE } from '../../src/client-view/art/hive-hulls.ts';
+import { EYES, HELPERS, SURFACE, vec3 } from '../../src/client-view/art/hive-hulls.ts';
 
 const NOISE = `precision highp float;
 uniform vec2 R;uniform float Q;uniform vec2 V;
@@ -41,12 +41,9 @@ float v=abs(n3(p*2.3+7.)-.5)+.22*abs(n3(p*5.5+2.)-.5);F(max(d-.050+v*.62,-.3)*.5
 for(int k=0;k<7;k++){float f=float(k),t=a-f*.8976-.3-.55*(l-.5)-.16*sin(l*9.+f);t=mod(t+3.1416,6.2832)-3.1416;float o=clamp((l-.36)/(.66+.12*sin(f*2.3)),0.,1.);F((length(vec2(l*t,p.z-.50+.62*o*o))-mix(.085,.012,o)*(1.+.10*sin(l*46.)))*.5+max(l-1.02-.12*sin(f*2.3),0.)*.7+max(.30-l,0.),.05)}`,
 };
 
-/** Mouths, eyes and arms around the edge, which make a stronghold a horror. */
+/** Arms around the edge. With the eyes they make a stronghold a horror. */
 const WILD = {
-  comb: `{float g=.5712;for(int k=0;k<2;k++){float f=float(k),t=a+(.55-.15*f)*max(l-.8,0.)+.10*sin(l*11.+f*2.)+f*.3,i=floor(t/g),z=1.16+.11*h1(i+3.+f*9.),b=t-(i+.5)*g,o=clamp((l-.75)/(z-.75),0.,1.);F((length(vec2(l*sin(b),p.z+.06+.10*f-.10*o))-mix(.090,.007,pow(o,.8))*(1.+.10*sin(l*60.)))*.55+max(l-z,0.)*.8+max(.6-l,0.),.06)}}
-Y3(vec3(.10,.60,.325),.085)Y3(vec3(-.13,-.63,.300),.070)Y3(vec3(.30,.38,.375),.044)Y3(vec3(-.35,.34,.370),.050)Y3(vec3(-.28,-.40,.360),.036)Y3(vec3(.16,-.52,.345),.042)Y3(vec3(.36,-.36,.365),.030)Y3(vec3(-.06,.74,.255),.036)`,
-  crown: `Y3(vec3(.16,.545,.175),.060)Y3(vec3(-.17,-.54,.175),.060)Y3(vec3(-.13,.57,.165),.038)Y3(vec3(.15,-.57,.165),.038)Y3(vec3(.50,.27,.175),.042)Y3(vec3(-.50,-.27,.175),.042)Y3(vec3(-.48,.27,.175),.030)Y3(vec3(.49,-.28,.175),.030)`,
-  husk: `Y3(vec3(.10,.47,.505),.075)Y3(vec3(-.20,-.43,.500),.064)Y3(vec3(.40,-.24,.500),.048)Y3(vec3(-.41,.24,.500),.052)Y3(vec3(-.08,.46,.510),.034)Y3(vec3(.02,-.48,.500),.036)`,
+  comb: `{float g=.5712;for(int k=0;k<2;k++){float f=float(k),t=a+(.55-.15*f)*max(l-.8,0.)+.10*sin(l*11.+f*2.)+f*.3,i=floor(t/g),z=1.16+.11*h1(i+3.+f*9.),b=t-(i+.5)*g,o=clamp((l-.75)/(z-.75),0.,1.);F((length(vec2(l*sin(b),p.z+.06+.10*f-.10*o))-mix(.090,.007,pow(o,.8))*(1.+.10*sin(l*60.)))*.55+max(l-z,0.)*.8+max(.6-l,0.),.06)}}`,
 };
 
 const KIT = `
@@ -125,7 +122,7 @@ ${HELPERS}${KIT}vec4 map(vec3 p){vec4 m;
 ${BODIES[look]}
 L(length(p-vec3(0,0,HZ))-.200-.010*sin(p.x*31.)*sin(p.y*29.),.05)
 ${look === 'crown' ? '' : `{float g=.5712,i=floor(a/g),b=a-(i+.5)*g;vec3 v=vec3(l*cos(b),l*sin(b),p.z-HZ);G(hn(v,vec3(.34,0,.02),vec3(.25,0,.24),.046,.030),smoothstep(.02,.16,v.z),.06)G(hn(v,vec3(.25,0,.24),vec3(.07+.03*sin(i*2.),0,.29),.030,.005),.95,.02)}`}
-${WILD[look]}
+${WILD[look] ?? ''}${EYES[look].map(([x, y, z, r]) => `Y3(${vec3(x, y, z)},${r.toFixed(3)})`).join('')}
 m=hangar(m,p,H1);m=hangar(m,p,H2);m=pylon(m,p);
 return m;}
 ${skin}`;

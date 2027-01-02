@@ -155,6 +155,35 @@ func TestPhoneHearsOfOthers(t *testing.T) {
 	}
 }
 
+func TestLateAnswerOfAnEarlierAbsence(t *testing.T) {
+	w, ps, clock := withPhone(t, true, false)
+	ps.Outposts = nil
+	leave(w, ps)
+	w.tellAwayLocked(ps, "First", "")
+	timeAway(w, clock, ps, 2*3600)
+	old := w.PhoneMessagesDue()
+	if len(old) != 1 {
+		t.Fatalf("%+v", old)
+	}
+	w.SetPlayerOnline(ps.ID, true) // while it is being sent
+	leave(w, ps)
+	w.tellAwayLocked(ps, "Second", "")
+	w.PhoneTold(old[0], false)
+	timeAway(w, clock, ps, 3601)
+	got := w.PhoneMessagesDue()
+	if len(got) != 1 || got[0].Title != "Second" {
+		t.Fatalf("after a late answer: %+v", got)
+	}
+	w.PhoneTold(got[0], false)
+	if again := w.PhoneMessagesDue(); len(again) != 0 {
+		t.Errorf("sent twice: %+v", again)
+	}
+	w.PhoneTold(old[0], true) // a phone that is gone is gone
+	if len(ps.Phones) != 0 {
+		t.Error("the phone is still there")
+	}
+}
+
 // The phone and the server plan alike. tests/phone-alerts.test.ts replays what this records.
 func TestPhonePlans(t *testing.T) {
 	type planned struct {

@@ -10,7 +10,7 @@ import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { allStations, assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere, sharedStations } from '../sim-core/queries';
-import { Art, damageLevel, idNumber, type Quality } from './art/art';
+import { Art, damageLevel, idNumber, OBJECT_REACH, type Quality } from './art/art';
 import { drawBuilding } from './art/buildings';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
@@ -21,7 +21,8 @@ import { flownShip, isHeavy } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { raidPlace, raidSafe } from './raids-ui';
 import { ENCOUNTERS } from '../sim-core/encounters';
-import { StrongholdArt } from './art/stronghold-art';
+import { HiveMotion } from './art/hive-motion';
+import { REACH as STRONGHOLD_REACH, StrongholdArt } from './art/stronghold-art';
 import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './strongholds-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
@@ -160,6 +161,7 @@ export class TacticalRenderer {
   private ctx: CanvasRenderingContext2D;
   readonly art = new Art();
   private readonly strongholds = new StrongholdArt();
+  private readonly motion = new HiveMotion();
   readonly effects = new Effects();
   /** The planned way to the selected system, from the current one. */
   route: readonly StarSystemDef[] = [];
@@ -887,9 +889,9 @@ export class TacticalRenderer {
     const convoy = snap.distress?.find((c) => c.systemId === sys.star.id);
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
-    if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
+    if (nest) this.drawNest(nest, p, snap.simTime, cam.sysZoom);
     const fort = snap.strongholds?.find((s) => s.systemId === sys.star.id);
-    if (fort) this.drawStronghold(fort, sys.drones, snap.simTime, cam.sysZoom);
+    if (fort) this.drawStronghold(fort, sys.drones, p, snap.simTime, cam.sysZoom);
     for (const raid of snap.raids?.raids ?? []) if (raid.systemId === sys.star.id) this.drawRaid(snap, raid, cam.sysZoom);
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
     for (const m of monumentsBySystem(snap).get(sys.star.id) ?? []) if (!m.planetId) this.drawMonument(m, snap, cam.sysZoom);
@@ -2031,13 +2033,26 @@ export class TacticalRenderer {
     this.drawName(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `Raid, wave ${raid.wave} of ${raid.waves}` : 'Raid') : `Raid in ${Math.ceil(raid.secLeft / 60)} min`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
   }
 
+  /** The quality at which the Hive's bases move, or null where they stay still. */
+  private get moves(): 'medium' | 'high' | null {
+    return this.art.quality === 'low' || this.effects.calm ? null : this.art.quality;
+  }
+
+  /** Draws it in motion at 0, 0. Returns false until it can. */
+  private moveNest(nest: HiveNest, pilot: { x: number; y: number }, awake: boolean): boolean {
+    const picture = this.moves && this.art.portrait('nest', HIVE_COLOR, 0, 0, OBJECT_REACH, this.moves === 'high' ? 768 : 512);
+    if (!this.moves || !picture) return false;
+    const to: [number, number] = [(pilot.x - nest.x) / NEST_UNIT, (pilot.y - nest.y) / NEST_UNIT];
+    return this.motion.draw(this.ctx, 'nest', { picture, key: `nest|${picture.width}`, parts: [], awake, pilot: to }, 0, 0, NEST_UNIT * OBJECT_REACH, this.moves);
+  }
+
   /** A mouth full of teeth whose fire glows while the nest sleeps, and burns once it is awake. */
-  private drawNest(nest: HiveNest, simTime: number, zoom: number): void {
+  private drawNest(nest: HiveNest, pilot: { x: number; y: number }, simTime: number, zoom: number): void {
     const ctx = this.ctx;
     const awake = nest.state !== 'asleep';
     ctx.save();
     ctx.translate(nest.x, nest.y);
-    const solid = this.picture('nest', 0, 0, NEST_UNIT, 0, HIVE_COLOR, zoom);
+    const solid = this.moveNest(nest, pilot, awake) || this.picture('nest', 0, 0, NEST_UNIT, 0, HIVE_COLOR, zoom);
     if (!solid) {
       ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
       ctx.strokeStyle = awake ? '#ff8fc4' : HIVE_COLOR;
@@ -2063,13 +2078,20 @@ export class TacticalRenderer {
   }
 
   /** A fortress, with lines from the parts that cover others to those they cover. */
-  private drawStronghold(s: Stronghold, drones: readonly DroneEntity[], simTime: number, zoom: number): void {
+  private drawStronghold(s: Stronghold, drones: readonly DroneEntity[], pilot: { x: number; y: number }, simTime: number, zoom: number): void {
     const ctx = this.ctx;
     const { size } = ENCOUNTERS.stronghold;
     const stands = partsStanding(s, drones);
     const parts = partsOf(s).map((p, i) => ({ ...p, stands: stands[i] }));
     ctx.save();
-    if (!this.strongholds.draw(ctx, strongholdLevel(s).look, parts, s.x, s.y, size)) {
+    const { look } = strongholdLevel(s);
+    const still = this.strongholds.picture(look, parts);
+    const half = size * STRONGHOLD_REACH;
+    const to: [number, number] = [(pilot.x - s.x) / size, (pilot.y - s.y) / size];
+    if (still) {
+      const moving = this.moves && this.motion.draw(ctx, look, { ...still, parts, awake: s.state !== 'quiet', pilot: to }, s.x, s.y, half, this.moves);
+      if (!moving) ctx.drawImage(still.picture, s.x - half, s.y - half, half * 2, half * 2);
+    } else {
       // Plain shapes until the picture is there.
       ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
       ctx.strokeStyle = HIVE_COLOR;

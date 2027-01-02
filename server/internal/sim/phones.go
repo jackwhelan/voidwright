@@ -53,6 +53,7 @@ type PhoneMessage struct {
 	Tag               string    // a later message with the same tag replaces it
 	Until             time.Time // when it is no use any more; zero if it stays true
 	told              float64
+	absence           int // which one it belongs to
 }
 
 // SetPush says that there is a push service, so that apps register with it.
@@ -137,6 +138,7 @@ func (w *World) planAwayLocked(ps *PlayerSession) {
 		return
 	}
 	ps.AwayPlan = w.workOutAheadLocked(ps)
+	ps.absence++
 	for i := range ps.AwayPlan {
 		n := &ps.AwayPlan[i]
 		n.InSec += ps.OfflineSec
@@ -192,7 +194,7 @@ func (w *World) PhoneMessagesDue() []PhoneMessage {
 					break
 				}
 				p.next, due = 0, true // until it is reported
-				m := PhoneMessage{Pilot: ps.ID, Token: p.Token, Kind: a.Kind, Title: a.Title, Text: a.Text, Tag: fmt.Sprintf("online-%s-%.0f", a.Kind, at), told: at}
+				m := PhoneMessage{Pilot: ps.ID, Token: p.Token, Kind: a.Kind, Title: a.Title, Text: a.Text, Tag: fmt.Sprintf("online-%s-%.0f", a.Kind, at), told: at, absence: ps.absence}
 				if a.BySec > 0 {
 					m.Until = left.Add(seconds(a.BySec))
 				}
@@ -203,7 +205,8 @@ func (w *World) PhoneMessagesDue() []PhoneMessage {
 	return out
 }
 
-// PhoneTold says that a message was sent, or that its phone is not there any more.
+// PhoneTold says that a message was sent, or that its phone is not there any more. Sending takes a while, so
+// the pilot may have played and left again since: then it says nothing about the messages of this absence.
 func (w *World) PhoneTold(m PhoneMessage, gone bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -215,7 +218,7 @@ func (w *World) PhoneTold(m PhoneMessage, gone bool) {
 		ps.Phones = slices.DeleteFunc(ps.Phones, func(p phone) bool { return p.Token == m.Token })
 	}
 	for i := range ps.Phones {
-		if p := &ps.Phones[i]; p.Token == m.Token && ps.AwayPlan != nil {
+		if p := &ps.Phones[i]; p.Token == m.Token && ps.AwayPlan != nil && ps.absence == m.absence {
 			p.Told = math.Max(p.Told, m.told)
 		}
 	}

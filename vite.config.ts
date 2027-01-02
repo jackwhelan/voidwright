@@ -22,8 +22,12 @@ function injectSwAssetsPlugin(): Plugin {
       // What offline play needs. A build without it still installs.
       const solo = ['solo/go.js', 'solo/rules.bin'].filter((f) => fs.existsSync(path.join(distDir, f)));
       const build = createHash('sha256');
-      for (const f of solo) build.update(fs.readFileSync(path.join(distDir, f)));
+      // The names of the other files change with what is in them.
+      build.update(files.join());
+      const pages = fs.readdirSync(distDir).filter((f) => f.endsWith('.html')).sort();
       const original = fs.readFileSync(swPath, 'utf8');
+      build.update(original);
+      for (const f of [...solo, ...pages]) build.update(fs.readFileSync(path.join(distDir, f)));
       const updated = original
         .replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify([...files, ...solo.map((f) => `./${f}`)])};`)
         .replace("const BUILD = '';", `const BUILD = '${build.digest('hex').slice(0, 16)}';`);

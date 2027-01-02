@@ -6,6 +6,7 @@ import (
 	"errors"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -16,6 +17,14 @@ import (
 type crashStore struct {
 	store.Store
 	left *atomic.Int64
+	gone *atomic.Bool // nobody needs it any more
+}
+
+// abandon ends a queue that would go on trying to save for as long as the tests run. Nothing it still
+// holds is written.
+func (s crashStore) abandon(q *store.Queue) {
+	s.gone.Store(true)
+	q.Wait()
 }
 
 var errCrashed = errors.New("crashed")
@@ -28,13 +37,19 @@ func (s crashStore) write() error {
 }
 
 func (s crashStore) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	if s.gone.Load() {
+		return nil
+	}
 	if s.left.Load() < 0 {
 		return errCrashed
 	}
-	return s.Store.Atomically(ctx, func(tx store.Store) error { return fn(crashStore{tx, s.left}) })
+	return s.Store.Atomically(ctx, func(tx store.Store) error { return fn(crashStore{tx, s.left, s.gone}) })
 }
 
 func (s crashStore) LoadWorldState(ctx context.Context, key string) (string, error) {
+	if s.gone.Load() {
+		return "", nil
+	}
 	if s.left.Load() < 0 {
 		return "", errCrashed
 	}
@@ -115,7 +130,8 @@ func TestCrashNeverSplitsATrade(t *testing.T) {
 
 		left := &atomic.Int64{}
 		left.Store(writes)
-		w.store = store.NewQueue(crashStore{db, left})
+		crashing := crashStore{db, left, &atomic.Bool{}}
+		w.store = store.NewQueue(crashing)
 		do(t, w, "issuer", order("sell", 20, 10, ""))
 		do(t, w, "issuer", order("sell", 21, 10, ""))
 		do(t, w, "worker", order("buy", 21, 15, "")) // fills one and part of the other, and pays tax to the owner
@@ -129,9 +145,10 @@ func TestCrashNeverSplitsATrade(t *testing.T) {
 		cmd = post(t, w, `"kind":"haul","targetSystemId":"core-0","resourceId":"ferrite","quantity":10,"collateralCredits":100`)
 		do(t, w, "issuer", cmd("CANCEL_CONTRACT"))
 		for w.store.State().Waiting > 0 && !w.store.State().Failing {
-			w.store.WaitAtMost(1)
+			w.store.WaitAtMost(time.Millisecond)
 		}
 		finished := left.Load() >= 0
+		crashing.abandon(w.store)
 		_ = db.Close()
 
 		db = open()
@@ -208,15 +225,93 @@ func TestCrashNeverDoublesSalvageOrAIShipCargo(t *testing.T) {
 
 func TestNewWorldIsMarkedBeforeAnyoneJoins(t *testing.T) {
 	st := storetest.New(t)()
-	if _, err := NewWorld(42077, 20, noQueueStore{st}); err != nil {
+	dead := noQueueStore{st, &atomic.Bool{}}
+	w, err := NewWorld(42077, 20, dead)
+	if err != nil {
 		t.Fatal(err)
 	}
+	dead.gone.Store(true) // or the queue would go on trying
+	w.store.Wait()
 	if v, err := st.LoadWorldState(t.Context(), "mapVersion"); err != nil || v == "" {
 		t.Fatalf("map version %q, %v", v, err)
 	}
 }
 
 // noQueueStore never saves what is queued.
-type noQueueStore struct{ store.Store }
+type noQueueStore struct {
+	store.Store
+	gone *atomic.Bool
+}
 
-func (noQueueStore) Atomically(context.Context, func(store.Store) error) error { return errCrashed }
+func (s noQueueStore) Atomically(context.Context, func(store.Store) error) error {
+	if s.gone.Load() {
+		return nil
+	}
+	return errCrashed
+}
+
+// Ore that is in a saved hold is not in the belt any more, however soon the server dies.
+func TestCrashNeverGivesMinedOreBack(t *testing.T) {
+	for name, ahead := range map[string]time.Duration{"at once": time.Hour, "a day later": -24 * time.Hour} {
+		open := storetest.New(t)
+		db := open()
+		w, err := NewWorld(42077, 20, db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		at := time.Now().Add(ahead) // from which the world that opens again looks back, or doesn't
+		w.now = func() time.Time { return at }
+		for _, id := range []string{"a", "b"} {
+			js, _ := w.RegisterNewPlayer(id, id)
+			if err := db.CreatePlayer(t.Context(), store.PlayerRecord{ID: id, Callsign: id, CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+				t.Fatal(err)
+			}
+			w.SetPlayerOnline(id, true)
+			w.players[id].Player.Cargo = map[catalog.ResourceID]int{}
+		}
+		if err := w.FlushAll(); err != nil {
+			t.Fatal(err)
+		}
+		inst := w.ensureSystem("core-0")
+		part, all := inst.State.Asteroids[0], inst.State.Asteroids[1]
+		w.mu.Lock()
+		w.mineAsteroidLocked(w.players["a"], inst, 0, 3)
+		w.mineAsteroidLocked(w.players["b"], inst, 0, 2)
+		w.mineAsteroidLocked(w.players["b"], inst, 1, all.Amount)
+		w.mu.Unlock()
+		for _, id := range []string{"a", "b"} {
+			w.SetPlayerOnline(id, false) // saves the pilot
+		}
+		w.WaitForSaves()
+		_ = db.Close()
+
+		db = open()
+		w2, err := NewWorld(42077, 20, db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		held := 0
+		for _, ps := range w2.players {
+			for _, n := range ps.Player.Cargo {
+				held += n
+			}
+		}
+		if held != 5+all.Amount {
+			t.Fatalf("%d units in the holds, want %d", held, 5+all.Amount)
+		}
+		left := map[string]int{}
+		for _, a := range w2.ensureSystem("core-0").State.Asteroids {
+			left[a.ID] = a.Amount
+		}
+		want := map[string]int{part.ID: part.Amount - 5, all.ID: 0}
+		if ahead < 0 {
+			want = map[string]int{part.ID: part.MaxAmount, all.ID: all.MaxAmount}
+		}
+		for id, n := range want {
+			if left[id] != n {
+				t.Errorf("%s: %s has %d left, want %d", name, id, left[id], n)
+			}
+		}
+		_ = db.Close()
+	}
+}

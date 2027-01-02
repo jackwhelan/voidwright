@@ -80,6 +80,7 @@ type PlayerSession struct {
 	touchedGround     map[string]bool            // planets whose record may have changed since
 	triedAwaySec      float64                    // how long ToolAway pretends the pilot has been away, until they do something
 	mined             map[catalog.ResourceID]int // that the ledger has yet to hear of
+	minedIn           string                     // whose belt goes into the next save with them
 	minedDue          float64
 	saveDue           float64             // simTime from which it may be saved again
 	macroAt           float64             // simTime up to which stepPilotMacroLocked has run
@@ -90,6 +91,7 @@ type PlayerSession struct {
 	aheadAt           float64
 	aheadCommands     int
 	Phones            []phone
+	absence           int                 // counts the plans made, for PhoneTold
 	AwayPlan          []catalog.AheadNote // what they are told while away, in seconds since they left; nil if not worked out
 	phoneTryAt        float64             // simTime from which they may try their phones again
 	trades            int                 // counts market orders placed or cancelled
@@ -109,12 +111,22 @@ type PlayerSession struct {
 }
 
 type SystemInstance struct {
-	State      catalog.ActiveSystemState
-	TimeScale  float64               // Phase 4 TiDi hook (default 1.0)
-	nextRefill float64               // simTime at which its asteroids next grow back
-	deep       *deepSites            // the hidden ores its belt was last given
-	beltFull   bool                  // nothing to grow back until someone mines
-	dead       []catalog.DroneEntity // destroyed drones, as they were when new
+	State       catalog.ActiveSystemState
+	TimeScale   float64                // Phase 4 TiDi hook (default 1.0)
+	nextRefill  float64                // simTime at which its asteroids next grow back
+	deep        *deepSites             // the hidden ores its belt was last given
+	untouched   []catalog.AsteroidNode // the belt as it was made; see untouchedBelt
+	beltUnsaved bool                   // someone has mined since it was saved
+	beltFull    bool                   // nothing to grow back until someone mines
+	dead        []catalog.DroneEntity  // destroyed drones, as they were when new
+}
+
+// untouchedBelt is the belt as it was made. It is kept, as making a system anew only for this is slow.
+func (inst *SystemInstance) untouchedBelt() []catalog.AsteroidNode {
+	if inst.untouched == nil {
+		inst.untouched = universe.HydrateStarSystem(inst.State.Star, nil).Asteroids
+	}
+	return inst.untouched
 }
 
 type CmdError struct {
@@ -858,8 +870,17 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		ps.Dirty = !w.saved("player", err)
 		return
 	}
+	w.saveMinedBeltLocked(ctx, ps)
 	// A save that the database refuses is tried again with the next flush.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli(), ps.changedPartsLocked()...))
+}
+
+// saveMinedBeltLocked saves the belt a pilot mined with their hold, or a crash would give the ore back.
+func (w *World) saveMinedBeltLocked(ctx context.Context, ps *PlayerSession) {
+	if inst := w.systems[ps.minedIn]; inst != nil && inst.beltUnsaved {
+		w.saveSystemDeltaLocked(ctx, ps.minedIn)
+	}
+	ps.minedIn = ""
 }
 
 func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
@@ -870,13 +891,13 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	if !ok {
 		return
 	}
-	fresh := universe.HydrateStarSystem(inst.State.Star, nil)
+	inst.beltUnsaved = false
 	curAst := make(map[string]int, len(inst.State.Asteroids))
 	for _, a := range inst.State.Asteroids {
 		curAst[a.ID] = a.Amount
 	}
-	astAmounts := make(map[string]int, len(fresh.Asteroids))
-	for _, fa := range fresh.Asteroids {
+	astAmounts := make(map[string]int, len(inst.untouchedBelt()))
+	for _, fa := range inst.untouchedBelt() {
 		astAmounts[fa.ID] = curAst[fa.ID]
 	}
 	destroyed := make([]string, 0)
@@ -1387,7 +1408,7 @@ func (w *World) refillBeltsLocked(mining map[string]map[string]bool) {
 			continue
 		}
 		inst.nextRefill = w.simTime + beltRefillSec
-		changed, full := universe.ReplenishSystemAsteroids(&inst.State, mining[sysID], int(w.simTime/beltRefillSec))
+		changed, full := universe.ReplenishSystemAsteroids(&inst.State, inst.untouchedBelt(), mining[sysID], int(w.simTime/beltRefillSec))
 		if changed {
 			w.saveSystemDeltaLocked(context.Background(), sysID)
 		}
@@ -1852,7 +1873,11 @@ func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, u
 		return false
 	}
 	ast.Amount -= units
-	inst.beltFull = false
+	inst.beltFull, inst.beltUnsaved = false, true
+	if ps.minedIn != inst.State.Star.ID {
+		w.saveMinedBeltLocked(context.Background(), ps)
+		ps.minedIn = inst.State.Star.ID
+	}
 	ps.Player.Cargo[ast.ResourceID] += units
 	if ps.mined == nil {
 		ps.mined = make(map[catalog.ResourceID]int)

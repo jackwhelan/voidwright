@@ -108,7 +108,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 
 	case "PLACE_MARKET_ORDER":
 		ps.trades++
-		return true, w.placeMarketOrderLocked(ctx, ps, raw, w.now().UnixMilli())
+		now := w.now().UnixMilli()
+		w.expireOrdersLocked(ctx, now) // or it could trade with one that the next sweep takes away
+		return true, w.placeMarketOrderLocked(ctx, ps, raw, now)
 	case "CANCEL_MARKET_ORDER":
 		ps.trades++
 		return true, w.cancelMarketOrderLocked(ctx, ps, raw)

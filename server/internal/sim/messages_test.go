@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
@@ -65,6 +66,8 @@ func withoutTimes(v any) any {
 
 func TestRecordedMessages(t *testing.T) {
 	w := crowd(t, 2)
+	day := time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC) // jobs and crew for hire change every day
+	w.now = func() time.Time { return day }
 	delete(w.players, "issuer")
 	delete(w.players, "worker")
 	me, mate := w.players["pilot-0"], w.players["pilot-1"]
