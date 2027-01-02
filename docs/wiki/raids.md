@@ -79,7 +79,7 @@ Defences stay at full strength for **7 days, and 1 day more for each point** of 
 **To restore them,** press **Restore** at the top of **Empire**. One tap does all your places that need it, from anywhere, and the days start again. It takes 1 Maintenance Part for every 3 points, so 3 for a place with Defence 3. They come from your hold and warehouses, and what you lack is bought for 216 cr each. If you can't pay for everything, the places that need it most come first.
 
 - **You are warned 3 days before** a place stops being safe, in Empire and, if you turned them on, by a [notification](solo-and-app.md#notifications).
-- **A [governor](colonies.md#governors) does it for you** in their own colony, from the parts in its store. They always leave enough to keep the colony itself in order for 5 days. They stop when the parts run low or a council is late, so there is nothing extra to remember.
+- **A [governor](colonies.md#governors) does it for you** in every colony they run, from the parts in its store. They always leave enough to keep the colony itself in order for 5 days. They stop when the parts run low or a council is late, so there is nothing extra to remember.
 - Outposts and stations have no governor, so restore those yourself.
 - It goes on while you are away. In the Core nothing wears out.
 

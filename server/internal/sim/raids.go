@@ -371,13 +371,25 @@ func (w *World) restoreDefencesLocked(ps *PlayerSession) *CmdError {
 		ps.Raids.Unkept[worn[i].id] = 0
 	}
 	ps.Dirty = true
-	what := "The defences of all your places that needed it are"
-	if len(worn) < all {
+	what := fmt.Sprintf("The defences of %d places are", len(worn))
+	switch {
+	case len(worn) < all:
 		what = fmt.Sprintf("The defences of %d of %d places are", len(worn), all)
-	} else if all == 1 {
+	case all == 1:
 		what = "The defences of one place are"
 	}
-	w.pushEvent(ps, "success", fmt.Sprintf("%s at full strength again, for %s cr and %d Maintenance Parts.", what, commas(cost.Credits), cost.Parts-cost.BoughtParts))
+	price := make([]string, 0, 2)
+	if cost.Credits > 0 {
+		price = append(price, commas(cost.Credits)+" cr")
+	}
+	if own := cost.Parts - cost.BoughtParts; own > 0 {
+		word := "Parts"
+		if own == 1 {
+			word = "Part"
+		}
+		price = append(price, fmt.Sprintf("%d Maintenance %s", own, word))
+	}
+	w.pushEvent(ps, "success", fmt.Sprintf("%s at full strength again, for %s.", what, strings.Join(price, " and ")))
 	return nil
 }
 
