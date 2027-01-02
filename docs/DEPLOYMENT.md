@@ -113,7 +113,8 @@ If the address ever leaks, delete the webhook in Discord and make a new one.
 | The game is running slowly | Under three quarters of the usual updates a second, for 2 minutes |
 | The disk is more than 80% full | At once |
 | Reports are waiting | Players [reported](#reports-bans-and-names) something. At most one every 5 minutes. It says how many, never who or what |
-| Waiting for over 20 hours | A report is that old. Again each day until you deal with it |
+| Players reported danger to someone | At once, and again every 12 hours until you deal with it. This is for danger and harm to children |
+| Waiting for over 48 hours | Another report is that old. Again each day until you deal with it |
 | Voidwright is running again | At every start. It says whether the server was stopped or went down by itself |
 
 Each problem gives one message when it starts and one when it is over. Messages never hold anything about players.
@@ -394,7 +395,11 @@ docker compose exec voidwright-server /app/voidwright-server instant-jump <calls
 
 ### Reports, Bans and Names
 
-Players are promised an answer within 24 hours. With [alerts](#alerts) set up, a message tells you when reports are waiting, and again once one is 20 hours old. See what is open, newest first, with the command that deals with each:
+Players are promised an answer within 72 hours, and danger or harm to a child first. With [alerts](#alerts) set up, a message tells you when reports are waiting, and again once one is 48 hours old. **Look at reports of danger as soon as you hear of them.** The law gives no number of hours, but expects you to act quickly once you know.
+
+Until you look, the game hides a chat message that one pilot reported as danger, or three pilots for anything else. Guests don't count. A pilot with three hidden messages, reported by two others, can't write for up to 72 hours. `close-report` shows a message again, and `remove-chat` takes it away for good. Names are not hidden by themselves. If you will be away for longer than 72 hours, close chat with `chat off` first.
+
+See what is open, danger first and then newest first, with the command that deals with each:
 ```bash
 docker compose exec voidwright-server /app/voidwright-server reports
 ```
@@ -424,6 +429,7 @@ The game is run from Ireland, so the police to tell are the **Gardaí**:
 - **If someone is in danger now,** call 999 or 112.
 - **A threat to someone's life or safety** must be reported [as soon as possible](https://cnam.ie/?p=334) under the EU's Digital Services Act.
 - **Information about a crime against a child** must go to the Gardaí [as soon as you can](https://revisedacts.lawreform.ie/eli/2012/act/24/section/2/revised/en/html). Not telling them can itself be a crime. Child abuse material can also be reported at [hotline.ie](https://hotline.ie/report).
+- **An order to remove terrorist content** from an EU authority must be carried out [within one hour](https://www.techagainstterrorism.org/hubfs/TCO-Guide.pdf), by services of any size. Before a first order, the authority should tell you how it works at least 12 hours ahead. If you could not act in time, tell the authority why without delay.
 - **Child abuse content with a link to the UK**, such as where it was sent from, must also go to the UK's [National Crime Agency](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/duty-to-report-child-sexual-exploitation-and-abuse-csea-content-know-the-rules-and-how-to-comply). You register on its reporting portal before your first report, not before launch.
 
 Keep what you reported somewhere safe, because the game deletes its own copy after 30 days.

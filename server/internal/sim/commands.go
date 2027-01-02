@@ -144,7 +144,7 @@ func (w *World) onlineLocked() int {
 func (w *World) chatLocked(sysID string) []catalog.ChatMessage {
 	chat := make([]catalog.ChatMessage, 0, len(w.chat))
 	for _, m := range w.chat {
-		if m.Channel == "global" || m.SystemID == sysID {
+		if (m.Channel == "global" || m.SystemID == sysID) && !w.hiddenLocked(m.ID) {
 			chat = append(chat, m)
 		}
 	}

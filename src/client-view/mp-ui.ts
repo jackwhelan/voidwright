@@ -285,6 +285,7 @@ const REPORT_REASONS: [ReportReason, string][] = [
   ['abuse', 'Report abuse'],
   ['spam', 'Report spam'],
   ['other', 'Report other'],
+  ['danger', 'Report danger, or harm to a child'],
 ];
 
 function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: boolean, open: boolean, befriend: string): string {
