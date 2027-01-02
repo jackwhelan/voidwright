@@ -663,6 +663,9 @@ func validate() error {
 	if err := validateMonuments(); err != nil {
 		return err
 	}
+	if err := validatePorts(); err != nil {
+		return err
+	}
 	if err := validateProjects(); err != nil {
 		return err
 	}

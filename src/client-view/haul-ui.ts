@@ -3,6 +3,7 @@ import { NPC_TRADE } from '../sim-core/buildings';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { payBetween } from '../sim-core/hauls';
+import { PORTS } from '../sim-core/ports';
 import { RULES } from '../sim-core/rules';
 import type { ContractItem, HaulJob, HaulRecord, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { isAboard } from './deck-ui';
@@ -17,7 +18,12 @@ import { foldHtml, openRowHtml } from './open-row';
 /** A job of either kind. */
 export interface Haul {
   id: string;
+  /** Passengers have none. */
   resourceId: ResourceId;
+  /** Passengers: who they are, and the spaceport where they get off. */
+  group?: string;
+  stationId?: string;
+  settle?: boolean;
   quantity: number;
   loaded: number;
   delivered: number;
@@ -60,7 +66,7 @@ function timeLeft(ms: number): string {
   return hours > 48 ? `${Math.floor(hours / 24)} days` : `${Math.max(1, hours)} h`;
 }
 
-const fromJob = (j: HaulJob): Haul => ({ ...j, from: j.fromSystemId, to: j.toSystemId, target: j.to, pay: j.rewardCredits, by: `the colony ${j.to}`, needsDock: false });
+const fromJob = (j: HaulJob): Haul => ({ ...j, resourceId: j.resourceId!, stationId: j.toStationId, from: j.fromSystemId, to: j.toSystemId, target: j.to, pay: j.rewardCredits, by: j.group ? j.from : `the colony ${j.to}`, needsDock: false });
 
 const fromContract = (c: ContractItem): Haul => ({
   id: c.id, resourceId: c.resourceId!, quantity: c.quantity!, loaded: c.loaded ?? 0, delivered: c.delivered ?? 0, from: c.originSystemId, to: c.targetSystemId,
@@ -75,11 +81,12 @@ export const ownHauls = (snap: SimStateSnapshot): Haul[] => [
   ...moves(snap).filter((c) => c.status === 'accepted' && c.assigneeId === snap.multiplayer!.playerId).map(fromContract),
 ];
 
-export type HaulStep = { what: 'load' | 'deliver'; units: number } | { what: 'finish' } | { what: 'go'; to: string } | { what: 'stuck'; why: string };
+export type HaulStep = { what: 'load' | 'deliver'; units: number } | { what: 'finish' } | { what: 'land' } | { what: 'go'; to: string } | { what: 'stuck'; why: string };
 
 /** What to do next for a job. */
 export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
   const here = snap.currentSystemId;
+  if (h.group) return here !== h.to ? { what: 'go', to: h.to } : h.stationId && sharedStations(snap).some((s) => s.id === h.stationId) ? { what: 'land' } : { what: 'stuck', why: 'The Spaceport they want to go to has closed. Giving up costs you nothing.' };
   const aboard = h.loaded - h.delivered;
   const inHold = Math.min(aboard, snap.player.cargo[h.resourceId] ?? 0);
   const left = h.quantity - h.loaded;
@@ -94,7 +101,7 @@ export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
 }
 
 const stepLabel = (snap: SimStateSnapshot, s: HaulStep) =>
-  s.what === 'load' ? `Load ${s.units}` : s.what === 'deliver' ? `Deliver ${s.units}` : s.what === 'go' ? `Show ${nameOf(snap, s.to)} on the map` : '';
+  s.what === 'land' ? 'Land there' : s.what === 'load' ? `Load ${s.units}` : s.what === 'deliver' ? `Deliver ${s.units}` : s.what === 'go' ? `Show ${nameOf(snap, s.to)} on the map` : '';
 
 /** Names one leg of a job, so that hiding the way to the pick-up leaves the way to the target. */
 export const hintId = (h: Haul, step: HaulStep): string => (step.what === 'go' ? `${h.id}>${step.to}` : h.id);
@@ -122,20 +129,22 @@ const hasOpenDock = (snap: SimStateSnapshot) => snap.activeSystem.star.hasCoreSt
 /** A line for the bar at the top of the screen, or null if no job is worth one. */
 export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { text: string; action: string; haul: Haul; step: HaulStep } | null {
   const jobs = ownHauls(snap).map((haul) => ({ haul, step: nextStep(snap, haul) }));
-  const here = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver');
+  const here = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver' || j.step.what === 'land');
   const contract = here ? null : contractBar(snap);
   if (contract) return contract;
   const next = here ?? jobs.find((j) => j.step.what === 'go' && !hidden.has(hintId(j.haul, j.step)));
   if (!next) return null;
   const { haul: h, step } = next;
-  const what = `${RESOURCES[h.resourceId].name} for ${h.target}`;
+  const what = h.group ? `${h.group} (${h.quantity})` : `${RESOURCES[h.resourceId].name} for ${h.target}`;
   if (step.what === 'go') {
     const target = starById(snap.knownStars, step.to);
     if (!target) return null;
     const { star } = snap.activeSystem;
     const ly = Math.hypot(target.x - star.x, target.y - star.y);
+    if (h.group) return { text: `Passengers: ${what}, to ${target.name} · ${ly.toFixed(0)} LY`, action: 'Show on map', haul: h, step };
     return { text: `Haul: ${step.to === h.from ? 'load' : 'deliver'} ${what} in ${target.name} · ${ly.toFixed(0)} LY`, action: 'Show on map', haul: h, step };
   }
+  if (step.what === 'land') return { text: `Passengers: ${what}, to ${h.target}`, action: snap.player.order.type === 'DOCK' && snap.player.order.targetId === h.stationId ? '' : stepLabel(snap, step), haul: h, step };
   const mustDock = h.needsDock && !snap.player.dockedStationId && hasOpenDock(snap);
   return { text: `Haul: ${what}.${mustDock ? ` Dock to ${step.what} it.` : ''}`, action: mustDock ? '' : stepLabel(snap, step), haul: h, step };
 }
@@ -146,13 +155,13 @@ function routeHtml(snap: SimStateSnapshot, h: Haul): string {
   if (!a || !b) return '';
   const { star } = snap.activeSystem;
   const ly = (p: StarSystemDef, q: StarSystemDef) => Math.hypot(p.x - q.x, p.y - q.y).toFixed(0);
-  const volume = h.quantity * RESOURCES[h.resourceId].volumePerUnit;
+  const volume = h.quantity * (h.group ? PORTS.passengers.volume : RESOURCES[h.resourceId].volumePerUnit);
   const trips = Math.max(1, Math.ceil(volume / Math.max(1, snap.stats.cargoCapacity) - 1e-9));
   const hazard = Math.max(a.hazardLevel, b.hazardLevel);
   const fits = snap.stats.hazardRating >= hazard;
   return `<div class="vw-haul-route vw-mono-dim"><div>Pick up in ${escapeHtml(a.name)}, ${a.id === star.id ? 'here' : `${ly(star, a)} light years from here`}</div>
     <div>Bring to ${escapeHtml(b.name)}, ${ly(a, b)} light years further</div>
-    <div>${Math.ceil(volume)} m³, ${trips === 1 ? 'one trip' : `${trips} trips`} with this ship. Hazard ${hazard}${fits ? '' : ' <span class="text-danger">too much for this ship</span>'}</div></div>`;
+    <div>${h.group ? `They take ${Math.ceil(volume)} m³ of your hold.` : `${Math.ceil(volume)} m³, ${trips === 1 ? 'one trip' : `${trips} trips`} with this ship.`} Hazard ${hazard}${fits ? '' : ' <span class="text-danger">too much for this ship</span>'}</div></div>`;
 }
 
 /** A heading with what is under it. */
@@ -163,7 +172,9 @@ export const jobGroup = (title: string, end: string, rows: string, testid = ''):
 export const jobRow = (key: string, open: string | null, icon: string, title: string, sub: string, end: string, details: () => string): string =>
   openRowHtml({ icon, title, sub, end, attrs: `data-haul-open="${escapeHtml(key)}"`, open: open === key }, details);
 
-const titleOf = (h: Haul, to: string) => `${h.quantity.toLocaleString()} ${escapeHtml(RESOURCES[h.resourceId].name)} to ${escapeHtml(to)}`;
+/** A picture for a job. */
+const iconOf = (h: Haul) => (h.group ? 'ui_people' : h.resourceId);
+const titleOf = (h: Haul, to: string) => h.group ? `${escapeHtml(h.group)} (${h.quantity})` : `${h.quantity.toLocaleString()} ${escapeHtml(RESOURCES[h.resourceId].name)} to ${escapeHtml(to)}`;
 
 /** Where a job goes, seen from here. */
 function awayText(snap: SimStateSnapshot, h: Haul): string {
@@ -176,14 +187,14 @@ function awayText(snap: SimStateSnapshot, h: Haul): string {
 
 function ownRow(snap: SimStateSnapshot, st: HaulUiState, h: Haul): string {
   const step = nextStep(snap, h);
-  const sub = step.what === 'stuck' ? 'Needs your attention' : escapeHtml(step.what === 'go' ? `Next: fly to ${nameOf(snap, step.to)}` : `Next: ${stepLabel(snap, step).toLowerCase()} here`);
-  return jobRow(h.id, st.open, h.resourceId, titleOf(h, h.needsDock ? nameOf(snap, h.to) : h.target), sub, `<b>${cr(h.pay)}</b>${h.dueAtMs ? `<br>${timeLeft(h.dueAtMs)} left` : ''}`, () => `
-      <div class="vw-mono-dim">For ${escapeHtml(h.by)}. ${h.loaded} loaded, ${h.delivered} delivered.</div>
+  const sub = step.what === 'stuck' ? 'Needs your attention' : escapeHtml(step.what === 'go' ? `Next: fly to ${nameOf(snap, step.to)}` : h.group ? `Next: land at ${h.target}` : `Next: ${stepLabel(snap, step).toLowerCase()} here`);
+  return jobRow(h.id, st.open, iconOf(h), titleOf(h, h.needsDock ? nameOf(snap, h.to) : h.target), sub, `<b>${cr(h.pay)}</b>${h.dueAtMs ? `<br>${timeLeft(h.dueAtMs)} left` : ''}`, () => `
+      <div class="vw-mono-dim">${h.group ? `From ${escapeHtml(h.by)} to ${escapeHtml(h.target)}. They are aboard, and get off when you land there.` : `For ${escapeHtml(h.by)}. ${h.loaded} loaded, ${h.delivered} delivered.`}</div>
       ${routeHtml(snap, h)}
       ${step.what === 'stuck' ? `<div class="vw-mono-dim">${step.why}</div>` : `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-haul-step="${escapeHtml(h.id)}">${escapeHtml(stepLabel(snap, step))}</button>`}
       <button type="button" class="vw-btn vw-btn-ghost" data-haul-drop="${escapeHtml(h.id)}">Give up</button>
       <div class="vw-mono-dim">${
-        h.loaded === 0 ? 'Giving up now costs nothing.' : h.loaded > h.delivered ? 'Giving up counts against your record, unless you are at the pick-up and put everything back.' : 'If you give up now, you are paid for what you delivered.'
+        h.group ? (step.what === 'stuck' ? '' : 'Giving up counts against your record, unless they can still get off where they came aboard.') : h.loaded === 0 ? 'Giving up now costs nothing.' : h.loaded > h.delivered ? 'Giving up counts against your record, unless you are at the pick-up and put everything back.' : 'If you give up now, you are paid for what you delivered.'
       }</div>`);
 }
 
@@ -217,12 +228,13 @@ function offersHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   const view = snap.hauls!;
   const left = colonyBudget(snap);
   const full = ownHauls(snap).length >= view.atOnce;
+  const room = Math.max(0, Math.floor(snap.stats.cargoCapacity - snap.cargoUsed));
   const barred = view.barredUntilMs ? `You did not finish a job, so colonies give you none for another ${timeLeft(view.barredUntilMs)}.` : '';
   const rows = view.offers.map(fromJob).map((h) =>
-    jobRow(h.id, st.open, h.resourceId, titleOf(h, h.target), awayText(snap, h), `<b>${cr(h.pay)}</b>`, () => {
-      const why = barred || (full ? 'Finish the job you have first.' : h.pay > left ? 'Colonies cannot pay you that much more today.' : '');
-      return `${routeHtml(snap, h)}
-        <button type="button" class="vw-btn vw-btn-primary vw-btn-big" ${why ? 'disabled' : `data-haul-take="${escapeHtml(h.id)}"`}>Take the job for ${cr(h.pay)}</button>
+    jobRow(h.id, st.open, iconOf(h), titleOf(h, h.target), awayText(snap, h), `<b>${cr(h.pay)}</b>`, () => {
+      const why = barred || (full ? 'Finish the job you have first.' : h.pay > left ? 'Colonies cannot pay you that much more today.' : h.group && room < h.quantity * PORTS.passengers.volume ? `They need ${h.quantity * PORTS.passengers.volume} m³ of your hold, and ${room} m³ is free.` : '');
+      return `${h.group ? `<div class="vw-mono-dim">They want to go to ${escapeHtml(h.target)}. Land there and they get off.${h.settle ? ' If it is your own colony, they stay and live there.' : ''}</div>` : ''}${routeHtml(snap, h)}
+        <button type="button" class="vw-btn vw-btn-primary vw-btn-big" ${why ? 'disabled' : `data-haul-take="${escapeHtml(h.id)}"`}>${h.group ? 'Take them along' : 'Take the job'} for ${cr(h.pay)}</button>
         ${why ? `<div class="vw-mono-dim">${why}</div>` : ''}`;
     }),
   );
@@ -239,7 +251,7 @@ export function haulStatus(snap: SimStateSnapshot): { text: string; count: numbe
   const [own] = ownHauls(snap);
   if (own) {
     const step = nextStep(snap, own);
-    return { text: step.what === 'stuck' ? 'One of your jobs needs attention' : escapeHtml(step.what === 'go' ? `Your job goes on in ${nameOf(snap, step.to)}` : `${stepLabel(snap, step)} ${RESOURCES[own.resourceId].name} here`), count: 0, own: true };
+    return { text: step.what === 'stuck' ? 'One of your jobs needs attention' : escapeHtml(step.what === 'go' ? `Your job goes on in ${nameOf(snap, step.to)}` : own.group ? `Land at ${own.target}` : `${stepLabel(snap, step)} ${RESOURCES[own.resourceId].name} here`), count: 0, own: true };
   }
   const { offers } = snap.hauls;
   if (offers.length === 0) return null;
@@ -394,6 +406,7 @@ export const haulKey = (snap: SimStateSnapshot, st: HaulUiState): unknown => [
 /** Does the next step of a job. */
 export function doStep(h: Haul, step: HaulStep, dispatch: (cmd: SimCommand | MultiplayerCommand) => void, showOnMap: (systemId: string) => void): void {
   if (step.what === 'go') showOnMap(step.to);
+  else if (step.what === 'land') dispatch({ type: 'DOCK', targetId: h.stationId! });
   else if (step.what === 'finish') dispatch({ type: 'COMPLETE_CONTRACT', contractId: h.id });
   else if (step.what === 'load') dispatch({ type: 'LOAD_HAUL', jobId: h.id });
   else if (step.what === 'deliver') dispatch({ type: 'DELIVER_HAUL', jobId: h.id });

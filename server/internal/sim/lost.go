@@ -137,7 +137,7 @@ func (w *World) ruinsOnLocked(ps *PlayerSession, planetID string) (out []catalog
 		days := l.daysAgo(w.now())
 		r := catalog.SurfaceRuin{Hex: *l.Colony.Hex, Days: int(days)}
 		if days < c.RuinDays {
-			r.Buildings, r.Roads, r.Project, r.Monument = l.Colony.Buildings, l.Colony.Roads, l.Colony.Project.View(), l.Colony.Monument
+			r.Buildings, r.Roads, r.Project, r.Monument, r.Port = l.Colony.Buildings, l.Colony.Roads, l.Colony.Project.View(), l.Colony.Monument, l.Colony.Port.View()
 		}
 		if days < c.ClaimDays && l.Former != "" {
 			r.Claim, r.Mine = int(math.Ceil(c.ClaimDays-days)), l.Former == ps.ID
@@ -212,6 +212,9 @@ func (w *World) releaseAsLocked(ps *PlayerSession, at int, former string, collap
 		Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project, Monument: op.Monument, Works: op.Works, StorageCapacity: op.StorageCapacity, BuildPercent: op.BuildPercent,
 		Hex: op.Hex, SiteGrowth: op.SiteGrowth, Population: op.Population, Morale: catalog.Planets.Colony.StartMorale, Storage: map[catalog.ResourceID]int{},
 	}
+	if op.Port != nil { // from now on it is open to everyone, without tax
+		l.Colony.Port = &catalog.Port{Hex: op.Port.Hex, Level: op.Port.Level}
+	}
 	ps.Outposts = slices.Delete(ps.Outposts, at, at+1)
 	if !slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == op.PlanetID }) {
 		w.settlers[op.PlanetID] = slices.DeleteFunc(slices.Clone(w.settlers[op.PlanetID]), func(o *PlayerSession) bool { return o == ps })
@@ -226,7 +229,8 @@ func (w *World) releaseAsLocked(ps *PlayerSession, at int, former string, collap
 		}
 		// It gets the protection that its hazard calls for, like every colony run by NPCs.
 		l.Colony.DefenseLevel = max(op.DefenseLevel, min(w.hazardLocked(op.SystemID), catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
-		w.newTownLocked(w.settleNPCLocked(l.Colony, catalog.NPCs.Settlers), op.Population*keeps)
+		town := w.newTownLocked(w.settleNPCLocked(l.Colony, catalog.NPCs.Settlers), op.Population*keeps)
+		w.addPortLocked(town.op)
 		w.saveTownsLocked()
 	}
 	// First, so that a colony is never with nobody if saving is cut off.
@@ -263,6 +267,11 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 			back[rid] += n
 		}
 	}
+	if op.Port != nil {
+		for rid, n := range goodsBack(catalog.Ports.Building, op.Port.Level) {
+			back[rid] += n
+		}
+	}
 	var entries []store.LedgerEntry
 	for _, rid := range catalog.ResourceOrder {
 		if n := back[rid]; n > 0 {
@@ -287,10 +296,14 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 
 // buildingGoods are the goods that come back for a building.
 func buildingGoods(b catalog.Building) map[catalog.ResourceID]int {
+	return goodsBack(catalog.BuildingsByID[b.Kind], b.Level)
+}
+
+func goodsBack(def catalog.BuildingDef, atLevel int) map[catalog.ResourceID]int {
 	out := map[catalog.ResourceID]int{}
-	for rid, n := range catalog.BuildingsByID[b.Kind].Goods {
+	for rid, n := range def.Goods {
 		total := 0
-		for level := range b.Level {
+		for level := range atLevel {
 			total += n * catalog.Town.LevelGoods[level]
 		}
 		out[rid] = int(float64(total) * catalog.Town.RefundShare)

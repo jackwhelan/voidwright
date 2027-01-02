@@ -60,6 +60,11 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
 		}
 	}
+	for _, st := range w.knownPortsLocked() {
+		if st.OwnerID == playerID || w.seesStationLocked(ps, st) {
+			mp.SharedStructures = append(mp.SharedStructures, publicStructure(*st))
+		}
+	}
 	mp.Peers = make([]catalog.RemotePeerState, 0)
 	for _, other := range w.players {
 		if other != ps && other.visibleIn(sysID) {
@@ -393,7 +398,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		ps.Player.SelectedTargetID = &tid
 		ps.Player.Order = catalog.ShipOrder{Type: head.Type, TargetID: tid, Radius: c.Radius}
 	case "UNDOCK":
-		if ps.Player.DockedStationID != nil {
+		if landedAt(&ps.Player) != "" {
+			w.takeOffLocked(ps)
+		} else if ps.Player.DockedStationID != nil {
 			ps.Player.DockedStationID = nil
 			ps.Player.X += 110
 		}
@@ -671,6 +678,10 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if err := w.colonyTradeLocked(ps, head.Type == "SELL_TO_COLONY", raw); err != nil {
 			return err
 		}
+	case "MOVE_AT_PORT":
+		if err := w.moveAtPortLocked(ps, raw); err != nil {
+			return err
+		}
 	case "TAKE_HAUL":
 		if err := w.takeHaulLocked(ps, raw); err != nil {
 			return err
@@ -845,6 +856,9 @@ func (w *World) hasDockedMarket(ps *PlayerSession, inst *SystemInstance) bool {
 		return false
 	}
 	id := *ps.Player.DockedStationID
+	if isPort(id) {
+		return true
+	}
 	for _, s := range inst.State.Stations {
 		if s.ID == id {
 			return true
@@ -885,7 +899,7 @@ func (w *World) hasSystemMarket(ps *PlayerSession, sysID string) bool {
 			return true
 		}
 	}
-	return false
+	return w.hasPortLocked(ps, sysID)
 }
 
 func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats) {

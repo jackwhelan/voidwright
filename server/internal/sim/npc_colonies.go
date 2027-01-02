@@ -3,6 +3,7 @@ package sim
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -71,6 +72,20 @@ func (w *World) placeTownsLocked() {
 	for _, inst := range w.systems {
 		w.placeColonyLocked(inst)
 	}
+	// Those from before there were spaceports get theirs once all are on the ground, so that none is in the way of another.
+	for _, planetID := range slices.Sorted(maps.Keys(w.settlers)) {
+		w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
+			if isNPC(owner.ID) && op.Hex != nil && op.Port == nil {
+				w.addPortLocked(op)
+			}
+		})
+	}
+}
+
+// addPortLocked builds the spaceport that an NPC colony has at its stage, if there is room.
+func (w *World) addPortLocked(op *catalog.OutpostState) {
+	planet.AddPort(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
+	w.townsDirty = w.townsDirty || op.Port != nil && w.towns[op.ID] != nil
 }
 
 // placeColonyLocked builds the NPC colony of a system, if it has one, when the first pilot comes

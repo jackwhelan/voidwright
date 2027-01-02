@@ -465,7 +465,7 @@ Test the game's prices and costs with scripted players. This never touches the l
 ```bash
 docker compose exec voidwright-server /app/voidwright-server simulate-economy
 ```
-Add a player count and a number of days for one quicker run, such as `simulate-economy 20 14`. With 56 days or more, it also shows growth over 28 days, which is the number to judge by. End with `stop`, as in `simulate-economy 10 90 stop`, to have one player in five stop spending. With `monuments` instead, they buy only monuments. Add `no-wards` to leave out wards.
+Add a player count and a number of days for one quicker run, such as `simulate-economy 20 14`. With 56 days or more, it also shows growth over 28 days, which is the number to judge by. End with `stop`, as in `simulate-economy 10 90 stop`, to have one player in five stop spending. With `monuments` instead, they buy only monuments. Add `no-wards` to leave out wards, or `no-ports` to leave out Spaceports.
 
 `simulate-plans` tests the prices planned in `docs/plans/`, which the game does not have yet. See [its page](plans/simulator.md).
 

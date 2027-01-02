@@ -31,10 +31,11 @@ import { COUNCILS, GOVERNORS, type GovernorDef } from '../sim-core/governors';
 import { getOutpostDeployCost, getOutpostUpgradeCost, getOutpostUpgradeMaxLevel, getSettlementCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { COLONY_EVENTS, createProfile, planetSeed, type PlanetProfile } from '../sim-core/planets';
 import { MONUMENTS_BY_ID } from '../sim-core/monuments';
+import { PORT, PORTS, visitors, visitorWages } from '../sim-core/ports';
+import { mayUse, sharedStations } from '../sim-core/queries';
 import { PROJECT_RULES, PROJECTS_BY_ID, projectShare, projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
-import { mayUse } from '../sim-core/queries';
 import type { LostColony, MultiplayerCommand, OutpostState, OutpostUpgradeTrack, ResearchId, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { hydrateStarSystem } from '../sim-core/universe';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
@@ -48,7 +49,7 @@ import { calloutHtml, lockedHtml, meterHtml, pageHeadHtml, rowHtml, type Tone } 
  * screen show the same page, so that a colony looks the same wherever it is opened.
  */
 
-export type ColonyPage = 'main' | 'governor' | 'hire' | 'council' | 'event' | 'supplies' | 'repairs' | 'buildings' | 'storage' | 'project' | 'details';
+export type ColonyPage = 'main' | 'governor' | 'hire' | 'council' | 'event' | 'supplies' | 'repairs' | 'buildings' | 'storage' | 'project' | 'port' | 'details';
 
 export interface ColonyUiState {
   /** The holding whose page is open, `deploy:` and a planet, `lost:` and a colony, or null for the list. */
@@ -415,6 +416,9 @@ export function colonyRowsHtml(snap: SimStateSnapshot, op: OutpostState, place: 
       ? line('governor', 'ui_crew', `${def.name}: ${escapeHtml(g.name)}`, def.everyDays >= g.since ? `Council due in ${hoursText((def.everyDays - g.since) * 24)}` : 'The council is late', toPage('governor'))
       : line('governor', 'ui_crew', 'Choose a governor', 'You run it yourself now', toPage('hire')),
     op.event ? line('event', 'ui_flag', escapeHtml(COLONY_EVENTS[op.event.id]?.name ?? 'Your people ask something'), 'Choose what to do', toPage('event'), 'warn') : '',
+    op.port || (op.stage ?? 0) >= PORTS.stage
+      ? rowHtml({ icon: 'ui_ship', title: op.port ? `Spaceport, level ${op.port.level}` : 'Build a Spaceport', sub: op.port ? visitorsText(op) : 'Ships land in your city, and visitors come', tone: op.port && !visitors(op) ? 'warn' : '', attrs: toPage('port') })
+      : lockedHtml('Spaceport', `once it is a ${TOWN.stages[PORTS.stage].name}`),
     (op.stage ?? 0) >= PROJECT_RULES.stage
       ? rowHtml({ icon: 'ui_monument', title: op.project ? escapeHtml(PROJECTS_BY_ID[op.project.kind]?.name ?? 'Grand project') : 'Build a grand project', sub: op.project ? (op.project.done ? 'Finished' : `${Math.floor(projectShare(op.project) * 100)}% paid for`) : 'One great work for your City', attrs: toPage('project') })
       : lockedHtml('Grand project', `once it is a ${TOWN.stages[PROJECT_RULES.stage].name}`),
@@ -688,12 +692,29 @@ function projectHtml(snap: SimStateSnapshot, op: OutpostState): string {
     <div class="co-foot">${here ? '' : note(`Fly to ${escapeHtml(op.systemName)} first.`)}${button(p?.done ? 'See it on the planet' : p ? 'Give goods' : 'Choose one on the planet', `data-emp-planet="${escapeHtml(op.planetId)}"`, 'primary', !here)}</div>`;
 }
 
+/** Whether ships of the game come to a colony's spaceport, and what keeps them away. */
+export function visitorsText(op: OutpostState): string {
+  if (visitors(op)) return 'Visitors come and go';
+  return condition(op) < PORTS.leastCondition ? 'No visitors while it is run-down' : 'No visitors while supplies are missing';
+}
+
+/** What a level of a spaceport does for its colony. */
+export const portDoes = (level: number): string =>
+  `People earn ${Math.round(PORTS.wages[level - 1] * 100)}% more, and newcomers move in ${Math.round(PORTS.growth[level - 1] * 100)}% faster, while visitors come. It has ${PORT.jobs![level - 1]} jobs and uses ${-PORT.power[level - 1]} power.`;
+
+/** What the Empire screen shows of it. Building it takes the map. */
+function portAwayHtml(snap: SimStateSnapshot, op: OutpostState): string {
+  const here = op.systemId === snap.currentSystemId;
+  return `${note(escapeHtml(PORT.text))}${op.port ? `${note(`${visitorsText(op)}.`, visitors(op) ? 'success' : 'amber')}${note(portDoes(op.port.level))}` : note('It takes seven hexes, and none of your building places.')}
+    <div class="co-foot">${here ? '' : note(`Fly to ${escapeHtml(op.systemName)} first.`)}${button(op.port ? 'See it on the planet' : 'Choose a place on the planet', `data-emp-planet="${escapeHtml(op.planetId)}"`, 'primary', !here)}</div>`;
+}
+
 /** What a colony pays its owner in an hour, as the server reckons it. */
 export function wagesOf(snap: SimStateSnapshot, op: OutpostState): number {
   const p = profileOf(snap, op);
   if (!p || !op.works) return 0;
   const costs = op.works.levels * TOWN.upkeepPerLevel + (op.governor ? GOVERNORS.payPerHour : 0);
-  return Math.max(0, (op.population / 100) * TOWN.wagePer100 * (p.effects.wages / 100) * comfort(op, 'wages') * moraleMult(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).wages - costs);
+  return Math.max(0, (op.population / 100) * TOWN.wagePer100 * (p.effects.wages / 100) * (comfort(op, 'wages') + visitorWages(op)) * moraleMult(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).wages - costs);
 }
 
 function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -706,7 +727,7 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const ruin = collapses(op, joinedToCradle(snap, op));
   const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
   const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
-  const open = (snap.multiplayer?.sharedStructures ?? []).filter((x) => mayUse(snap, x));
+  const open = sharedStations(snap).filter((x) => mayUse(snap, x));
   const where = hasSystemMarket(op.systemId, snap.knownStars, [...snap.structures, ...open]) ? ', in your warehouse there.'
     : op.systemId === snap.currentSystemId ? '. What does not fit in your hold waits until you arrive there again.' : '. There is no market there, so they come aboard the next time you arrive there, as far as they fit.';
   const letGo = st.confirmLetGo === op.id
@@ -729,13 +750,13 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
 }
 
 const TITLES: Record<Exclude<ColonyPage, 'main'>, string> = {
-  governor: 'Governor', hire: 'Choose a governor', council: 'Council', event: 'Your people ask', supplies: 'Supplies and deliveries', repairs: 'Repairs', buildings: 'Buildings', storage: 'Storage', project: 'Grand project', details: 'All details',
+  governor: 'Governor', hire: 'Choose a governor', council: 'Council', event: 'Your people ask', supplies: 'Supplies and deliveries', repairs: 'Repairs', buildings: 'Buildings', storage: 'Storage', project: 'Grand project', port: 'Spaceport', details: 'All details',
 };
 
-/** One of a colony's pages other than its first. `project` is what the planet screen shows for its own. */
-export function colonyPageHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState, place: Place, project = ''): string {
+/** One of a colony's pages other than its first. `project` and `port` are what the planet screen shows for its own. */
+export function colonyPageHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState, place: Place, project = '', port = ''): string {
   const page = st.page as Exclude<ColonyPage, 'main'>;
-  const body = { governor: governorHtml, hire: hireHtml, council: councilHtml, event: eventHtml, supplies: suppliesHtml, repairs: repairsHtml, details: detailsHtml, storage: storageHtml, buildings: () => buildingsHtml(snap, op, place), project: () => project || projectHtml(snap, op) }[page](snap, op, st);
+  const body = { governor: governorHtml, hire: hireHtml, council: councilHtml, event: eventHtml, supplies: suppliesHtml, repairs: repairsHtml, details: detailsHtml, storage: storageHtml, buildings: () => buildingsHtml(snap, op, place), project: () => project || projectHtml(snap, op), port: () => port || portAwayHtml(snap, op) }[page](snap, op, st);
   return `<div class="co-page" data-testid="colony-${page}">${pageHeadHtml(TITLES[page], escapeHtml(op.planetName), 'data-co-back')}${body}</div>`;
 }
 

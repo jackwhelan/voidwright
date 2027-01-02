@@ -30,6 +30,7 @@ const (
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
 	ToolProject    = "project"    // finishes a grand project in the pilot's City here, another each time
+	ToolPort       = "port"       // builds a Spaceport in the pilot's Town or City here, or raises it a level
 	ToolMonument   = "monument"   // raises a monument in this system, another kind each time
 	ToolVeins      = "veins"      // puts the nearest vein of each very rare ore on the pilot's map
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
@@ -125,6 +126,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolProject:
 		var err *CmdError
 		if said, err = w.projectForTestLocked(ps); err != nil {
+			return err
+		}
+	case ToolPort:
+		var err *CmdError
+		if said, err = w.portForTestLocked(ps); err != nil {
 			return err
 		}
 	case ToolVeins:
@@ -385,6 +391,34 @@ func (w *World) foundForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		return "Colony founded on " + pl.Name + ". Use this tool again to grow it.", nil
 	}
 	return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
+}
+
+// portForTestLocked builds a spaceport in the pilot's Town or City here, and raises it each further time. After the
+// highest level it starts over.
+func (w *World) portForTestLocked(ps *PlayerSession) (string, *CmdError) {
+	at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+		return o.SystemID == ps.CurrentSystemID && o.Hex != nil && o.Stage >= catalog.Ports.Stage
+	})
+	if at < 0 {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "You need a Town or City here first. Use \"Found or grow a colony here\" until you have one."}
+	}
+	op := &ps.Outposts[at]
+	s, next := w.surfaceLocked(w.planetLocked(op.PlanetID)), catalog.Port{Level: 1}
+	if op.Port != nil {
+		next = *op.Port
+		next.Level = next.Level%catalog.BuildingLevels + 1
+	} else if next.Hex = planet.PortSpot(op, s, w.othersOnLocked(op)); next.Hex < 0 {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "There is no room or power for a Spaceport around " + op.PlanetName + "'s colony. Build a Generator or remove something first."}
+	}
+	was := op.Port
+	op.Port = &next
+	if why := planet.TryTown(op, s); why != "" {
+		op.Port = was
+		return "", &CmdError{Code: "FORBIDDEN", Message: why}
+	}
+	planet.Rebuild(op, s)
+	w.sendGroundLocked(op.PlanetID)
+	return fmt.Sprintf("%s has a Spaceport of level %d. Use this tool again for the next level.", op.PlanetName, next.Level), nil
 }
 
 // projectForTestLocked finishes the grand project that was begun in the pilot's City here. If there is a

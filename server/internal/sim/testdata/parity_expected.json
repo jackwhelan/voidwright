@@ -599,7 +599,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -1551,7 +1551,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -2520,7 +2520,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -3481,7 +3481,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -4511,7 +4511,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -5618,7 +5618,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -6573,7 +6573,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -7526,7 +7526,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -8511,7 +8511,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -9476,7 +9476,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -10644,7 +10644,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -11815,7 +11815,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -12967,7 +12967,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -13385,7 +13385,7 @@
     ],
     "trip": 1
    },
-   "earned": 29955,
+   "earned": 30055,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -13872,25 +13872,25 @@
        "few_hands",
        "school"
       ],
-      "served": 6.0625,
-      "since": 5.020833,
+      "served": 6.083333,
+      "since": 5.041667,
       "type": "tycoon"
      },
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
       "deuterium": 0.001761,
-      "silicate": 0.988396
+      "silicate": 0.049551
      },
      "monument": {
       "hex": 107,
       "kind": "beacon"
      },
-     "morale": 99.325,
-     "neglect": 0.104167,
+     "morale": 98.65,
+     "neglect": 0.208333,
      "nextEventSec": 0,
      "noLeader": true,
-     "partLeft": 0.699097,
+     "partLeft": 0.652222,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
      "population": 5000,
@@ -13907,20 +13907,20 @@
      "storage": {
       "consumer_goods": 21,
       "deuterium": 314,
-      "food": 208,
+      "food": 207,
       "life_support": 25,
       "maintenance_parts": 66,
-      "silicate": 20
+      "silicate": 21
      },
      "storageCapacity": 700,
      "supplied": {
-      "consumer_goods": 0.791667,
-      "food": 0.916667,
-      "life_support": 0.75
+      "consumer_goods": 0.583333,
+      "food": 0.833333,
+      "life_support": 0.5
      },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 21.501088,
+     "taxPoolCredits": 12.764608,
      "tier": "colony",
      "works": {
       "data": 2,
@@ -14002,7 +14002,7 @@
      "population": 0,
      "primaryResource": "helion3",
      "raided": {
-      "repairSec": 50759,
+      "repairSec": 48959,
       "slower": 25
      },
      "refineryLevel": 0,
@@ -14125,7 +14125,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO??=33333333??OOOOOOOOOOOOO??=3333333?OOOOOOOOOOOOOOOO??3333333?OOOOOOOOOOOOOOOO?33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO??===333333333333GOOOOOOO??===333333333333333????????====3333333333333????????====33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -14308,7 +14308,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 473.211111,
+      "left": 493.211111,
       "max": 500
      }
     },
@@ -14469,13 +14469,14 @@
     "core-0": {
      "aetherite": 40,
      "alloy": 65,
-     "circuitry": 52,
+     "circuitry": 67,
      "data_combat": 185,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
      "hive_core": 3,
-     "hull_frame": 41,
+     "hull_frame": 71,
+     "plate": 60,
      "power_unit": 40,
      "relic": 62,
      "silicate": 102
@@ -14543,7 +14544,7 @@
     ],
     "trip": 1
    },
-   "earned": 29955,
+   "earned": 30055,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -15030,21 +15031,21 @@
        "few_hands",
        "school"
       ],
-      "served": 6.0625,
-      "since": 5.020833,
+      "served": 6.083333,
+      "since": 5.041667,
       "type": "tycoon"
      },
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
       "deuterium": 0.001761,
-      "silicate": 0.988396
+      "silicate": 0.049551
      },
-     "morale": 99.325,
-     "neglect": 0.104167,
+     "morale": 98.65,
+     "neglect": 0.208333,
      "nextEventSec": 0,
      "noLeader": true,
-     "partLeft": 0.699097,
+     "partLeft": 0.652222,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
      "population": 5000,
@@ -15061,20 +15062,20 @@
      "storage": {
       "consumer_goods": 21,
       "deuterium": 314,
-      "food": 208,
+      "food": 207,
       "life_support": 25,
       "maintenance_parts": 66,
-      "silicate": 20
+      "silicate": 21
      },
      "storageCapacity": 700,
      "supplied": {
-      "consumer_goods": 0.791667,
-      "food": 0.916667,
-      "life_support": 0.75
+      "consumer_goods": 0.583333,
+      "food": 0.833333,
+      "life_support": 0.5
      },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 21.501088,
+     "taxPoolCredits": 12.764608,
      "tier": "colony",
      "works": {
       "data": 2,
@@ -15156,7 +15157,7 @@
      "population": 0,
      "primaryResource": "helion3",
      "raided": {
-      "repairSec": 50759,
+      "repairSec": 48959,
       "slower": 25
      },
      "refineryLevel": 0,
@@ -15278,7 +15279,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO??=33333333??OOOOOOOOOOOOO??=3333333?OOOOOOOOOOOOOOOO??3333333?OOOOOOOOOOOOOOOO?33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO??===333333333333GOOOOOOO??===333333333333333????????====3333333333333????????====33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -15461,7 +15462,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 473.211111,
+      "left": 493.211111,
       "max": 500
      }
     },
@@ -15622,13 +15623,14 @@
     "core-0": {
      "aetherite": 40,
      "alloy": 65,
-     "circuitry": 2,
+     "circuitry": 17,
      "data_combat": 185,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
      "hive_core": 3,
-     "hull_frame": 1,
+     "hull_frame": 31,
+     "plate": 60,
      "power_unit": 25,
      "relic": 62,
      "silicate": 102
@@ -16234,7 +16236,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -17164,7 +17166,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -18144,7 +18146,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -18519,19 +18521,2335 @@
     }
    }
   },
+  "a spaceport": {
+   "allowance": 24000,
+   "cargo": {
+    "circuitry": 10,
+    "hull_frame": 10,
+    "plate": 10
+   },
+   "credits": 70032,
+   "crew": {
+    "gear": {
+     "flares": 1,
+     "scanner": 1
+    },
+    "hired": [
+     30000,
+     30001,
+     30002
+    ],
+    "last": {
+     "crew": [
+      30000,
+      30001,
+      30002
+     ],
+     "goal": "under",
+     "items": {
+      "camp": 1,
+      "flares": 1,
+      "scanner": 1
+     }
+    },
+    "members": [
+     {
+      "face": 1069463467,
+      "habit": "collects",
+      "id": 30000,
+      "name": "Freya Weir",
+      "readyMs": 259243200000,
+      "role": "geologist",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 715830258,
+      "habit": "light",
+      "id": 30001,
+      "name": "Tomasz Castellan",
+      "readyMs": 259243200000,
+      "role": "engineer",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 16539046,
+      "habit": "light",
+      "id": 30002,
+      "name": "Saoirse Adeyemi",
+      "readyMs": 259243200000,
+      "role": "medic",
+      "skill": 1,
+      "trips": 1
+     }
+    ],
+    "trip": 1
+   },
+   "earned": 29955,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "autocannon_t2"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.833333,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 647
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 4103
+    },
+    {
+     "cargo": {
+      "deuterium": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.875,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1042
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.888889,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2737
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "halberd",
+   "hullPoints": 999813.3,
+   "insurance": [
+    "none",
+    0,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "core-0": {
+     "aetherite": 1.339,
+     "biosample": 1,
+     "carbon": 1.34,
+     "chronite": 1.22,
+     "cobalt": 1.401,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.34,
+     "ferrite": 1.34,
+     "helion3": 1.401,
+     "hive_core": 1,
+     "iridium": 1.339,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.34,
+     "thorium": 1.339,
+     "titanite": 1.371,
+     "voidglass": 1.22
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": 24,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "buildings": [
+      {
+       "hex": 55,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 58,
+       "kind": "generator",
+       "level": 1
+      },
+      {
+       "hex": 30,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 81,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 82,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 29,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 4,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 5,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 28,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 31,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 83,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 108,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 54,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 109,
+       "kind": "lab",
+       "level": 2
+      },
+      {
+       "hex": 2,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 6,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 32,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 53,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 84,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 110,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 133,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 132,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 106,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 134,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 80,
+       "kind": "mine",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.172222,
+     "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
+     "eventCount": 9,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
+     "extractorLevel": 0,
+     "founded": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "agenda": [
+       "scholars",
+       "quota"
+      ],
+      "missed": true,
+      "name": "Cato Lindqvist",
+      "recent": [
+       "few_hands",
+       "school"
+      ],
+      "served": 6.0625,
+      "since": 5.020833,
+      "type": "tycoon"
+     },
+     "hex": 56,
+     "id": "outpost-1",
+     "mineAccum": {
+      "deuterium": 0.001761,
+      "silicate": 0.988396
+     },
+     "morale": 99.325,
+     "neglect": 0.104167,
+     "nextEventSec": 0,
+     "noLeader": true,
+     "partLeft": 0.699097,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 5000,
+     "port": {
+      "hex": 162,
+      "level": 2
+     },
+     "primaryResource": "deuterium",
+     "refineryLevel": 0,
+     "richness": 1.18,
+     "roads": [
+      57
+     ],
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "stage": 3,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 21,
+      "deuterium": 314,
+      "food": 208,
+      "life_support": 25,
+      "maintenance_parts": 66,
+      "silicate": 20
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.791667,
+      "food": 0.916667,
+      "life_support": 0.75
+     },
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 21.501088,
+     "tier": "colony",
+     "works": {
+      "data": 2,
+      "food": 2,
+      "hazard": 0,
+      "homes": 5440,
+      "jobs": 680,
+      "levels": 59,
+      "mines": {
+       "deuterium": 88.32,
+       "silicate": 108.72
+      },
+      "morale": 3,
+      "powerMade": 68,
+      "powerUsed": 56
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.246946,
+     "extractAccumSecondary": 0.044991,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "id": "outpost-2",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 186,
+      "helion3": 36
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.001699,
+     "extractAccumSecondary": 0.002711,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 50759,
+      "slower": 25
+     },
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 156,
+      "helion3": 56
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    }
+   ],
+   "ownedHulls": [
+    "vesper",
+    "halberd"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "booster_t3",
+    "ward_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 3
+      }
+     ],
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "????????????????????????????????????????????????????????????O??????????????????OOO????????OO???????OO????????OOO??????OOO?????????OOO??????O??????????OO????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+     "passes": [
+      "signals:0",
+      "terrain:0",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      137,
+      140,
+      26,
+      76
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111OOOO111111111111111111111111111111111111111111111111OOOOO11111111111111111111111111111111111111111111111OOOO1111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 442,
+     "multiplier": 1.34,
+     "sellPrice": 55
+    },
+    "biosample": {
+     "buyPrice": 120,
+     "multiplier": 1,
+     "sellPrice": 15
+    },
+    "carbon": {
+     "buyPrice": 27,
+     "multiplier": 1.34,
+     "sellPrice": 2
+    },
+    "chronite": {
+     "buyPrice": 3416,
+     "multiplier": 1.22,
+     "sellPrice": 427
+    },
+    "cobalt": {
+     "buyPrice": 155,
+     "multiplier": 1.4,
+     "sellPrice": 19
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 30
+    },
+    "deuterium": {
+     "buyPrice": 54,
+     "multiplier": 1.34,
+     "sellPrice": 5
+    },
+    "ferrite": {
+     "buyPrice": 22,
+     "multiplier": 1.34,
+     "sellPrice": 2
+    },
+    "helion3": {
+     "buyPrice": 202,
+     "multiplier": 1.4,
+     "sellPrice": 25
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 375
+    },
+    "iridium": {
+     "buyPrice": 483,
+     "multiplier": 1.34,
+     "sellPrice": 60
+    },
+    "neutronium": {
+     "buyPrice": 9760,
+     "multiplier": 1.22,
+     "sellPrice": 1220
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 176
+    },
+    "silicate": {
+     "buyPrice": 38,
+     "multiplier": 1.34,
+     "sellPrice": 3
+    },
+    "thorium": {
+     "buyPrice": 563,
+     "multiplier": 1.34,
+     "sellPrice": 70
+    },
+    "titanite": {
+     "buyPrice": 124,
+     "multiplier": 1.37,
+     "sellPrice": 15
+    },
+    "voidglass": {
+     "buyPrice": 2196,
+     "multiplier": 1.22,
+     "sellPrice": 274
+    }
+   },
+   "readings": [
+    {
+     "id": "rba1a5b157f1f62f6",
+     "left": 0,
+     "radiusLY": 3,
+     "seenAtMs": 259200000000,
+     "x": 35.7,
+     "y": 71.8
+    }
+   ],
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "basic_refining",
+    "component_assembly",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards",
+    "colony_specialisation"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 473.211111,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 6,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1",
+      "ward_t2",
+      "",
+      ""
+     ],
+     "chassis": "halberd",
+     "core": {},
+     "id": 6,
+     "mounts": [
+      "autocannon_t2",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.733,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 65.34,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 280,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 980,
+    "maxShield": 190,
+    "maxSpeed": 176.256,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 80915,
+    "turnRate": 2.69568,
+    "weaponDps": 65.34,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 280,
+    "weaponType": "autocannon"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 34,
+      "silicate": 306
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 20,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1910,
+     "helion3": 578,
+     "silicate": 223
+    },
+    "core-0": {
+     "aetherite": 40,
+     "alloy": 65,
+     "circuitry": 2,
+     "data_combat": 185,
+     "deuterium": 2358,
+     "heavy_frame": 45,
+     "helion3": 289,
+     "hive_core": 3,
+     "hull_frame": 1,
+     "power_unit": 25,
+     "relic": 62,
+     "silicate": 102
+    }
+   }
+  },
+  "a spaceport taken down": {
+   "allowance": 24000,
+   "cargo": {},
+   "credits": 84740,
+   "crew": {
+    "gear": {
+     "flares": 1,
+     "scanner": 1
+    },
+    "hired": [
+     30000,
+     30001,
+     30002
+    ],
+    "last": {
+     "crew": [
+      30000,
+      30001,
+      30002
+     ],
+     "goal": "under",
+     "items": {
+      "camp": 1,
+      "flares": 1,
+      "scanner": 1
+     }
+    },
+    "members": [
+     {
+      "face": 1069463467,
+      "habit": "collects",
+      "id": 30000,
+      "name": "Freya Weir",
+      "readyMs": 259243200000,
+      "role": "geologist",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 715830258,
+      "habit": "light",
+      "id": 30001,
+      "name": "Tomasz Castellan",
+      "readyMs": 259243200000,
+      "role": "engineer",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 16539046,
+      "habit": "light",
+      "id": 30002,
+      "name": "Saoirse Adeyemi",
+      "readyMs": 259243200000,
+      "role": "medic",
+      "skill": 1,
+      "trips": 1
+     }
+    ],
+    "trip": 1
+   },
+   "earned": 30055,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "autocannon_t2"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.833333,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 647
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 4103
+    },
+    {
+     "cargo": {
+      "deuterium": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.875,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1042
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.888889,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2737
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "halberd",
+   "hullPoints": 999813.3,
+   "insurance": [
+    "none",
+    0,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "core-0": {
+     "aetherite": 1.339,
+     "biosample": 1,
+     "carbon": 1.34,
+     "chronite": 1.22,
+     "cobalt": 1.401,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.34,
+     "ferrite": 1.34,
+     "helion3": 1.401,
+     "hive_core": 1,
+     "iridium": 1.339,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.34,
+     "thorium": 1.339,
+     "titanite": 1.371,
+     "voidglass": 1.22
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": 24,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "buildings": [
+      {
+       "hex": 55,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 58,
+       "kind": "generator",
+       "level": 1
+      },
+      {
+       "hex": 30,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 81,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 82,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 29,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 4,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 5,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 28,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 31,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 83,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 108,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 54,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 109,
+       "kind": "lab",
+       "level": 2
+      },
+      {
+       "hex": 2,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 6,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 32,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 53,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 84,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 110,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 133,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 132,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 106,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 134,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 80,
+       "kind": "mine",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.172222,
+     "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
+     "eventCount": 9,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
+     "extractorLevel": 0,
+     "founded": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "agenda": [
+       "scholars",
+       "quota"
+      ],
+      "missed": true,
+      "name": "Cato Lindqvist",
+      "recent": [
+       "few_hands",
+       "school"
+      ],
+      "served": 6.083333,
+      "since": 5.041667,
+      "type": "tycoon"
+     },
+     "hex": 56,
+     "id": "outpost-1",
+     "mineAccum": {
+      "deuterium": 0.001761,
+      "silicate": 0.049551
+     },
+     "morale": 98.65,
+     "neglect": 0.208333,
+     "nextEventSec": 0,
+     "noLeader": true,
+     "partLeft": 0.652222,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 5000,
+     "primaryResource": "deuterium",
+     "refineryLevel": 0,
+     "richness": 1.18,
+     "roads": [
+      57
+     ],
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "stage": 3,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 21,
+      "deuterium": 314,
+      "food": 207,
+      "life_support": 25,
+      "maintenance_parts": 66,
+      "silicate": 21
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.583333,
+      "food": 0.833333,
+      "life_support": 0.5
+     },
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 12.764608,
+     "tier": "colony",
+     "works": {
+      "data": 2,
+      "food": 2,
+      "hazard": 0,
+      "homes": 5440,
+      "jobs": 590,
+      "levels": 57,
+      "mines": {
+       "deuterium": 88.32,
+       "silicate": 108.72
+      },
+      "morale": 3,
+      "powerMade": 68,
+      "powerUsed": 52
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.246946,
+     "extractAccumSecondary": 0.044991,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "id": "outpost-2",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 186,
+      "helion3": 36
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.001699,
+     "extractAccumSecondary": 0.002711,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 48959,
+      "slower": 25
+     },
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 156,
+      "helion3": 56
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    }
+   ],
+   "ownedHulls": [
+    "vesper",
+    "halberd"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "booster_t3",
+    "ward_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 3
+      }
+     ],
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "????????????????????????????????????????????????????????????O??????????????????OOO????????OO???????OO????????OOO??????OOO?????????OOO??????O??????????OO????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+     "passes": [
+      "signals:0",
+      "terrain:0",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOO??=33333333??OOOOOOOOOOOOO??=3333333?OOOOOOOOOOOOOOOO??3333333?OOOOOOOOOOOOOOOO?33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO??===333333333333GOOOOOOO??===333333333333333????????====3333333333333????????====33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      137,
+      140,
+      26,
+      76
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111OOOO111111111111111111111111111111111111111111111111OOOOO11111111111111111111111111111111111111111111111OOOO1111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 442,
+     "multiplier": 1.34,
+     "sellPrice": 55
+    },
+    "biosample": {
+     "buyPrice": 120,
+     "multiplier": 1,
+     "sellPrice": 15
+    },
+    "carbon": {
+     "buyPrice": 27,
+     "multiplier": 1.34,
+     "sellPrice": 2
+    },
+    "chronite": {
+     "buyPrice": 3416,
+     "multiplier": 1.22,
+     "sellPrice": 427
+    },
+    "cobalt": {
+     "buyPrice": 155,
+     "multiplier": 1.4,
+     "sellPrice": 19
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 30
+    },
+    "deuterium": {
+     "buyPrice": 54,
+     "multiplier": 1.34,
+     "sellPrice": 5
+    },
+    "ferrite": {
+     "buyPrice": 22,
+     "multiplier": 1.34,
+     "sellPrice": 2
+    },
+    "helion3": {
+     "buyPrice": 202,
+     "multiplier": 1.4,
+     "sellPrice": 25
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 375
+    },
+    "iridium": {
+     "buyPrice": 483,
+     "multiplier": 1.34,
+     "sellPrice": 60
+    },
+    "neutronium": {
+     "buyPrice": 9760,
+     "multiplier": 1.22,
+     "sellPrice": 1220
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 176
+    },
+    "silicate": {
+     "buyPrice": 38,
+     "multiplier": 1.34,
+     "sellPrice": 3
+    },
+    "thorium": {
+     "buyPrice": 563,
+     "multiplier": 1.34,
+     "sellPrice": 70
+    },
+    "titanite": {
+     "buyPrice": 124,
+     "multiplier": 1.37,
+     "sellPrice": 15
+    },
+    "voidglass": {
+     "buyPrice": 2196,
+     "multiplier": 1.22,
+     "sellPrice": 274
+    }
+   },
+   "readings": [
+    {
+     "id": "rba1a5b157f1f62f6",
+     "left": 0,
+     "radiusLY": 3,
+     "seenAtMs": 259200000000,
+     "x": 35.7,
+     "y": 71.8
+    }
+   ],
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "basic_refining",
+    "component_assembly",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards",
+    "colony_specialisation"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 493.211111,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 6,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1",
+      "ward_t2",
+      "",
+      ""
+     ],
+     "chassis": "halberd",
+     "core": {},
+     "id": 6,
+     "mounts": [
+      "autocannon_t2",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.733,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 65.34,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 280,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 980,
+    "maxShield": 190,
+    "maxSpeed": 176.256,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 80915,
+    "turnRate": 2.69568,
+    "weaponDps": 65.34,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 280,
+    "weaponType": "autocannon"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 34,
+      "silicate": 306
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 20,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1910,
+     "helion3": 578,
+     "silicate": 223
+    },
+    "core-0": {
+     "aetherite": 40,
+     "alloy": 65,
+     "circuitry": 17,
+     "data_combat": 185,
+     "deuterium": 2358,
+     "heavy_frame": 45,
+     "helion3": 289,
+     "hive_core": 3,
+     "hull_frame": 31,
+     "plate": 60,
+     "power_unit": 25,
+     "relic": 62,
+     "silicate": 102
+    }
+   }
+  },
   "a stronghold taken apart": {
    "beaten": true,
    "credits": 157800,
    "goods": {
     "aetherite": 100,
     "alloy": 65,
-    "circuitry": 52,
+    "circuitry": 67,
     "data_combat": 380,
     "deuterium": 2358,
     "heavy_frame": 45,
     "helion3": 289,
     "hive_core": 7,
-    "hull_frame": 41,
+    "hull_frame": 71,
+    "plate": 60,
     "power_unit": 40,
     "relic": 63,
     "silicate": 102
@@ -19443,7 +21761,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -20389,7 +22707,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -21320,7 +23638,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -22163,7 +24481,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -23103,7 +25421,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -24041,7 +26359,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -24996,7 +27314,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -25782,7 +28100,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -26671,7 +28989,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -27606,7 +29924,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -29035,7 +31353,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -29855,7 +32173,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -30389,7 +32707,7 @@
    "planetRecords": {
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -30808,7 +33126,7 @@
    "planetRecords": {
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -31260,7 +33578,7 @@
    "planetRecords": {
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -32099,7 +34417,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -33872,7 +36190,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -34877,7 +37195,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -35624,7 +37942,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -36400,7 +38718,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -37257,7 +39575,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -38108,7 +40426,7 @@
    "planetRecords": {
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -38815,7 +41133,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -40001,7 +42319,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -40780,7 +43098,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -41507,7 +43825,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -42400,7 +44718,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -43311,7 +45629,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -44231,7 +46549,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -45180,7 +47498,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -46299,7 +48617,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -46664,6 +48982,1167 @@
    "shots": 1,
    "weaponHeat": 0.8,
    "wrecks": []
+  },
+  "landed in a city": {
+   "allowance": 24000,
+   "cargo": {
+    "circuitry": 10,
+    "hull_frame": 10,
+    "plate": 10
+   },
+   "credits": 69757,
+   "crew": {
+    "gear": {
+     "flares": 1,
+     "scanner": 1
+    },
+    "hired": [
+     30000,
+     30001,
+     30002
+    ],
+    "last": {
+     "crew": [
+      30000,
+      30001,
+      30002
+     ],
+     "goal": "under",
+     "items": {
+      "camp": 1,
+      "flares": 1,
+      "scanner": 1
+     }
+    },
+    "members": [
+     {
+      "face": 1069463467,
+      "habit": "collects",
+      "id": 30000,
+      "name": "Freya Weir",
+      "readyMs": 259243200000,
+      "role": "geologist",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 715830258,
+      "habit": "light",
+      "id": 30001,
+      "name": "Tomasz Castellan",
+      "readyMs": 259243200000,
+      "role": "engineer",
+      "skill": 1,
+      "trips": 1
+     },
+     {
+      "face": 16539046,
+      "habit": "light",
+      "id": 30002,
+      "name": "Saoirse Adeyemi",
+      "readyMs": 259243200000,
+      "role": "medic",
+      "skill": 1,
+      "trips": 1
+     }
+    ],
+    "trip": 1
+   },
+   "earned": 30055,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "autocannon_t2"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.833333,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 647
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 4103
+    },
+    {
+     "cargo": {
+      "deuterium": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.875,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1042
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.888889,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2737
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "halberd",
+   "hullPoints": 999813.3,
+   "insurance": [
+    "none",
+    0,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "biosample": 1,
+     "carbon": 1.6,
+     "chronite": 0.9,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "neutronium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05,
+     "voidglass": 0.9
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "biosample": 1,
+     "carbon": 1.42,
+     "chronite": 1.15,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "neutronium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92,
+     "voidglass": 1.15
+    },
+    "core-0": {
+     "aetherite": 1.339,
+     "biosample": 1,
+     "carbon": 1.34,
+     "chronite": 1.22,
+     "cobalt": 1.401,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.34,
+     "ferrite": 1.34,
+     "helion3": 1.401,
+     "hive_core": 1,
+     "iridium": 1.339,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1.34,
+     "thorium": 1.339,
+     "titanite": 1.371,
+     "voidglass": 1.22
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "biosample": 1,
+     "carbon": 1,
+     "chronite": 1.22,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "neutronium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15,
+     "voidglass": 1.22
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": 24,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "buildings": [
+      {
+       "hex": 55,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 58,
+       "kind": "generator",
+       "level": 1
+      },
+      {
+       "hex": 30,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 81,
+       "kind": "habitat",
+       "level": 2
+      },
+      {
+       "hex": 82,
+       "kind": "generator",
+       "level": 2
+      },
+      {
+       "hex": 29,
+       "kind": "mine",
+       "level": 1
+      },
+      {
+       "hex": 4,
+       "kind": "farm",
+       "level": 1
+      },
+      {
+       "hex": 5,
+       "kind": "warehouse",
+       "level": 1
+      },
+      {
+       "hex": 28,
+       "kind": "clinic",
+       "level": 1
+      },
+      {
+       "hex": 31,
+       "kind": "park",
+       "level": 1
+      },
+      {
+       "hex": 83,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 108,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 54,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 109,
+       "kind": "lab",
+       "level": 2
+      },
+      {
+       "hex": 2,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 6,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 32,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 53,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 84,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 110,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 133,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 132,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 106,
+       "kind": "habitat",
+       "level": 3
+      },
+      {
+       "hex": 134,
+       "kind": "generator",
+       "level": 3
+      },
+      {
+       "hex": 80,
+       "kind": "mine",
+       "level": 3
+      }
+     ],
+     "dataAccum": 0.172222,
+     "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
+     "eventCount": 9,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
+     "extractorLevel": 0,
+     "founded": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "governor": {
+      "agenda": [
+       "scholars",
+       "quota"
+      ],
+      "missed": true,
+      "name": "Cato Lindqvist",
+      "recent": [
+       "few_hands",
+       "school"
+      ],
+      "served": 6.083333,
+      "since": 5.041667,
+      "type": "tycoon"
+     },
+     "hex": 56,
+     "id": "outpost-1",
+     "mineAccum": {
+      "deuterium": 0.001761,
+      "silicate": 0.049551
+     },
+     "morale": 98.65,
+     "neglect": 0.208333,
+     "nextEventSec": 0,
+     "noLeader": true,
+     "partLeft": 0.652222,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 5000,
+     "port": {
+      "hex": 162,
+      "level": 2
+     },
+     "primaryResource": "deuterium",
+     "refineryLevel": 0,
+     "richness": 1.18,
+     "roads": [
+      57
+     ],
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "stage": 3,
+     "stocked": true,
+     "storage": {
+      "consumer_goods": 21,
+      "deuterium": 314,
+      "food": 207,
+      "life_support": 25,
+      "maintenance_parts": 66,
+      "silicate": 21
+     },
+     "storageCapacity": 700,
+     "supplied": {
+      "consumer_goods": 0.583333,
+      "food": 0.833333,
+      "life_support": 0.5
+     },
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 12.764608,
+     "tier": "colony",
+     "works": {
+      "data": 2,
+      "food": 2,
+      "hazard": 0,
+      "homes": 5440,
+      "jobs": 680,
+      "levels": 59,
+      "mines": {
+       "deuterium": 88.32,
+       "silicate": 108.72
+      },
+      "morale": 3,
+      "powerMade": 68,
+      "powerUsed": 56
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.246946,
+     "extractAccumSecondary": 0.044991,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "id": "outpost-2",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 186,
+      "helion3": 36
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.001699,
+     "extractAccumSecondary": 0.002711,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 48959,
+      "slower": 25
+     },
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 156,
+      "helion3": 56
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    }
+   ],
+   "ownedHulls": [
+    "vesper",
+    "halberd"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "booster_t3",
+    "ward_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 3
+      }
+     ],
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "????????????????????????????????????????????????????????????O??????????????????OOO????????OO???????OO????????OOO??????OOO?????????OOO??????O??????????OO????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+     "passes": [
+      "signals:0",
+      "terrain:0",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "OOOOOOOOOOO??=33333333??OOOOOOOOOOOOO??=3333333?OOOOOOOOOOOOOOOO??3333333?OOOOOOOOOOOOOOOO?33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO??===333333333333GOOOOOOO??===333333333333333????????====3333333333333????????====33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      137,
+      140,
+      26,
+      76
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111OOOO111111111111111111111111111111111111111111111111OOOOO11111111111111111111111111111111111111111111111OOOO1111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 442,
+     "multiplier": 1.34,
+     "sellPrice": 55
+    },
+    "biosample": {
+     "buyPrice": 120,
+     "multiplier": 1,
+     "sellPrice": 15
+    },
+    "carbon": {
+     "buyPrice": 27,
+     "multiplier": 1.34,
+     "sellPrice": 2
+    },
+    "chronite": {
+     "buyPrice": 3416,
+     "multiplier": 1.22,
+     "sellPrice": 427
+    },
+    "cobalt": {
+     "buyPrice": 155,
+     "multiplier": 1.4,
+     "sellPrice": 19
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 10
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 30
+    },
+    "deuterium": {
+     "buyPrice": 54,
+     "multiplier": 1.34,
+     "sellPrice": 5
+    },
+    "ferrite": {
+     "buyPrice": 22,
+     "multiplier": 1.34,
+     "sellPrice": 2
+    },
+    "helion3": {
+     "buyPrice": 202,
+     "multiplier": 1.4,
+     "sellPrice": 25
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 375
+    },
+    "iridium": {
+     "buyPrice": 483,
+     "multiplier": 1.34,
+     "sellPrice": 60
+    },
+    "neutronium": {
+     "buyPrice": 9760,
+     "multiplier": 1.22,
+     "sellPrice": 1220
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 176
+    },
+    "silicate": {
+     "buyPrice": 38,
+     "multiplier": 1.34,
+     "sellPrice": 3
+    },
+    "thorium": {
+     "buyPrice": 563,
+     "multiplier": 1.34,
+     "sellPrice": 70
+    },
+    "titanite": {
+     "buyPrice": 124,
+     "multiplier": 1.37,
+     "sellPrice": 15
+    },
+    "voidglass": {
+     "buyPrice": 2196,
+     "multiplier": 1.22,
+     "sellPrice": 274
+    }
+   },
+   "readings": [
+    {
+     "id": "rba1a5b157f1f62f6",
+     "left": 0,
+     "radiusLY": 3,
+     "seenAtMs": 259200000000,
+     "x": 35.7,
+     "y": 71.8
+    }
+   ],
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "basic_refining",
+    "component_assembly",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards",
+    "colony_specialisation"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 493.211111,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 6,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1",
+      "ward_t2",
+      "",
+      ""
+     ],
+     "chassis": "halberd",
+     "core": {},
+     "id": 6,
+     "mounts": [
+      "autocannon_t2",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.733,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 65.34,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 280,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 980,
+    "maxShield": 190,
+    "maxSpeed": 176.256,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 80915,
+    "turnRate": 2.69568,
+    "weaponDps": 65.34,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 280,
+    "weaponType": "autocannon"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 34,
+      "silicate": 306
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 20,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1910,
+     "helion3": 578,
+     "silicate": 223
+    },
+    "core-0": {
+     "aetherite": 40,
+     "alloy": 65,
+     "circuitry": 2,
+     "data_combat": 185,
+     "deuterium": 2358,
+     "heavy_frame": 45,
+     "helion3": 289,
+     "hive_core": 3,
+     "hull_frame": 1,
+     "power_unit": 25,
+     "relic": 62,
+     "silicate": 102
+    }
+   }
   },
   "leaves combat mode": {
    "angle": 1,
@@ -47284,7 +50763,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -48222,7 +51701,7 @@
    "planetRecords": {
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -49124,7 +52603,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -49954,7 +53433,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -51591,7 +55070,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -52907,7 +56386,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -53718,7 +57197,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -54584,7 +58063,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -55445,7 +58924,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -56355,7 +59834,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -57234,7 +60713,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -58146,7 +61625,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -59016,7 +62495,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -59926,7 +63405,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -60799,7 +64278,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -61546,7 +65025,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -63249,7 +66728,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -65439,7 +68918,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -66466,7 +69945,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333???OOOOOOOOOOO====3333333?OOOOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333???OOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===33333333??OOOOOOOOOOOOO===3333333?OOOOOOOOOOOOOOOO==3333333?OOOOOOOOOOOOOOOO=33333333?OOOOOOOOOOOOOOOOO=33333333??OOOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -67249,7 +70728,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -67974,7 +71453,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",
@@ -68768,7 +72247,7 @@
     },
     "core-0-p0": {
      "epoch": 1000,
-     "known": "OOOOOOOOOO====33333333333OOOOOOOOOOO====3333333333OOOOOOOOOOOOO===3333333333GOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOOO=33333333333GOOOOOOOOOOOOO333333333333GGOOOOOOOOOOOO=333333333333GOOOOOOOOOOO=33333333333333GOOOOOO======3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "known": "OOOOOOOOOOO===3333333333GOOOOOOOOOOOO===333333333GOOOOOOOOOOOOOO==333333333GGOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOOO=3333333333GGOOOOOOOOOOOOO33333333333GGGOOOOOOOOOOOO=33333333333GGOOOOOOOOOOO=333333333333GGGOOOOOOO=====333333333333GOOOOOOO=====333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
      "passes": [
       "signals:0",
       "terrain:1",

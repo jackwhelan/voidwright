@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -153,9 +154,9 @@ func (w *World) haulOffersLocked(ps *PlayerSession) []catalog.HaulJob {
 	if ps.Haul.Day == day {
 		used = len(ps.Haul.Used)
 	}
-	key := fmt.Sprint(day, sysID, len(ps.Charted), ps.AllCharted, used)
+	key := fmt.Sprint(day, sysID, landedAt(&ps.Player), len(ps.Charted), ps.AllCharted, used)
 	if ps.offers.key != key {
-		ps.offers = haulOffers{key, w.makeOffersLocked(ps, day, sysID)}
+		ps.offers = haulOffers{key, append(w.passengerOffersLocked(ps, day), w.makeOffersLocked(ps, day, sysID)...)}
 	}
 	return ps.offers.jobs
 }
@@ -274,27 +275,50 @@ func (w *World) takeHaulLocked(ps *PlayerSession, raw json.RawMessage) *CmdError
 	if w.npcTradeLeftLocked(ps) < float64(job.RewardCredits) {
 		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies cannot pay you that much more today. Try a smaller job, or come back tomorrow."}
 	}
+	if isPassengers(&job) {
+		if err := w.boardPassengersLocked(ps, job); err != nil {
+			return err
+		}
+		w.usePlaceLocked(ps, job.ID)
+		return nil
+	}
 	for _, id := range []string{job.FromSystemID, job.ToSystemID} {
 		if w.ensureSystem(id); w.colonyThereLocked(id) == nil {
 			ps.offers = haulOffers{}
 			return &CmdError{Code: "NOT_FOUND", Message: "That colony has closed. Look at the other jobs."}
 		}
 	}
+	w.usePlaceLocked(ps, job.ID)
+	w.startJobOfColonyLocked(ps, job)
+	w.pushEvent(ps, "success", fmt.Sprintf("Job taken. Pick up %d %s from %s in %s.", job.Quantity, catalog.Resources[job.ResourceID].Name, job.From, w.stars[job.FromSystemID].Name))
+	return nil
+}
+
+// usePlaceLocked notes that a pilot took the job of the day from a place on a board. The ID of a job names the place.
+func (w *World) usePlaceLocked(ps *PlayerSession, jobID string) {
 	day := w.haulDay(ps)
 	if ps.Haul.Day != day {
 		ps.Haul.Day, ps.Haul.Used = day, nil
 	}
+	places := []string{}
 	for slot := range catalog.Rules.Haul.Colonies.Jobs {
-		place := fmt.Sprintf("%s:%d", ps.CurrentSystemID, slot)
-		if job.ID == fmt.Sprintf("job:%d:%s:%s:%s", day, place, job.ToSystemID, job.ResourceID) {
+		places = append(places, fmt.Sprintf("%s:%d", ps.CurrentSystemID, slot))
+	}
+	for slot := range catalog.Ports.Passengers.Jobs {
+		places = append(places, fmt.Sprintf("%s:%d", landedAt(&ps.Player), slot))
+	}
+	for _, place := range places {
+		if strings.HasPrefix(jobID, fmt.Sprintf("job:%d:%s:", day, place)) || strings.HasPrefix(jobID, fmt.Sprintf("trip:%d:%s:", day, place)) {
 			ps.Haul.Used = append(ps.Haul.Used, place)
 		}
 	}
+}
+
+// startJobOfColonyLocked adds a job to those a pilot works on, and sets its pay aside.
+func (w *World) startJobOfColonyLocked(ps *PlayerSession, job catalog.HaulJob) {
 	w.setAsideLocked(ps, float64(job.RewardCredits))
-	job.DueAtMs, job.TakenDay = w.haulDueMs(job.FromSystemID, job.ToSystemID), now/dayMs
+	job.DueAtMs, job.TakenDay = w.haulDueMs(job.FromSystemID, job.ToSystemID), w.now().UnixMilli()/dayMs
 	ps.Haul.Taken = append(ps.Haul.Taken, job)
-	w.pushEvent(ps, "success", fmt.Sprintf("Job taken. Pick up %d %s from %s in %s.", job.Quantity, catalog.Resources[job.ResourceID].Name, job.From, w.stars[job.FromSystemID].Name))
-	return nil
 }
 
 // setAsideLocked counts credits towards what NPC colonies pay a pilot today, or gives them back.
@@ -316,6 +340,9 @@ func (w *World) finishJobLocked(ps *PlayerSession, job *catalog.HaulJob, late bo
 		w.recordLedger(context.Background(), "npc_haul", moveEntries("npc:exchange", "player:"+ps.ID, "credits", paid))
 	}
 	switch {
+	case isPassengers(&j) && j.Delivered == j.Quantity:
+		w.countHaulLocked(ps, true)
+		w.pushEvent(ps, "success", fmt.Sprintf("%s got off at %s. +%d cr.", j.Group, j.To, paid))
 	case j.Delivered == j.Quantity:
 		w.countHaulLocked(ps, true)
 		w.pushEvent(ps, "success", fmt.Sprintf("Job done: %d %s for %s. +%d cr.", j.Quantity, catalog.Resources[j.ResourceID].Name, j.To, paid))
@@ -366,6 +393,9 @@ func (w *World) haulOfLocked(ps *PlayerSession, id string) *haul {
 func (w *World) haulGoodsLocked(ps *PlayerSession) map[catalog.ResourceID]int {
 	out := map[catalog.ResourceID]int{}
 	for _, j := range ps.Haul.Taken {
+		if isPassengers(&j) {
+			continue
+		}
 		out[j.ResourceID] += j.Loaded - j.Delivered
 	}
 	for _, ct := range w.contracts {
@@ -397,6 +427,18 @@ func (w *World) workOnHaulLocked(ctx context.Context, ps *PlayerSession, what st
 	h := w.haulOfLocked(ps, cmp.Or(c.JobID, c.ContractID))
 	if h == nil {
 		return &CmdError{Code: "NOT_FOUND", Message: "You do not have that job."}
+	}
+	if h.job != nil && isPassengers(h.job) {
+		if what != "DROP_HAUL" {
+			return &CmdError{Code: "FORBIDDEN", Message: "They get off by themselves when you land at " + h.job.To + "."}
+		}
+		// Nobody is to blame if they are still where they came aboard, or if there is nowhere to take them.
+		port := w.portLocked(h.job.ToStationID)
+		if isPort(landedAt(&ps.Player)) && ps.CurrentSystemID == h.from || port == nil || !w.mayUseLocked(port, ps.ID) {
+			h.job.Loaded = 0
+		}
+		w.finishJobLocked(ps, h.job, false)
+		return nil
 	}
 	switch what {
 	case "LOAD_HAUL":

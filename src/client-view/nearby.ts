@@ -1,4 +1,5 @@
 import { RESOURCES } from '../sim-core/catalog';
+import { portsOn } from '../sim-core/queries';
 import type { SimStateSnapshot } from '../sim-core/types';
 import { aboardId, docksOf } from './deck-ui';
 import { escapeHtml } from './empire-ui';
@@ -32,7 +33,7 @@ export interface NearbyGroup {
 const FOLD_FROM = 3;
 
 /** What the button on a line does, out of all that can be done with it. */
-const LINE_ACTIONS = ['mine', 'dock', 'attack', 'salvage', 'vessel', 'focus-fl', 'orbit'];
+const LINE_ACTIONS = ['mine', 'dock', 'land', 'attack', 'salvage', 'vessel', 'focus-fl', 'orbit'];
 const SHORT: Record<string, string> = { orbit: 'Fly there', salvage: 'Salvage', 'focus-fl': 'Show', dock: 'Dock' };
 
 /** `from` is where "nearest" is measured, so that the order can stay put while the ship flies. */
@@ -73,7 +74,7 @@ export function nearby(snap: SimStateSnapshot, from: { x: number; y: number } = 
           return item(pl.id, planetSpot(pl), {
             icon: op?.tier === 'colony' ? 'ui_colony' : 'ui_planet',
             name: pl.name,
-            note: op ? `Your ${op.tier}` : RESOURCES[pl.primaryResource].name,
+            note: `${op ? `Your ${op.tier}` : RESOURCES[pl.primaryResource].name}${portsOn(snap, pl.id).length ? ', Spaceport' : ''}`,
             tone: op ? 'good' : undefined,
           });
         }),
@@ -122,6 +123,7 @@ export function nearbyKey(snap: SimStateSnapshot): string {
     sys.derelicts.filter((d) => d.salvaged).length,
     sys.asteroids.length,
     snap.outposts.length,
+    sys.planets.map((pl) => portsOn(snap, pl.id).length),
     localFleet(snap).map((f) => f.id),
     sys.vessels?.map((v) => `${v.id}${v.stationId}${v.crippled}`),
     snap.multiplayer?.peers.filter((r) => docksOf(r.hullId) > 0).map((r) => r.playerId),

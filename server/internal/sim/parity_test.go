@@ -103,6 +103,14 @@ func TestRecordedResults(t *testing.T) {
 				op := ps.outpost(step.Command["outpostId"].(string))
 				step.Command["hex"] = planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
 			}
+			if step.Command["hex"] == "$port" { // where the spaceport is, or the nearest place for one
+				op := ps.outpost(step.Command["outpostId"].(string))
+				if op.Port != nil {
+					step.Command["hex"] = op.Port.Hex
+				} else {
+					step.Command["hex"] = planet.PortSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
+				}
+			}
 			if step.Command["hex"] == "$monument" { // the nearest place for a monument
 				step.Command["hex"] = monumentSpot(w, ps.outpost(step.Command["outpostId"].(string)))
 			}
@@ -169,6 +177,13 @@ func TestRecordedResults(t *testing.T) {
 				got["lastShot"] = []float64{s.VX, s.VY, s.Damage, s.Life}
 			}
 			check(step.Name, got)
+		case "land": // at the spaceport they were told to dock at
+			for i := 0; i < 2000 && ps.Player.DockedStationID == nil; i++ {
+				w.stepPlayerPhysicsLocked(ps, w.ensureSystem(ps.CurrentSystemID), w.computeStats(ps), 0.05)
+			}
+			if landedAt(&ps.Player) == "" {
+				t.Fatal("never landed")
+			}
 		case "duel":
 			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
 			fitForTest(p, step.Weapon)

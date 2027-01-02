@@ -4,7 +4,8 @@ import { MONUMENT_RULES, MONUMENTS, MONUMENTS_BY_ID, monumentsBySystem, isOwnMon
 import { PROJECTS_BY_ID } from '../sim-core/projects';
 import type { ResourceId, SimStateSnapshot } from '../sim-core/types';
 import type { Art, TownStyle } from './art/art';
-import { drawBuilding, drawProject } from './art/buildings';
+import { drawBuilding, drawPort, drawProject } from './art/buildings';
+import { PORT_KIND } from './art/port-models';
 import { starById } from '../sim-core/galaxy';
 import { type EmpireUiState, escapeHtml, pooledCount, priceLine } from './empire-ui';
 import { pageHeadHtml, rowHtml } from './ui-kit';
@@ -24,6 +25,7 @@ export function paintModels(root: HTMLElement, art: Art, look: TownStyle): boole
     ctx.clearRect(0, 0, c.width, c.height);
     // The picture's empty sides are left out.
     if (got.canvas) ctx.drawImage(got.canvas, got.canvas.width * 0.15, 0, got.canvas.width * 0.8, got.canvas.height, 0, 0, c.width, c.height);
+    else if (kind === PORT_KIND) drawPort(ctx, look.gentle, level, c.width / 2, c.height * 0.66, c.width / 6, 0);
     else if (PROJECTS_BY_ID[kind]) drawProject(ctx, kind, level, c.width / 2, c.height * 0.66, c.width / 6, 0);
     else drawBuilding(ctx, kind, 1, c.width / 2, c.height * 0.66, c.width / 3, 0);
     if (got.final) c.dataset.drawn = '1';

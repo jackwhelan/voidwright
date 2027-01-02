@@ -154,7 +154,7 @@ export class SoloRulesTransport extends RemoteWsTransport {
     if (sharedStructures !== this.sharedFrom) {
       // The same list as long as nothing changed, as the map plans its route again with a new one.
       this.sharedFrom = sharedStructures;
-      this.gameStations = sharedStructures?.filter((s) => s.ownerId !== playerId);
+      this.gameStations = sharedStructures?.filter((s) => s.ownerId !== playerId || s.planetId);
     }
     return { ...snap, paused: this.paused, timeScale: this.timeScale, multiplayer: undefined, gameStations: this.gameStations };
   }

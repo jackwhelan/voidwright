@@ -16,6 +16,8 @@ import { raidPlace, raidText, raidToShow } from './raids-ui';
 import { strongholdText } from './strongholds-ui';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
+import { isPort, PORTS } from '../sim-core/ports';
+import { CityView } from './city-view';
 import { planetName } from '../sim-core/universe';
 import {
   assessJumpFromSnapshot,
@@ -177,6 +179,7 @@ export class VoidwrightApp {
   /** A notification about this game was tapped, so Empire opens with it. */
   private tapped: AlertGame | null = null;
   private planetScreen: PlanetScreen;
+  private cityView: CityView;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
   private hideId = '';
@@ -303,6 +306,7 @@ export class VoidwrightApp {
     this.selectedStarId = snap.currentSystemId;
     this.lastToastEventId = snap.events[0]?.id ?? 0;
 
+    this.cityView = new CityView(this.renderer.art, (cmd) => this.dispatch(cmd), () => this.graphics.calm, () => this.openDeck());
     this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd), this.renderer.art, () => this.graphics.calm);
     this.combat = new CombatControls(
       (cmd) => this.dispatch(cmd),
@@ -615,7 +619,7 @@ export class VoidwrightApp {
     const danger = hazardWarning(snap, snap.activeSystem.star);
     if (danger && performance.now() > this.undockAskedUntil) {
       this.undockAskedUntil = performance.now() + UNDOCK_ASK_MS;
-      return this.showToast(`${danger} Undock again to leave anyway.`, 'warn');
+      return this.showToast(`${danger} ${isPort(snap.player.dockedStationId) ? 'Take off' : 'Undock'} again to leave anyway.`, 'warn');
     }
     this.undockAskedUntil = 0;
     this.dispatch({ type: 'UNDOCK' });
@@ -1087,6 +1091,7 @@ export class VoidwrightApp {
 
   /** The game on screen has opened. */
   private entered(game: AlertGame): void {
+    this.cityView.reset();
     this.inGame = game;
     if (document.visibilityState === 'visible') this.alerts.back(game);
     if (this.tapped === game) {
@@ -2097,7 +2102,7 @@ export class VoidwrightApp {
     const docked = Boolean(snap.player.dockedStationId);
     if (!tab || tab.classList.contains('is-station') === docked) return;
     tab.classList.toggle('is-station', docked);
-    this.setText('nav-system-label', docked ? (isAboard(snap.player) ? 'Deck' : 'Station') : 'Fly');
+    this.setText('nav-system-label', docked ? (isAboard(snap.player) ? 'Deck' : isPort(snap.player.dockedStationId) ? 'Port' : 'Station') : 'Fly');
   }
 
   private setMode(next: ViewMode): void {
@@ -2243,7 +2248,8 @@ export class VoidwrightApp {
     // Dock transition cue
     const isDocked = Boolean(snap.player.dockedStationId);
     if (isDocked && !this.wasDocked) {
-      this.stationModalManuallyClosed = false;
+      // At a spaceport the city comes first, and its station opens with a tap.
+      this.stationModalManuallyClosed = isPort(snap.player.dockedStationId);
       this.stationPage = null;
       this.station = newStationState();
       this.workshopState = newWorkshopState();
@@ -2303,7 +2309,10 @@ export class VoidwrightApp {
     this.renderer.bookmarks = this.bookmarks;
     this.planetScreen.animate(now);
     if (this.modelsWait) this.paintMonuments();
-    this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.pickingPath ? null : this.hoveredStarId, this.combat.active ? this.combat.angle : null);
+    if (this.start.open) this.cityView.reset();
+    this.cityView.animate(snap, now, this.mode === 'system', this.planetScreen.planet);
+    if (this.cityView.covers) this.renderer.art.work(); // the system behind the city needs no drawing
+    else this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.pickingPath ? null : this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
     this.icons.update(this.renderer.art);
     this.uiAccumulator += dt;
@@ -3086,7 +3095,7 @@ export class VoidwrightApp {
     if (!snap.chartedSystemIds.has(star.id)) return '';
     return (snap.settled ?? []).filter((c) => c.systemId === star.id).map((c) => {
       const wants = (c.wants ?? []).map((id) => RESOURCES[id]?.name ?? id).join(' and ');
-      return `<div class="${css}" data-testid="npc-colony"><span style="color:#a9c1dc">${escapeHtml(c.name)}</span>, a ${TOWN.stages[c.stage]?.name ?? 'colony'} run by others.${wants ? ` Pays extra for ${escapeHtml(wants)} this week.` : ''}</div>`;
+      return `<div class="${css}" data-testid="npc-colony"><span style="color:#a9c1dc">${escapeHtml(c.name)}</span>, a ${TOWN.stages[c.stage]?.name ?? 'colony'} run by others${PORTS.npcLevels[c.stage] ? ', with a Spaceport' : ''}.${wants ? ` Pays extra for ${escapeHtml(wants)} this week.` : ''}</div>`;
     }).join('');
   }
 
@@ -3321,6 +3330,7 @@ export class VoidwrightApp {
     const behind = pageAbove(page, place, this.fitting) !== null;
     document.getElementById('btn-station-back')!.classList.toggle('hidden', !behind);
     document.getElementById('btn-undock')!.classList.toggle('hidden', !snap.player.dockedStationId);
+    this.setText('undock-label', isPort(snap.player.dockedStationId) ? 'Take off' : 'Undock');
     this.setText('station-modal-title', behind ? pageTitle(page, snap, this.fitting) : place.name);
     this.setText('station-modal-sub', behind ? place.name : page === 'market' && place.hasMarket ? marketSub(snap) : stationSub(snap, place));
     this.setText('modal-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);

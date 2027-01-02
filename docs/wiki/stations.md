@@ -1,5 +1,7 @@
 # Stations
 
+A Town or City with a [Spaceport](colonies.md#spaceport) works like a station with a market: you land there instead of docking. This page is about stations in space.
+
 Build your own station in any system, from parts on a field of 5×5 squares. Use **Empire → Stations**.
 
 ## How to build

@@ -1,10 +1,11 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { goodsVolume } from '../sim-core/exchange';
 import { haulGoods } from '../sim-core/hauls';
+import { isPort, portId } from '../sim-core/ports';
 import { projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
-import type { MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { MultiplayerCommand, OutpostState, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { fromColony, MOST_UNITS, netPrice, offersFor, pilotPrice, planPurchase, planSale, stationPrice } from './exchange-plan';
 
@@ -301,6 +302,40 @@ function buyActions(snap: SimStateSnapshot, resourceId: ResourceId, fits: number
     },
   ];
 }
+
+/** The colony around a pilot who has landed at their own spaceport. */
+export const cityHere = (snap: SimStateSnapshot): OutpostState | undefined => {
+  const id = snap.player.dockedStationId;
+  return isPort(id) ? snap.outposts.find((o) => o.port && o.hex !== undefined && portId(o.planetId, o.hex) === id) : undefined;
+};
+
+/** Moving a good between the pilot's own city and their warehouse there. The key of its row is the good's with this before it. */
+export const CITY_KEY = 'city:';
+function getCityChoice(snap: SimStateSnapshot, resourceId: ResourceId): AmountChoice | null {
+  const op = cityHere(snap);
+  if (!op) return null;
+  const res = RESOURCES[resourceId];
+  const goods = snap.warehouses[snap.currentSystemId];
+  const stored = goods?.[resourceId] ?? 0;
+  const has = Math.floor(op.storage[resourceId] ?? 0);
+  const fits = (room: number) => Math.max(0, Math.floor((room + 1e-9) / res.volumePerUnit));
+  const out = Math.min(has, fits(warehouseSize(snap) - goodsVolume(goods)));
+  const into = Math.min(stored, fits(op.storageCapacity - goodsVolume(op.storage)));
+  const actions: AmountAction[] = [];
+  if (has > 0) actions.push({
+    id: 'from-city', name: 'To your warehouse', go: 'Move', worth: () => 'to your warehouse', most: out, start: has, note: out === 0 ? 'Your warehouse here is full.' : 'From there you can sell it or load it.',
+    commands: (units) => [{ type: 'MOVE_AT_PORT', resourceId, units, toCity: false }],
+  });
+  if (stored > 0) actions.push({
+    id: 'to-city', name: 'To the city', go: 'Move', worth: () => 'to the city', most: into, start: stored, note: into === 0 ? 'The city has no room for more.' : '',
+    commands: (units) => [{ type: 'MOVE_AT_PORT', resourceId, units, toCity: true }],
+  });
+  return { name: res.name, actions };
+}
+
+/** What can be done with the good of a row on the Trade page. */
+export const getTradeChoice = (snap: SimStateSnapshot, key: string, hasMarket: boolean): AmountChoice | null =>
+  key.startsWith(CITY_KEY) ? getCityChoice(snap, key.slice(CITY_KEY.length) as ResourceId) : getStationChoice(snap, key as ResourceId, hasMarket);
 
 /** What can be done with a good at a station. Without a market it can only be loaded. */
 export function getStationChoice(snap: SimStateSnapshot, resourceId: ResourceId, hasMarket: boolean): AmountChoice {

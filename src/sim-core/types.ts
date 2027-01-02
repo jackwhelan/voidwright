@@ -1002,7 +1002,16 @@ export interface ProjectState {
   done?: boolean;
 }
 
+/** A colony's spaceport, where ships land. */
+export interface PortState {
+  hex: number; // its middle
+  level: number;
+  access?: AccessMode; // everyone, if left out
+  tax?: number;
+}
+
 export interface OutpostState {
+  port?: PortState;
   id: string;
   planetId: string;
   planetName: string;
@@ -1115,6 +1124,9 @@ export interface ModularStructure {
   hasShipyard: boolean;
   storageCapacity: number;
   turretDps: number;
+  /** Only of a spaceport: where it is, and its level. It moves with the planet, so `x` and `y` mean nothing. */
+  planetId?: string;
+  level?: number;
   storage: Partial<Record<ResourceId, number>>;
   /** What the owner takes from sales between players here (multiplayer). */
   marketTaxPercent?: number;
@@ -1435,13 +1447,18 @@ export interface HaulJob {
   /** Names of the colonies. */
   from: string;
   to: string;
-  resourceId: ResourceId;
+  /** Passengers are no goods, and have none. */
+  resourceId?: ResourceId;
   quantity: number;
   loaded: number;
   delivered: number;
   rewardCredits: number;
   /** Once it is taken. */
   dueAtMs?: number;
+  /** Only of passengers: who they are, whether they join a colony of the pilot, and the spaceport they go to. They have no `resourceId`. */
+  group?: string;
+  settle?: boolean;
+  toStationId?: string;
 }
 
 export interface HaulView {
@@ -1789,6 +1806,8 @@ export type SimCommand =
   | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }
   | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
+  /** Between a city and its owner's warehouse, while landed there. All of it without `units`. */
+  | { type: 'MOVE_AT_PORT'; resourceId: ResourceId; units?: number; toCity: boolean }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
   | { type: 'ADVANCE_STAGE'; outpostId: string }
   | { type: 'RESOLVE_COLONY_EVENT'; outpostId: string; choice: number }
@@ -1829,7 +1848,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -1,5 +1,6 @@
 /** What the build screen shows before you build. The rules are in server/internal/planet/town.go. */
 import data from '../../server/internal/catalog/data/buildings.json';
+import ports from '../../server/internal/catalog/data/ports.json';
 import npcs from '../../server/internal/catalog/data/npcs.json';
 import { RESOURCES } from './catalog';
 import { hexDistance, hexesWithin, hexNeighbors, TERRAIN_BY_CHAR } from './planets';
@@ -55,12 +56,16 @@ export const getStageCost = (stage: number, buildPercent: number, costMult: numb
 
 export const buildingAt = (op: Pick<OutpostState, 'buildings'>, hex: number): Building | undefined => op.buildings?.find((b) => b.hex === hex);
 
+/** Every hex that something of a colony stands on. Spaceports are as large as grand projects. */
+const builtOn = (v: SurfaceView): Set<number> =>
+  new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...[s.project, s.port].flatMap((p) => (p ? projectHexes(p.hex, v.width, v.height) : []))]));
+
 /** The hexes of a colony that nothing stands on and that belong to it, whether or not a building there would touch the others. */
 export function freeSpots(op: OutpostState, v: SurfaceView): Set<number> {
   const out = new Set<number>();
   if (op.hex === undefined || !op.works) return out;
   const others = v.settlements.filter((s) => s.hex !== op.hex);
-  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]));
+  const taken = builtOn(v);
   for (const hex of hexesWithin(op.hex, data.stages[op.stage ?? 0].border, v.width, v.height)) {
     if (taken.has(hex) || !TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable || v.features[hex]?.site === 'vault') continue;
     const mine = hexDistance(op.hex, hex, v.width);
@@ -69,20 +74,24 @@ export function freeSpots(op: OutpostState, v: SurfaceView): Set<number> {
   return out;
 }
 
-/** Where the middle of a grand project could be. As CheckProject on the server. */
-export function projectSpots(op: OutpostState, v: SurfaceView): Set<number> {
+/** Where the middle of something that takes seven hexes could be, up to `past` hexes outside the border. `built` is the colony with it. As checkSeven on the server. */
+export function townSpots(op: OutpostState, v: SurfaceView, past: number, built: (hex: number) => OutpostState): Set<number> {
   const out = new Set<number>();
-  if (op.hex === undefined || op.project || (op.stage ?? 0) < PROJECT_RULES.stage) return out;
+  if (op.hex === undefined) return out;
   const others = v.settlements.filter((s) => s.hex !== op.hex);
-  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]));
+  const taken = builtOn(v);
   const free = (h: number) => !taken.has(h) && v.features[h]?.site !== 'vault' && others.every((s) => hexDistance(s.hex, h, v.width) >= hexDistance(op.hex!, h, v.width));
-  for (const hex of hexesWithin(op.hex, data.stages[op.stage ?? 0].border + PROJECT_RULES.past, v.width, v.height)) {
+  for (const hex of hexesWithin(op.hex, data.stages[op.stage ?? 0].border + past, v.width, v.height)) {
     if (!TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable) continue;
     const all = projectHexes(hex, v.width, v.height);
-    if (all.length === 7 && all.every(free) && !tryTown({ ...op, project: { kind: '', hex } }, v, op.buildings ?? [], op.roads ?? [])) out.add(hex);
+    if (all.length === 7 && all.every(free) && !tryTown(built(hex), v, op.buildings ?? [], op.roads ?? [])) out.add(hex);
   }
   return out;
 }
+
+/** Where the middle of a grand project could be. As CheckProject on the server. */
+export const projectSpots = (op: OutpostState, v: SurfaceView): Set<number> =>
+  op.project || (op.stage ?? 0) < PROJECT_RULES.stage ? new Set() : townSpots(op, v, PROJECT_RULES.past, (hex) => ({ ...op, project: { kind: '', hex } }));
 
 /** Where a monument could stand: any free hex that touches the colony. */
 export const monumentSpots = (op: OutpostState, v: SurfaceView): Set<number> =>
@@ -104,13 +113,13 @@ export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[],
   if (mines.length > most) return `a ${stage.name} can have ${most === 1 ? 'one mine' : `${most} mines`}`;
   if (mines.filter((b) => RESOURCES[v.features[b.hex]!.deposit!.resourceId].tier === 3).length > data.rareMines) return 'only one mine of rare ore to a colony';
   if (buildings.some((b, i) => BUILDINGS_BY_ID[b.kind]?.one && buildings.findIndex((o) => o.kind === b.kind) !== i)) return 'one to a colony';
-  const loose = new Set([...buildings.map((b) => b.hex), ...roads, ...(op.monument ? [op.monument.hex] : []), ...(op.project ? projectHexes(op.project.hex, v.width, v.height) : [])]);
+  const loose = new Set([...buildings.map((b) => b.hex), ...roads, ...(op.monument ? [op.monument.hex] : []), ...[op.project, op.port].flatMap((p) => (p ? projectHexes(p.hex, v.width, v.height) : []))]);
   for (const next = [op.hex!]; next.length; ) {
     for (const h of hexNeighbors(next.pop()!, v.width, v.height)) if (loose.delete(h)) next.push(h);
   }
   if (loose.size) return 'some buildings would not be joined to the Hub';
   // A newer server may have buildings that this version does not know.
-  const power = buildings.filter((b) => BUILDINGS_BY_ID[b.kind]).reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent)));
+  const power = buildings.filter((b) => BUILDINGS_BY_ID[b.kind]).reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent))) + (op.port ? ports.building.power[op.port.level - 1] : 0);
   return power < 0 ? 'not enough power' : '';
 }
 
