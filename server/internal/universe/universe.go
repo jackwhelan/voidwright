@@ -745,10 +745,9 @@ func grown(maxAmount int, hours, from, to float64) int {
 
 // ReplenishSystemAsteroids grows belts back, and is called every 30 seconds; cycle counts the calls.
 // Common ore comes back in a few minutes, up to two empty veins at a time, and dearer ore slowly.
-// Any asteroid in activeMiningIDs is skipped, so that a miner's estimate stays right. It reports
-// whether anything changed, and whether everything is full.
-func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs map[string]bool, cycle int) (changed, full bool) {
-	fresh := HydrateStarSystem(sys.Star, nil)
+// Any asteroid in activeMiningIDs is skipped, so that a miner's estimate stays right. untouched is the belt
+// as it was made. It reports whether anything changed, and whether everything is full.
+func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, untouched []catalog.AsteroidNode, activeMiningIDs map[string]bool, cycle int) (changed, full bool) {
 	full = true
 	existing := make(map[string]bool, len(sys.Asteroids))
 	slow := func(a catalog.AsteroidNode) (int, bool) {
@@ -781,7 +780,7 @@ func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs ma
 		}
 	}
 	respawned := 0
-	for _, fa := range fresh.Asteroids {
+	for _, fa := range untouched {
 		if existing[fa.ID] {
 			continue
 		}

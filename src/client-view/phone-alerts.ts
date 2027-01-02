@@ -102,6 +102,13 @@ const CHANNELS: { id: AheadKind; name: string; description: string }[] = [
   { id: 'done', name: 'Finished work', description: 'Research, workshops and shipyards' },
 ];
 
+/** What a message on the phone remembers, so that it can be taken back when the player changes their mind. */
+interface AlertExtra {
+  game: AlertGame;
+  kind: AheadKind;
+  at: number;
+}
+
 type Plugin = (typeof import('@capacitor/local-notifications'))['LocalNotifications'];
 type PushPlugin = (typeof import('@capacitor/push-notifications'))['PushNotifications'];
 
@@ -138,7 +145,7 @@ export class PhoneAlerts {
     this.plugin = import('@capacitor/local-notifications').then((m) => ({ it: m.LocalNotifications }));
     this.then(async (p) => {
       await p.addListener('localNotificationActionPerformed', (a) => {
-        const game = (a.notification.extra as { game?: AlertGame } | undefined)?.game;
+        const game = (a.notification.extra as Partial<AlertExtra> | undefined)?.game;
         if (a.actionId === 'tap' && game) onTap(game);
       });
       for (const c of CHANNELS) await p.createChannel({ ...c, importance: 3 }).catch(() => {}); // only Android has them
@@ -220,6 +227,7 @@ export class PhoneAlerts {
     } catch {
       // The choice then lasts until the app closes.
     }
+    this.takeBack();
     if (this.any()) {
       await this.allow();
       this.register();
@@ -227,6 +235,18 @@ export class PhoneAlerts {
       this.blocked = false;
       this.unregister();
     }
+  }
+
+  /** Messages of the game that is not open wait on the phone. This cancels those that are no longer wanted. */
+  private takeBack(): void {
+    void this.then(async (p) => {
+      const unwanted = (await p.getPending()).notifications.filter((n) => {
+        const { kind, at } = (n.extra ?? {}) as Partial<AlertExtra>;
+        if (!kind || !at) return !this.any(); // from an older version of the app
+        return !this.choice[kind] || this.choice.quiet && quietAround(at) !== null;
+      });
+      if (unwanted.length) await p.cancel({ notifications: unwanted.map(({ id }) => ({ id })) });
+    });
   }
 
   async allow(): Promise<boolean> {
@@ -254,7 +274,7 @@ export class PhoneAlerts {
           body: a.text,
           largeBody: a.text,
           channelId: a.kind,
-          extra: { game },
+          extra: { game, kind: a.kind, at: a.at } satisfies AlertExtra,
           schedule: { at: new Date(a.at), allowWhileIdle: true },
           // To the second would need a permission that is meant for alarm clocks.
           isExactNotification: false,

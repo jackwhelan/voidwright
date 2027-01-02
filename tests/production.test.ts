@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getStationChoice, newAmountState } from '../src/client-view/goods-move';
-import { planPurchase, planSale, stationPrice } from '../src/client-view/exchange-plan';
+import { MOST_UNITS, planPurchase, planSale, stationPrice } from '../src/client-view/exchange-plan';
 import { renderMarketTabHtml, sellEverything } from '../src/client-view/market-ui';
 import { offerJob, renderWorkshopHtml, shelfOf } from '../src/client-view/workshop-ui';
 import { MODULES, RESOURCES } from '../src/sim-core/catalog';
@@ -195,5 +195,25 @@ describe('the exchange', () => {
     expect(html).toContain('ann pays best');
     expect(html).toContain('data-cancel-order="mine"');
     expect(html).toContain('5 sold so far');
+  });
+});
+
+describe('very large trades', () => {
+  const offer = (n: number, over: object) => ({ id: `o${n}`, systemId: 'core-0', systemName: 'Cradle', ownerId: `p${n}`, owner: `P${n}`, price: 2, units: 60_000, delivery: 0, ...over });
+  const action = (snap: SimStateSnapshot, id: string) => getStationChoice(snap, 'plate', true).actions.find((a) => a.id === id)!;
+
+  it('never ask for more than the server takes at once', () => {
+    for (const units of [40_000, 40_001, 60_000]) {
+      const offers = { plate: { buy: [offer(1, {}), offer(2, { units })], sell: [offer(3, {}), offer(4, { units })] } };
+      const snap: SimStateSnapshot = { ...docked({ plate: 150_000 }, ALL), offers };
+      expect(units + 60_000 >= MOST_UNITS).toBe(true);
+      for (const id of ['buy', 'sell']) {
+        const a = action(snap, id);
+        expect([id, a.most]).toEqual([id, MOST_UNITS]);
+        expect(a.commands(a.most)).toMatchObject([{ type: 'PLACE_MARKET_ORDER', quantity: MOST_UNITS }]);
+        expect(a.worth!(a.most, 0)).toContain(id === 'buy' ? '200,000' : '194,000');
+      }
+      expect(action(snap, 'ask').most).toBe(MOST_UNITS);
+    }
   });
 });

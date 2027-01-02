@@ -3,8 +3,10 @@ package solo
 import (
 	"encoding/json"
 	"maps"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
@@ -201,5 +203,55 @@ func TestOffersOnTheExchangeAreSaved(t *testing.T) {
 	}
 	if welcome := strings.Join(again.TakeMessages(), ""); !strings.Contains(welcome, `"price":900`) {
 		t.Fatal("the offer is gone after loading the save")
+	}
+}
+
+func TestCommandsInALongPauseStartFromThen(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	disk := device{}
+	disk.keep(g)
+	var row, state map[string]any
+	_ = json.Unmarshal([]byte(disk["player/solo"]), &row)
+	_ = json.Unmarshal([]byte(row["stateJson"].(string)), &state)
+	state["player"].(map[string]any)["credits"] = 100_000
+	state["warehouses"] = map[string]any{"core-0": map[string]int{"data_industrial": 100}}
+	js, _ := json.Marshal(state)
+	row["stateJson"] = string(js)
+	js, _ = json.Marshal(row)
+	disk["player/solo"] = string(js)
+	if g, err = Open(42077, disk); err != nil {
+		t.Fatal(err)
+	}
+	queue := func() (q []catalog.ResearchJob) {
+		_ = g.world.WithSnapshot(pilotID, false, func(s *catalog.SimStateSnapshot) { q = slices.Clone(s.ResearchQueue) })
+		return q
+	}
+	pause := func(d time.Duration) { g.ticked = g.ticked.Add(-d) }
+	g.Tick(0.05)
+	g.TakeMessages()
+	command(g, `{"type":"QUEUE_RESEARCH","researchId":"module_tuning"}`)
+	if len(queue()) != 1 {
+		t.Fatalf("nothing is being researched: %.300s", g.TakeMessages()[0])
+	}
+
+	// What was there before gets the whole pause once, and what comes during it nothing.
+	pause(11 * time.Minute)
+	command(g, `{"type":"QUEUE_RESEARCH","researchId":"field_repairs"}`)
+	command(g, `{"type":"QUEUE_RESEARCH","researchId":"deposit_analysis"}`)
+	g.Tick(0.05)
+	if q := queue(); len(q) != 2 || q[0].ID != "field_repairs" || q[0].SecLeft < 299 || q[1].SecLeft < 300 {
+		t.Errorf("after the pause: %+v", q)
+	}
+
+	// Short pauses are no time away, however many follow each other.
+	pause(9 * time.Minute)
+	command(g, `{"type":"CANCEL_RESEARCH","researchId":"deposit_analysis"}`)
+	pause(9 * time.Minute)
+	g.Tick(0.05)
+	if q := queue(); len(q) != 1 || q[0].SecLeft < 299 {
+		t.Errorf("after short pauses: %+v", q)
 	}
 }

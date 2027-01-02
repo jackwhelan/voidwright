@@ -35,6 +35,14 @@ try {
     server.closeAllConnections();
     server.close();
 
+    for (const [file, title] of [['rules', /Game rules/i], ['privacy', /Privacy policy/i], ['delete-account', /Delete your account/i]]) {
+      const other = await context.newPage();
+      await other.goto(new URL(`${file}.html`, page.url()).href);
+      await other.getByRole('heading', { name: title }).first().waitFor();
+      await other.close();
+    }
+    console.log('✓ the rules and the other pages open without a connection');
+
     await page.reload();
     let ready = started();
     await page.getByRole('button', { name: /play offline/i }).tap();

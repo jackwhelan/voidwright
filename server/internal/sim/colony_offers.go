@@ -50,6 +50,7 @@ func colonyOfferID(day int64, sysID string, slot int, rid catalog.ResourceID) st
 type offerView struct {
 	offers map[catalog.ResourceID]catalog.OfferBook
 	js     map[catalog.ResourceID][]byte
+	owners map[string]bool // whose offers are among those shown
 }
 
 // offersShown is how many offers a pilot sees on each side of a good.
@@ -250,7 +251,8 @@ func (w *World) ownOrdersLocked(ps *PlayerSession) []catalog.MarketOrder {
 }
 
 // offersSeenLocked is the exchange for a pilot docked at a market, and empty for others. It is made once for
-// everyone in a system, until an offer changes.
+// everyone in a system, until an offer changes. Only pilots whose own offers would be shown get another,
+// without those, as they can't accept them and would miss the ones behind.
 func (w *World) offersSeenLocked(ps *PlayerSession) offerView {
 	if ps.Player.DockedStationID == nil || !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
 		return offerView{offers: map[catalog.ResourceID]catalog.OfferBook{}}
@@ -259,9 +261,25 @@ func (w *World) offersSeenLocked(ps *PlayerSession) offerView {
 	if w.offersChanged {
 		w.offerViews, w.offersChanged = map[string]offerView{}, false
 	}
-	if v, ok := w.offerViews[sysID]; ok {
+	v, ok := w.offerViews[sysID]
+	if !ok {
+		v = w.makeOfferViewLocked(colony, sysID, "")
+		w.offerViews[sysID] = v
+	}
+	if !v.owners[ps.ID] {
 		return v
 	}
+	key := sysID + " " + ps.ID
+	own, ok := w.offerViews[key]
+	if !ok {
+		own = w.makeOfferViewLocked(colony, sysID, ps.ID)
+		w.offerViews[key] = own
+	}
+	return own
+}
+
+// makeOfferViewLocked leaves out the offers of one pilot.
+func (w *World) makeOfferViewLocked(colony map[catalog.ResourceID][]*catalog.MarketOrder, sysID, without string) offerView {
 	goods := map[catalog.ResourceID]bool{}
 	for rid := range colony {
 		goods[rid] = true
@@ -269,13 +287,19 @@ func (w *World) offersSeenLocked(ps *PlayerSession) offerView {
 	for i := range w.orders {
 		goods[w.orders[i].ResourceID] = true
 	}
-	v := offerView{map[catalog.ResourceID]catalog.OfferBook{}, map[catalog.ResourceID][]byte{}}
+	v := offerView{map[catalog.ResourceID]catalog.OfferBook{}, map[catalog.ResourceID][]byte{}, map[string]bool{}}
 	best := func(side string, rid catalog.ResourceID) (out []catalog.ExchangeOffer) {
 		for _, e := range w.bookLocked(side, rid, sysID) {
 			if len(out) == offersShown || side == "sell" && e.price < 1 {
 				break
 			}
 			o := e.order
+			if !e.npc {
+				if o.OwnerID == without {
+					continue
+				}
+				v.owners[o.OwnerID] = true
+			}
 			out = append(out, catalog.ExchangeOffer{ID: o.ID, SystemID: o.SystemID, SystemName: w.stars[o.SystemID].Name, OwnerID: o.OwnerID, Owner: o.OwnerCallsign,
 				Price: o.Price, Units: o.Remaining, Delivery: e.each})
 		}
@@ -286,7 +310,6 @@ func (w *World) offersSeenLocked(ps *PlayerSession) offerView {
 			v.offers[rid], v.js[rid] = b, encode(b)
 		}
 	}
-	w.offerViews[sysID] = v
 	return v
 }
 

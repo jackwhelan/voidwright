@@ -8,7 +8,7 @@ import huskRuin from './strongholds/husk-ruin.webp';
 /** Each look whole, and with all its pylons and hangars gone. scripts/strongholds draws them. */
 const FILES = { comb: [comb, combRuin], crown: [crown, crownRuin], husk: [husk, huskRuin] };
 /** How far the pictures reach from the middle, in the units of `pylonAt`. */
-const REACH = 1.3;
+export const REACH = 1.3;
 /** How much of the whole picture belongs to a part, in the same units. */
 const PART = { pylon: 0.27, hangar: 0.3 };
 
@@ -29,15 +29,14 @@ export class StrongholdArt {
     return img.complete && img.naturalWidth > 0 ? img : null;
   }
 
-  /** Draws one at x, y with the parts that still stand. Returns false until its pictures are there. */
-  draw(ctx: CanvasRenderingContext2D, look: StrongholdLook, parts: { at: [number, number]; pylon: boolean; stands: boolean }[], x: number, y: number, size: number): boolean {
+  /** One with the parts that still stand, or null until its pictures are there. */
+  picture(look: StrongholdLook, parts: { at: [number, number]; pylon: boolean; stands: boolean }[]): { picture: HTMLImageElement | HTMLCanvasElement; key: string } | null {
     const [whole, ruin] = FILES[look].map((f) => this.image(f));
-    if (!whole || !ruin) return false;
+    if (!whole || !ruin) return null;
+    if (parts.every((p) => p.stands)) return { picture: whole, key: look };
     const key = `${look}|${parts.map((p) => +p.stands).join('')}`;
     if (this.made?.key !== key) this.made = { key, canvas: this.compose(whole, ruin, parts) };
-    const half = size * REACH;
-    ctx.drawImage(parts.every((p) => p.stands) ? whole : this.made.canvas, x - half, y - half, half * 2, half * 2);
-    return true;
+    return { picture: this.made.canvas, key };
   }
 
   /** The ruin, with what is around each standing part taken from the whole one. */

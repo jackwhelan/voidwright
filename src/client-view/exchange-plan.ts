@@ -52,11 +52,15 @@ export function stationPrice(snap: SimStateSnapshot, side: 'sell' | 'buy', id: R
   return isMade(res) || exchangeBuys(id) <= 0 ? null : price * exchangeBuys(id);
 }
 
+/** The server takes no larger order, so no more than this is traded at once. */
+export const MOST_UNITS = 100_000;
+
 const placeNow = (side: 'sell' | 'buy', resourceId: ResourceId, price: number, quantity: number): Command => ({
   type: 'PLACE_MARKET_ORDER', side, resourceId, price: Math.max(1, price), quantity, immediate: true,
 });
 
 export function planSale(snap: SimStateSnapshot, id: ResourceId, units: number, allowance = snap.exchangeAllowance): Plan & { allowance: number } {
+  units = Math.min(units, MOST_UNITS);
   const hold = snap.player.cargo[id] ?? 0;
   const tax = stationTax(snap);
   const station = stationPrice(snap, 'sell', id);
@@ -89,6 +93,7 @@ export function planSale(snap: SimStateSnapshot, id: ResourceId, units: number, 
 
 /** `fits` is how many units the hold still has room for. Only what the station sells needs it: the rest goes to the warehouse. */
 export function planPurchase(snap: SimStateSnapshot, id: ResourceId, units: number, fits: number): Plan {
+  units = Math.min(units, MOST_UNITS);
   const tax = stationTax(snap);
   const station = stationPrice(snap, 'buy', id);
   const multiplier = multiplierOf(snap, id);

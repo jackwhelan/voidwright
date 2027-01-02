@@ -9,7 +9,8 @@ import { BUILDINGS, TOWN } from '../src/sim-core/buildings';
 import { hexesWithin } from '../src/sim-core/planets';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
-import { isHive } from '../src/client-view/art/hive-hulls';
+import { eyesOf, gaze, lid } from '../src/client-view/art/hive-motion';
+import { EYES, isHive } from '../src/client-view/art/hive-hulls';
 import { lookNumbers, lookOf, PART_SPOTS } from '../src/client-view/art/ship-hulls';
 import { GraphicsSettings } from '../src/client-view/graphics-settings';
 import { EXPLORED, KNOW_TERRAIN } from '../src/sim-core/expedition';
@@ -50,6 +51,20 @@ describe('pictures', () => {
       expect(isHive(id), id).toBe(true);
       expect(shaderSource('object', OBJECT_KINDS.indexOf(id as ObjectKind)), id).toContain('vec4 map(vec3 p)');
     }
+  });
+
+  it('turns the eyes of a Hive base to the pilot, and never out of their sockets', () => {
+    expect(gaze(0, 0, 3, 0)).toEqual([0.3, 0]);
+    expect(gaze(0.5, 0.5, 0.5, -9)[1]).toBeCloseTo(-0.3);
+    expect(gaze(0.1, 0.2, 0.1, 0.2)).toEqual([0, 0]);
+    for (const base of ['nest', 'comb', 'crown', 'husk'] as const) {
+      expect(eyesOf(base).length).toBeLessThanOrEqual(8); // as many as the shader has room for
+      // The nest is crooked, and its eyes with it, but they stay about where they are.
+      eyesOf(base).forEach(([x, y, r], i) => expect(Math.hypot(x - EYES[base][i][0], y - EYES[base][i][1])).toBeLessThan(r));
+    }
+    const day = Array.from({ length: 1000 }, (_, i) => lid(2, i / 50));
+    expect([Math.min(...day) < 0.15, Math.max(...day)]).toEqual([true, 1]);
+    expect(day.filter((open) => open === 1).length).toBeGreaterThan(900);
   });
 
   it('has one for every asteroid in the starting system', () => {

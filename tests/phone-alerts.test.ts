@@ -73,14 +73,21 @@ describe('the plan of the server', () => {
   });
 });
 
-const phone = vi.hoisted(() => ({ scheduled: [] as string[], token: 0, listeners: new Map<string, (e: unknown) => void>(), removed: [] as string[] }));
+const phone = vi.hoisted(() => ({ scheduled: [] as string[], pending: [] as { id: number; title: string }[], token: 0, listeners: new Map<string, (e: unknown) => void>(), removed: [] as string[] }));
 vi.mock('@capacitor/local-notifications', () => ({
   LocalNotifications: {
     addListener: async () => {},
     createChannel: async () => {},
     checkPermissions: async () => ({ display: 'granted' }),
-    schedule: async (o: { notifications: { title: string }[] }) => void (phone.scheduled = o.notifications.map((n) => n.title)),
-    cancel: async () => void (phone.scheduled = []),
+    schedule: async (o: { notifications: { id: number; title: string }[] }) => {
+      phone.pending = [...phone.pending.filter((n) => !o.notifications.some((x) => x.id === n.id)), ...o.notifications];
+      phone.scheduled = phone.pending.map((n) => n.title);
+    },
+    getPending: async () => ({ notifications: [...phone.pending] }),
+    cancel: async (o: { notifications: { id: number }[] }) => {
+      phone.pending = phone.pending.filter((n) => !o.notifications.some((x) => x.id === n.id));
+      phone.scheduled = phone.pending.map((n) => n.title);
+    },
     removeDeliveredNotificationsById: async () => {},
   },
 }));
@@ -121,7 +128,7 @@ describe('a server that sends the messages', () => {
     alerts.online(null); // a server without a push service
     alerts.left('online', ahead, false);
     await settle();
-    expect(phone.scheduled).toEqual(['colony title']);
+    expect(phone.scheduled).toEqual(['colony title', 'colony title']);
 
     alerts.online(send);
     await settle();
@@ -131,6 +138,39 @@ describe('a server that sends the messages', () => {
     await settle();
     expect(phone.token).toBeGreaterThan(0);
     expect(phone.removed).toContain('online-raid-5');
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('changing what to hear of while another game waits', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it('takes back what is no longer wanted, in both games', async () => {
+    vi.stubGlobal('window', { localStorage: { getItem: () => null, setItem: () => {} } });
+    const at = (hour: number, kind: AheadNote['kind']): AheadNote => {
+      const d = new Date();
+      d.setDate(d.getDate() + 2);
+      return { kind, inSec: (d.setHours(hour, 0, 0, 0) - Date.now()) / 1000, title: `${kind} at ${hour}`, text: '' };
+    };
+    const alerts = new PhoneAlerts(true, false);
+    alerts.start(() => {});
+    alerts.back('solo');
+    alerts.back('online');
+    await alerts.choose({ colony: true, raid: true, done: true, quiet: false });
+    const leave = () => {
+      alerts.left('solo', [at(3, 'colony'), at(12, 'raid'), at(15, 'done')], false);
+      alerts.left('online', [at(12, 'colony')], false);
+    };
+    leave();
+    void alerts.choose({ done: false }); // before the phone has them all
+    await settle();
+    expect(phone.scheduled).toEqual(['colony at 3', 'raid at 12', 'colony at 12']);
+    await alerts.choose({ quiet: true });
+    await settle();
+    expect(phone.scheduled).toEqual(['raid at 12', 'colony at 12']);
+    await alerts.choose({ colony: false, raid: false });
+    await settle();
+    expect(phone.scheduled).toEqual([]);
     vi.unstubAllGlobals();
   });
 });

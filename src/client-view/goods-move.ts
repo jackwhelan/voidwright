@@ -6,7 +6,7 @@ import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
-import { fromColony, netPrice, offersFor, pilotPrice, planPurchase, planSale, stationPrice } from './exchange-plan';
+import { fromColony, MOST_UNITS, netPrice, offersFor, pilotPrice, planPurchase, planSale, stationPrice } from './exchange-plan';
 
 /** The row that is open, what to do with it, and the amount as typed. Null until the player picks one. */
 export interface AmountState {
@@ -245,7 +245,7 @@ function sellActions(snap: SimStateSnapshot, resourceId: ResourceId, hold: numbe
       under: 'sell',
       way: 'Name your price',
       go: 'Offer',
-      most: hold + stored,
+      most: Math.min(MOST_UNITS, hold + stored),
       start,
       ask: guidePrice(snap, resourceId),
       worth: (_, price) => `at ${cr(price)} each`,
@@ -263,7 +263,7 @@ function buyActions(snap: SimStateSnapshot, resourceId: ResourceId, fits: number
   const most = mostAffordable(plan(offered + fits).units, credits, (n) => plan(n).credits);
   const guide = guidePrice(snap, resourceId);
   const mostAt = (price: number) => {
-    const n = Math.min(100_000, Math.floor(credits / (price * (1 + M.listingFeeShare))));
+    const n = Math.min(MOST_UNITS, Math.floor(credits / (price * (1 + M.listingFeeShare))));
     return n > 0 && n * price + Math.ceil(n * price * M.listingFeeShare - 1e-9) > credits ? n - 1 : n; // the fee is rounded up
   };
   return [
