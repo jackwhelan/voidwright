@@ -13,3 +13,4 @@ server/bin/
 smoke/
 public/solo/
 test-results/
+.previous/

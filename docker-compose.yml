@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: voidwright
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voidwright_dev_pw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env - see docs/DEPLOYMENT.md}
       POSTGRES_DB: voidwright
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -16,18 +16,21 @@ services:
 
   voidwright-server:
     build: .
+    image: voidwright-server
     restart: unless-stopped # after a crash, or when the machine starts again
     stop_grace_period: 30s # time to save everything when it stops
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080" # for Caddy on this machine only; players come through it
     environment:
       PORT: "8080"
       DB_DRIVER: postgres
-      DATABASE_URL: postgres://voidwright:${POSTGRES_PASSWORD:-voidwright_dev_pw}@postgres:5432/voidwright?sslmode=disable
+      DATABASE_URL: postgres://voidwright:${POSTGRES_PASSWORD}@postgres:5432/voidwright?sslmode=disable
       WORLD_SEED: "42077"
       TICK_HZ: "20"
       SHARD_NAME: "Voidwright Shard 1"
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env - see docs/DEPLOYMENT.md}
+      MAX_PLAYERS: ${MAX_PLAYERS:-140}
+      DEVELOPMENT: ${DEVELOPMENT:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       ALERT_URL: ${ALERT_URL:-}
       PUSH_KEY: ${PUSH_KEY:-}

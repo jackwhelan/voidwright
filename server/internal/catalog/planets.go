@@ -385,6 +385,7 @@ type PlanetInfo struct {
 	HiddenTraits int          `json:"hiddenTraits"`
 	Surveyed     bool         `json:"surveyed"`
 	Towns        []TownLights `json:"towns,omitempty"` // whose lights everyone sees from orbit
+	Kept         bool         `json:"kept,omitempty"`  // the rest of the land is for pilots without a colony, which this one has
 }
 
 // TownWorksView is what a colony run by NPCs builds this week. Left has no goods that it has enough of.

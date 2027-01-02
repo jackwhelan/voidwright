@@ -41,7 +41,7 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 |---|---|---|
 | Backups | One command, run by hand before a new world | Automatic copies, kept elsewhere, and a practised restore |
 | Health check | `/healthz` notices a frozen game and failed saves, and [alerts](#alerts) go to Discord (built) | An outside service that watches it |
-| Updates | `voidwright-update` rebuilds the server and website | A trial copy, and a way back |
+| Updates | `voidwright-update` rebuilds the server and website, and goes back if the new version fails | A trial copy |
 | Crowds | 100 players flying in one system get 19.7 of 20 updates a second | Everything in [issue 12](https://github.com/jackwhelan/voidwright/issues/12) |
 | Chat | Report, block, mute and remove (built) | A filter, and an alert when a report arrives |
 | Names | Length limits only | Reporting, a filter and a way to change one |
@@ -75,21 +75,21 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 ### Updates
 
 - A **trial server** runs the new version against a copy of the latest backup. It has its own address and its own secret-protected sign-in. It can run on Jack's computer, so it need not cost anything.
-- `voidwright-update` first makes a backup, then builds, starts, and checks `/healthz`. If that fails within 2 minutes, it goes back to the previous version.
+- (Built, without the backup) `voidwright-update` first makes a backup, then builds, starts, and checks `/healthz`. If that fails within 2 minutes, it goes back to the previous version.
 - Database changes only add things, so the previous version can still read the data. Removing something waits for the next release.
 - Players get a warning in the game 5 minutes before a restart, and reconnect by themselves.
-- **Old apps.** Store reviews mean that phones update later than the server. The server must accept the previous app version, and tell older ones to update. See [versions](app-stores.md#versions).
+- **Old apps.** Store reviews mean that phones update later than the server. The server must accept the previous app version, and tell older ones to update (built). See [versions](app-stores.md#versions).
 
 ### Closing doors
 
-- The Compose file opens port 8080 to every network. Bind it to the machine itself, so that players must come through Caddy, and `/metrics` and the admin addresses stay private.
-- Refuse to start on the published default database password.
-- A `MAX_PLAYERS` setting, so that a crowd meets "the server is full, try again soon" instead of a slow game. Step 2 supplies the number.
+- (Built) The Compose file opened port 8080 to every network. Bind it to the machine itself, so that players must come through Caddy, and `/metrics` and the admin addresses stay private.
+- (Built) Refuse to start on the published default database password.
+- (Built) A `MAX_PLAYERS` setting, so that a crowd meets "the server is full, try again soon" instead of a slow game. Step 2 supplies the number.
 - Security updates for the server's system install by themselves.
 
 ### Small steps
 
-1. Private port, database password and `MAX_PLAYERS`.
+1. (Built) Private port, database password and `MAX_PLAYERS`.
 2. Backups and their check.
 3. A practised restore on another machine, timed and written into the deployment guide.
 4. (Built) Alerts and the better health check.

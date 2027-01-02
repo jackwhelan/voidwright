@@ -70,7 +70,7 @@ import { paintTownPicture } from './town-picture';
 import { icon, IconSheet } from './icons';
 import type { Go } from './guide';
 import { goalsRowHtml, Guide } from './guide-ui';
-import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
+import { deviceModel, GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
 import { canFieldRepair } from './research-ui';
 import { goodsRank, newWorkshopState } from './workshop-ui';
@@ -168,7 +168,7 @@ export class VoidwrightApp {
   private mpState: MpUiState;
   /** The login of the pilot in this tab. Another tab may have saved another one since. */
   private playing: SavedSession | null = null;
-  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false, code: '' };
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, outdated: false, soloUnreadable: false, accepted: false, code: '' };
   private suspendTimer: number | null = null;
   private alerts = new PhoneAlerts();
   /** The game that has opened, and is not only loading. */
@@ -200,6 +200,8 @@ export class VoidwrightApp {
   private mobileSheet: MobileSheetMode = null;
   private empireModalOpen = false;
   private mpModalOpen = false;
+  /** The phone's model, once the browser has told it. */
+  private device = '';
   private commsOpen = false;
   private stationModalManuallyClosed = false;
   private wasDocked = false;
@@ -319,6 +321,12 @@ export class VoidwrightApp {
     if (session && (!serverParam || session.url === serverParam)) this.enterShard(session);
     else this.openStart();
     void bindBackButton(() => this.goBack());
+    void deviceModel().then((model) => (this.device = model));
+    document.addEventListener('click', (e) => {
+      if (!(e.target as Element | null)?.closest?.('[data-keep-pilot]')) return;
+      if (this.commsOpen) this.toggleCommsDrawer();
+      this.openMpModal();
+    });
     this.alerts.start((game) => this.openFromAlert(game));
     void findAppUpdate().then((url) => {
       if (!url) return;
@@ -842,6 +850,11 @@ export class VoidwrightApp {
       this.alerts.signedOut();
       this.openMenu(notice);
     };
+    ws.onTurnedAway = (notice, outdated) => {
+      this.start.outdated = outdated;
+      this.showBackdrop();
+      this.openMenu(notice);
+    };
     ws.onRenewed = (token) => {
       if (this.playing) this.playing = renameSession(this.playing, this.playing.callsign, token);
     };
@@ -1018,6 +1031,7 @@ export class VoidwrightApp {
       if (this.start.mode === 'recover') void this.recoverAccount(password ?? '');
       else void this.connectMultiplayer(this.start.mode, password);
     });
+    body.querySelector('#start-update')?.addEventListener('click', () => window.location.reload());
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
     body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo('aside'));
   }
@@ -2203,6 +2217,7 @@ export class VoidwrightApp {
 
   private loop = (now: number): void => {
     if (this.graphics.frame(now, now - this.lastFrameTime)) this.applyGraphics();
+    if (this.graphics.measured && this.mpModalOpen) this.setText('graphics-report', this.graphics.report(this.device));
     const dt = Math.min(0.08, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
 
@@ -2673,7 +2688,7 @@ export class VoidwrightApp {
         session: loadSession(),
         mustRename: Boolean(mp?.mustRename),
         updateUrl: this.start.updateUrl,
-        graphics: graphicsSettingsHtml(this.graphics, this.renderer.art.works),
+        graphics: graphicsSettingsHtml(this.graphics, this.renderer.art.works, this.device),
         alerts: this.alerts.works ? this.alerts : undefined,
       },
       this.mpState,
@@ -2739,6 +2754,10 @@ export class VoidwrightApp {
       this.showToast('It comes within half a minute.', 'info');
     });
     body.querySelector('[data-try-alerts]')?.addEventListener('click', () => void this.tryAlerts());
+    body.querySelector('#graphics-copy')?.addEventListener('click', () => {
+      const copied = navigator.clipboard?.writeText(`${this.graphics.report(this.device)}, ${window.innerWidth} × ${window.innerHeight}, ${navigator.userAgent}`) ?? Promise.reject(new Error('no clipboard'));
+      copied.then(() => this.showToast('Copied. Paste it into a message.', 'success'), () => this.showToast("This device can't copy it. Take a screenshot instead.", 'warn'));
+    });
     const quality = body.querySelector<HTMLSelectElement>('#graphics-quality');
     const calm = body.querySelector<HTMLInputElement>('#graphics-calm');
     for (const el of [quality, calm]) {

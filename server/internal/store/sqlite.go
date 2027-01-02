@@ -310,6 +310,15 @@ func (s *SQLiteStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]Cr
 	return scanCreditFlows(rows)
 }
 
+func (s *SQLiteStore) BigGivers(ctx context.Context, fromMs, toMs, least int64) ([]Giver, error) {
+	rows, err := s.conn.QueryContext(ctx, giversSQL, fromMs, toMs, least)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanGivers(rows)
+}
+
 func (s *SQLiteStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error {
 	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO system_deltas (system_id, delta_json, updated_at_ms) VALUES (?, ?, ?)

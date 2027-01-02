@@ -18,7 +18,7 @@ The build also compiles the server's rules for the browser, for [solo](plans/one
 - Add `?server=wss://shard.example.com/ws` to the address to fill in the server. Without it, the menu offers `wss://voidwright.jackwhelan.dev/ws`, unless you build with `VITE_SERVER_URL`.
 - A site on HTTPS can only connect to a `wss://` server.
 
-https://voidwright.jackwhelan.dev is served by the same machine as the game server: Caddy sends `/ws`, `/healthz`, `/api/status` and `/api/auth/*` to port `8080`, serves `dist` for everything else, and redirects `/` to the address with this server filled in. Running `voidwright-update` on that machine updates both.
+https://voidwright.jackwhelan.dev is served by the same machine as the game server: Caddy sends `/ws`, `/healthz`, `/api/status` and `/api/auth/*` to port `8080`, serves `dist` for everything else, and redirects `/` to the address with this server filled in. Running `voidwright-update` on that machine updates both, and goes back if the new version [does not work](#updating).
 
 ---
 
@@ -31,7 +31,7 @@ https://voidwright.jackwhelan.dev is served by the same machine as the game serv
    ```
    The server refuses to start without one. Anyone who knows it can log in as any player, so keep it private.
    Changing it logs everyone out: registered players can log back in, but **guests lose access to their characters**.
-2. Set `POSTGRES_PASSWORD` in `.env` before the first start. It only takes effect when the database volume is created.
+2. Make another secret with `openssl rand -hex 24` and set it as `POSTGRES_PASSWORD`. The database takes it when it is first created. To change it later, see [below](#changing-the-database-password).
    Then start the server and PostgreSQL (data lives in the `pgdata` volume):
    ```bash
    docker compose up --build -d
@@ -41,19 +41,51 @@ https://voidwright.jackwhelan.dev is served by the same machine as the game serv
    curl http://localhost:8080/healthz
    curl http://localhost:8080/api/status
    ```
-4. Terminate TLS in front of port `8080` (Caddy, Nginx, or Cloudflare Tunnel) so WebSocket clients can connect via `wss://your-domain/ws`.
+4. Port `8080` is only open to the machine itself, so that players have to come through the web server, and `/metrics` and the operator's addresses stay private. If your web server runs in a container of its own or on another machine, change `127.0.0.1` in the `ports` of `docker-compose.yml` to an address it can reach. Terminate TLS in front of port `8080` (Caddy, Nginx, or Cloudflare Tunnel) so WebSocket clients can connect via `wss://your-domain/ws`.
    - Ensure the reverse proxy forwards `Upgrade` and `Connection: upgrade` headers for `/ws`.
    - Set `CORS_ORIGINS` to your website's address (e.g. `https://voidwright.jackwhelan.dev`) in production.
 
 ### Updating
 
-Rebuild from the latest code. Existing data is kept. If an update redraws the galaxy, the server says so and does not start until you [start a new world](#starting-a-new-world):
+Existing data is kept. This gets the latest code, builds the server and the website, and starts them:
 ```bash
-git pull
-docker compose up --build -d
+scripts/voidwright-update.sh
+```
+**It goes back by itself.** If the new server does not answer well at `/healthz` within 2 minutes, the script shows its last messages, and starts the version from before again, with its website. Nothing on the running server changes while it builds, so a build that fails does no harm. It needs Node, npm, curl and Go or Docker, and builds the website into `dist`.
+
+If an update redraws the galaxy, the new server refuses to start until you [start a new world](#starting-a-new-world), and the script goes back as well. Follow the steps there instead.
+
+To run it from anywhere as `voidwright-update`, link it once. If you have a script with that name already, read it first, keep a copy, and check that it does nothing that this one leaves out:
+```bash
+sudo ln -sf "$PWD/scripts/voidwright-update.sh" /usr/local/bin/voidwright-update
 ```
 
-**Going back to an earlier version:** back up first. Since 31 December 2026 outposts, colonies and explored ground have a table of their own, `player_parts`. An earlier server does not read it, so players seem to have lost them until you update again.
+**Going back to an earlier version by hand:** back up first. Since 31 December 2026 outposts, colonies and explored ground have a table of their own, `player_parts`. An earlier server does not read it, so players seem to have lost them until you update again.
+
+### Changing the Database Password
+
+The server refuses to start with `voidwright_dev_pw`, the password this repository used to suggest, because everyone can read it. Nothing is lost by changing it, and players are away for a minute. Run this in the folder of the repository:
+
+1. Make a new password:
+   ```bash
+   openssl rand -hex 24
+   ```
+2. Open `.env` and put it after `POSTGRES_PASSWORD=`. Add that line if it is missing, and never share it.
+3. Tell the database. This reads the password from `.env`, so that it does not stay in your shell's history:
+   ```bash
+   sed -n "s/^POSTGRES_PASSWORD=\(.*\)$/ALTER USER voidwright PASSWORD '\1';/p" .env | docker compose exec -T postgres psql -U voidwright -d voidwright
+   ```
+   It answers `ALTER ROLE`.
+4. Restart the server at once, as it still has the old password:
+   ```bash
+   docker compose up -d
+   ```
+
+To run a server for development with the old password, set `DEVELOPMENT=1`.
+
+### How Many Can Play
+
+`MAX_PLAYERS` in `.env` is how many pilots can be online at once, 140 if you leave it out. That is 70% of what a development machine [could carry](plans/load-tests.md). `0` is no limit. After a change, run `docker compose up -d`. Whoever was online in the last 5 minutes still gets in when the server is full, and nobody can make a new pilot until there is room.
 
 ### Alerts
 
@@ -421,6 +453,8 @@ See where credits came from and went, by day and by reason, on the running serve
 docker compose exec voidwright-server /app/voidwright-server economy-report
 ```
 
+It also lists pilots who sent others more than half of what they earned in the last 7 days. That can be a friend helping out, or someone who feeds one pilot from many accounts. And it counts the colonies in the Core and Frontier, where new pilots need room.
+
 The exchange buys a limited amount from each player. Once a day the server lowers or raises that limit, between 50% and 200% of normal, to keep the credits per active player steady. The report above shows where it stands. Credits you give with `give-credits` do not count as growth. To fix the limit yourself, or hand it back to the server:
 ```bash
 docker compose exec voidwright-server /app/voidwright-server exchange-allowance 80
@@ -446,6 +480,8 @@ The server stores data in SQLite unless told otherwise:
 | `DB_PATH` | `./voidwright.db` | SQLite file |
 | `CPU_PROFILE` | none | File for a profile of the processor time, written when the server stops. For [load tests](plans/load-tests.md) |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |
+| `DEVELOPMENT` | none | `1` allows the published database password |
+| `MAX_PLAYERS` | `140` | [How many](#how-many-can-play) can be online at once. `0` is no limit |
 | `ALERT_URL` | none | The secret address of a Discord channel, for [alerts](#alerts) |
 | `BLOCKED_WORDS`, `ALLOWED_WORDS` | none | Your changes to the [word filter](#reports-bans-and-names) |
 

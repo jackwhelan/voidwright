@@ -137,6 +137,7 @@
     "fullOreCount": 6,
     "maxCount": 100,
     "maxInner": 1,
+    "innerKept": 0.5,
     "maxNear": 2,
     "nearLY": 60,
     "evolveCredits": 3800,

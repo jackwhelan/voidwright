@@ -50,7 +50,7 @@ describe('the list of systems', () => {
 });
 
 describe('the main menu', () => {
-  const st: StartState = { open: true, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false, code: '' };
+  const st: StartState = { open: true, mode: 'guest', busy: false, message: '', updateUrl: null, outdated: false, soloUnreadable: false, accepted: false, code: '' };
   const html = (over: Partial<StartState> = {}, signedInAs: string | null = null) => renderStartHtml({ ...st, ...over }, 'Me', 'wss://a.example/ws', signedInAs, false);
 
   it('has one main button, and always the offline game', () => {
@@ -59,6 +59,15 @@ describe('the main menu', () => {
       expect(page).toMatch(/id="start-offline"[^>]*>Play offline<\/button>/); // android/smoke-test.sh looks for just these words
     }
     expect(html({ busy: true })).toContain('start-offline');
+  });
+
+  it('offers only the update and the offline game once the server refuses this version', () => {
+    const page = html({ outdated: true, message: 'Too old' }, 'Ann');
+    expect(page.match(/vw-btn-primary/g)).toHaveLength(1);
+    expect(page).toContain('id="start-update"');
+    expect(page).toContain('start-offline');
+    expect(page).not.toContain('start-continue');
+    expect(renderStartHtml({ ...st, outdated: true }, 'Me', '', null, true)).toContain('voidwright.apk');
   });
 
   it('asks a new pilot for their age and the rules, and nobody who signs in', () => {

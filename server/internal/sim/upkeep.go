@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 )
 
 // There is no limit to what a pilot can hold. Instead each colony past the first two costs
@@ -115,15 +117,36 @@ func (w *World) payHoldingsLocked(ps *PlayerSession, dt float64) bool {
 	return true
 }
 
+// keptForNewLocked says if the rest of a planet near Cradle is kept for pilots without a colony. Half of
+// the land there is theirs, so once colonies have taken the other half, nobody else can settle.
+func (w *World) keptForNewLocked(ps *PlayerSession, planetID string) bool {
+	d := w.planetLocked(planetID)
+	if w.solo || d == nil || !innerSystem(d.star) || countColonies(ps) == 0 {
+		return false
+	}
+	var hubs []int
+	w.holdingsOnLocked(planetID, func(_ *PlayerSession, op *catalog.OutpostState) {
+		if op.Hex != nil {
+			hubs = append(hubs, *op.Hex)
+		}
+	})
+	slices.Sort(hubs)
+	if !slices.Equal(hubs, d.hubs) { // the land is counted again only when a colony comes or goes
+		d.hubs, d.taken = hubs, planet.TakenShare(w.surfaceLocked(d), hubs)
+	}
+	return d.taken >= catalog.Rules.Colony.InnerKept
+}
+
+func innerSystem(s catalog.StarSystemDef) bool {
+	return s.Security == catalog.SecurityCore || s.Security == catalog.SecurityFrontier
+}
+
 // roomForColonyLocked says why a pilot cannot found another colony in a system, or "". The land near
 // Cradle is where everyone starts, so nobody may take much of it.
 func (w *World) roomForColonyLocked(ps *PlayerSession, sysID string) string {
 	c := catalog.Rules.Colony
 	if countColonies(ps) >= c.MaxCount {
 		return fmt.Sprintf("You already run %d colonies.", c.MaxCount)
-	}
-	inner := func(s catalog.StarSystemDef) bool {
-		return s.Security == catalog.SecurityCore || s.Security == catalog.SecurityFrontier
 	}
 	here := w.stars[sysID]
 	near, taken := 0, 0
@@ -133,12 +156,12 @@ func (w *World) roomForColonyLocked(ps *PlayerSession, sysID string) string {
 			if s.DistanceLY <= c.NearLY {
 				near++
 			}
-			if inner(s) {
+			if innerSystem(s) {
 				taken++
 			}
 		}
 	}
-	if inner(here) && taken >= c.MaxInner {
+	if innerSystem(here) && taken >= c.MaxInner {
 		return fmt.Sprintf("You can have %d colony in the Core and Frontier, so that new pilots find room. Go further out for the next.", c.MaxInner)
 	}
 	if here.DistanceLY <= c.NearLY && near >= c.MaxNear {

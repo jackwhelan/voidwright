@@ -33,6 +33,26 @@ func CheckSettlement(g *Ground, hex int, others []int) string {
 	return ""
 }
 
+// TakenShare is how much of the land that could be built on is too close to a Hub for another one.
+func TakenShare(s *Surface, hubs []int) float64 {
+	near := make([]bool, len(s.Terrain))
+	for _, hub := range hubs {
+		for _, h := range Within(hub, catalog.Planets.Settlement.MinDistance-1, s.Width, s.Height) {
+			near[h] = true
+		}
+	}
+	land, taken := 0, 0
+	for h, t := range []byte(s.Terrain) {
+		if catalog.TerrainByChar[t].Buildable {
+			land++
+			if near[h] {
+				taken++
+			}
+		}
+	}
+	return float64(taken) / float64(max(1, land))
+}
+
 func MoraleMult(op *catalog.OutpostState) float64 {
 	if op.Tier != catalog.OutpostTierColony {
 		return 1

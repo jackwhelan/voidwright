@@ -7,7 +7,7 @@ import { RULES } from '../sim-core/rules';
 import { type AccountUiState, newAccountUiState } from './account-ui';
 import type { ChatMessage, ContractItem, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
-import { plainNameNote, whyNoWriting } from './forms';
+import { newGuestHtml, plainNameNote, whyNoWriting } from './forms';
 import { jobGroup, jobRow } from './haul-ui';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS, RULES_LINK } from './native';
 import { foldHtml } from './open-row';
@@ -86,7 +86,7 @@ export function pilotTradeHtml(snap: SimStateSnapshot): string {
     ${foldHtml(
       'send-credits',
       'Send credits to a pilot',
-      `<div class="vw-fields">
+      newGuestHtml(mp, 'send credits') || `<div class="vw-fields">
         <label>Name of the pilot<input id="mp-p2p-target" class="vw-input" type="text" autocomplete="off" /></label>
         <label>Credits<input id="mp-p2p-cr" class="vw-input" type="number" min="0" value="0" /></label>
       </div>
@@ -204,7 +204,7 @@ export function renderContractsTabHtml(snap: SimStateSnapshot, st: Pick<MpUiStat
     <div data-testid="contracts-panel">${foldHtml(
       'post-contract',
       'Post a job for other pilots',
-      `<div class="vw-fields">
+      newGuestHtml(mp, 'post jobs') || `<div class="vw-fields">
         ${whyNoWriting(mp) ? '' : '<label>Title<input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="If you like" /></label>'}
         <label>What for<select id="mp-ctr-kind" class="vw-input"><option value="haul">Bring me goods</option><option value="bounty">Destroy drones</option><option value="chart">Share a chart</option><option value="escort">Escort me</option></select></label>
         <label>Where<select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select></label>

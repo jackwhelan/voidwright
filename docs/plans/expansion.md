@@ -1,6 +1,6 @@
 # Plan: expanding without a limit
 
-[Back to colonisation](colonisation.md). Part of steps 4 to 10 of phase 6. **Built: [what each further colony costs](#what-each-further-colony-costs)**, and the first limit under [room for everyone](#room-for-everyone). The rest is not.
+[Back to colonisation](colonisation.md). Part of steps 4 to 10 of phase 6. **Built: [what each further colony costs](#what-each-further-colony-costs)**, and the limits under [room for everyone](#room-for-everyone). The rest is not.
 
 **From Jack, 2026-12-30:** wealth should go into further expansion, and there is near endless space for it. **Proposed from that:** no fixed limit of 6 colonies. Each further colony costs more to found and keep than the last, and more with distance. [The prices](#what-each-further-colony-costs) come from the production plan's [shared ledger](ledger.md#expansion), which checked them with the simulator.
 
@@ -67,9 +67,9 @@ There are 63,000 planets, so space runs out only near Cradle, where everyone sta
 **Good planets stay open for new players:**
 
 - A pilot may have at most **2 colonies within 60 LY** of Cradle, and only **1 of them in the Core or Frontier**. There is no limit further out.
-- On every Core and Frontier planet, **half the land is kept for first colonies**. Only a pilot without a colony can found there. The planet screen marks it "Kept for new pilots".
+- On every Core and Frontier planet, **half the land is kept for first colonies** (built). Once colonies have taken the other half, only a pilot without a colony can found there, and the planet screen says so. Land counts as taken where no second Hub fits.
 - NPC colonies leave at least half the Core's planets free, as in [their plan](npcs.md#how-common-they-are).
-- When less than a quarter of the kept land is free, the server's operator sees it in the economy report and can extend it to the next clusters with one setting.
+- The economy report says how many colonies are in the Core and Frontier (built). When less than a quarter of the kept land is free, the operator should be able to extend it to the next clusters with one setting (not built).
 - A **first colony always costs the same**, however rich or crowded the galaxy is.
 
 ## What each step outwards offers

@@ -16,10 +16,22 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 | Plays on | One device only | Any device or browser |
 | Chat | Can read it | Can write too |
 | Stations and contracts | Get a plain name | You name them |
+| Give things to others | After the [first day](#your-first-day) | At once |
 
 Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, open the chat to do it before you write or name anything.
 
 **Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign, then pressing **Create account**. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
+
+### Your first day
+
+For 24 hours after a guest is made, they can give nothing away. This stops people who make many guests and pour everything into one pilot. Until then a guest cannot:
+
+- send credits or goods, bring parts for another pilot's ship, or goods for their grand project
+- post jobs, take one with a deposit, or take one that pays less than a third of what its goods are worth
+- buy from other pilots at more than 3 times the usual price of a good, or sell to them for less than a third of it
+- pay a relay toll above 200 cr
+
+Everything else works, and guests can receive gifts. **A password ends this at once:** press **Keep your pilot** where the game tells you about it. Pilots with a password can send credits and goods worth up to 10,000 cr on their first day, and any amount after it.
 
 ### If you forget your password
 
@@ -77,6 +89,14 @@ If the operator takes away something of yours, **Chat** shows a dot, or the menu
 
 Messages and reports are deleted after about 30 days. If you think a decision was wrong, the [rules](https://voidwright.jackwhelan.dev/rules.html) say how to appeal. The [privacy policy](https://voidwright.jackwhelan.dev/privacy.html) lists what the game keeps about you.
 
+## When the server is full
+
+The server takes a limited number of pilots at once. If it is full, the game says so, and you can try again in a few minutes or play offline. If you were online in the last 5 minutes, your place is kept.
+
+## When the game is too old
+
+After a big change the server needs the newest version of the game. The main menu then shows **Update the game**. Press it to load the website again, or to download the newest app. You keep your pilot and everything you have.
+
 ## What you share, and what is yours
 
 | Shared | Yours alone |
@@ -90,7 +110,7 @@ Several players can settle the same planet if they stay 6 hexes apart. Players c
 
 ## Trading with players
 
-Use the [exchange](trading.md) for goods. Others see your offer at every market in the galaxy. **Send credits to a pilot**, at the bottom of it, works when you are both docked in the same system.
+Use the [exchange](trading.md) for goods. Others see your offer at every market in the galaxy. **Send credits to a pilot**, at the bottom of it, works when you are both docked in the same system. Guests can do so after their [first day](#your-first-day).
 
 ## Fighting together
 
@@ -104,7 +124,7 @@ A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, j
 
 ## Contracts
 
-Jobs of other pilots are under **Jobs** at any station, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). Tap one to read and take it. To post one, open **Post a job for other pilots**. The reward is set aside when the job is posted, so the payment is certain.
+Jobs of other pilots are under **Jobs** at any station, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). Tap one to read and take it. To post one, open **Post a job for other pilots**. Guests can do so after their [first day](#your-first-day). The reward is set aside when the job is posted, so the payment is certain.
 
 | Kind | The job | Paid when |
 |---|---|---|
