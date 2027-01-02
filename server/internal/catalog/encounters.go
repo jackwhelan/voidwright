@@ -31,7 +31,6 @@ type RaidLoss struct {
 type raidRules struct {
 	EveryHours   float64 `json:"everyHours"` // of a pilot's raid clock
 	PerPlaces    int     `json:"perPlaces"`  // one raid in that time for each of this many places
-	MostRaids    int     `json:"mostRaids"`  // in that time
 	AwayRate     float64 `json:"awayRate"`   // how fast the clock runs while they are away
 	MostAway     int     `json:"mostAway"`   // raids in one absence
 	WarnMin      float64 `json:"warnMin"`

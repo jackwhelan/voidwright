@@ -229,8 +229,8 @@ That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give mo
 
 Built on 31 December 2026, in one piece with the battles, as Jack chose. The rules are in `server/internal/sim/raids.go`, the numbers under `raid` in `encounters.json`, and the [wiki page](../wiki/raids.md) has them for players. The rest of this chapter is the plan. What differs from it:
 
-- **No coolant. Defences wane instead**, and the better they are, the longer they hold. Jack decided on 2 January 2027 that nothing should be safe for good: "i dont want settlements to be able to be left totally alone indefinitely". They hold for 7 days and 1 more for each point of the place, then lose 5% a day. Maintenance parts restore them from anywhere, or a governor does it from the colony's own store, which makes it part of the same chore as [maintenance](maintenance.md).
-- **More bases draw more raids**, as Jack chose: the clock runs once as fast for every 3 places, up to 4 times. While a player is away it stays at 4 days, and at most 3 raids.
+- **No coolant. Defences wane instead**, and the better they are, the longer they hold. Jack decided on 2 January 2027 that nothing should be safe for good: "i dont want settlements to be able to be left totally alone indefinitely". They hold for 3.5 days and half a day more for each point of the place, then lose 10% a day. Jack chose half of the first proposal. Maintenance parts restore them from anywhere, or a governor does it from the colony's own store, which makes it part of the same chore as [maintenance](maintenance.md).
+- **More bases draw more raids**, as Jack chose: the clock runs once as fast for every 3 places, without a highest number. While a player is away it stays at 4 days, and at most 3 raids.
 - **Turrets and shields can be shot down in the fight**, and stand again after it. Jack's rule is that whoever wins on paper also wins the fight, so at least half stay up at a place with enough points, and the points still decide.
 - **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
@@ -473,7 +473,7 @@ A phone notification for a raid warning would help, but only if the player turns
 
 | | Effect for each active player in a week |
 |---|---|
-| Raid rewards | No limit, as Jack decided. Worked out for 2 hours of play a day: 2 to 4 raids a week on a pilot's own places, 660 to 7,100 cr. Pilots who also fight each other's raids earn more. |
+| Raid rewards | No limit, as Jack decided. Worked out for 2 hours of play a day: 2 to 4 raids a week on up to 12 places, 660 to 7,100 cr, and about 7 on 30 places. Pilots who also fight each other's raids earn more. |
 | Strongholds | At most 22,500 cr, for the strongest pilots only |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
 | Repairs | A sink of 250 to 10,000 cr a raid, and a steady use for maintenance parts |
@@ -575,9 +575,9 @@ The ship line follows the ship plan's own steps.
 
 | Risk | Answer |
 |---|---|
-| Raids feel like a chore | Good defences end them for weeks at that hazard, and governors keep them up. Watch how many warnings are ignored, and slow the clock if it is most. |
+| Raids feel like a chore | Good defences end them for 5 to 14 days at that hazard, and governors keep them up. Watch how many warnings are ignored, and slow the clock if it is most. |
 | Raids are too weak to matter | Raise strength before raising losses. The limits while offline stay. |
-| Players bait raids for rewards | The owner's clock cannot be hurried, so there are at most 4 raids in 24 hours of play |
+| Players bait raids for rewards | The owner's clock cannot be hurried, and there is one raid at a time |
 | Strongholds become a job for the strongest few | Rewards are once a week, and 4 pilots in tier III ships can beat the near one |
 | Nobody online to help | The near stronghold can be beaten alone in a cruiser |
 | The flagship takes much longer than 225 hours | Ore is the slowest part, then research data. Cut those first. The simulator measures each change. |

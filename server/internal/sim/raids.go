@@ -136,7 +136,7 @@ func (w *World) raidableLocked(ps *PlayerSession) (out []holding) {
 // raidRate is how fast the raid clock of a pilot with some places runs while they play. More places draw more raids.
 func raidRate(places int) float64 {
 	rules := &catalog.Encounters.Raid
-	return float64(min(rules.MostRaids, max(1, (places+rules.PerPlaces-1)/rules.PerPlaces)))
+	return float64(max(1, (places+rules.PerPlaces-1)/rules.PerPlaces))
 }
 
 func (w *World) canBeRaidedLocked(ps *PlayerSession) bool {

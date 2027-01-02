@@ -24,8 +24,10 @@ Your **first raid takes nothing**, so you can see what one is like. The Core is 
 |---|---|---|
 | 1 to 3 | 24 hours of play | Every 3 days |
 | 4 to 6 | 12 hours of play | Every 2 to 3 days |
-| 7 to 9 | 8 hours of play | Every 2 days |
-| 10 or more | 6 hours of play | Every 2 days |
+| 10 to 12 | 6 hours of play | Every 2 days |
+| 28 to 30 | 2 and a half hours of play | Every day |
+
+Every 3 places more bring one more raid in 24 hours of play, without a highest number.
 
 - While you are away they come **4 days apart**, and **at most 3 times** until you return, however much you own.
 - There is one raid at a time, on one of your places. Those with more levels and more ore are picked more often, and never the same one twice in a row unless it is your only one.
@@ -36,7 +38,7 @@ A raid that is on its way stands at the top of **Empire**, under **Needs you**. 
 
 ## Being safe
 
-Each place shows its points, such as "Against raids: 9 of 8, safe for 18 days", on its card in **Empire**. Everything you own in one system defends it together.
+Each place shows its points, such as "Against raids: 9 of 8, safe for 9 days", on its card in **Empire**. Everything you own in one system defends it together.
 
 | Defence | Points |
 |---|---|
@@ -67,18 +69,18 @@ Ore that you collect, or that AI haulers take away, before the drones arrive is 
 
 ## Defences wear out
 
-Defences stay at full strength for **7 days, and 1 day more for each point** of the place itself. After that they lose 5% of their points a day. The better they are, the longer you can forget about them:
+Defences stay at full strength for **3 and a half days, and half a day more for each point** of the place itself. After that they lose 10% of their points a day. The better they are, the longer you can forget about them:
 
 | Example | At full strength for | Safe for |
 |---|---|---|
-| H1 with Defence 1 | 10 days | 10 days |
-| H2 with Defence 2 | 13 days | 16 days |
-| H3 with Defence 3 | 16 days | 18 days |
-| H1 with Defence 3 | 16 days | 29 days |
+| H1 with Defence 1 | 5 days | 5 days |
+| H2 with Defence 2 | 6 and a half days | 8 days |
+| H3 with Defence 3 | 8 days | 9 days |
+| H1 with Defence 3 | 8 days | 14 days |
 
 **To restore them,** press **Restore** at the top of **Empire**. One tap does all your places that need it, from anywhere, and the days start again. It takes 1 Maintenance Part for every 3 points, so 3 for a place with Defence 3. They come from your hold and warehouses, and what you lack is bought for 216 cr each. If you can't pay for everything, the places that need it most come first.
 
-- **You are warned 3 days before** a place stops being safe, in Empire and, if you turned them on, by a [notification](solo-and-app.md#notifications).
+- **You are warned 2 days before** a place stops being safe, in Empire and, if you turned them on, by a [notification](solo-and-app.md#notifications).
 - **A [governor](colonies.md#governors) does it for you** in every colony they run, from the parts in its store and then those in your warehouse in that system. They always leave enough to keep the colony itself in order for 5 days. They stop when the parts run low or a council is late, so there is nothing extra to remember.
 - **New defences start fresh.** If you add to worn ones, only the old part is worn.
 - Outposts and stations have no governor, so restore those yourself.

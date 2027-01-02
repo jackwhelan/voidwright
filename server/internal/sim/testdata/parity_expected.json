@@ -70447,8 +70447,7 @@
       "full": 9,
       "need": 3,
       "parts": 4,
-      "points": 9,
-      "safeDays": 14
+      "points": 2
      },
      "upkeep": {
       "boughtParts": 3,
@@ -70466,7 +70465,7 @@
       "need": 3,
       "parts": 4,
       "points": 9,
-      "safeDays": 29
+      "safeDays": 14
      },
      "upkeep": null
     }

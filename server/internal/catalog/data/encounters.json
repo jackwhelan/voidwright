@@ -76,7 +76,6 @@
   "raid": {
     "everyHours": 24,
     "perPlaces": 3,
-    "mostRaids": 4,
     "awayRate": 0.25,
     "mostAway": 3,
     "warnMin": 20,
@@ -97,7 +96,7 @@
     "safeShare": 0.25,
     "perHundredM3": 1,
     "points": { "turret": 2, "shield": 1, "defence": 3, "escort": 2, "spire": 6, "wards": { "ward_t2": 4, "ward_t3": 9 } },
-    "wane": { "days": 7, "perPoint": 1, "perDay": 0.05, "warnDays": 3, "pointsPerPart": 3 },
+    "wane": { "days": 3.5, "perPoint": 0.5, "perDay": 0.1, "warnDays": 2, "pointsPerPart": 3 },
     "light": { "ore": 0.1, "slower": 25, "parts": 2, "repair": 1 },
     "heavy": { "ore": 0.25, "slower": 50, "parts": 4, "repair": 2 },
     "repairHours": 24,

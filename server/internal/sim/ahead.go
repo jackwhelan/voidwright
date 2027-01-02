@@ -312,12 +312,12 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	return out
 }
 
-// firstUnsafeLocked is the first place whose defences stop being enough, and in how many days.
+// firstUnsafeLocked is the first place whose defences stop being enough, and how many full days they still are.
 func (w *World) firstUnsafeLocked(ps *PlayerSession, all []holding, guards []guard) (first *holding, days float64) {
 	left := safeDays(guards, w.needsLocked(ps, all))
 	for i := range all {
-		if n, safe := left[all[i].sysID]; safe && n < mostSafeDays && (first == nil || float64(n+1) < days) {
-			first, days = &all[i], float64(n+1)
+		if n, safe := left[all[i].sysID]; safe && n < mostSafeDays && (first == nil || float64(n) < days) {
+			first, days = &all[i], float64(n)
 		}
 	}
 	return first, days

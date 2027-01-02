@@ -407,7 +407,7 @@ func TestDefencesWane(t *testing.T) {
 		}
 		return d.SafeDays
 	}
-	for _, c := range [][3]int{{1, 1, 10}, {2, 2, 16}, {3, 3, 18}, {1, 3, 29}} {
+	for _, c := range [][3]int{{1, 1, 5}, {2, 2, 8}, {3, 3, 9}, {1, 3, 14}} {
 		if got := days(c[0], c[1]); got != c[2] {
 			t.Errorf("hazard %d, defence %d: safe for %d days, not %d", c[0], c[1], got, c[2])
 		}
@@ -417,23 +417,23 @@ func TestDefencesWane(t *testing.T) {
 	days(3, 3)
 	ps.Events = nil
 	ps.Raids.Peace = 1000 * raidDay // no raids
-	for range 15 * 24 {
+	for range 7 * 24 {
 		w.stepRaidClockLocked(ps, 3600)
 	}
 	if len(ps.Events) != 0 || w.defencePointsLocked(ps)[op.SystemID] != 9 {
-		t.Errorf("after 15 days: %d points, %v", w.defencePointsLocked(ps)[op.SystemID], ps.Events)
+		t.Errorf("after 7 days: %d points, %v", w.defencePointsLocked(ps)[op.SystemID], ps.Events)
 	}
-	for range 3 * 24 {
+	for range 2 * 24 {
 		w.stepRaidClockLocked(ps, 3600)
 	}
 	if len(ps.Events) != 1 || w.raidsViewLocked(ps).Holdings[op.ID].SafeDays != 0 {
-		t.Errorf("after 18 days: %v", ps.Events)
+		t.Errorf("after 9 days: %v", ps.Events)
 	}
 	for range 40 * 24 {
 		w.stepRaidClockLocked(ps, 3600)
 	}
 	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 0 || d.Full != 9 {
-		t.Errorf("after 58 days: %+v", d)
+		t.Errorf("after 49 days: %+v", d)
 	}
 
 	// Escorts do not stand guard for ever either.
@@ -453,11 +453,11 @@ func TestRestoringDefences(t *testing.T) {
 			w.stepRaidClockLocked(ps, 3600)
 		}
 	}
-	pass(7)
+	pass(3)
 	if restore() == nil || w.raidsViewLocked(ps).Upkeep != nil {
 		t.Error("restored defences that need nothing yet")
 	}
-	pass(25)
+	pass(13)
 	ps.Player.Cargo, ps.Warehouses = map[catalog.ResourceID]int{partID: 1}, map[string]map[catalog.ResourceID]int{catalog.CoreHomeSystemID: {partID: 1}}
 	v := w.raidsViewLocked(ps)
 	if v.Upkeep == nil || *v.Upkeep != (catalog.DefenceUpkeep{Places: 1, Credits: 216, Parts: 3, BoughtParts: 1}) || v.Holdings[op.ID].Points >= 8 {
@@ -471,7 +471,7 @@ func TestRestoringDefences(t *testing.T) {
 	if err := restore(); err != nil {
 		t.Fatal(err)
 	}
-	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays != 18 || ps.Player.Credits != 0 || ps.Player.Cargo[partID] != 0 || len(ps.Warehouses) != 0 {
+	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays != 9 || ps.Player.Credits != 0 || ps.Player.Cargo[partID] != 0 || len(ps.Warehouses) != 0 {
 		t.Errorf("%+v, %d cr", d, ps.Player.Credits)
 	}
 
@@ -479,8 +479,8 @@ func TestRestoringDefences(t *testing.T) {
 	other := *op
 	other.ID = "other"
 	ps.Outposts = append(ps.Outposts, other)
-	pass(20)
-	ps.Raids.Unkept["other"] += 10 * raidDay
+	pass(10)
+	ps.Raids.Unkept["other"] += 5 * raidDay
 	ps.Player.Credits = 3 * 216
 	if err := restore(); err != nil || ps.Raids.Unkept["other"] != 0 || ps.Raids.Unkept[op.ID] == 0 || ps.Player.Credits != 0 {
 		t.Errorf("%v: %v, %d cr", err, ps.Raids.Unkept, ps.Player.Credits)
@@ -496,7 +496,7 @@ func TestGovernorsKeepDefencesUp(t *testing.T) {
 	op.Storage[partID], op.Stocked = 100, true
 	w.stepRaidClockLocked(ps, 1)
 	d := w.raidsViewLocked(ps).Holdings[op.ID]
-	if !d.Kept || d.SafeDays <= 18 {
+	if !d.Kept || d.SafeDays <= 9 {
 		t.Errorf("%+v", d)
 	}
 	for range 40 * 24 {
@@ -505,7 +505,7 @@ func TestGovernorsKeepDefencesUp(t *testing.T) {
 			t.Fatalf("%d points", got)
 		}
 	}
-	if op.Storage[partID] != 94 || w.raidsViewLocked(ps).Upkeep != nil {
+	if op.Storage[partID] != 85 || w.raidsViewLocked(ps).Upkeep != nil {
 		t.Errorf("%d parts left of 100", op.Storage[partID])
 	}
 	keep := int(math.Ceil(planet.PartsPerDay(op) * catalog.Town.Care.WarnDays))
@@ -535,13 +535,13 @@ func TestNewDefencesAreNew(t *testing.T) {
 	}
 	pass(40)
 	op.DefenseLevel = 1
-	pass(10)
+	pass(5)
 	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 3 {
 		t.Errorf("new defences are worth %d points", got)
 	}
 	op.DefenseLevel = 3
 	pass(1)
-	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays < 12 {
+	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays < 6 {
 		t.Errorf("better defences: %+v", d)
 	}
 
@@ -549,7 +549,7 @@ func TestNewDefencesAreNew(t *testing.T) {
 	op.Storage[partID], op.Stocked = 0, true
 	ps.Warehouses = map[string]map[catalog.ResourceID]int{op.SystemID: {partID: 50}}
 	pass(40)
-	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 9 || ps.Warehouses[op.SystemID][partID] != 44 {
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 9 || ps.Warehouses[op.SystemID][partID] != 35 {
 		t.Errorf("%d points, %d parts left", got, ps.Warehouses[op.SystemID][partID])
 	}
 }
@@ -580,7 +580,7 @@ func TestDeliveriesKeepDefencesUp(t *testing.T) {
 }
 
 func TestMorePlacesDrawMoreRaids(t *testing.T) {
-	for places, want := range map[int]float64{1: 1, 3: 1, 4: 2, 6: 2, 7: 3, 10: 4, 50: 4} {
+	for places, want := range map[int]float64{1: 1, 3: 1, 4: 2, 6: 2, 7: 3, 10: 4, 30: 10} {
 		if got := raidRate(places); got != want {
 			t.Errorf("%d places: %v raids in 24 hours", places, got)
 		}
