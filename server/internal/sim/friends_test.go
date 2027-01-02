@@ -207,3 +207,20 @@ func TestFriendsAfterARestart(t *testing.T) {
 		t.Errorf("export: %s, %v", text, err)
 	}
 }
+
+// What JSON leaves out when it is empty must not stay with a client that had it.
+func TestFramesClearWhatBecomesEmpty(t *testing.T) {
+	w := newContractWorld(t)
+	w.SetPlayerOnline("worker", true)
+	c := &frameClient{feed: Feed{PlayerID: "worker"}}
+	for _, hide := range []bool{true, false, true} {
+		if err := w.Dispatch("worker", fmt.Appendf(nil, `{"type":"HIDE_WHERE","on":%v}`, hide)); err != nil {
+			t.Fatal(err)
+		}
+		w.BeginFrame()
+		c.apply(t, w.EncodeFrame(&c.feed))
+		if got := c.tree["multiplayer"].(map[string]any)["hideWhere"] == true; got != hide {
+			t.Errorf("the client has %v, want %v", got, hide)
+		}
+	}
+}

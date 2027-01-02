@@ -1,6 +1,7 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { goodsVolume } from '../sim-core/exchange';
 import { haulGoods } from '../sim-core/hauls';
+import { roomFor } from '../sim-core/buildings';
 import { isPort, portId } from '../sim-core/ports';
 import { projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
@@ -320,7 +321,7 @@ function getCityChoice(snap: SimStateSnapshot, resourceId: ResourceId): AmountCh
   const has = Math.floor(op.storage[resourceId] ?? 0);
   const fits = (room: number) => Math.max(0, Math.floor((room + 1e-9) / res.volumePerUnit));
   const out = Math.min(has, fits(warehouseSize(snap) - goodsVolume(goods)));
-  const into = Math.min(stored, fits(op.storageCapacity - goodsVolume(op.storage)));
+  const into = Math.min(stored, roomFor(op, resourceId, op.storageCapacity - goodsVolume(op.storage)));
   const actions: AmountAction[] = [];
   if (has > 0) actions.push({
     id: 'from-city', name: 'To your warehouse', go: 'Move', worth: () => 'to your warehouse', most: out, start: has, note: out === 0 ? 'Your warehouse here is full.' : 'From there you can sell it or load it.',

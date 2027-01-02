@@ -7,10 +7,10 @@ export const HIVE_COLOR = '#e06fa8';
 export const strongholdLevel = (s: Stronghold) => ENCOUNTERS.stronghold.levels[s.level - 1] ?? ENCOUNTERS.stronghold.levels[0];
 
 /** What a Hive stronghold is doing, in a line. */
-export function strongholdText(s: Stronghold, here: boolean): string {
+export function strongholdText(s: Stronghold, here: boolean, solo = false): string {
   const name = `Hive stronghold ${s.name}`;
   if (s.state === 'quiet') {
-    return `${name} · ${s.secLeft > 0 ? `rebuilding. It can be attacked in ${formatEta(s.secLeft)}.` : `bring ${strongholdLevel(s).pilots} well-armed pilots, or a ${s.level > 1 ? 'battleship' : 'cruiser'}. It must fall in one go.`}`;
+    return `${name} · ${s.secLeft > 0 ? `rebuilding. It can be attacked in ${formatEta(s.secLeft)}.` : `bring ${solo ? '' : `${strongholdLevel(s).pilots} well-armed pilots, or `}a ${s.level > 1 ? 'battleship' : 'cruiser'}. It must fall in one go.`}`;
   }
   if (s.state === 'waking') return `${name} · the fight begins in ${formatEta(s.secLeft)}. ${here ? 'Get ready.' : 'Gather there.'}`;
   const parts = ['pylon', 'hangar'][s.phase - 1];

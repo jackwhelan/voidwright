@@ -202,7 +202,7 @@ As with other buildings, the planet and your research change the price.
 
 **Passengers** wait at every Spaceport. See [Passengers](hauling.md#passengers).
 
-**Moving goods:** land in your own city and open **Trade**, then **Your city's storage**. You can move anything between the city and your warehouse in that system, without carrying it in your hold.
+**Moving goods:** land in your own city and open **Trade**, then **Your city's storage**. You can move anything between the city and your warehouse in that system, without carrying it in your hold. A full city still takes the supplies that its people need.
 
 - **The ground:** it needs a hex you can build on and the six around it with nothing on them. Those six may be mountain or water. The middle can be up to two hexes outside your border, and it has to touch the rest of the city.
 - **It takes none of your building places.** It does need power, and its levels count for [Maintenance Parts](#condition-and-maintenance) and wages like those of a building.

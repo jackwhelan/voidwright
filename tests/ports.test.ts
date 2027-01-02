@@ -77,6 +77,17 @@ describe('a spaceport', () => {
     ]);
   });
 
+  it('takes what its people need even when the city is full', () => {
+    const { snap, id } = game(true);
+    const [op] = snap.outposts;
+    Object.assign(op, { storageCapacity: 10, storage: { ferrite: 20 }, population: 1500 });
+    snap.warehouses = { [snap.currentSystemId]: { food: 999, silicate: 9 } };
+    snap.player.dockedStationId = id;
+    const into = (good: string) => getTradeChoice(snap, `${CITY_KEY}${good}`, true)!.actions.find((a) => a.id === 'to-city')!;
+    expect(into('food').most).toBeGreaterThan(0);
+    expect(into('silicate').most).toBe(0);
+  });
+
   it('draws visitors only to a colony that is in order, and they raise its wages', () => {
     expect(visitors(city)).toBe(2);
     expect(visitorWages(city)).toBe(PORTS.wages[1]);
