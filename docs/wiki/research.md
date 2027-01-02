@@ -12,7 +12,7 @@ What runs now is at the top, then the projects **you can start now**, and those 
 - Data can come from your hold, or from your warehouse, outposts and stations in the system you are in.
 - Cancelling refunds everything, but the time spent is lost.
 - Each station you own with a **Research Lab** makes research 10% faster, up to 5 stations.
-- A [University](colonies.md#grand-projects), a grand project of a City, makes it another 25% faster.
+- A [University](colonies.md#grand-projects), a grand project of a City, makes it another 25% faster. Several Universities add up.
 
 See [where to find each kind of data](mining.md#research-data).
 

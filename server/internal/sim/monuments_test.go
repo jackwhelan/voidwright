@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"maps"
 	"math"
 	"testing"
 
@@ -50,6 +51,9 @@ func TestMonumentInSpace(t *testing.T) {
 	if send(w, "p", build) == nil {
 		t.Error("a second one in the system")
 	}
+	if w.landStatuesLocked(ps); len(ps.Monuments) != 1 {
+		t.Error("a ring was taken out of space")
+	}
 
 	clear(ps.Warehouses)
 	if err := send(w, "p", `{"type":"REMOVE_MONUMENT"}`); err != nil {
@@ -82,6 +86,24 @@ func TestMonumentInSpace(t *testing.T) {
 	}
 }
 
+// A statue that floats in space from before is taken down when the server starts, for all it cost.
+func TestStatuesComeDownFromSpace(t *testing.T) {
+	w, ps := holder(t, 0, 0)
+	here, was := ps.CurrentSystemID, ps.Player.Credits
+	fillStoreLocked(ps)
+	if send(w, "p", `{"type":"BUILD_MONUMENT","kind":"colossus"}`) == nil {
+		t.Error("a statue was built in space")
+	}
+	clear(ps.Warehouses)
+	ps.Monuments = []catalog.SpaceMonument{{Kind: "colossus", SystemID: here}, {Kind: "beacon", SystemID: here}}
+	ps.Player.Credits = was
+	w.landStatuesLocked(ps)
+	w.landStatuesLocked(ps)
+	if len(ps.Monuments) != 1 || ps.Player.Credits != was+catalog.Monuments.Credits || !maps.Equal(ps.Warehouses[here], catalog.MonumentsByID["colossus"].Goods) || len(ps.Notices) != 1 {
+		t.Errorf("left %+v, %d cr, %v, %d notices", ps.Monuments, ps.Player.Credits-was, ps.Warehouses[here], len(ps.Notices))
+	}
+}
+
 func TestMonumentInColony(t *testing.T) {
 	w, ps, op, _ := city(t)
 	fillStoreLocked(ps)
@@ -106,8 +128,15 @@ func TestMonumentInColony(t *testing.T) {
 	if m := w.monumentsLocked(); len(m) != 1 || m[0].PlanetID != op.PlanetID || m[0].By != ps.Callsign {
 		t.Errorf("the map shows %+v", m)
 	}
-	if err := w.UseTestTool("p", ToolMonument); err != nil || op.Monument.Kind != "halo" || op.Monument.Hex != spot {
-		t.Errorf("the tool left %+v, %v", op.Monument, err)
+	// The tool shows every kind where it fits, and comes round to the first.
+	for _, def := range append(catalog.Monuments.Monuments[2:], catalog.Monuments.Monuments[:2]...) {
+		if err := w.UseTestTool("p", ToolMonument); err != nil {
+			t.Fatal(err)
+		}
+		space, city := monumentHere(ps, ps.CurrentSystemID)
+		if def.Space && (space == nil || space.Kind != def.ID || op.Monument != nil) || !def.Space && (city != op || city.Monument.Kind != def.ID || len(ps.Monuments) != 0) {
+			t.Errorf("the tool left %+v and %+v, want %s", space, op.Monument, def.ID)
+		}
 	}
 
 	// A colony that is won back may bring a second one. Each is taken down by itself.

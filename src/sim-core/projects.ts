@@ -16,6 +16,9 @@ export interface ProjectDef {
   people?: number;
   research?: number;
   mines?: number;
+  /** How much an Orbital Berth adds to the speed of ships being built in its system, and the parts it makes for them. */
+  yard?: number;
+  parts?: ResourceId[];
 }
 
 export const PROJECT_RULES = data;

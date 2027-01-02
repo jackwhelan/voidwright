@@ -334,7 +334,6 @@ Proposed, and in the report as Q13. Each was planned before something else did i
 | Franchise Markets | It would take away the market tax that owners have |
 | Relay passes, and Relay Networks research | The friends list |
 | Provinces with a capital | One governor for several colonies |
-| The Orbital Berth | The Great Slip builds the largest ships. This settles the question that was open. |
 | Convoy Doctrine | Escorts have their own research |
 | A Factory in colonies, and industry as a speciality | Stations and the Caravan make things |
 | Maintenance parts for AI ships (if Jack agrees) | They came with cheaper upkeep, which makes credits grow faster |

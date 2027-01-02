@@ -1258,7 +1258,7 @@ type OutpostState struct {
 	Project               *Project               `json:"project,omitempty"` // the grand project of a city
 	Monument              *Monument              `json:"monument,omitempty"`
 	Port                  *Port                  `json:"port,omitempty"` // replaced as a whole, never changed
-	LiftSec               float64                `json:"-"`              // since a Space Elevator last took goods up
+	WorkSec               float64                `json:"-"`              // since a Space Elevator last took goods up, or an Orbital Berth finished a part
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	FoodAccum             float64                `json:"foodAccum,omitempty"`

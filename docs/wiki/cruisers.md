@@ -42,7 +42,7 @@ You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **
 | Armour | Everything else | 5.4 h |
 | Launch | – | 1.8 h |
 
-That is 36 hours in all, and a quarter less with a City of yours in the same system.
+That is 36 hours in all, a quarter less with a City of yours in the same system, and half with an [Orbital Berth](colonies.md#the-orbital-berth). The screen shows the time it will really take.
 
 - **Friends can help.** Tick **Other pilots may bring parts**. Anyone in the system can then tap the ship and give what it lacks. Their names stay on it.
 - **Take Down** gives every part back to your warehouse. The time is lost.

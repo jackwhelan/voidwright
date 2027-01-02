@@ -363,8 +363,12 @@ func (w *World) doneAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 				s.SecLeft = h.Yard.Seconds * yardStages[s.Stage]
 			}
 		}
-		if siteSped(ps, &s) {
-			sec *= cityHaste
+		sec /= siteSpeed(ps, &s)
+		if s.Stage < len(yardStages) && slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+			ship, _ := berthPart(ps, &o)
+			return ship != nil && ship.ID == s.ID
+		}) {
+			continue // an Orbital Berth is making the parts
 		}
 		if where := w.stars[s.SystemID].Name; s.Stage < len(yardStages) {
 			done(sec, "Your "+h.Name+" needs parts", "The yard in "+where+" has stopped until you bring them: "+yardStageNames[s.Stage]+".")

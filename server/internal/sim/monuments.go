@@ -61,6 +61,9 @@ func (w *World) monumentCommandLocked(ps *PlayerSession, command string, raw jso
 	if !known {
 		return bad
 	}
+	if c.OutpostID == "" && !def.Space {
+		return &CmdError{Code: "FORBIDDEN", Message: "A " + def.Name + " stands on the ground. Build it in a colony of yours."}
+	}
 	if space, city := monumentHere(ps, ps.CurrentSystemID); space != nil || city != nil {
 		return &CmdError{Code: "FORBIDDEN", Message: "You have a monument in this system already."}
 	}
@@ -201,25 +204,78 @@ func (w *World) monumentsLocked() []catalog.MonumentView {
 	return out
 }
 
-// monumentForTestLocked raises a monument here for nothing, or turns the pilot's own into the next kind.
+// landStatuesLocked takes down what floats in space from before only some kinds could, and gives back all that it cost.
+func (w *World) landStatuesLocked(ps *PlayerSession) {
+	me := "player:" + ps.ID
+	ps.Monuments = slices.DeleteFunc(ps.Monuments, func(m catalog.SpaceMonument) bool {
+		def, known := catalog.MonumentsByID[m.Kind]
+		if !known || def.Space {
+			return false
+		}
+		ps.Player.Credits += catalog.Monuments.Credits
+		entries := moveEntries(monumentAccount, me, "credits", catalog.Monuments.Credits)
+		for _, rid := range catalog.ResourceOrder {
+			if n := def.Goods[rid]; n > 0 {
+				ps.addToWarehouse(m.SystemID, rid, n)
+				entries = append(entries, moveEntries(monumentAccount, me, string(rid), int64(n))...)
+			}
+		}
+		w.recordLedger(context.Background(), monumentReason, entries)
+		w.noticeLocked(ps, "info", fmt.Sprintf("A %s now only stands in colonies, so yours in %s is taken down. You have all it cost back: %d cr, and its goods in your warehouse there.", def.Name, w.stars[m.SystemID].Name, catalog.Monuments.Credits))
+		ps.Dirty = true
+		return true
+	})
+}
+
+// monumentForTestLocked raises a monument here for nothing, or turns the pilot's own into the next kind: those that
+// can float in space, and the others in a colony if there is one with room.
 func (w *World) monumentForTestLocked(ps *PlayerSession) string {
-	list := catalog.Monuments.Monuments
-	after := func(kind string) string {
-		return list[(slices.IndexFunc(list, func(m catalog.MonumentDef) bool { return m.ID == kind })+1)%len(list)].ID
+	list, at := catalog.Monuments.Monuments, -1
+	kindAt := func(kind string) int {
+		return slices.IndexFunc(list, func(m catalog.MonumentDef) bool { return m.ID == kind })
 	}
 	space, city := monumentHere(ps, ps.CurrentSystemID)
-	kind := list[0].ID
-	switch {
-	case space != nil:
-		kind = after(space.Kind)
-		space.Kind = kind
-	case city != nil:
-		kind = after(city.Monument.Kind)
-		city.Monument = &catalog.Monument{Kind: kind, Hex: city.Monument.Hex}
-		w.sendGroundLocked(city.PlanetID)
-	default:
-		w.placeMonumentLocked(ps, kind)
+	home, hex := city, -1
+	if space != nil {
+		at = kindAt(space.Kind)
+	} else if city != nil {
+		at, hex = kindAt(city.Monument.Kind), city.Monument.Hex
+	}
+	for i := range ps.Outposts {
+		if op := &ps.Outposts[i]; home == nil && op.SystemID == ps.CurrentSystemID && op.Hex != nil {
+			if hex = planet.MonumentSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op)); hex >= 0 {
+				home = op
+			}
+		}
+	}
+	at = (at + 1) % len(list)
+	for home == nil && !list[at].Space {
+		at = (at + 1) % len(list)
+	}
+	kind := list[at].ID
+	if city != nil {
+		city.Monument = nil
+	}
+	if list[at].Space {
+		if space != nil {
+			space.Kind = kind
+		} else {
+			w.placeMonumentLocked(ps, kind)
+		}
+	} else {
+		ps.Monuments = slices.DeleteFunc(ps.Monuments, func(m catalog.SpaceMonument) bool { return m.SystemID == ps.CurrentSystemID })
+		home.Monument = &catalog.Monument{Kind: kind, Hex: hex}
+	}
+	if home != nil {
+		w.sendGroundLocked(home.PlanetID)
 	}
 	w.monuments = nil
-	return "Your " + catalog.MonumentsByID[kind].Name + " stands here. Use this tool again for the next kind."
+	said := "Your " + list[at].Name + " floats in space here."
+	if !list[at].Space {
+		said = "Your " + list[at].Name + " stands on " + home.PlanetName + "."
+	}
+	if home == nil {
+		return said + " Found a colony here to see the statues too."
+	}
+	return said + " Use this tool again for the next kind."
 }

@@ -24,7 +24,7 @@ You need four projects after Cruiser Keels: [**Hangar Decks**, **Great Slips**, 
 
 1. Add a **Great slip** to a [station](stations.md#parts) of yours. It costs 40,000 cr and 4 Keel Section, and draws 6 power. A station can have a Dry Dock as well, and both work side by side.
 2. Dock there, open **Ship**, then **Big ships**, and press **Lay the keel**. The stages are [those of a cruiser](cruisers.md#building-one), and friends can bring parts.
-3. Hire the crew, board the ship, and fit it with [heavy parts](cruisers.md#heavy-parts).
+3. Hire the crew, or let an [Orbital Berth](colonies.md#the-orbital-berth) bring it. Board the ship, and fit it with [heavy parts](cruisers.md#heavy-parts).
 
 | Ship | Parts | Value | Takes |
 |---|---|---|---|

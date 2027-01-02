@@ -1,4 +1,6 @@
-import { MONUMENT_KINDS, MONUMENT_MAP, MONUMENT_SHAPES } from './monument-models';
+import { BERTH_KIND, BERTH_MAP, BERTH_SHAPES } from './berth-model';
+import { HULL_PAINT, HULL_SHAPES } from './hull-model';
+import { MONUMENT_KINDS, MONUMENT_MAP, MONUMENT_SHAPES, STATUE_PAINT } from './monument-models';
 import { PORT_KIND, PORT_MAP, PORT_PAD } from './port-models';
 import { PROJECT_KINDS, PROJECT_MAP, PROJECT_SHAPES } from './project-models';
 
@@ -6,9 +8,9 @@ import { PROJECT_KINDS, PROJECT_MAP, PROJECT_SHAPES } from './project-models';
  * Buildings as 3D models. Each is traced once into a picture, in one of two styles: towers for gentle worlds and domes for harsh ones.
  * The ground is seen from straight above and height goes up the screen, so a model fills its hex exactly.
  */
-export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS, ...MONUMENT_KINDS, PORT_KIND];
+export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS, ...MONUMENT_KINDS, PORT_KIND, BERTH_KIND];
 /** Those that cover seven hexes. */
-export const LARGE_KINDS = [...PROJECT_KINDS, PORT_KIND];
+export const LARGE_KINDS = [...PROJECT_KINDS, PORT_KIND, BERTH_KIND];
 const MODELS = `
 precision highp float;
 uniform vec2 uRes; uniform float uNight, uSeed, uMode;
@@ -21,7 +23,7 @@ const float K = 0.78; // how far a unit of height moves up the screen
 #define PORT (KIND==22)
 #define HARBOUR (PORT&&GENTLE==0)
 #define MONUMENT (KIND>=17&&KIND<22)
-#define GREAT (KIND>=12&&KIND<17||PORT)
+#define GREAT (KIND>=12&&KIND<17||PORT||KIND==23)
 #define SPACE (MONUMENT&&uLevel>1.5) // a monument that floats
 #if GREAT
 #define TOP 2.75
@@ -81,6 +83,9 @@ void hdome(vec3 p, float r){ ADD(cyl(p-vec3(0,0,.05),r*1.04,.07),STEEL); ADD(dom
 
 #if GREAT
 ${PROJECT_SHAPES}
+#if KIND==23
+${HULL_SHAPES}${BERTH_SHAPES}
+#endif
 #elif MONUMENT
 ${MONUMENT_SHAPES}
 #endif
@@ -105,10 +110,7 @@ ${PORT_PAD}
   ADD(pad,PAD);
 #else
 #if MONUMENT
-  if(SPACE){ // a disc with a keel below it and lights round its rim
-    vec3 q=pol(p,12.,0.); ADD(cyl(p-vec3(0,0,-.05),.84,.05),STEEL); ADD(torus(p-vec3(0,0,-.05),.85,.028),GOLD); ADD(length(q-vec3(.86,0,-.05))-.034,ACC);
-    ADD(max(cone(p,vec3(0,0,-.12),vec3(0,0,-.52),.50,.10),p.z+.05)*.8,DARK); ADD(torus(p-vec3(0,0,-.34),.30,.025),ACC); ADD(length(p-vec3(0,0,-.66))-.075,ACC);
-  } else {
+  if(!SPACE){
 #else
   {
 #endif
@@ -224,7 +226,8 @@ house(p-vec3(L3?-.12:0.,-.38,.02),vec3(L2?.42:.26,.14,L2?.13:.08)); ADD(box(p-ve
   ADD(cap(p,vec3(.12,.12,0),vec3(.12,.12,.4),.013),DARK); ADD(length(p-vec3(.12,.12,.42))-.035,WARM);
   #endif
 ${PROJECT_MAP}${MONUMENT_MAP}#elif PORT
-${PORT_MAP}#endif
+${PORT_MAP}#elif KIND==23
+${BERTH_MAP}#endif
   return R;
 }
 vec3 normal(vec3 p){ vec2 e=vec2(.003,-.003); return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }
@@ -249,6 +252,8 @@ vec3 accent(){
   return vec3(.35,1.,.95);
 #elif KIND==14
   return vec3(.2,.68,1.);
+#elif KIND==23
+  return vec3(1.,.62,.22);
 #elif KIND==15
   return vec3(1.,.36,.10);
 #elif KIND==17
@@ -330,12 +335,12 @@ void paint(vec3 p, vec3 n, float m, out vec3 a, out vec3 e, out float gloss){
   // What the world does to it. Accents, plants and goods keep their colours, or the buildings would be hard to tell apart.
   if(m<2.5||(m>3.5&&m<4.5)||(m>8.5&&m<9.5)||(m>13.8&&m<14.5)||(m>16.5&&m<17.5)||(m>22.5&&m<24.5)||(m>26.5&&m<27.5)) a=mix(a,uTint.rgb*(.18+dot(a,vec3(.68))),uTint.a);
   if(m<4.5||(m>8.5&&m<14.5)||(m>16.5&&m<17.5)||(m>22.5&&m<24.5)||m>25.5) a=mix(a,uCap.rgb*(.85+.25*g),uCap.a*(m>1.5&&m<2.5?.25:1.)*smoothstep(.55,.95,n.z)*smoothstep(.12,.70,noise(p.xy*4.+p.z*3.)+.30*g));
-#if KIND==18
-  if(m>26.2&&m<26.4){ a=vec3(.86,.60,.30)*(.82+.3*g); e=vec3(.12,.07,.02); }
-  if(m>25.2&&m<25.8){ a=vec3(.42,.10,.13)*(.8+.3*g); e=vec3(0.); gloss=.2; } // the coat
-#elif KIND==19
-  if(m>27.2&&m<27.8){ float k=noise(p.xz*9.)*.6+noise(p.xz*21.)*.4; a=mix(vec3(.08,.32,.55),vec3(.32,.62,.30),smoothstep(.48,.58,k)); a=mix(a,vec3(.95),smoothstep(.62,.72,noise(p.xz*vec2(6.,17.)+4.))); e=a*.35; gloss=.6; }
+#if KIND==19
+  if(m>27.2&&m<27.8){ float k=noise(p.xz*9.)*.6+noise(p.xz*21.)*.4; if(SPACE) k=noise(p.xy*7.+p.z*9.)*.6+noise(p.xy*19.-p.z*23.)*.4; a=mix(vec3(.08,.32,.55),vec3(.32,.62,.30),smoothstep(.48,.58,k)); a=mix(a,vec3(.95),smoothstep(.62,.72,noise(p.xz*vec2(6.,17.)+4.))); e=a*.35; gloss=.6; }
 #endif
+#if KIND==21||KIND==23
+${HULL_PAINT}#elif KIND==18
+${STATUE_PAINT}#endif
   if(uWorn>.5){ float grime=noise(p.xy*8.+p.z*6.); a=mix(vec3(dot(a,vec3(.3,.59,.11))),a,.42)*(.38+.34*grime); a=mix(a,vec3(.23,.15,.10),smoothstep(.55,.8,grime)*.55); e=vec3(0.); gloss*=.15; }
 }
 void main(){

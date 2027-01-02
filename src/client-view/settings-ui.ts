@@ -30,7 +30,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['empire', 'Found 4 Towns at once', 'In this system and the nearest ones, so that one governor can run them all. Each further tap adds four more'],
     ['project', 'Finish a grand project', 'Builds one in your City here, or finishes the one you began. Each further tap shows the next kind'],
     ['port', 'Build a Spaceport', 'In your Town or City here, at once. Each further tap raises its level. Then open the planet and tap Land'],
-    ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
+    ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind: statues in your colony here, if you have one, and the others in space'],
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
     ['fortify', 'Make my colony here ready for a ward', 'A level 3 Storm Shield, and a spare ward of each kind. Put one in under Empire, the colony, All details'],

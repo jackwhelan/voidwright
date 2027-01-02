@@ -1049,7 +1049,7 @@ export class PlanetScreen {
     return card('Build a grand project', `<div class="vw-mono-dim">Your City can have one. It takes seven hexes, but none of your ${TOWN.stages[op.stage ?? 0].places} building places, and no power. Each costs ${PROJECT_RULES.credits.toLocaleString()} cr and goods, paid bit by bit. Beginning is free.</div>
       <div class="vw-rows">${PROJECTS.map((d) => foldHtml('ui_monument', escapeHtml(d.name), escapeHtml(`${d.effect.split('. ')[0].replace(/\.$/, '')}.`), `project-${d.id}`, `<div class="vw-project-head">${modelPicture(d.id)}<div><div class="vw-mono-dim">${escapeHtml(d.effect)}</div>
         <div class="vw-mono-dim">${Object.entries(d.goods).map(([id, n]) => `${n} ${escapeHtml(RESOURCES[id as ResourceId].name)}`).join(', ')}</div>
-        ${others.has(d.id) ? '<div class="vw-mono-dim">You have one in another City.</div>' : ''}</div></div>${others.has(d.id) ? '' : big(`plan:${d.id}`, 'Choose a place')}`)).join('')}</div>`);
+        ${others.has(d.id) ? '<div class="vw-mono-dim">You have one in another City. Their effects add up.</div>' : ''}</div></div>${big(`plan:${d.id}`, 'Choose a place')}`)).join('')}</div>`);
   }
 
   /** What can be done with a hex inside one's own colony. Empty for any other hex. */

@@ -1,5 +1,6 @@
 import { gearValue, HULL_LIST, HULLS, RESOURCE_IDS, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
+import { PROJECT_RULES, projectWorks } from '../sim-core/projects';
 import { RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import type { GridTileType, HullId, ModularStructure, ResourceId, Ship, ShipSite, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
@@ -12,6 +13,7 @@ type Goods = Partial<Record<ResourceId, number>>;
 export const STAGE_NAMES = ['Keel', 'Frames', 'Power', 'Armour', 'Launch'];
 const YARD_BUILDS: Partial<Record<GridTileType, string>> = { dry_dock: 'cruiser', great_slip: 'capital ship' };
 const CREW_PRICE = 50;
+const CITY_HASTE = 0.75;
 const REPAIR_SHARE = 0.15;
 const TOW_SHARE = 0.01;
 const TOW_PER_LY = 20;
@@ -23,6 +25,14 @@ const dockedAt = (snap: SimStateSnapshot) => snap.structures.find((s) => s.id ==
 const count = (goods: Goods) => RESOURCE_IDS.filter((id) => (goods[id] ?? 0) > 0);
 export const listGoods = (goods: Goods): string => count(goods).map((id) => `${goods[id]} ${RESOURCES[id].name}`).join(', ');
 const starName = (snap: SimStateSnapshot, id: string) => starById(snap.knownStars, id)?.name ?? 'another system';
+
+/** How fast ships are built in a system, as siteSpeed in yard.go has it. */
+function siteSpeed(snap: SimStateSnapshot, systemId: string): number {
+  const here = snap.outposts.filter((o) => o.systemId === systemId);
+  return (here.some((o) => (o.stage ?? 0) >= PROJECT_RULES.stage) ? 1 / CITY_HASTE : 1) + here.reduce((more, o) => more + (projectWorks(o).yard ?? 0), 0);
+}
+/** The parts that the pilot's Orbital Berths in a system make. */
+const berthParts = (snap: SimStateSnapshot, systemId: string): ResourceId[] => [...new Set(snap.outposts.filter((o) => o.systemId === systemId).flatMap((o) => projectWorks(o).parts ?? []))];
 
 function missingOf(s: ShipSite): Goods {
   const goods = HULLS[s.chassis].yard!.goods;
@@ -45,15 +55,17 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
     const missing = missingOf(s);
     const near = s.systemId === snap.currentSystemId;
     const needs = count(missing);
+    const made = berthParts(snap, s.systemId).filter((id) => missing[id]).map((id) => `${RESOURCES[id].name}s`);
     return `
       <div class="vw-item-card" data-testid="yard-site">
         <div class="vw-hull-head">${icon(s.chassis, 'lg')}<div>
           <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(HULLS[s.chassis].name)}</span><span class="vw-mono-dim">${s.stage + 1} of ${STAGE_NAMES.length}: ${STAGE_NAMES[s.stage] ?? ''}</span></div>
-          <p class="vw-item-desc">${near ? '' : `In ${escapeHtml(starName(snap, s.systemId))}. `}${formatHours(s.secLeft)} of work left in this stage.</p>
+          <p class="vw-item-desc">${near ? '' : `In ${escapeHtml(starName(snap, s.systemId))}. `}${formatHours(s.secLeft / siteSpeed(snap, s.systemId))} left in this stage${siteSpeed(snap, s.systemId) > 1 ? `, with the help of your ${berthParts(snap, s.systemId).length ? 'Orbital Berth' : 'City'}` : ''}.</p>
           ${s.helpers?.length ? `<p class="vw-item-desc">Helped by ${escapeHtml(s.helpers.map((h) => h.name).join(', '))}.</p>` : ''}
         </div></div>
         ${needs.map((id) => `<div class="vw-list-row"><span class="vw-with-ico">${icon(id)}${escapeHtml(RESOURCES[id].name)}</span><span class="${pooledCount(snap, id, true) >= missing[id]! ? 'text-success' : 'vw-mono-dim'}">needs ${missing[id]}${near ? ` · have ${pooledCount(snap, id, true)}` : ''}</span></div>`).join('') || '<p class="vw-muted-note">It has all its parts.</p>'}
         ${snap.multiplayer && needs.length ? `<label class="vw-mono-dim"><input type="checkbox" data-yard-act="open" data-id="${s.id}" ${s.open ? 'checked' : ''} /> Other pilots may bring parts</label>` : ''}
+        ${made.length ? `<p class="vw-muted-note">Your Orbital Berth makes ${escapeHtml(made.join(', ').replace(/, ([^,]+)$/, ' and $1'))} by itself, out of goods in your warehouse there. It needs your research for them.</p>` : ''}
         <div class="vw-btn-row">
           ${needs.length ? `<button type="button" class="vw-btn vw-btn-accent" data-yard-act="give" data-id="${s.id}" ${near && canGive(snap, missing) ? '' : 'disabled'}>Give what I have</button>` : ''}
           <button type="button" class="vw-btn vw-btn-ghost" data-yard-act="scrap" data-id="${s.id}">Take it down</button>
@@ -71,7 +83,7 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
         <div class="vw-hull-head">${icon(h.id, 'lg')}<div>
           <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
           <p class="vw-item-desc">${escapeHtml(h.description)}</p>
-          <p class="vw-item-desc">${escapeHtml(listGoods(h.yard.goods))}. ${formatHours(h.yard.seconds)} to build. Crew of ${h.crew}.</p>
+          <p class="vw-item-desc">${escapeHtml(listGoods(h.yard.goods))}. ${formatHours(h.yard.seconds / siteSpeed(snap, snap.currentSystemId))} to build. Crew of ${h.crew}.</p>
         </div></div>
         <button type="button" class="vw-btn vw-btn-amber" data-yard-act="lay" data-chassis="${h.id}" ${why ? 'disabled' : ''}>${why ? escapeHtml(why) : 'Lay the keel'}</button>
       </div>`);
@@ -87,7 +99,7 @@ export function yardStatus(snap: SimStateSnapshot): string | null {
   const site = (snap.player.sites ?? []).filter((s) => HULLS[s.chassis]?.yard).sort((a, b) => HULLS[b.chassis].length - HULLS[a.chassis].length)[0];
   if (!site) return yards.length ? `Free. You can build a ${yards.map((at) => YARD_BUILDS[at]).join(' or a ')} here` : null;
   const waits = count(missingOf(site)).length > 0;
-  return `${escapeHtml(HULLS[site.chassis].name)}: ${STAGE_NAMES[site.stage] ?? ''}, step ${site.stage + 1} of ${STAGE_NAMES.length}${waits ? ', needs parts' : `, ${formatHours(site.secLeft)} left`}`;
+  return `${escapeHtml(HULLS[site.chassis].name)}: ${STAGE_NAMES[site.stage] ?? ''}, step ${site.stage + 1} of ${STAGE_NAMES.length}${waits ? ', needs parts' : `, ${formatHours(site.secLeft / siteSpeed(snap, site.systemId))} left`}`;
 }
 
 /** What a tow to the nearest yard costs, or null if the ship lies there already. The rules are in towShipLocked. */
