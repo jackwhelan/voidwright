@@ -28,6 +28,22 @@ float d=max(l-r*(.80+.20*s*s)*(1.-.30*t),max(a-g,g-b)*l);float y=p.z-z-.05*sin(t
 #define E(c,r) Y(c,r)PUP(c,r)
 `;
 
+/** The eyes with slits on the bases: x, y, height and size. HiveMotion turns them to the pilot. */
+export const EYES: Record<'nest' | 'comb' | 'crown' | 'husk', [number, number, number, number][]> = {
+  nest: [[0.56, 0.26, 0.405, 0.1], [-0.5, 0.36, 0.395, 0.08], [-0.28, -0.6, 0.355, 0.09]],
+  comb: [[0.1, 0.6, 0.325, 0.085], [-0.13, -0.63, 0.3, 0.07], [0.3, 0.38, 0.375, 0.044], [-0.35, 0.34, 0.37, 0.05], [-0.28, -0.4, 0.36, 0.036], [0.16, -0.52, 0.345, 0.042], [0.36, -0.36, 0.365, 0.03], [-0.06, 0.74, 0.255, 0.036]],
+  crown: [[0.16, 0.545, 0.175, 0.06], [-0.17, -0.54, 0.175, 0.06], [-0.13, 0.57, 0.165, 0.038], [0.15, -0.57, 0.165, 0.038], [0.5, 0.27, 0.175, 0.042], [-0.5, -0.27, 0.175, 0.042], [-0.48, 0.27, 0.175, 0.03], [0.49, -0.28, 0.175, 0.03]],
+  husk: [[0.1, 0.47, 0.505, 0.075], [-0.2, -0.43, 0.5, 0.064], [0.4, -0.24, 0.5, 0.048], [-0.41, 0.24, 0.5, 0.052], [-0.08, 0.46, 0.51, 0.034], [0.02, -0.48, 0.5, 0.036]],
+};
+export const vec3 = (...v: number[]): string => `vec3(${v.map((n) => n.toFixed(3)).join(',')})`;
+
+/** Where something of a crooked body shows in its picture. It undoes the first line of `map`. */
+export function warped(x: number, y: number): [number, number] {
+  let [wx, wy] = [x, y];
+  for (let i = 0; i < 6; i++) [wx, wy] = [x - 0.03 * Math.sin(wy * 5 + wx * 2 + 1), y - 0.034 * Math.sin(wx * 4.3 + 0.6) - 0.012 * Math.sin(wx * 11)];
+  return [wx, wy];
+}
+
 interface Body {
   /** Adds to m, the body so far. p is mirrored and a little crooked, and o is the same without the mirror. */
   shape: string;
@@ -144,7 +160,7 @@ L(length(p-vec3(0,0,.0))-.24,.06)F(length(vec2(length((p.xy-vec2(.02,0.))*vec2(1
 g=.3696;for(int k=0;k<2;k++){float f=float(k),i=floor(a/g+.5*f);b=a+.5*f*g-(i+.5)*g;q=vec3(l*cos(b),l*sin(b),p.z);G(hn(q,vec3(.40-.07*f,0,.34-.10*f),vec3(.15+.05*sin(i*2.6)-.02*f,.02,.40-.16*f),.042,.006),smoothstep(.36,.27,l),.03)}
 for(int k=0;k<2;k++){float f=float(k),g=.6283,t=a+(.62-.10*f)*max(l-.55,0.)+.16*sin(l*8.+f*.6)*smoothstep(.6,1.,l)+f*.3142,i=floor(t/g),z=1.24+.22*h1(i+3.+f*9.);b=t-(i+.5)*g;float o=clamp((l-.5)/(z-.5),0.,1.);
 F((length(vec2(l*sin(b),p.z+.02+.12*f-.10*o))-mix(.130,.009,pow(o,.8))*(1.+.10*sin(l*40.)))*.55+max(l-z,0.)*.8,.08)}
-E(vec3(0.56,0.26,0.405),.100)E(vec3(-0.50,0.36,0.395),.080)E(vec3(-0.28,-0.60,0.355),.090)Y(vec3(0.66,0.06,0.375),.045)Y(vec3(-0.64,0.18,0.355),.048)Y(vec3(-0.08,-0.66,0.345),.042)Y(vec3(0.40,0.50,0.395),.040)Y(vec3(0.10,0.60,0.405),.055)
+${EYES.nest.map(([x, y, z, r]) => `E(${vec3(x, y, z)},${r.toFixed(3)})`).join('')}Y(vec3(0.66,0.06,0.375),.045)Y(vec3(-0.64,0.18,0.355),.048)Y(vec3(-0.08,-0.66,0.345),.042)Y(vec3(0.40,0.50,0.395),.040)Y(vec3(0.10,0.60,0.405),.055)
 L(length(p-vec3(.48,-.44,.22))-.140,.05)L(length(p-vec3(.66,-.30,.16))-.090,.05)L(length(p-vec3(.30,-.58,.20))-.085,.05)L(length(p-vec3(-.62,-.22,.20))-.120,.05)L(length(p-vec3(-.62,-.42,.13))-.080,.05)L(length(p-vec3(-.20,.62,.22))-.100,.05)`,
     heart: ['0.,0.,.30', 1.6],
     scale: 2.2,

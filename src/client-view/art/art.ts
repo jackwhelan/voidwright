@@ -88,7 +88,7 @@ const BUDGET_MS = 5;
 const LIGHT_REDRAW = 0.05;
 const LIGHT_TURN = 0.15;
 /** How far a thing's picture reaches from its centre, in the shader's units. */
-const OBJECT_REACH = 1.55;
+export const OBJECT_REACH = 1.55;
 
 /** Looks of a player's ship, from scorched to burning. */
 export const DAMAGE_LEVELS = 3;
@@ -119,7 +119,7 @@ export function hexToRgb(hex: string): Rgb {
 }
 
 /** True when the processor does the graphics chip's work. Not every browser says so when asked for a context. */
-function isImitation(gl: WebGLRenderingContext): boolean {
+export function isImitation(gl: WebGLRenderingContext): boolean {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);

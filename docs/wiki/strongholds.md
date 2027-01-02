@@ -14,7 +14,7 @@ There are three at a time, each alone in a system of its own:
 
 The Monolith's times are with three Siege Batteries.
 
-All three are alive, with eyes and mouths full of teeth. The comb is a honeycomb with arms all round it, the husk is a dead rock that the Hive has grown over, and the crown is a ring of long spines.
+All three are alive, with eyes and mouths full of teeth. The comb is a honeycomb with arms all round it, the husk is a dead rock that the Hive has grown over, and the crown is a ring of long spines. On Medium and High [graphics](controls.md), their arms wave, their mouths chew and their eyes follow your ship. So do those of a [Hive nest](combat.md#hive-nests). This is only for looks.
 
 Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. A cruiser needs a Voidglass Ward for the near one, and a Neutronium Ward for the other two. A capital ship has one point from its hull, so it needs no ward for the near one, and a Voidglass Ward for the others.
 
