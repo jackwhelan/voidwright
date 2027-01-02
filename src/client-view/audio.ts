@@ -77,6 +77,15 @@ export class TacticalAudio {
     }
   }
 
+  /** Mining by hand. */
+  playCut(heat: number): void { this.tone(430 + heat * 260, 480 + heat * 260, 0.07, 'triangle', 0.02); }
+  playCoreOpen(): void { this.tone(240, 760, 0.5, 'sine', 0.05); }
+  playOverheat(): void { this.tone(300, 70, 0.6, 'square', 0.04); }
+  playPickUp(inARow: number): void { this.tone(620 * 1.06 ** Math.min(14, inARow), 900 * 1.06 ** Math.min(14, inARow), 0.09, 'triangle', 0.04); }
+  playBreak(big: boolean): void {
+    this.tone(150, 40, big ? 0.5 : 0.3, 'sawtooth', big ? 0.06 : 0.035);
+    this.tone(70, 40, big ? 0.7 : 0.4, 'triangle', big ? 0.12 : 0.07);
+  }
   playClick(): void { this.tone(520, 420, 0.05, 'triangle', 0.04); }
   playPing(): void { this.tone(680, 1240, 0.28, 'sine', 0.07); }
   playDock(): void { this.tone(240, 380, 0.22, 'triangle', 0.06); }

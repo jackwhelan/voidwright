@@ -647,10 +647,70 @@ export type ShipOrder =
   | { type: 'IDLE' }
   | { type: 'MOVE_TO'; x: number; y: number }
   | { type: 'ORBIT'; targetId: string; radius: number }
-  | { type: 'MINE'; targetId: string }
+  | { type: 'MINE'; targetId: string; /** Mining by hand. */ way?: DigWay; /** The pilot aims the laser as well. */ manual?: boolean }
   | { type: 'ATTACK'; targetId: string }
   | { type: 'SALVAGE'; targetId: string }
   | { type: 'DOCK'; targetId: string };
+
+/** The ways to mine by hand: aim and crack, or break and chase. */
+export type DigWay = 'crack' | 'break';
+
+/** A line on an asteroid with a bright spot that runs along it. Points are a distance in radii, and an angle. */
+export interface DigVein {
+  points: [number, number][];
+  at: number;
+  speed: number;
+}
+
+/** An asteroid, number 0, or a piece that broke off it. */
+export interface DigRock {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  turn: number;
+  spin: number;
+  weak: { angle: number; left: number }[];
+}
+
+export interface DigBit {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  core?: boolean;
+  /** Seconds until it is lost. */
+  left: number;
+}
+
+/** What a pilot who mines by hand sees. The server makes it anew ten times a second. */
+export interface DigState {
+  t: number;
+  targetId: string;
+  way: DigWay;
+  veins?: DigVein[];
+  turn?: number;
+  spin?: number;
+  /** 0 to 1. */
+  heat?: number;
+  /** Seconds until an overheated laser works again. */
+  cut?: number;
+  onVein?: boolean;
+  /** The core lies open, and how large the ring is that closes on it, in radii of the asteroid. */
+  core?: boolean;
+  ring?: number;
+  cracks?: number;
+  cores?: number;
+  /** The pilot has the helm. */
+  near?: boolean;
+  rocks?: DigRock[];
+  bits?: DigBit[];
+  got?: number;
+  gotCores?: number;
+}
 
 /** All weapons of one type on a ship, which fire together. */
 export interface Gun {
@@ -867,6 +927,8 @@ export interface PlayerState {
   dockedStationId: string | null;
   selectedTargetId: string | null;
   weaponCooldown: number;
+  /** Set while mining by hand. */
+  dig?: DigState | null;
   /** Set while flying in combat mode. */
   aim: { angle: number; firing: boolean; /** The drone that the guns of a heavy ship follow, instead of the angle. */ targetId?: string } | null;
   /** The course a heavy ship holds, and the share of full speed. */
@@ -1755,7 +1817,11 @@ export type SimCommand =
   | { type: 'SELECT_TARGET'; targetId: string | null }
   | { type: 'MOVE_TO'; x: number; y: number }
   | { type: 'ORBIT'; targetId: string; radius?: number }
-  | { type: 'MINE'; targetId: string }
+  | { type: 'MINE'; targetId: string; way?: DigWay; manual?: boolean }
+  /** Where the laser points while mining by hand: a distance from the middle of the asteroid in radii, and an angle. */
+  | { type: 'AIM_LASER'; on: boolean; distance: number; angle: number }
+  /** A tap on the open core, with the size of the ring at that moment. */
+  | { type: 'CRACK_CORE'; ring: number }
   | { type: 'ATTACK'; targetId: string }
   | { type: 'SALVAGE'; targetId: string }
   | { type: 'DOCK'; targetId: string }

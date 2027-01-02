@@ -74,6 +74,7 @@ type PlayerSession struct {
 	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
 	DeepNotes         map[string]deepNote // vein ID -> what they know of it
+	dig               *dig                // mining by hand
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
 	HiveClues         map[string]int      // by stronghold ID
@@ -1299,6 +1300,9 @@ func (w *World) Step(dt float64) {
 		w.mendHangarLocked(ps, dt)
 		w.stepNoticeLocked(ps, dt)
 		stats := w.computeStats(ps)
+		if p := &ps.Player; p.Dig != nil && (p.Order.Type != "MINE" || p.Order.Way == "" || p.DockedStationID != nil || p.JumpTransit != nil) {
+			ps.dig, p.Dig = nil, nil
+		}
 		if ps.Player.EmergenceFlash > 0 {
 			ps.Player.EmergenceFlash = math.Max(0, ps.Player.EmergenceFlash-dt*1.6)
 		}
@@ -1703,11 +1707,15 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		nx, ny := p.ManualThrust.X/mag, p.ManualThrust.Y/mag
 		p.VX += nx * stats.MaxSpeed * 2.8 * dt
 		p.VY += ny * stats.MaxSpeed * 2.8 * dt
-		if sp := math.Hypot(p.VX, p.VY); sp > stats.MaxSpeed {
-			p.VX, p.VY = (p.VX/sp)*stats.MaxSpeed, (p.VY/sp)*stats.MaxSpeed
+		top := ps.digSpeed(stats.MaxSpeed)
+		if sp := math.Hypot(p.VX, p.VY); sp > top {
+			p.VX, p.VY = (p.VX/sp)*top, (p.VY/sp)*top
 		}
 		desiredAngle := math.Atan2(ny, nx)
 		p.Angle = normalizeAngle(p.Angle + normalizeAngle(desiredAngle-p.Angle)*math.Min(1, stats.TurnRate*1.6*dt))
+		if p.Order.Type == "MINE" && p.Order.Way == catalog.DigBreak {
+			w.stepDigLocked(ps, inst, stats, dt)
+		}
 	} else {
 		w.execOrderLocked(ps, inst, stats, dt)
 	}
@@ -1808,6 +1816,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		}
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	case "MINE":
+		if p.Order.Way != "" {
+			w.stepDigLocked(ps, inst, stats, dt)
+			return
+		}
 		for i := range inst.State.Asteroids {
 			ast := &inst.State.Asteroids[i]
 			if ast.ID != p.Order.TargetID {

@@ -10,9 +10,10 @@ import { allStations, assessJumpFromSnapshot, estimateMiningFromSnapshot, format
 import { isPort, portPlace } from '../sim-core/ports';
 import { isHeavy } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
-import type { AutomatedShip, ModularStructure, MultiplayerCommand, RemotePeerState, ResourceId, SharedModularStructure, SimCommand, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
+import type { AutomatedShip, DigWay, ModularStructure, MultiplayerCommand, RemotePeerState, ResourceId, SharedModularStructure, SimCommand, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
 import { aboardId, captainOf, docksOf, isAboard } from './deck-ui';
 import { hazardWarning, stopWarning } from './deep-ui';
+import { aimsByHand } from './dig-controls';
 import { escapeHtml, type EmpireTab } from './empire-ui';
 import { icon } from './icons';
 import { orbitPlanet, vesselSpots } from './renderer';
@@ -262,7 +263,8 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
     const est = estimateMiningFromSnapshot(snap, ast.id);
     const full = !est || est.unitsToFillCargo <= 0;
     const heavy = isHeavy(p.hullId);
-    const mining = p.order.type === 'MINE' && p.order.targetId === tid;
+    const mining = p.order.type === 'MINE' && p.order.targetId === tid && !p.order.way;
+    const byHand = (way: DigWay, label: string, sub: string): Action => ({ id: way, label, sub, enabled: !full, reason: 'Your hold is full', place: 'quick', follow: true, intent: command({ type: 'MINE', targetId: tid, way, ...(way === 'break' && aimsByHand() && { manual: true }) }) });
     const fill = full ? 'Your hold is full' : formatEta(est.secondsToFull / snap.timeScale);
     return {
       id: tid,
@@ -282,6 +284,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       actions: [
         // A full hold does not stop the order, as some of it may be used up on the way.
         ...(heavy ? [] : [{ id: 'mine', label: mining ? 'Mining now' : 'Mine', enabled: !mining, place: 'main' as const, follow: true, intent: command({ type: 'MINE', targetId: tid }) }]),
+        ...(heavy ? [] : [byHand('crack', 'Aim and crack', 'Follow the bright spots'), byHand('break', 'Break and chase', 'Fly and scoop up ore')]),
         { ...orbit(Math.round(ast.radius + 36)), ...(heavy && { place: 'main' as const }) },
       ],
     };
@@ -626,6 +629,7 @@ export function inspectorHtml(sel: Selection, opts: { above?: string; below?: st
 export function activityText(snap: SimStateSnapshot): string {
   const p = snap.player;
   if (p.dockedStationId || p.jumpTransit) return '';
+  if (p.order.type === 'MINE' && p.order.way) return 'Mining by hand';
   const est = snap.activeMiningEstimate;
   if (est) {
     if (est.unitsToFillCargo <= 0) return 'Your hold is full';

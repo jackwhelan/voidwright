@@ -629,6 +629,79 @@ type ShipOrder struct {
 	X        *float64 `json:"x,omitempty"`
 	Y        *float64 `json:"y,omitempty"`
 	Radius   *float64 `json:"radius,omitempty"`
+	// How the pilot mines by hand: DigCrack or DigBreak. Empty leaves it all to the ship.
+	Way    string `json:"way,omitempty"`
+	Manual bool   `json:"manual,omitempty"` // with DigBreak, the pilot aims the laser as well
+}
+
+// The ways of mining by hand.
+const (
+	DigCrack = "crack"
+	DigBreak = "break"
+)
+
+// DigState is what a pilot who mines by hand sees of their asteroid. It is made anew ten times a second.
+type DigState struct {
+	T        float64 `json:"t"` // seconds since it began
+	TargetID string  `json:"targetId"`
+	Way      string  `json:"way"`
+	// Aim and crack:
+	Veins  []DigVein `json:"veins,omitempty"`
+	Turn   float64   `json:"turn,omitempty"` // the angle of the asteroid, and how fast it turns
+	Spin   float64   `json:"spin,omitempty"`
+	Heat   float64   `json:"heat,omitempty"`   // 0 to 1
+	Cut    float64   `json:"cut,omitempty"`    // seconds until an overheated laser works again
+	OnVein bool      `json:"onVein,omitempty"` // the laser is on a bright spot
+	Ring   float64   `json:"ring,omitempty"`   // size of the ring that closes on the core, in radii of the asteroid
+	Core   bool      `json:"core,omitempty"`   // the core lies open
+	Cracks int       `json:"cracks,omitempty"` // cores opened with a good tap, and all of them
+	Cores  int       `json:"cores,omitempty"`
+	// Break and chase:
+	Near  bool      `json:"near,omitempty"` // the pilot has the helm
+	Rocks []DigRock `json:"rocks,omitempty"`
+	Bits  []DigBit  `json:"bits,omitempty"`
+	Got   int       `json:"got,omitempty"` // pieces picked up, and cores among them
+	GotC  int       `json:"gotCores,omitempty"`
+}
+
+// DigVein is a line on an asteroid with a bright spot that runs along it, there and back.
+type DigVein struct {
+	Points [][2]float64 `json:"points"` // distance from the middle in radii, and angle
+	At     float64      `json:"at"`     // where the spot began: 0 to 1 is once along it
+	Speed  float64      `json:"speed"`
+}
+
+// DigRock is an asteroid, number 0, or a piece that broke off.
+type DigRock struct {
+	ID     int       `json:"id"`
+	X      float64   `json:"x"`
+	Y      float64   `json:"y"`
+	VX     float64   `json:"vx"`
+	VY     float64   `json:"vy"`
+	Radius float64   `json:"radius"`
+	Turn   float64   `json:"turn"`
+	Spin   float64   `json:"spin"`
+	Weak   []DigWeak `json:"weak"`
+	// How much ore it holds.
+	Ore float64 `json:"-"`
+}
+
+// DigWeak is a spot that breaks when it is burnt through.
+type DigWeak struct {
+	Angle float64 `json:"angle"`
+	Left  float64 `json:"left"` // 1 to 0
+}
+
+// DigBit is a drifting piece of ore.
+type DigBit struct {
+	ID   int     `json:"id"`
+	X    float64 `json:"x"`
+	Y    float64 `json:"y"`
+	VX   float64 `json:"vx"`
+	VY   float64 `json:"vy"`
+	Core bool    `json:"core,omitempty"`
+	Left float64 `json:"left"` // seconds until it is lost
+	Ore  float64 `json:"-"`
 }
 
 type ManualThrust struct {
@@ -777,6 +850,7 @@ type PlayerState struct {
 	Missiles         float64           `json:"missiles"`   // left in the rack, in part while one is rebuilt
 	HitDelay         float64           `json:"hitDelay"`   // shields recharge slowly until it runs out
 	MiningRemainder  float64           `json:"miningRemainder"`
+	Dig              *DigState         `json:"dig"`           // while the pilot mines by hand
 	InsuranceTier    InsuranceTierID   `json:"insuranceTier"` // of the ship being flown
 	InsuredFor       int64             `json:"insuredFor"`    // ship value when it was insured; 0 for a policy from before payouts in credits
 	ClaimWaitSec     float64           `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown

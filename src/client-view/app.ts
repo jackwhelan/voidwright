@@ -4,6 +4,8 @@ import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
 import { isHeavy } from '../sim-core/ships';
 import { CombatControls } from './combat-controls';
+import { breakZoom, crackView, DigControls } from './dig-controls';
+import { DigView } from './dig-view';
 import {
   HULLS,
   CRATES,
@@ -185,6 +187,9 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private cityView: CityView;
   private combat: CombatControls;
+  private digView: DigView;
+  private dig: DigControls;
+  private zoomBeforeDig: number | null = null;
   private zoomBeforeCombat: number | null = null;
   private hideId = '';
   private encounterAction: EncounterAction = null;
@@ -321,6 +326,16 @@ export class VoidwrightApp {
       },
       () => this.cam.sysZoom,
     );
+    this.digView = new DigView(this.audio, (ms) => this.buzz(ms));
+    this.dig = new DigControls(
+      this.digView,
+      (cmd) => this.dispatch(cmd),
+      (x, y) => {
+        const box = canvas.getBoundingClientRect();
+        return this.renderer.screenToSystem(x - box.left, y - box.top, this.cam);
+      },
+    );
+    this.renderer.dig = this.digView;
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
@@ -351,6 +366,7 @@ export class VoidwrightApp {
   private applyGraphics(): void {
     this.renderer.setQuality(this.graphics.quality);
     this.renderer.effects.calm = this.graphics.calm;
+    if (this.digView) this.digView.calm = this.graphics.calm;
   }
 
   private buzz(ms = 10): void {
@@ -1059,6 +1075,7 @@ export class VoidwrightApp {
     else if (this.people.isOpen) this.people.back();
     else if (this.guide.isOpen) this.guide.close();
     else if (this.combat.active) this.combat.leave();
+    else if (this.dig.active && !this.mpModalOpen && !this.empireModalOpen) this.dig.stop();
     else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
@@ -1601,6 +1618,15 @@ export class VoidwrightApp {
         }
         return;
       }
+      if (this.dig.active && (e.code === 'Space' || e.code === 'Enter') && !(e.target as HTMLElement | null)?.closest?.('button')) {
+        e.preventDefault();
+        this.dig.crack();
+        return;
+      }
+      if (this.dig.active && e.code === 'Escape') {
+        this.dig.stop();
+        return;
+      }
       if (e.code === 'Space' && this.transport.mode === 'solo') {
         e.preventDefault();
         this.dispatch({ type: 'TOGGLE_PAUSE' });
@@ -1910,6 +1936,7 @@ export class VoidwrightApp {
     else if (this.mode === 'system' && !snap.player.dockedStationId && !snap.player.jumpTransit) {
       this.closeMobileSheet();
       this.closeEmpireModal();
+      if (this.dig.active) this.dig.stop();
       this.combat.enter(snap);
     }
     this.renderHud(snap, true);
@@ -1927,15 +1954,38 @@ export class VoidwrightApp {
     if (this.combat.active && this.zoomBeforeCombat === null) {
       const { width, height } = this.renderer.getSize();
       const fit = Math.min(width, height - 160) / 2 / (Math.max(snap.stats.weaponRange, 280) + 40 + (HULLS[snap.player.hullId]?.hitLine ?? 0));
-      this.zoomBeforeCombat = this.cam.sysZoom;
+      this.zoomBeforeCombat = this.zoomBeforeDig ?? this.cam.sysZoom;
+      this.zoomBeforeDig = null;
       this.zoomTarget = Math.max(long > 300 ? 0.35 : long > 200 ? 0.4 : 0.5, Math.min(this.cam.sysZoom, fit));
     } else if (!this.combat.active && this.zoomBeforeCombat !== null) {
       this.zoomTarget = this.zoomBeforeCombat;
       this.zoomBeforeCombat = null;
     }
+    if (!this.combat.active) this.fitDigView(snap);
     if (this.zoomTarget === null) return;
     this.cam.sysZoom += (this.zoomTarget - this.cam.sysZoom) * k;
     if (Math.abs(this.cam.sysZoom - this.zoomTarget) < 0.005) this.zoomTarget = null;
+  }
+
+  /** Goes close to an asteroid that is mined by hand, and back again after. */
+  private fitDigView(snap: SimStateSnapshot): void {
+    const rock = this.digRock(snap);
+    if (rock && snap.player.order.type === 'MINE') {
+      const { width, height } = this.renderer.getSize();
+      this.zoomBeforeDig ??= this.cam.sysZoom;
+      const way = snap.player.order.way!;
+      const far = Math.hypot(rock.x - snap.player.x, rock.y - snap.player.y) > snap.stats.miningRange + 60; // still on the way
+      this.zoomTarget = far ? this.zoomBeforeDig : way === 'crack' ? crackView(rock.radius, width, height).zoom : breakZoom(width, height);
+    } else if (this.zoomBeforeDig !== null) {
+      this.zoomTarget = this.zoomBeforeDig;
+      this.zoomBeforeDig = null;
+    }
+  }
+
+  /** The asteroid that is being mined by hand. */
+  private digRock(snap: SimStateSnapshot) {
+    const order = snap.player.order;
+    return this.dig.active && order.type === 'MINE' ? snap.activeSystem.asteroids.find((a) => a.id === order.targetId) : undefined;
   }
 
   private renderCombatButton(snap: SimStateSnapshot): void {
@@ -2242,15 +2292,23 @@ export class VoidwrightApp {
     if (!this.start.open || this.transport.mode === 'multiplayer') this.transport.step(dt);
     const snap = this.transport.getSnapshot();
     this.combat.update(snap, now);
+    this.digView.update(snap, dt);
+    const p = snap.player;
+    this.dig.update(snap, now, this.mode === 'system' && !this.combat.active && !this.start.open && !p.dockedStationId && !p.jumpTransit && !this.planetScreen.isOpen);
+    if (this.dig.active) this.cameraFollow = true;
     this.playCombatCues(snap);
 
     if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
       const followK = 1 - Math.exp(-6.5 * dt);
       this.fitCombatView(snap, followK);
       // In combat on a touch screen the ship sits higher, clear of the thumbsticks.
-      const lift = this.combat.active && window.matchMedia('(pointer: coarse)').matches ? 70 / this.cam.sysZoom : 0;
-      this.cam.sysX += (snap.player.x - this.cam.sysX) * followK;
-      this.cam.sysY += (snap.player.y + lift - this.cam.sysY) * followK;
+      const lift = window.matchMedia('(pointer: coarse)').matches ? (this.combat.active ? 70 : this.dig.active ? 20 : 0) / this.cam.sysZoom : 0;
+      const rock = this.digRock(snap);
+      // To aim at it, the asteroid stands still in the upper half.
+      const crack = p.order.type === 'MINE' && p.order.way === 'crack' && rock && Math.hypot(rock.x - p.x, rock.y - p.y) < 160;
+      const [x, y] = crack ? [rock.x, rock.y + crackView(rock.radius, this.renderer.getSize().width, this.renderer.getSize().height).down] : [p.x, p.y + lift];
+      this.cam.sysX += (x - this.cam.sysX) * followK;
+      this.cam.sysY += (y - this.cam.sysY) * followK;
     }
 
     // Dock transition cue
@@ -2330,6 +2388,7 @@ export class VoidwrightApp {
     if (this.uiAccumulator >= 0.12) {
       this.uiAccumulator = 0;
       this.renderHud(snap, false);
+      this.dig.draw(snap);
     }
     paintYard(this.renderer.art); // after the HUD, which may just have made a new canvas
 

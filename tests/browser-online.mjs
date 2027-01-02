@@ -165,7 +165,12 @@ try {
         const to = [];
         for (const x of [-50, 50]) {
           await page.touchscreen.tap(at.x + x, at.y + y);
-          if ((await sent('SELECT_TARGET')).targetId) continue rows; // something was there
+          if ((await sent('SELECT_TARGET')).targetId) {
+            await page.locator('#tap-dismiss').tap(); // something was there, and its buttons would be in the way
+            assert(!(await sent('SELECT_TARGET')).targetId);
+            await page.locator('#tap-action-bar').waitFor({ state: 'hidden' });
+            continue rows;
+          }
           to.push(await sent('MOVE_TO'));
         }
         return to[1].x - to[0].x;
@@ -197,6 +202,40 @@ try {
     await gesture([{ x: at.x - 50, y: at.y }, { x: at.x + 50, y: at.y }], [{ x: at.x - 100, y: at.y }, { x: at.x + 100, y: at.y }]);
     await choose(meridian.x * 2, meridian.y * 2, true);
     console.log('✓ the map follows a finger and a pinch');
+  });
+
+  await visit(browser, 'mining', PHONE, async (page) => {
+    const sent = await join(page, 'Miner');
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await page.locator('#nav-contacts').tap();
+    await page.locator('#mobile-sheet-body').getByText('Silicate Crystal', { exact: true }).first().tap();
+    await page.locator('#mobile-sheet').waitFor({ state: 'hidden' });
+    await page.waitForTimeout(300); // the list slides away
+    await page.locator('#tap-crack').tap();
+    assert.equal((await sent('MINE')).way, 'crack');
+    await page.locator('#dig-tip').getByText(/^Hold a finger/).waitFor();
+    await page.waitForTimeout(1500); // the view goes close
+    const view = await page.locator('#dig-layer').boundingBox();
+    const rock = { x: view.x + view.width / 2, y: view.y + 118 + view.width * 0.38 };
+    await touch('touchStart', [rock]);
+    const aim = await sent('AIM_LASER');
+    assert(aim.on && aim.distance < 0.6, `a finger on the asteroid aims at ${JSON.stringify(aim)}`);
+    await page.locator('#dig-hold').getByText(/^Hold [1-9]/).waitFor();
+    await touch('touchEnd', []);
+    assert.equal((await sent('AIM_LASER')).on, false);
+    await page.locator('#dig-stop').tap();
+    await sent('STOP');
+    await page.locator('#dig-head').waitFor({ state: 'hidden' });
+    await page.locator('#tap-break').tap();
+    assert.equal((await sent('MINE')).way, 'break');
+    await page.locator('#dig-head').waitFor();
+    await page.locator('#dig-aim').waitFor(); // the strip is drawn, so the sticks are there
+    await touch('touchStart', [{ x: view.x + 76, y: view.y + view.height - 130 }]);
+    await touch('touchMove', [{ x: view.x + 120, y: view.y + view.height - 130 }]);
+    assert((await sent('MANUAL_THRUST')).x > 0.5);
+    await touch('touchEnd', []);
+    console.log('✓ a finger aims the mining laser, and flies the ship round the asteroid');
   });
 
   await visit(browser, 'desktop', { viewport: { width: 1280, height: 800 } }, async (page) => {
