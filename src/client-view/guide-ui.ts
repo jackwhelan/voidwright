@@ -256,5 +256,8 @@ export class Guide {
     const flag = this.m.folded;
     notices.style.setProperty('--toast-gap', phone && shown ? `${pill + (flag || side ? 0 : box.offsetHeight + 6)}px` : '');
     notices.style.setProperty('--toast-left', phone && shown && flag && !side ? '54px' : '');
+    // Who flies along stands below all of it.
+    const strip = document.getElementById('wing-strip');
+    if (strip) strip.style.top = `${Math.max(notices.offsetTop + notices.offsetHeight, shown && box.offsetHeight ? box.offsetTop + box.offsetHeight : 0, pill ? rover!.offsetTop + pill : 0) + 6}px`;
   }
 }

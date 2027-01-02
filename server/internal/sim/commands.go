@@ -231,6 +231,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			Guest: ps.Guest, MustAccept: !ps.acceptedRules(), MustRename: ps.MustRename, ChatClosed: w.chatClosed, Push: w.push,
 			Notices: append([]catalog.Notice{}, ps.Notices...), GiftsFromMs: giftsFrom,
 			Friends: w.friendsViewLocked(ps), FriendAsks: w.friendAsksViewLocked(ps), HideWhere: !ps.ShowWhere,
+			Wing: w.partyViewLocked(ps), WingAsks: w.partyAsksViewLocked(ps),
 		},
 	}
 }
@@ -974,6 +975,9 @@ func (w *World) surveyLocked(ps *PlayerSession, star catalog.StarSystemDef) bool
 		return false
 	}
 	ps.Charted[star.ID] = true
+	if ps.pretend { // who finds nothing that anybody hears of
+		return true
+	}
 	ps.StatsTracker.SystemsCharted++
 	w.landmarkNewsLocked(ps, star.ID)
 	if star.Security == catalog.SecurityCore {

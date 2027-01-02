@@ -38,6 +38,9 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['hunter', 'Bring the Hive', 'A Hive carrier comes for you in 10 seconds. Fly a Monolith, a Haven or the Leviathan first'],
     ['snare', 'Ambush me with a Snare', 'The Hive ship that stops you from jumping and docking, with a few drones. Undock first'],
   ]],
+  ['Flying together', [
+    ['wing', 'Fly with a test wing', 'Two pilots run by the game ask you to fly together. Undock, and say yes. Tap again to change who leads: they follow you, or fly on every 15 seconds'],
+  ]],
   ['Travel', [
     ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
     ['veins', 'Find very rare ore', 'Marks the nearest Voidglass, Chronite and Neutronium on your map, as a scan would'],
@@ -60,7 +63,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
   everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
-  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skyturn: 'ui_comet', skypart: 'ui_check',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', wing: 'ui_crew', veins: 'ui_scan', story: 'ui_people', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skyturn: 'ui_comet', skypart: 'ui_check',
 };
 
 const foldHtml = (id: string, title: string, sub: string, body: string) =>

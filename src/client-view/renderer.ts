@@ -10,7 +10,7 @@ import { RULES } from '../sim-core/rules';
 import { CORE_HOME_SYSTEM_ID, systemScale } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
-import { allStations, assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere, sharedStations } from '../sim-core/queries';
+import { allStations, assessJumpFromSnapshot, flyers, formatEta, landmarksIn, scanRangeHere, sharedStations } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, OBJECT_REACH, type Quality } from './art/art';
 import { drawBuilding } from './art/buildings';
 import { Effects } from './art/effects';
@@ -28,11 +28,12 @@ import { HiveMotion } from './art/hive-motion';
 import { REACH as STRONGHOLD_REACH, StrongholdArt } from './art/stronghold-art';
 import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './strongholds-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
+import { callText, mates, WING_COLOR, wingOf } from './wing-ui';
 import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
 import { mapSize } from '../sim-core/planets';
 import { isPort, portPlace } from '../sim-core/ports';
 import { planetCount } from '../sim-core/universe';
-import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
+import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, RemotePeerState, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -844,15 +845,21 @@ export class TacticalRenderer {
     this.drawVessels(snap, cam.sysZoom);
 
     // Remote Multiplayer Peers
-    if (snap.multiplayer?.peers?.length) {
-      for (const peer of snap.multiplayer.peers) {
+    const others = flyers(snap)?.peers;
+    if (others?.length) {
+      const wing = new Set(mates(snap).map((m) => m.playerId));
+      for (const peer of others) {
         if (peer.dockedStationId) continue;
+        const color = wing.has(peer.playerId) ? WING_COLOR : '#e5a445';
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
-        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '', undefined, isHeavy(peer.hullId) ? (peer.gunAngle ?? 0) : undefined);
-        this.drawName(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
+        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, color, damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '', undefined, isHeavy(peer.hullId) ? (peer.gunAngle ?? 0) : undefined);
+        this.drawName(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, color, cam.sysZoom);
+        if (wing.has(peer.playerId)) this.drawMate(snap, peer, cam);
       }
     }
+
+    this.drawPointedAt(snap, cam.sysZoom);
 
     if (sky?.kind === 'comet') drawComet(skyAt, sky);
 
@@ -1564,6 +1571,21 @@ export class TacticalRenderer {
         name(star.x + 20 / cam.mapZoom, star.y - 24 / cam.mapZoom, `${list.slice(0, 2).map((v) => v.by).join(', ')}${list.length > 2 ? ` +${list.length - 2}` : ''}`, '#ffd98a', id === selectedStarId ? LABEL_RANK.find : LABEL_RANK.star);
       }
     }
+
+    const where = new Map<string, string[]>();
+    for (const m of mates(snap)) where.set(m.systemId, [...(where.get(m.systemId) ?? []), m.callsign]);
+    for (const [id, who] of where) {
+      const star = starOf(id);
+      if (!star || !inView(star.x, star.y)) continue;
+      ctx.strokeStyle = WING_COLOR;
+      ctx.lineWidth = 2.5 / cam.mapZoom;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, 13 / cam.mapZoom, 0, Math.PI * 2);
+      ctx.stroke();
+      name(star.x, star.y + 30 / cam.mapZoom, who.join(', '), WING_COLOR, LABEL_RANK.hovered, star.y - 24 / cam.mapZoom);
+    }
+    const course = starOf(wingOf(snap)?.course ?? '');
+    if (course && inView(course.x, course.y)) name(course.x, course.y + 44 / cam.mapZoom, 'Your wing goes here', WING_COLOR, LABEL_RANK.find, course.y - 38 / cam.mapZoom);
 
     // Distress calls stay visible however far out the map is.
     for (const call of snap.distress ?? []) {
@@ -2686,6 +2708,61 @@ export class TacticalRenderer {
   private named: { x: number; y: number; w: number; h: number }[] = [];
 
   /** The name of something in a system. A `lesser` one is left out where it would cover another. */
+  /** What one of the wing's pilots says, a bar for their hull, and an arrow at the edge of the screen to those out of sight. */
+  private drawMate(snap: SimStateSnapshot, peer: RemotePeerState, cam: CameraState): void {
+    const { ctx } = this;
+    const zoom = cam.sysZoom;
+    const halfW = this.width / 2 / zoom - 24 / zoom;
+    const halfH = this.height / 2 / zoom - 90 / zoom;
+    const dx = peer.x - cam.sysX;
+    const dy = peer.y - cam.sysY;
+    const scale = Math.min(halfW / Math.max(1, Math.abs(dx)), halfH / Math.max(1, Math.abs(dy)));
+    if (scale < 1) {
+      ctx.save();
+      ctx.translate(cam.sysX + dx * scale, cam.sysY + dy * scale);
+      ctx.scale(1 / zoom, 1 / zoom);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.fillStyle = WING_COLOR;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-6, -7);
+      ctx.lineTo(-6, 7);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    const low = 20 * (sizeOf(peer.hullId) - 1) + 20 / zoom;
+    for (const [i, share, color] of [[0, peer.shield / Math.max(1, peer.maxShield), '#4cc9c0'], [1, peer.hull / Math.max(1, peer.maxHull), peer.hull < peer.maxHull * 0.35 ? '#e05a4f' : '#e5a445']] as const) {
+      const y = peer.y + low + (i * 5) / zoom;
+      ctx.fillStyle = 'rgba(8, 12, 18, 0.8)';
+      ctx.fillRect(peer.x - 18 / zoom, y, 36 / zoom, 3 / zoom);
+      ctx.fillStyle = color;
+      ctx.fillRect(peer.x - 18 / zoom, y, (36 / zoom) * Math.max(0, Math.min(1, share)), 3 / zoom);
+    }
+    const call = wingOf(snap)?.calls.filter((c) => c.playerId === peer.playerId && c.systemId === snap.currentSystemId).at(-1);
+    if (call) this.drawPillLabel(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 40 / zoom, callText(call.call), WING_COLOR, zoom);
+  }
+
+  /** A ring around what somebody in the wing pointed at. */
+  private drawPointedAt(snap: SimStateSnapshot, zoom: number): void {
+    const wing = wingOf(snap);
+    for (const call of wing?.calls ?? []) {
+      const at = call.targetId && call.systemId === snap.currentSystemId ? this.findEntityPos(snap, call.targetId) : null;
+      if (!at) continue;
+      const { ctx } = this;
+      const r = (30 + 4 * Math.sin(snap.simTime * 5)) / zoom;
+      ctx.save();
+      ctx.strokeStyle = WING_COLOR;
+      ctx.lineWidth = 2.5 / zoom;
+      ctx.setLineDash([9 / zoom, 6 / zoom]);
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      this.drawName(at.x, at.y + 46 / zoom, `${wing!.members.find((m) => m.playerId === call.playerId)?.callsign ?? ''}: this one`, WING_COLOR, zoom);
+    }
+  }
+
   private drawName(x: number, y: number, text: string, color: string, zoom: number, lesser = false): boolean {
     const ctx = this.ctx;
     ctx.save();

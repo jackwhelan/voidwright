@@ -410,8 +410,8 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 	}
 	ps.Raids.Reports = append([]catalog.RaidReport{rep}, ps.Raids.Reports[:min(len(ps.Raids.Reports), rules.MaxReports-1)]...)
 	if r.beaten() {
-		for _, id := range slices.Sorted(maps.Keys(r.Damage)) {
-			w.payRaiderLocked(w.players[id], r)
+		for _, helper := range w.earnedLocked(r.Damage, rules.MinDamage, catalog.Rules.Wing.LeastShare) {
+			w.payRaiderLocked(helper, r)
 		}
 	}
 	w.clueFromRaidLocked(ps, r)
@@ -420,9 +420,6 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 
 // payRaiderLocked rewards a pilot who helped to destroy a raid, once a day.
 func (w *World) payRaiderLocked(ps *PlayerSession, r *raid) {
-	if ps == nil || r.Damage[ps.ID] < catalog.Encounters.Raid.MinDamage {
-		return
-	}
 	ps.did("raids")
 	if w.raidPaidLocked(ps) {
 		w.pushEvent(ps, "info", "You were already paid for a raid today. Wrecks are still yours to salvage.")

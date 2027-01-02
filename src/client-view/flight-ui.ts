@@ -28,12 +28,12 @@ export function topStatsHtml(snap: SimStateSnapshot): string {
 }
 
 /** What the menu button opens: everything that is not about flying. */
-export function flightMenuHtml(state: { solo: boolean; speed: number; paused: boolean; unread?: number; sky?: string }): string {
+export function flightMenuHtml(state: { solo: boolean; speed: number; paused: boolean; unread?: number; sky?: string; wing?: boolean }): string {
   const clock = state.solo
     ? rowHtml({ icon: 'ui_speed', title: 'Speed', sub: state.speed >= 2 ? 'Time runs twice as fast' : 'Tap to go twice as fast', end: `${state.speed}x`, attrs: 'data-menu="speed" id="btn-mob-speed"' }) +
       rowHtml({ icon: state.paused ? 'ui_play' : 'ui_pause', title: state.paused ? 'Resume' : 'Pause', sub: state.paused ? 'The game stands still' : 'Stop the clock for a while', tone: state.paused ? 'warn' : '', attrs: 'data-menu="pause" id="btn-mob-pause"' })
     : '';
-  const chat = state.solo ? lockedHtml('Chat', 'When you play online') : rowHtml({ icon: 'ui_chat', title: 'Chat and friends', sub: 'Talk to other pilots', attrs: 'data-menu="chat"' });
+  const chat = state.solo && state.wing ? rowHtml({ icon: 'ui_chat', title: 'Wing', sub: 'Who flies with you', attrs: 'data-menu="chat"' }) : state.solo ? lockedHtml('Chat', 'When you play online') : rowHtml({ icon: 'ui_chat', title: 'Chat and friends', sub: 'Talk to other pilots', attrs: 'data-menu="chat"' });
   const people = rowHtml({ icon: 'ui_crew', title: 'Messages', sub: state.unread ? `${state.unread} new` : 'From people you have met', tone: state.unread ? 'warn' : '', attrs: 'data-menu="people"' });
   return `<div class="vw-rows">${clock}${people}${state.sky ?? ''}${chat}${rowHtml({ icon: 'ui_settings', title: 'Settings', sub: 'Picture, saves and account', attrs: 'data-menu="settings"' })}</div>`;
 }

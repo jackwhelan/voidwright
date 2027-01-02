@@ -61,13 +61,16 @@ func (w *World) reportChatLocked(ctx context.Context, ps *PlayerSession, raw jso
 	if json.Unmarshal(raw, &c) != nil {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid report."}
 	}
-	i := slices.IndexFunc(w.chat, func(m catalog.ChatMessage) bool {
-		return m.ID == c.MessageID && (m.Channel == "global" || m.SystemID == ps.CurrentSystemID) && !w.hiddenLocked(m.ID)
-	})
-	if i < 0 {
-		return &CmdError{Code: "NOT_FOUND", Message: "That message is gone."}
+	m, ok := w.partyMessageLocked(ps, c.MessageID)
+	if !ok {
+		i := slices.IndexFunc(w.chat, func(m catalog.ChatMessage) bool {
+			return m.ID == c.MessageID && (m.Channel == "global" || m.SystemID == ps.CurrentSystemID) && !w.hiddenLocked(m.ID)
+		})
+		if i < 0 {
+			return &CmdError{Code: "NOT_FOUND", Message: "That message is gone."}
+		}
+		m = w.chat[i]
 	}
-	m := w.chat[i]
 	return w.fileReportLocked(ctx, ps, store.Report{
 		Kind: store.ReportChat, TargetID: m.ID, MessageID: m.ID, Channel: m.Channel, Text: m.Text, SentAtMs: m.TS,
 		ReportedID: m.FromPlayerID, ReportedCallsign: m.FromCallsign, Reason: c.Reason, CreatedAtMs: now,
@@ -275,6 +278,7 @@ func (w *World) blockPlayerLocked(ps *PlayerSession, raw json.RawMessage) *CmdEr
 	}
 	ps.Blocked = append(ps.Blocked, catalog.BlockedPilot{PlayerID: other.ID, Callsign: other.Callsign})
 	w.blockFriendLocked(context.Background(), ps, other)
+	w.blockPartyLocked(ps, other)
 	ps.Player.Invited = slices.DeleteFunc(slices.Clone(ps.Player.Invited), func(id string) bool { return id == other.ID })
 	return nil
 }
@@ -696,6 +700,13 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 			w.chat[i].FromCallsign = to
 		}
 	}
+	for _, g := range w.parties {
+		for i := range g.chat {
+			if g.chat[i].FromPlayerID == id {
+				g.chat[i].FromCallsign = to
+			}
+		}
+	}
 	for i := range w.orders {
 		if w.orders[i].OwnerID == id {
 			w.orders[i].OwnerCallsign = to
@@ -838,12 +849,20 @@ func (w *World) RemoveChat(id, reason string) (string, error) {
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	i := slices.IndexFunc(w.chat, func(m catalog.ChatMessage) bool { return m.ID == id })
-	if i < 0 {
+	lists := []*[]catalog.ChatMessage{&w.chat}
+	for _, g := range w.parties {
+		lists = append(lists, &g.chat)
+	}
+	var m catalog.ChatMessage
+	for _, list := range lists {
+		if i := slices.IndexFunc(*list, func(m catalog.ChatMessage) bool { return m.ID == id }); i >= 0 {
+			m = (*list)[i]
+			*list = slices.Delete(*list, i, i+1)
+		}
+	}
+	if m.ID == "" {
 		return "", ErrChatNotFound
 	}
-	m := w.chat[i]
-	w.chat = slices.Delete(w.chat, i, i+1)
 	if w.store != nil {
 		w.saved("chat removal", w.store.DeleteChat(context.Background(), id))
 	}
@@ -928,6 +947,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	delete(w.bpcs, id)
 	w.unsettleLocked(ps)
 	w.forgetFriendLocked(ctx, id)
+	w.forgetPartyLocked(ps)
 	delete(w.players, id)
 	w.fleetsSeen = nil
 	for _, other := range w.players {

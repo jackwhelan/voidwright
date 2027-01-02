@@ -507,7 +507,7 @@ func (s *PostgresStore) LoadRecentChat(ctx context.Context, limit int) ([]catalo
 		limit = 50
 	}
 	rows, err := s.conn.Query(ctx,
-		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages ORDER BY ts DESC LIMIT $1`, limit)
+		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages WHERE channel <> 'wing' ORDER BY ts DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
 	}

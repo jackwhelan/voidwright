@@ -1,4 +1,5 @@
-import { bindFriends, commsTabsHtml, friendsKey, renderFriendsHtml } from './friends-ui';
+import { bindFriends, commsTabsHtml, type CommsTab, friendsKey, renderFriendsHtml } from './friends-ui';
+import { bindWing, renderWingHtml, wingAskHtml, wingKey, wingOf, wingStripHtml } from './wing-ui';
 import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
@@ -28,6 +29,7 @@ import {
   landmarksIn,
   scanRangeHere,
   sharedStations,
+  flyers,
 } from '../sim-core/queries';
 import { isHeld } from '../sim-core/drones';
 import type {
@@ -62,6 +64,7 @@ import {
   bindChatModeration,
   readableChat,
   renderChatPanelHtml,
+  wingChatHtml,
   nameMenuActions,
   nameMenuButton,
 
@@ -218,6 +221,7 @@ export class VoidwrightApp {
   /** The phone's model, once the browser has told it. */
   private device = '';
   private commsOpen = false;
+  private lastWing = { 'wing-strip': '', 'wing-ask': '' };
   private stationModalManuallyClosed = false;
   private wasDocked = false;
   private wasInTransit = false;
@@ -430,6 +434,7 @@ export class VoidwrightApp {
       return false;
     }
     this.confirmJumpStarId = null;
+    if (!this.routeTargetId) this.tellWing([targetSystemId]);
     this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId, maxTollCredits: assess.tollCredits });
     return true;
   }
@@ -469,8 +474,15 @@ export class VoidwrightApp {
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
+  /** Says where this pilot is going, if they lead a wing. */
+  private tellWing(route: string[]): void {
+    const mp = flyers(this.transport.getSnapshot());
+    if (mp?.wing?.leaderId === mp?.playerId && mp?.wing && route.at(-1) !== mp.wing.course) this.dispatch({ type: 'WING_COURSE', route: route.slice(0, 60) });
+  }
+
   private startRoute(targetId: string, leg: RouteLeg): void {
     this.routeTargetId = targetId;
+    this.tellWing(this.route.stars.map((s) => s.id));
     this.requestJump(leg.to.id);
   }
 
@@ -489,6 +501,7 @@ export class VoidwrightApp {
     this.confirmJumpStarId = null;
     this.routeTargetId = targetId;
     this.pickingPath = false;
+    this.tellWing(this.route.stars.map((s) => s.id));
     this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: end.id, via: stops.slice(0, -1).map((s) => s.id), maxTollCredits: road.toll, fuelFrom: this.route.choice ? this.fuelFrom : undefined });
     this.renderHud(this.transport.getSnapshot(), true);
   }
@@ -1560,6 +1573,27 @@ export class VoidwrightApp {
 
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
+    for (const id of ['comms-body', 'wing-strip', 'wing-ask']) {
+      const root = document.getElementById(id);
+      if (!root) continue;
+      bindWing(root, this.mpState.wing, {
+        dispatch: (cmd) => this.dispatch(cmd),
+        setCourse: (systemId) => {
+          if (this.commsOpen) this.toggleCommsDrawer();
+          this.showOnMap(systemId);
+        },
+        open: () => {
+          if (!this.commsOpen) this.toggleCommsDrawer();
+          this.mpState.commsTab = 'wing';
+          this.renderCommsDrawer(this.transport.getSnapshot(), true);
+        },
+        redraw: () => {
+          const snap = this.transport.getSnapshot();
+          this.renderWing(snap);
+          if (this.commsOpen) this.renderCommsDrawer(snap, true);
+        },
+      }, () => flyers(this.transport.getSnapshot())?.playerId ?? '');
+    }
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
       if (this.hideId) this.hiddenCalls.add(this.hideId);
       this.renderHud(this.transport.getSnapshot(), true);
@@ -2129,8 +2163,18 @@ export class VoidwrightApp {
     this.renderFlightMenu(this.transport.getSnapshot());
   }
 
+  private renderWing(snap: SimStateSnapshot): void {
+    for (const [id, html] of [['wing-strip', wingStripHtml(snap, this.mpState.wing)], ['wing-ask', wingAskHtml(flyers(snap))]] as const) {
+      if (this.lastWing[id] === html) continue;
+      this.lastWing[id] = html;
+      const box = document.getElementById(id);
+      if (box) box.innerHTML = html;
+      box?.classList.toggle('hidden', !html);
+    }
+  }
+
   private renderFlightMenu(snap: SimStateSnapshot): void {
-    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap) };
+    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap), wing: Boolean(wingOf(snap) || snap.testWing) };
     this.setText('menu-badge', menuBadge(state));
     if (!this.flightMenuOpen) return;
     const html = flightMenuHtml(state);
@@ -2146,6 +2190,7 @@ export class VoidwrightApp {
     if (this.commsOpen) {
       const mp = this.transport.getSnapshot().multiplayer;
       if (mp?.notices?.length) this.mpState.commsTab = 'chat';
+      else if (mp?.wingAsks?.length) this.mpState.commsTab = 'wing';
       else if (mp?.friendAsks?.length) this.mpState.commsTab = 'friends';
       this.lastCommsKey = '';
       this.renderCommsDrawer(this.transport.getSnapshot(), true);
@@ -2626,7 +2671,7 @@ export class VoidwrightApp {
       this.showToast(latestEv.message, latestEv.severity);
     }
     const notice = snap.multiplayer?.notices?.at(-1)?.atMs ?? 0;
-    document.body.classList.toggle('vw-has-notice', notice > 0 || Boolean(snap.multiplayer?.friendAsks?.length));
+    document.body.classList.toggle('vw-has-notice', notice > 0 || Boolean(snap.multiplayer?.friendAsks?.length || snap.multiplayer?.wingAsks?.length));
     if (notice > this.lastNoticeMs && !this.commsOpen) this.showToast(`You have a message from the server's operator. ${isNarrow ? 'Press the menu button, then Chat,' : 'Press Chat'} to read it.`, 'warn');
     this.lastNoticeMs = Math.max(this.lastNoticeMs, notice);
 
@@ -2643,6 +2688,7 @@ export class VoidwrightApp {
       }
     }
 
+    this.renderWing(snap);
     this.renderInspector(snap, forceLists);
     this.renderContactsList(snap, forceLists);
     this.renderCargoMini(snap, forceLists);
@@ -2922,11 +2968,12 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${this.mpState.commsTab}${JSON.stringify(friendsKey(snap))}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${this.mpState.commsTab}${JSON.stringify([friendsKey(snap), wingKey(snap)])}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
-    if (this.transport.mode === 'solo') {
+    const solo = this.transport.mode === 'solo';
+    if (solo && !snap.testWing) {
       body.innerHTML = `<p class="vw-muted-note">Chat is for playing online. You play offline now, so nobody else is here.</p><button id="btn-chat-online" type="button" class="vw-btn vw-btn-ghost">Play online</button>`;
       body.querySelector('#btn-chat-online')!.addEventListener('click', () => {
         this.toggleCommsDrawer();
@@ -2939,9 +2986,11 @@ export class VoidwrightApp {
     // Stay at the newest message, unless the player has scrolled up to read.
     const old = body.querySelector('.vw-chat-log');
     const scrolled = old && old.scrollHeight - old.scrollTop - old.clientHeight > 24 ? old.scrollTop : null;
-    const friends = this.mpState.commsTab === 'friends' && Boolean(mp?.friends);
+    const tab: CommsTab = solo || (this.mpState.commsTab === 'wing' && mp?.wingAsks) ? 'wing' : this.mpState.commsTab === 'friends' && mp?.friends ? 'friends' : 'chat';
     const listAt = body.querySelector('.vw-friends')?.scrollTop ?? 0;
-    body.innerHTML = commsTabsHtml(mp, friends ? 'friends' : 'chat') + (friends ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
+    body.innerHTML =
+      (solo ? '' : commsTabsHtml(mp, tab)) +
+      (tab === 'wing' ? renderWingHtml(snap, this.mpState.wing, solo ? '' : wingChatHtml(snap, this.mpState)) : tab === 'friends' ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
     const log = body.querySelector('.vw-chat-log');
     if (log) log.scrollTop = scrolled ?? log.scrollHeight;
     const list = body.querySelector('.vw-friends');
@@ -2949,7 +2998,7 @@ export class VoidwrightApp {
     const redraw = () => this.renderCommsDrawer(this.transport.getSnapshot(), true);
     body.querySelectorAll<HTMLElement>('[data-comms-tab]').forEach((b) =>
       b.addEventListener('click', () => {
-        this.mpState.commsTab = b.dataset.commsTab as 'chat' | 'friends';
+        this.mpState.commsTab = b.dataset.commsTab as CommsTab;
         redraw();
       }),
     );
@@ -2968,7 +3017,7 @@ export class VoidwrightApp {
       const text = input?.value.trim() ?? '';
       if (!text) return;
       input!.value = '';
-      this.dispatch({ type: 'SEND_CHAT', channel: this.mpState.chatChannel, text });
+      this.dispatch({ type: 'SEND_CHAT', channel: tab === 'wing' ? 'wing' : this.mpState.chatChannel, text });
     };
     chSel?.addEventListener('change', () => {
       this.mpState.chatChannel = chSel.value === 'system' ? 'system' : 'global';

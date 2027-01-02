@@ -416,12 +416,10 @@ func (w *World) beatNestLocked(n *hiveNest) {
 		dealt float64
 	}
 	var by []helper
-	for id, dealt := range n.damage {
-		if ps := w.players[id]; ps != nil && dealt >= n.DamageNeed {
-			ps.did("nests")
-			w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("The Hive carrier is destroyed! You earn %d Hive core%s", level.Cores, plural(level.Cores)))
-			by = append(by, helper{ps.Callsign, dealt})
-		}
+	for _, ps := range w.earnedLocked(n.damage, n.DamageNeed, catalog.Rules.Wing.LeastShare) {
+		ps.did("nests")
+		w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("The Hive carrier is destroyed! You earn %d Hive core%s", level.Cores, plural(level.Cores)))
+		by = append(by, helper{ps.Callsign, n.damage[ps.ID]})
 	}
 	slices.SortFunc(by, func(a, b helper) int { return cmp.Or(cmp.Compare(b.dealt, a.dealt), cmp.Compare(a.name, b.name)) })
 	names := make([]string, 0, 3)
