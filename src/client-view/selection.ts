@@ -1,5 +1,5 @@
 import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCES } from '../sim-core/catalog';
-import { DRONE_TYPES, isHeld, wardenOver } from '../sim-core/drones';
+import { DRONE_TYPES, DRONES, isHeld, wardenOver } from '../sim-core/drones';
 import { coverOf } from './strongholds-ui';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { sellEverything } from './exchange-plan';
@@ -421,8 +421,10 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
 
   const wr = sys.wrecks.find((x) => x.id === tid);
   if (wr) {
-    const loot = Object.entries(wr.cargo).filter(([, n]) => (n ?? 0) > 0).map(([r, n]) => `${n} ${RESOURCES[r as ResourceId].name}`).join(', ') || 'Empty';
+    const loot = Object.entries(wr.cargo).filter(([, n]) => (n ?? 0) > 0).map(([r, n]) => `${n} ${RESOURCES[r as ResourceId].name}`).join(', ') || (wr.search ? 'Empty, but not searched yet' : 'Empty');
     const mine = wr.origin === 'player' && (!snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck`);
+    const { dataSec, partSec, partChance } = DRONES.salvage;
+    const more = [wr.more ? `${dataSec} s: ${wr.more} more Combat Data` : '', `${partSec} s: a ${Math.round(partChance * 100)}% chance of a part`].filter(Boolean);
     return {
       id: tid,
       kind: 'wreck',
@@ -430,9 +432,10 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       icon: 'ui_hold',
       title: wr.name,
       line: loot,
-      facts: [{ label: 'Inside', value: loot }, distance(wr)],
+      facts: [{ label: 'Inside', value: loot }, ...(wr.search ? [{ label: 'If you stay', value: more.join(', ') }] : []), distance(wr)],
+      note: wr.search ? 'You get the goods at once. Stay beside it until the ring is full to find more. Being hit, or flying off, starts the ring again.' : undefined,
       warnings: [],
-      actions: [{ id: 'salvage', label: 'Take the cargo', enabled: true, place: 'main', follow: true, intent: command({ type: 'SALVAGE', targetId: tid }) }],
+      actions: [{ id: 'salvage', label: wr.search ? 'Salvage' : 'Take the cargo', enabled: true, place: 'main', follow: true, intent: command({ type: 'SALVAGE', targetId: tid }) }],
     };
   }
 
@@ -628,6 +631,7 @@ export function activityText(snap: SimStateSnapshot): string {
     if (est.unitsToFillCargo <= 0) return 'Your hold is full';
     return est.depletesBeforeFull ? `Mining, runs out in ${formatEta(est.secondsToDeplete / snap.timeScale)}` : `Mining, hold full in ${formatEta(est.secondsToFull / snap.timeScale)}`;
   }
+  if (p.order.type === 'SALVAGE' && p.salvageSec) return `Searching the wreck, ${Math.floor(p.salvageSec)} of ${DRONES.salvage.partSec} s`;
   if (p.order.type === 'DOCK' && isPort(p.order.targetId)) return 'Flying down to land';
   const words: Record<string, string> = { IDLE: '', MOVE_TO: 'Flying there', ORBIT: 'In orbit', DOCK: 'Flying to dock', MINE: 'Flying to the asteroid', ATTACK: 'Attacking', SALVAGE: 'Salvaging', MANUAL: 'You are steering' };
   return words[p.order.type] ?? plain(p.order.type);

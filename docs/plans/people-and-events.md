@@ -2,7 +2,7 @@
 
 [Back to overview](README.md). Written on 2 January 2027. **Nothing on this page is built.**
 
-Jack chose these from a list of 15 ideas on 2 January 2027: active mining, named Hive hunters, comets and supernovas that mean something, story characters, crew with lives of their own, captains for AI ships, wings, companies, and galaxy events. Jack chose the ideas. How they work, every number and the order are proposals. It adds to [what is left](what-is-left.md), and the order below puts both together.
+Jack chose these from a list of 15 ideas on 2 January 2027: active mining, named Hive hunters, comets and supernovas that mean something, story characters, crew with lives of their own, captains for AI ships, wings, companies, and galaxy events. Jack chose the ideas, and on cards the same day: characters come first after active mining, they get five short stories with one choice each, and companies get a shared store and treasury. How the rest works, every number and the rest of the order are proposals. It adds to [what is left](what-is-left.md), and the order below puts both together.
 
 ## The idea behind them
 
@@ -25,12 +25,12 @@ The first is built with the characters, the second with the comet.
 
 ## The order
 
-Pieces 1 to 3 of [what is left](what-is-left.md) are built, and piece 4 is being built. This takes the place of its order from there on. Piece numbers in brackets are from that page.
+Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. This takes the place of its order from there on. Piece numbers in brackets are from that page.
 
 | # | Piece | Needs | Size |
 |---|---|---|---|
-| 4 | Defence and salvage (4) | – | Small, being built |
-| 5 | [Active mining](#active-mining) | Jack's answer to the try-out | Medium |
+| 4 | Defence and salvage (4) | – | Small, built |
+| 5 | [Active mining](#active-mining) | – | Medium, being built |
 | 6 | [Story characters](#story-characters) | – | Medium |
 | 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium |
 | 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium |
@@ -49,7 +49,7 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and piece 4 is being
 
 ## Active mining
 
-A try-out with two ways was made for Jack on 2 January 2027: following glowing veins with a laser that heats up, or breaking a rock and collecting what drifts away. Jack picks. Whatever is chosen:
+A try-out with two ways was made for Jack on 2 January 2027: following glowing veins with a laser that heats up, or breaking a rock and collecting what drifts away. Jack wants both, so that players have a choice:
 
 - **Pressing Mine works as today**, at the same speed.
 - Mining with skill is at most about twice as fast, all gains together. AI miners and planets don't change.

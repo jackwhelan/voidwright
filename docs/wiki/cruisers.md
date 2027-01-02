@@ -100,7 +100,7 @@ Small ships can be boarded at any shipyard. A cruiser is somewhere. When you cha
 
 ## Losing one
 
-Nobody insures a cruiser, but you never lose it. At no hull it is **crippled**: it stays where it was, with its parts, and its cargo floats beside it as a wreck. You get away in the ship from its hangar, or wake at Cradle in your Vesper. In the Core it is towed to Cradle for free, as any ship is.
+Nobody insures a cruiser, but you never lose it. At no hull it is **crippled**: it stays where it was, with its parts, and its cargo floats beside it as a wreck, less the quarter that [Shielded Holds](research.md#shipwright) save. You get away in the ship from its hangar, or wake at Cradle in your Vesper. In the Core it is towed to Cradle for free, as any ship is.
 
 A **repair** takes about 15% of its parts, from your hold or stores beside the ship, and leaves it with a quarter of its hull:
 

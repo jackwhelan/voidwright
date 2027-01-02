@@ -396,6 +396,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		ps.Player.JumpSpool = nil
 		tid := c.TargetID
 		ps.Player.SelectedTargetID = &tid
+		if ps.Player.Order.TargetID != tid {
+			ps.Player.SalvageSec = 0
+		}
 		ps.Player.Order = catalog.ShipOrder{Type: head.Type, TargetID: tid, Radius: c.Radius}
 	case "UNDOCK":
 		if landedAt(&ps.Player) != "" {
@@ -660,6 +663,10 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		return &CmdError{Code: "INVALID_INPUT", Message: "Planet not found in current system."}
 	case "PLACE_BUILDING", "UPGRADE_BUILDING", "MOVE_BUILDING", "REMOVE_BUILDING", "BUILD_ROAD", "ADVANCE_STAGE":
 		if err := w.townCommandLocked(ps, head.Type, raw); err != nil {
+			return err
+		}
+	case "SET_COLONY_WARD":
+		if err := w.setColonyWardLocked(ps, raw); err != nil {
 			return err
 		}
 	case "BUILD_MONUMENT", "REMOVE_MONUMENT":

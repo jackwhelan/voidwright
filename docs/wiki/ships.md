@@ -97,7 +97,7 @@ Your ship's hazard rating is that of its shield, its hull and its ward together.
 | **Meridian** | 3 | 4 | 5 |
 | **Any other ship** | 2 | 3 | 4 |
 
-A ward stops the hazard, not the drones. You need rating 4 for the outer arms and 5 for the far reaches. See [hazards](travel.md#hazards).
+A spare ward can also [protect a colony](colonies.md#a-ward-for-a-colony). On a ship, a ward stops the hazard, not the drones. You need rating 4 for the outer arms and 5 for the far reaches. See [hazards](travel.md#hazards).
 
 ### Trying parts first
 

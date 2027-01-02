@@ -43,7 +43,7 @@ You can upgrade an outpost from anywhere. Costs vary with the planet, and Surfac
 
 **Hazards:** outside the Core, each hazard level cuts output by 15%, down to 55% at worst. Each defence level or [AI escort](fleet.md) in the system cancels one.
 
-**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them.
+**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them, or 4 with [Fortified Outposts](research.md#defence).
 
 ## Founding a colony
 
@@ -99,7 +99,7 @@ Credits change with the planet's building cost, and Surface Engineering cuts the
 | **Clinic** | 1,200 cr, 4 glass, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | +3 / 5 / 7 morale |
 | **Park** | 600 cr, 4 glass | None | – | +2 / 3 / 4 morale, double beside water or a Habitat |
 | **Turret** | 1,200 cr, 6 plate, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | 14 / 28 / 42 damage a second to drones, 42 at most for a colony |
-| **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. One to a colony |
+| **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. At level 3 it can hold [a ward](#a-ward-for-a-colony). One to a colony |
 
 ### What each building looks like
 
@@ -148,6 +148,21 @@ A level 1 mine with all its workers digs this much an hour, **for each size of i
 | Aetherite, Iridium, Thorium | 1, and only one such mine to a colony |
 
 A mine digs 10% more for each mine beside it. The planet, morale and events together add at most 50%. Hazards cut the output, as for outposts.
+
+### A ward for a colony
+
+A **Storm Shield** of level 3 can hold one of your [ships' wards](ships.md#wards). It protects the colony in two ways:
+
+| Ward | Against [raids](raids.md#being-safe) | Hazard levels it cancels, on top of the shield's 3 |
+|---|---|---|
+| **Voidglass Ward** | 4 points | 1 |
+| **Neutronium Ward** | 9 points | 2 |
+
+1. Take the ward off your ship, or make another, so that you have a spare one.
+2. Fly to the colony's system.
+3. Open the colony in **Empire**, then **All details**, and press **Put in the Voidglass Ward** or **Put in the Neutronium Ward**. You can also tap the Storm Shield on the planet.
+
+It is free, and you can take the ward out again at any time. You also get it back if you remove the shield or let the colony go. Only when you lose the colony is the ward lost.
 
 ### Growing up
 

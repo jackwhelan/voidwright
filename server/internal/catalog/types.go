@@ -544,6 +544,10 @@ type WreckEntity struct {
 	Y         float64            `json:"y"`
 	Cargo     map[ResourceID]int `json:"cargo"`
 	CreatedAt float64            `json:"createdAt"`
+	// Only for whoever stays beside it. Nobody has searched it to the end yet.
+	Search bool       `json:"search,omitempty"`
+	More   int        `json:"more,omitempty"` // Combat Data
+	Part   ResourceID `json:"part,omitempty"` // settled when the drone died, and never sent to players
 }
 
 type ProjectileEntity struct {
@@ -785,6 +789,7 @@ type PlayerState struct {
 	Notice           float64           `json:"notice"`         // 0 to 1: how much the Hive knows of a capital ship
 	NoticeIn         float64           `json:"noticeIn"`       // seconds until its carrier arrives, 0 if none is coming
 	AmbushIn         float64           `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
+	SalvageSec       float64           `json:"salvageSec"`     // spent beside the wreck that is being searched
 
 	Builds []Build `json:"builds"` // layouts the pilot saved
 
@@ -1204,6 +1209,7 @@ type OutpostState struct {
 	OwnHand               bool                   `json:"ownHand,omitempty"` // the owner answered the last event
 	Margin                int                    `json:"margin,omitempty"`  // percent that whoever runs it adds to ore, food, data and wages
 	Raided                RaidDamage             `json:"raided,omitzero"`
+	Ward                  string                 `json:"ward,omitempty"` // a ship's ward in its Storm Shield
 	Speciality            string                 `json:"speciality,omitempty"`
 	NextSpeciality        string                 `json:"nextSpeciality,omitempty"` // while it changes
 	SpecialitySec         float64                `json:"specialitySec,omitempty"`  // until then

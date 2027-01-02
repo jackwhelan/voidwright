@@ -357,6 +357,9 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 	}
 	// Not the whole copy: paying may have taken goods out of the colony's own store.
 	op.Buildings, op.Roads, op.Stage, op.Port = next.Buildings, next.Roads, next.Stage, next.Port
+	if planet.WardShield(op) == nil {
+		w.takeWardLocked(ps, op)
+	}
 	planet.Rebuild(op, ground)
 	if command == "ADVANCE_STAGE" {
 		if g := w.groundLocked(ps, op.PlanetID, false); g != nil {

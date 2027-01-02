@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Research**. There are 51 projects in 6 branches. You can finish all of them.
+Open **Empire → Research**. There are 54 projects in 6 branches. You can finish all of them.
 
 What runs now is at the top, then the projects **you can start now**, and those to **save up for**. Tap one to see what it gives and takes, and press **Start**. The rest waits under **Opens later**, by branch.
 
@@ -48,6 +48,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Auxiliary Slot** | 2 | One extra fitting | 40 Industrial, 20 Combat | Module Tuning |
 | **Light Hull Yards** | 2 | Build the Kestrel | 20 Industrial | Component Assembly |
 | **Heavy Hull Yards** | 3 | Make heavy frames, and build the Aegis | 30 Industrial, 10 Combat | Light Hull Yards, Fusion Assembly |
+| **Shielded Holds** | 3 | A quarter of your cargo [survives the loss of your ship](combat.md#losing-your-ship) | 60 Industrial, 40 Combat | Heavy Hull Yards |
 | **Explorer Hull Yards** | 3 | Build the Meridian | 30 Industrial, 20 Survey | Heavy Hull Yards |
 | **Freight Hull Yards** | 3 | Build the Freighter | 60 Industrial | Heavy Hull Yards |
 | **Sectional Hulls** | 4 | Make keel sections and main reactors | 300 Industrial | Freight Hull Yards, Explorer Hull Yards, Grav-Forging |
@@ -85,6 +86,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Point Defence** | 1 | 15% less damage from drones | 20 Combat | – |
 | **Patrol Escorts** | 2 | AI Patrol Escorts | 40 Combat, 20 Industrial | Target Analysis, Autonomous Fleet Cores |
 | **Escort Wing** | 3 | Up to 2 AI escorts [fly with you](fleet.md#flying-with-you) | 160 Combat | Patrol Escorts |
+| **Fortified Outposts** | 3 | Each defence level counts 4 points [against raids](raids.md#being-safe), not 3 | 120 Combat, 40 Industrial | Patrol Escorts |
+| **Siege Shielding** | 4 | Raids are 25% weaker, and you are warned 40 minutes before | 320 Combat, 1 relic | Fortified Outposts |
 | **Damage Types** | 2 | Two kinds of ammunition | 60 Combat | Target Analysis |
 
 ### Planetary
@@ -117,6 +120,7 @@ See [where to find each kind of data](mining.md#research-data).
 | Exploring | Signal Triangulation, then Survey Probes and Expedition Rovers |
 | The outer galaxy | Anomaly Mapping and Deep Wards, once you have Grav-Forging |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
+| Settling far from the Core | Fortified Outposts, then Siege Shielding |
 | Making things | Basic Refining, then Component Assembly |
 | Getting a Meridian | Fusion Assembly, then Heavy Hull Yards and Explorer Hull Yards |
 | Trading | Brokerage, then Phase-Fold Jump Relays |

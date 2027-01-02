@@ -353,7 +353,7 @@ func (w *World) systemFrameLocked(sysID string) *systemFeed {
 		add("activeSystem.stations", st.Stations)
 		add("activeSystem.asteroids", st.Asteroids)
 		add("activeSystem.derelicts", st.Derelicts)
-		add("activeSystem.wrecks", st.Wrecks)
+		add("activeSystem.wrecks", wrecksSeen(st.Wrecks))
 		add("activeSystem.vessels", w.vesselsLocked(sysID))
 		add("activeMarketPrices", w.getMarketQuotesLocked(sysID))
 		add("multiplayer.onlineCount", w.onlineLocked())

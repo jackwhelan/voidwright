@@ -133,7 +133,7 @@ func (s *simulation) mendRaided(b *simPlayer) (done bool) {
 func (s *simulation) needsTurret(b *simPlayer, op *catalog.OutpostState) bool {
 	star, h := s.w.stars[op.SystemID], outpostHolding(op)
 	return star.Security != catalog.SecurityCore && op.DefenseLevel < catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense) &&
-		s.w.defencePointsLocked(b.ps)[op.SystemID] < catalog.Encounters.Raid.Levels[s.w.raidHazard(&h)-1].Strength
+		s.w.defencePointsLocked(b.ps)[op.SystemID] < raidNeed(b.ps, s.w.raidHazard(&h), 1)
 }
 
 // giveToProject begins a grand project in a city, and pays for it with what the pilot has over their savings.

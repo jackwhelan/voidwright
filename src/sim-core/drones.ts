@@ -41,6 +41,8 @@ export interface DroneDef {
 
 export const DRONES = drones as unknown as {
   wreckMergeRange: number;
+  /** What staying beside a wreck brings, and after how many seconds. */
+  salvage: { dataSec: number; partSec: number; partChance: number };
   coverDistance: number;
   types: DroneDef[];
   groups: { hazard: number; weight: number; drones: DroneVariant[] }[];

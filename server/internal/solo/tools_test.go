@@ -107,6 +107,15 @@ func TestTestTools(t *testing.T) {
 		}
 	}
 
+	// What defence and salvage need.
+	use(sim.ToolFortify)
+	command(g, `{"type":"UNDOCK"}`)
+	use(sim.ToolWreck)
+	if !refused(sim.ToolLoseShip) {
+		t.Error("lost a ship in the Core")
+	}
+	use(sim.ToolRepair)
+
 	// Left alone for longer still, it is lost.
 	command(g, fmt.Sprintf(`{"type":"REPAIR_COLONY","outpostId":%q}`, op.ID))
 	use(sim.ToolAway)

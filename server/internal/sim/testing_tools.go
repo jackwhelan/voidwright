@@ -42,6 +42,10 @@ const (
 
 	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
 
+	ToolWreck    = "wreck"    // leaves a drone wreck with a part in it beside the ship
+	ToolLoseShip = "loseship" // destroys the pilot's ship
+	ToolFortify  = "fortify"  // raises the Storm Shield of the pilot's colony here to its highest level, and gives one of each ward
+
 	ToolStronghold = "stronghold" // shows where the nearest Hive stronghold is, then the next
 
 	toolCredits = 100_000_000
@@ -164,6 +168,22 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.stepSitesLocked(ps, 30*24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
+	case ToolWreck:
+		if ps.Player.DockedStationID != nil {
+			return &CmdError{Code: "FORBIDDEN", Message: "Undock first."}
+		}
+		said = w.wreckForTestLocked(ps)
+	case ToolLoseShip:
+		if ps.Player.DockedStationID != nil || w.stars[ps.CurrentSystemID].Security == catalog.SecurityCore {
+			return &CmdError{Code: "FORBIDDEN", Message: "Undock outside the Core first. Inside it, no ship is ever lost."}
+		}
+		w.destroyPlayerShipLocked(ps, "a test tool")
+		said = "Your ship was destroyed."
+	case ToolFortify:
+		var err *CmdError
+		if said, err = w.fortifyForTestLocked(ps); err != nil {
+			return err
+		}
 	case ToolStronghold:
 		said = w.strongholdForTestLocked(ps)
 	case ToolRaid:
@@ -503,4 +523,34 @@ func (w *World) projectForTestLocked(ps *PlayerSession) (string, *CmdError) {
 	w.finishProjectLocked(ps, op, ps)
 	w.sendGroundLocked(op.PlanetID)
 	return "The " + def.Name + " on " + op.PlanetName + " is finished. Use this tool again for the next one.", nil
+}
+
+// wreckForTestLocked leaves the wreck of a few drones beside the pilot's ship. There is always a part in it.
+func (w *World) wreckForTestLocked(ps *PlayerSession) string {
+	p, star, rules := &ps.Player, w.stars[ps.CurrentSystemID], catalog.Drones.Salvage
+	inst := w.ensureSystem(star.ID)
+	id := w.genID("wreck")
+	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{ID: id, Name: "Drone Wreckage", Origin: "drone", X: p.X + 200, Y: p.Y, CreatedAt: w.simTime,
+		Cargo: map[catalog.ResourceID]int{catalog.ResourceDataCombat: 12, catalog.ResourceFerrite: 5}, Search: true, More: 6,
+		Part: rules.Parts[min(max(star.HazardLevel, 1), len(rules.Parts))-1][0]})
+	p.SelectedTargetID = &id
+	return "A drone wreck drifts beside you, with a part in it. Press Salvage, and stay until the ring is full."
+}
+
+// fortifyForTestLocked makes the pilot's colony here ready for a ward, and gives them one of each.
+func (w *World) fortifyForTestLocked(ps *PlayerSession) (string, *CmdError) {
+	at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.SystemID == ps.CurrentSystemID && o.Hex != nil })
+	if at < 0 {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "You need a colony here first. Use \"Found or grow a colony\"."}
+	}
+	op := &ps.Outposts[at]
+	if planet.WardShield(op) == nil && !planet.Fortify(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op)) {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "There is no room or power for a Storm Shield in your colony here. Grow it a stage, or remove a building."}
+	}
+	for id := range catalog.Encounters.Raid.Points.Wards {
+		ps.Player.Parts[id] = max(ps.Player.Parts[id], 1)
+	}
+	syncOwned(&ps.Player)
+	w.sendGroundLocked(op.PlanetID)
+	return op.PlanetName + " has a Storm Shield of level 3, and you have a spare ward of each kind. Put one in on the colony's page, under All details.", nil
 }

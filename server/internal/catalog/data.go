@@ -695,8 +695,8 @@ func validate() error {
 
 // multipliers and bonuses are every effect research can have. Effect and Bonus read them.
 var (
-	multipliers = []string{"heavySpool", "mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration"}
-	bonuses     = []string{"hangarRepair", "fleetSlots", "scanPasses", "marketOrders", "relicSignals", "landerSlots", "crewRoster", "crewCamps"}
+	multipliers = []string{"heavySpool", "mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration", "raidStrength", "raidWarning"}
+	bonuses     = []string{"hangarRepair", "fleetSlots", "scanPasses", "marketOrders", "relicSignals", "landerSlots", "crewRoster", "crewCamps", "cargoSaved", "defencePoints"}
 	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
 		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}
 	researchBranches = []string{"industry", "shipwright", "exploration", "defence", "planetary", "commerce"}

@@ -17,6 +17,8 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
     ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
     ['repair', 'Repair and refuel', 'Works anywhere'],
+    ['wreck', 'Leave a drone wreck here', 'With a part hidden in it. Press Salvage, and stay until the ring is full. Undock first'],
+    ['loseship', 'Destroy my ship', 'To see what you keep. You lose what you fly, so board a small ship first, and undock outside the Core'],
     ['cruiser', 'Fly the Rampart', 'The first cruiser, with heavy parts, where you are now. Tap Helm to steer it'],
     ['caravan', 'Fly the Caravan', 'The flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
     ['monolith', 'Fly the Monolith', 'The battleship, with three batteries and a small ship in its hangar'],
@@ -31,6 +33,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
+    ['fortify', 'Make my colony here ready for a ward', 'A level 3 Storm Shield, and a spare ward of each kind. Put one in under Empire, the colony, All details'],
     ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart can take the near one alone, and the Monolith any of them'],
     ['hunter', 'Bring the Hive', 'A Hive carrier comes for you in 10 seconds. Fly a Monolith, a Haven or the Leviathan first'],
     ['snare', 'Ambush me with a Snare', 'The Hive ship that stops you from jumping and docking, with a few drones. Undock first'],
@@ -49,7 +52,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
   everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
-  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan',
+  monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan',
 };
 
 const foldHtml = (id: string, title: string, sub: string, body: string) =>
