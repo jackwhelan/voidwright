@@ -164,6 +164,20 @@ const itemBtn = (e: Expedition, id: string, label: string, kind = 'ghost') => {
 export const homeButton = (ask: boolean): string =>
   ask ? `<p class="co-note text-danger">The power runs out on the way, and what the rover carries is lost.</p>${big('home', 'Drive back anyway', 'danger')}` : big('home', 'Drive back');
 
+/** A crew with a ship of its own that works by itself, seen from above. */
+export function aloneHtml(e: Expedition): string {
+  const goal = CREW_GOALS.find((g) => g.id === e.goal);
+  const carried = goodsText(e.haul);
+  const safe = goodsText(e.stored);
+  return `<div class="vw-card co-trip" data-testid="crew-alone"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>
+    <p class="co-note">${e.homeward ? 'They go back to their ship.' : 'They work by themselves, and do only what is safe.'}</p>
+    ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
+    <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${(100 * e.power) / e.maxPower}%"></div></div>
+    <p class="co-note">Power ${e.power} of ${e.maxPower}.${goal ? ` ${escapeHtml(goal.name)}: ${e.done ?? 0} of ${goal.need}.` : ''}</p>
+    ${big('alone:off', 'Steer them myself', 'ghost')}${e.homeward ? '' : big('end', 'Call them back', 'ghost')}
+    ${carried ? `<p class="co-note">Carrying ${carried}.</p>` : ''}${safe ? `<p class="co-note text-success">Stored: ${safe}.</p>` : ''}</div>`;
+}
+
 /** How a trip stands, with what can be done now. */
 export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: boolean, confirm: boolean, askHome = false): string {
   const volume = (Object.entries(e.haul) as [ResourceId, number][]).reduce((sum, [id, n]) => sum + n * RESOURCES[id].volumePerUnit, 0);
@@ -183,6 +197,7 @@ export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: b
     fit(e, 'pilot') && !e.flown && !atLander && btn('lander', 'Bring the lander here', 'ghost', ground?.rough !== 'L'),
   ].filter(Boolean).join('');
   const main = driving ? big('stop', 'Stop') : e.site ? '' : atLander ? big('end', 'Bring the crew aboard')
+    : e.ship ? `${homeButton(askHome)}${big('alone:on', 'Let them work by themselves', 'ghost')}`
     : `${homeButton(askHome)}${big('recall', confirm ? (carried && !atCamp ? 'Lose what they carry?' : 'Really lift off?') : `Emergency lift-off, ${PLANET_RULES.rover.repairFee} cr`, confirm ? 'danger' : 'ghost')}`;
   const done = goal && (e.done ?? 0) >= goal.need;
   return `<div class="vw-card co-trip" data-testid="crew-trip"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>

@@ -62,7 +62,7 @@ import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
 import { modelPicture, monumentPrice, paintModels } from './monument-ui';
 import { MONUMENTS_BY_ID } from '../sim-core/monuments';
-import { btn, caveHtml, crewSiteHtml, homeButton, hullText, packHtml, tripHtml, type PackDraft } from './crew-ui';
+import { aloneHtml, btn, caveHtml, crewSiteHtml, homeButton, hullText, packHtml, tripHtml, type PackDraft } from './crew-ui';
 import { Ground, isUnexplored } from './art/ground';
 import { darkPlots, TOWN_LOOKS, Towns } from './art/town';
 
@@ -334,7 +334,7 @@ export class PlanetScreen {
   }
 
   private rover(snap: SimStateSnapshot): Expedition | null {
-    return snap.expedition?.planetId === this.planetId ? snap.expedition : null;
+    return snap.expedition?.planetId === this.planetId && !snap.expedition.flying ? snap.expedition : null;
   }
 
   private inRange(snap: SimStateSnapshot, pl: PlanetBody): boolean {
@@ -574,6 +574,11 @@ export class PlanetScreen {
       case 'lander':
         this.dispatch({ type: 'MOVE_LANDER' });
         break;
+      case 'alone':
+        this.route = [];
+        this.selected = -1;
+        this.dispatch({ type: 'CREW_ALONE', on: a === 'on' });
+        break;
       case 'cave':
         this.dispatch({ type: 'MOVE_CREW', hex: Number(a) });
         break;
@@ -668,6 +673,7 @@ export class PlanetScreen {
     const snap = this.getSnapshot();
     const e = this.rover(snap);
     const v = this.view(snap);
+    if (e?.alone) return; // they know where to go
     if (e?.vault) {
       if (!hexNeighbors(e.vault.hex, e.vault.width, e.vault.height, false).includes(hex)) return;
       const powered = e.vault.tiles[hex] === 'D' || e.vault.guards.some((g) => g.hex === hex && !g.disabled);
@@ -719,6 +725,7 @@ export class PlanetScreen {
     if (!v) return '<p class="vw-muted-note">Contacting the survey array…</p>';
     if (e?.vault) return this.vaultHtml(e, e.vault) + news;
     if (e) this.pack = null;
+    if (isCrewTrip(e) && e.alone) return aloneHtml(e) + news;
     if (isCrewTrip(e)) {
       const others = this.hexHtml(snap, v, op, e);
       if (e.site) return crewSiteHtml(v, e) + (e.under ? caveHtml(e, e.under, false) : tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, false, false));

@@ -64,6 +64,7 @@ type PlayerSession struct {
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Monuments         []catalog.SpaceMonument
 	Expedition        *catalog.Expedition
+	workWait          float64 // seconds since a crew by itself last did something
 	Crew              catalog.CrewState
 	offer             crewOffer
 	CombatLeft        float64                           // seconds until the player counts as out of combat
@@ -1307,6 +1308,7 @@ func (w *World) Step(dt float64) {
 		}
 		w.payCrewLocked(ps, dt)
 		w.mendHangarLocked(ps, dt)
+		w.stepBoatLocked(ps, dt)
 		w.stepNoticeLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if p := &ps.Player; p.Dig != nil && (p.Order.Type != "MINE" || p.Order.Way == "" || p.DockedStationID != nil || p.JumpTransit != nil) {

@@ -2,7 +2,7 @@
 
 A rover goes alone and comes back in a few minutes. A crew stays out longer, carries more, camps, goes underground, and can do things at a site that no machine can. It costs credits and supplies, and people can get hurt.
 
-You need nothing but credits to begin: no research, no special ship.
+You need nothing but credits to begin: no research, no special ship. From a Haven or a Leviathan you can also [send a crew in a small ship](capital-ships.md#sending-a-crew-down): they work by themselves while you fly on, and the rules for leaving them are easier.
 
 | | Rover | Crew |
 |---|---|---|
