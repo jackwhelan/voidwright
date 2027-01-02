@@ -109,6 +109,8 @@ The Contracts tab has a card for your own jobs, those of colonies, those of pilo
 
 # Prices that show their age
 
+**Dropped.** The exchange shows every offer as it is now, everywhere.
+
 ## What players do, and why
 
 You see prices of places you have been, **as you last saw them**. Going there, or asking someone who has, is worth something. Traders get a reason to travel.
@@ -126,6 +128,8 @@ You see prices of places you have been, **as you last saw them**. Going there, o
 Solo has the same. The server only keeps a pilot's own list, about 5 KB, and never sends prices they have not seen.
 
 # The guest gift limit
+
+**Not built, and needed [before strangers join](what-is-left.md#safety-gaps).**
 
 A guest account is free to make, and each has its own selling limit. Someone could make ten, sell ore and send all the credits to one pilot.
 
