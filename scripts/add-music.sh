@@ -4,8 +4,8 @@ set -euo pipefail
 cd_to="$(cd "$(dirname "$0")/.." && pwd)/src/music"
 situation="${1:-}" file="${2:-}"
 case "$situation" in
-  menu | explore | station | planet | jump | ambush | battle) ;;
-  *) echo "Usage: $0 menu|explore|station|planet|jump|ambush|battle <audio file>" >&2; exit 2 ;;
+  menu | explore | station | planet | jump | fight | ambush | battle) ;;
+  *) echo "Usage: $0 menu|explore|station|planet|jump|fight|ambush|battle <audio file>" >&2; exit 2 ;;
 esac
 [ -f "$file" ] || { echo "No such file: $file" >&2; exit 2; }
 name="$(basename "${file%.*}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')"
