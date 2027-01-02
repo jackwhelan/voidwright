@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 func (d *deepSites) of(ore catalog.ResourceID) (out []*deepSite) {
@@ -78,29 +79,40 @@ func TestVeryRareOreIsPlacedWithTheSecret(t *testing.T) {
 	}
 }
 
-// Nobody may get stuck: a Meridian must reach what each ward is made of with the ward before it.
+// Chance alone places the ore, so somebody could get stuck. This tells when a change makes that likely: a Meridian
+// should reach what each ward is made of with the ward before it, in almost every galaxy.
 func TestVeryRareOreIsInReach(t *testing.T) {
 	t.Parallel() // long, and only reads the rules
 	w := newContractWorld(t)
-	reach := map[string]map[string]bool{}
+	reach := map[int]map[string]bool{3: wardReach(w.starList, w.starIndex, 3), 4: wardReach(w.starList, w.starIndex, 4)}
+	stuck := 0
 	for i := range 40 {
 		d := makeDeep(deepKey{w.worldSeed, fmt.Sprint("secret ", i), int64(i), ""}, w.starList, w.starIndex)
-		for _, need := range catalog.Rules.DeepVeins.AtLeast {
-			key := fmt.Sprint(need.Hazard, need.WithinLY)
-			if reach[key] == nil {
-				reach[key] = wardReach(w.starList, w.starIndex, need.Hazard, need.WithinLY)
-			}
-			n := 0
-			for _, s := range d.of(need.Ore) {
-				if reach[key][s.star.ID] {
-					n++
-				}
-			}
-			if n < need.Systems {
-				t.Errorf("secret %d: %d systems with %s in reach, want %d", i, n, need.Ore, need.Systems)
+		for ore, hazard := range map[catalog.ResourceID]int{catalog.ResourceVoidglass: 3, catalog.ResourceChronite: 4, catalog.ResourceNeutronium: 4} {
+			if !slices.ContainsFunc(d.of(ore), func(s *deepSite) bool { return reach[hazard][s.star.ID] }) {
+				stuck++
 			}
 		}
 	}
+	if stuck > 1 {
+		t.Errorf("an ore is out of reach %d times in 40 galaxies", stuck)
+	}
+}
+
+// wardReach is where a Meridian with a tier III drive gets to by way of systems within a hazard level.
+func wardReach(stars []catalog.StarSystemDef, index universe.StarIndex, hazard int) map[string]bool {
+	ly := math.Round(catalog.Modules["drive_t3"].JumpRangeLY*catalog.Hulls[catalog.HullMeridian].JumpRangeMult*10) / 10
+	at := slices.IndexFunc(stars, func(s catalog.StarSystemDef) bool { return s.ID == catalog.CoreHomeSystemID })
+	seen, queue := map[string]bool{stars[at].ID: true}, []catalog.StarSystemDef{stars[at]}
+	for i := 0; i < len(queue); i++ {
+		index.Near(queue[i].X, queue[i].Y, ly, func(o catalog.StarSystemDef, _ float64) {
+			if o.HazardLevel <= hazard && !seen[o.ID] {
+				seen[o.ID] = true
+				queue = append(queue, o)
+			}
+		})
+	}
+	return seen
 }
 
 func TestPingNarrowsDownVeryRareOre(t *testing.T) {
@@ -148,11 +160,19 @@ func TestPingNarrowsDownVeryRareOre(t *testing.T) {
 		t.Errorf("a ping from nearer gave %+v after %+v", n, r)
 	}
 
+	// Anomaly Mapping halves the circle, and does not name the system.
+	delete(ps.DeepNotes, s.vein.ID)
+	w.deepPingLocked(ps, from, 100)
+	plain := ps.DeepNotes[s.vein.ID]
 	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchAnomalyMapping)
-	w.deepPingLocked(ps, near, 100)
-	i := slices.IndexFunc(readings(t, w, "worker"), func(x catalog.DeepReading) bool { return x.SystemID == s.star.ID && x.Ore == "" })
-	if i < 0 {
-		t.Error("Anomaly Mapping does not name the system")
+	w.deepPingLocked(ps, from, 100)
+	m := ps.DeepNotes[s.vein.ID]
+	if off := math.Hypot(m.X-s.star.X, m.Y-s.star.Y); m.RadiusLY == 0 || m.RadiusLY > plain.RadiusLY*0.7 || off > m.RadiusLY {
+		t.Errorf("Anomaly Mapping gave %+v after %+v", m, plain)
+	}
+	// Nor do the two circles together: with the same draw, the system would lie as far beyond the second as that from the first.
+	if grow := m.RadiusLY / plain.RadiusLY; math.Hypot((m.X-grow*plain.X)/(1-grow)-s.star.X, (m.Y-grow*plain.Y)/(1-grow)-s.star.Y) < 0.5 {
+		t.Error("two circles give the system away")
 	}
 	hides("with Anomaly Mapping")
 
@@ -256,6 +276,23 @@ func TestNeutroniumMoves(t *testing.T) {
 	}
 	if now := w.deepLocked().byID[still.vein.ID]; now == nil || now.vein != still.vein || now.name != still.name {
 		t.Error("Voidglass moved or changed too")
+	}
+}
+
+func TestEveryShipCanLiveEverywhereWithTheBestWard(t *testing.T) {
+	for id, hull := range catalog.Hulls {
+		shield := "shield_t3"
+		if hull.Heavy {
+			shield = "shield_h"
+		}
+		ship := newShip(1, id)
+		ship.Core["shield"] = shield
+		for ward, want := range map[string]int{"ward_t2": 3 + hull.InnateHazardRating, "ward_t3": catalog.WorstHazard} {
+			ship.Bays[0] = ward
+			if got := ship.HazardRating(); got != want {
+				t.Errorf("%s with %s: hazard rating %d, want %d", id, ward, got, want)
+			}
+		}
 	}
 }
 

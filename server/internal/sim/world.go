@@ -509,6 +509,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				} else { // from before research took time
 					ps.UnlockedResearch = upgradeResearch(ps.UnlockedResearch)
 				}
+				ps.UnlockedResearch, ps.ResearchQueue = splitWards(ps.UnlockedResearch, ps.ResearchQueue)
 				ps.StatsTracker = saved.StatsTracker
 				if saved.MilestonesFlags != nil {
 					ps.MilestonesFlags = saved.MilestonesFlags

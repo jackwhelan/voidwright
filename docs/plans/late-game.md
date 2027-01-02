@@ -158,13 +158,13 @@ Siege Shielding is needed only for capital ships, which arrive in the same phase
 |---|---|---|---|---|
 | **Shielded Holds** | 3 | 25% of your cargo survives the loss of your ship and goes to your Cradle warehouse. Never relics or crates. | Heavy Hull Yards | Here |
 | **Expedition Rovers** | 3 | More crew and equipment | Survey Probes | Colonies |
-| **Anomaly Mapping** | 3 | Pings point towards unusual readings | Survey Probes | Production |
+| **Anomaly Mapping** | 3 | Smaller circles around unusual readings | Survey Probes | Production |
 | **Fortified Outposts** | 3 | Each defence level counts 4 defence points instead of 3 | Patrol Escorts | Here |
 | **Convoy Doctrine** | 3 | Each escort counts 3 defence points instead of 2 | Patrol Escorts | Here |
 | **Extreme Habitats** | 3 | Colonies grow past Settlement on worlds of 1.8 g or more and on volcanic worlds | Colony Domes, Hostile Environment Suits | Colonies |
 | **Colony Specialisation** | 3 | Choose industry, science, farming or trade | Colony Domes | Colonies |
 | **Relay Networks** | 3 | [Relay passes](#relay-passes) and discounts | Jump Relays | Here |
-| **Deep Wards** | 4 | Both wards for ships | Grav-Forging | Production |
+| **Deep Wards** | 4 | Both wards for ships. Built as two projects, [Voidglass Wards and Neutronium Wards](wear-and-wards.md#after-jacks-review) | Grav-Forging | Production |
 | **Siege Shielding** | 4 | Raids are 25% weaker, and the warning lasts 40 minutes instead of 20 | Fortified Outposts | Here |
 | **Climate Works** | 4 | Slowly improves one bad trait of a planet | Extreme Habitats | Colonies |
 | **Caretaker Systems** | 4 | Colonies use 25% fewer maintenance parts, and governors can spend a reserve fund while you are away | Colony Specialisation | Colonies |

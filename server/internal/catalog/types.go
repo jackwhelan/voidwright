@@ -144,7 +144,8 @@ const (
 	ResearchFieldRepairs       ResearchID = "field_repairs"
 	ResearchSurveyProbes       ResearchID = "survey_probes"
 	ResearchAnomalyMapping     ResearchID = "anomaly_mapping"
-	ResearchDeepWards          ResearchID = "deep_wards"
+	ResearchVoidglassWards     ResearchID = "voidglass_wards"
+	ResearchNeutroniumWards    ResearchID = "neutronium_wards"
 )
 
 type AutomatedShipRole string

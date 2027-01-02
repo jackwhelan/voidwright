@@ -243,7 +243,7 @@ func (w *World) tellOfVeinLocked(ps *PlayerSession) {
 		}
 	}
 	if best != nil {
-		w.noteDeepLocked(ps, here, best, hasResearch(ps, catalog.ResearchAnomalyMapping))
+		w.noteDeepLocked(ps, here, best)
 	}
 }
 

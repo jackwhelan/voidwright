@@ -24,7 +24,7 @@ import (
 
 const deepStateKey = "deepVeins"
 
-// movingOre has its veins elsewhere after each Rules.DeepVeins.MoveDays, and they never grow back in place.
+// movingOre has its veins elsewhere after each Rules.DeepVeins.MoveDays.
 const movingOre = catalog.ResourceNeutronium
 
 type deepSite struct {
@@ -142,10 +142,6 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 		return out
 	}
 
-	type candidate struct {
-		star  *catalog.StarSystemDef
-		score float64 // it has the ore below 1
-	}
 	var hidden []catalog.ResourceID
 	for _, id := range catalog.ResourceOrder {
 		if catalog.Resources[id].Hidden {
@@ -153,8 +149,6 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 		}
 	}
 	d := &deepSites{turn: key.turn, byID: map[string]*deepSite{}, bySystem: map[string][]*deepSite{}}
-	all := map[catalog.ResourceID][]candidate{}
-	var extra []candidate
 	moving := fmt.Sprintf("deep-veins-%d", key.turn)
 	add := func(ore catalog.ResourceID, s catalog.StarSystemDef) {
 		turn := "deep-veins"
@@ -186,35 +180,13 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 					chance *= rules.BlackHoleMult
 				}
 			}
-			score := fraction(roll[4*n:]) / chance
-			all[ore] = append(all[ore], candidate{s, score})
-			if ore == newly[s.ID] && score >= 1 && score < map[catalog.ResourceID]float64{catalog.ResourceVoidglass: rules.NebulaMult, catalog.ResourceChronite: rules.BlackHoleMult}[ore] {
-				extra = append(extra, candidate{s, score}) // only adds, so no vein that a pilot knows is gone
+			score, below := fraction(roll[4*n:])/chance, 1.0
+			if ore == newly[s.ID] { // only adds, so no vein that a pilot knows is gone
+				below = map[catalog.ResourceID]float64{catalog.ResourceVoidglass: rules.NebulaMult, catalog.ResourceChronite: rules.BlackHoleMult}[ore]
 			}
-		}
-	}
-
-	for _, ore := range hidden {
-		for _, c := range all[ore] {
-			if c.score < 1 {
-				add(ore, *c.star)
+			if score < below {
+				add(ore, *s)
 			}
-		}
-	}
-	// Nobody may get stuck: where chance left too few in reach, those that came closest get the ore too.
-	for _, need := range rules.AtLeast {
-		reach := wardReach(stars, index, need.Hazard, need.WithinLY)
-		in := slices.DeleteFunc(slices.Clone(all[need.Ore]), func(c candidate) bool { return !reach[c.star.ID] })
-		slices.SortStableFunc(in, func(a, b candidate) int { return cmp.Compare(a.score, b.score) })
-		for _, c := range in[:min(need.Systems, len(in))] {
-			if c.score >= 1 {
-				add(need.Ore, *c.star)
-			}
-		}
-	}
-	for _, c := range extra {
-		if ore := newly[c.star.ID]; !slices.ContainsFunc(d.bySystem[c.star.ID], func(s *deepSite) bool { return s.vein.ResourceID == ore }) {
-			add(ore, *c.star)
 		}
 	}
 	slices.SortFunc(d.list, func(a, b *deepSite) int { return cmp.Compare(a.vein.ID, b.vein.ID) })
@@ -255,22 +227,6 @@ func newMarks(sky string, stars []catalog.StarSystemDef, index universe.StarInde
 	return out
 }
 
-// wardReach is where a Meridian with a tier III drive gets to by way of systems within a hazard level.
-func wardReach(stars []catalog.StarSystemDef, index universe.StarIndex, hazard int, withinLY float64) map[string]bool {
-	ly := math.Round(catalog.Modules["drive_t3"].JumpRangeLY*catalog.Hulls[catalog.HullMeridian].JumpRangeMult*10) / 10
-	at := slices.IndexFunc(stars, func(s catalog.StarSystemDef) bool { return s.ID == catalog.CoreHomeSystemID })
-	seen, queue := map[string]bool{stars[at].ID: true}, []catalog.StarSystemDef{stars[at]}
-	for i := 0; i < len(queue); i++ {
-		index.Near(queue[i].X, queue[i].Y, ly, func(o catalog.StarSystemDef, _ float64) {
-			if o.HazardLevel <= hazard && o.DistanceLY <= withinLY && !seen[o.ID] {
-				seen[o.ID] = true
-				queue = append(queue, o)
-			}
-		})
-	}
-	return seen
-}
-
 func (d *deepSites) add(ore catalog.ResourceID, star catalog.StarSystemDef, key [sha256.Size]byte) {
 	s := &deepSite{star: star, key: key}
 	at, def := s.draw("vein"), catalog.Resources[ore]
@@ -301,9 +257,6 @@ func (w *World) deepUnitsLocked(s *deepSite) int {
 
 // growMs is how long a vein takes to grow by one unit.
 func growMs(s *deepSite) int64 {
-	if s.vein.ResourceID == movingOre {
-		return math.MaxInt64
-	}
 	return int64(catalog.Resources[s.vein.ResourceID].RefillHours * 3600_000 / float64(s.vein.MaxAmount))
 }
 
@@ -401,28 +354,17 @@ func (w *World) saveDeepLocked() {
 	}
 }
 
-// deepPingLocked is part of a deep-space ping. It reports the veins in range, more exactly from nearby, or by
-// the names of their systems with Anomaly Mapping, but never what they hold.
+// deepPingLocked is part of a deep-space ping. It reports the veins in range, more exactly from nearby and with
+// Anomaly Mapping, but never what they hold or which system it is.
 func (w *World) deepPingLocked(ps *PlayerSession, cur catalog.StarSystemDef, rangeLY float64) {
-	mapped := hasResearch(ps, catalog.ResearchAnomalyMapping)
-	if !mapped {
-		rangeLY *= catalog.Rules.DeepVeins.PingShare
-	}
-	type reading struct {
-		s  *deepSite
-		ly float64
-	}
-	var in []reading
-	w.starIndex.Near(cur.X, cur.Y, rangeLY, func(star catalog.StarSystemDef, ly float64) {
+	var in []*deepSite
+	w.starIndex.Near(cur.X, cur.Y, rangeLY*catalog.Rules.DeepVeins.PingShare, func(star catalog.StarSystemDef, _ float64) {
 		if star.Security != catalog.SecurityDeepVoid {
 			return // near home there is nothing to work out
 		}
 		for _, s := range w.deepLocked().bySystem[star.ID] {
 			if star.ID != cur.ID && w.deepUnitsLocked(s) > 0 {
-				if !mapped {
-					ly = 0 // the order they are told in must not say which is nearest
-				}
-				in = append(in, reading{s, ly})
+				in = append(in, s)
 			}
 		}
 	})
@@ -432,10 +374,11 @@ func (w *World) deepPingLocked(ps *PlayerSession, cur catalog.StarSystemDef, ran
 		}
 		return
 	}
-	slices.SortFunc(in, func(a, b reading) int { return cmp.Or(cmp.Compare(a.ly, b.ly), cmp.Compare(a.s.name, b.s.name)) })
+	// The order they are told in must not say which is nearest.
+	slices.SortFunc(in, func(a, b *deepSite) int { return cmp.Compare(a.name, b.name) })
 	news := false
-	for _, r := range in {
-		news = w.noteDeepLocked(ps, cur, r.s, mapped) || news
+	for _, s := range in {
+		news = w.noteDeepLocked(ps, cur, s) || news
 	}
 	if !news {
 		w.pushEvent(ps, "info", "No unusual readings but those on your map.")
@@ -443,23 +386,23 @@ func (w *World) deepPingLocked(ps *PlayerSession, cur catalog.StarSystemDef, ran
 }
 
 // noteDeepLocked puts a vein on a pilot's map if that tells them something new, and reports whether it did.
-func (w *World) noteDeepLocked(ps *PlayerSession, cur catalog.StarSystemDef, s *deepSite, mapped bool) bool {
+func (w *World) noteDeepLocked(ps *PlayerSession, cur catalog.StarSystemDef, s *deepSite) bool {
 	n, known := ps.DeepNotes[s.vein.ID]
 	if known && n.RadiusLY == 0 {
 		return false
 	}
-	now := deepNote{X: s.star.X, Y: s.star.Y, SeenAtMs: w.now().UnixMilli()}
-	if mapped {
-		ps.noteDeep(s.vein.ID, now)
-		w.pushEvent(ps, "success", "Unusual readings come from "+s.star.Name+". Something very rare is there.")
-		return true
+	now, use := deepNote{SeenAtMs: w.now().UnixMilli()}, "from "+cur.ID
+	ly := math.Hypot(s.star.X-cur.X, s.star.Y-cur.Y)
+	if hasResearch(ps, catalog.ResearchAnomalyMapping) {
+		ly *= catalog.Rules.DeepVeins.MappedCircles
+		use = "mapped " + use // or the circles before and after the research would line up with the system
 	}
-	now.RadiusLY = deepCircle(math.Hypot(s.star.X-cur.X, s.star.Y-cur.Y))
+	now.RadiusLY = deepCircle(ly)
 	if known && n.RadiusLY <= now.RadiusLY {
 		return false
 	}
 	// The same ping from the same place always draws the same circle, so repeating it tells nothing more.
-	from := s.draw("from " + cur.ID)
+	from := s.draw(use)
 	angle, off := fraction(from[0:])*math.Pi*2, fraction(from[4:])*0.85*now.RadiusLY
 	now.X, now.Y = roundTo(s.star.X+math.Cos(angle)*off, 10), roundTo(s.star.Y+math.Sin(angle)*off, 10)
 	ps.noteDeep(s.vein.ID, now)

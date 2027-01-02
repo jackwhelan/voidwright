@@ -57,6 +57,26 @@ func TestResearchSurvivesRestart(t *testing.T) {
 	if got := w.players["p1"].UnlockedResearch; !slices.Equal(got, want) {
 		t.Fatalf("old save has %v, want %v", got, want)
 	}
+
+	for old, want := range map[string]struct {
+		done  []catalog.ResearchID
+		queue []catalog.ResearchJob
+	}{
+		`"unlockedResearch":["deep_wards","fleet_ai"],"researchQueue":[]`: {[]catalog.ResearchID{"voidglass_wards", "neutronium_wards", "fleet_ai"}, []catalog.ResearchJob{}},
+		`"unlockedResearch":[],"researchQueue":[{"id":"deep_wards","secLeft":1e9}]`: {[]catalog.ResearchID{},
+			[]catalog.ResearchJob{{ID: "voidglass_wards", SecLeft: 1e9}, {ID: "neutronium_wards"}}},
+	} {
+		if err := st.SavePlayerState(ctx, "p1", "core-0", `{"currentSystemId":"core-0",`+old+`}`, "", 2); err != nil {
+			t.Fatal(err)
+		}
+		ps := start().players["p1"]
+		if len(ps.ResearchQueue) > 0 {
+			ps.ResearchQueue[0].SecLeft = math.Round(ps.ResearchQueue[0].SecLeft/1e6) * 1e6 // some time has passed
+		}
+		if !slices.Equal(ps.UnlockedResearch, want.done) || !slices.Equal(ps.ResearchQueue, want.queue) {
+			t.Errorf("%s became %v and %v", old, ps.UnlockedResearch, ps.ResearchQueue)
+		}
+	}
 }
 
 func TestResearchRunsWhileOfflineAndLabsSpeedItUp(t *testing.T) {
