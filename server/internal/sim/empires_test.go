@@ -479,11 +479,7 @@ func TestTwentyColoniesInFiveMinutesADay(t *testing.T) {
 			homes++
 		}
 		do(t, w, "p", fmt.Sprintf(`{"type":"SET_PLAN","outpostId":"outpost-%d","plan":"city","budget":1000}`, n))
-	}
-	for i := range ps.Outposts {
-		if op := &ps.Outposts[i]; op.Governor.Home == "" { // one setting for all of a governor's colonies
-			do(t, w, "p", fmt.Sprintf(`{"type":"SET_DELIVERY","outpostId":%q,"own":true,"buy":true,"keep":0,"all":true}`, op.ID))
-		}
+		do(t, w, "p", fmt.Sprintf(`{"type":"SET_DELIVERY","outpostId":"outpost-%d","own":true,"buy":true,"keep":0}`, n))
 	}
 	for _, o := range ps.Outposts { // a pilot who owns this much has relays for deliveries
 		w.sharedStructures = append(w.sharedStructures, catalog.SharedModularStructure{

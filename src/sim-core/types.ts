@@ -1826,7 +1826,7 @@ export type SimCommand =
   | { type: 'CLOSE_RAID_REPORTS' }
   | { type: 'GO_AWAY' | 'COME_BACK' }
   | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }
-  | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number; /** For every colony of its governor. */ all?: boolean }
+  | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   /** Between a city and its owner's warehouse, while landed there. All of it without `units`. */
   | { type: 'MOVE_AT_PORT'; resourceId: ResourceId; units?: number; toCity: boolean }
