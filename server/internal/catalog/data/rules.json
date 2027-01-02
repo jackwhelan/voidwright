@@ -217,7 +217,7 @@
       "ringFrom": 1.35, "ringAt": 0.3, "ringOff": 0.11, "ringSpeed": 1.15, "ringLate": 0.6, "missShare": 0.33
     },
     "break": {
-      "share": 0.6, "near": 75, "far": 400, "maxSpeed": 95, "reach": 95, "aimOff": 0.24,
+      "share": 0.6, "rest": 0.35, "byHand": 1.4, "near": 75, "far": 400, "maxSpeed": 95, "reach": 95, "aimOff": 0.24,
       "burnSec": 1.3, "pieceSec": 0.8, "pieces": 3, "bits": 5,
       "pieceSpeed": 24, "bitSpeed": 32, "coreSpeed": 55, "bitSec": 15,
       "pullRange": 50, "pull": 420, "scoop": 15

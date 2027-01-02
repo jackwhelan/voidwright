@@ -337,9 +337,11 @@ type GameRules struct {
 			MissShare   float64 `json:"missShare"`
 		} `json:"crack"`
 		Break struct {
-			Share      float64 `json:"share"` // how much less one asteroid breaks into, as pieces near the ship come in fast
-			Near       float64 `json:"near"`  // from here the pilot has the helm
-			Far        float64 `json:"far"`   // further out the work is over
+			Share      float64 `json:"share"`  // how much less one asteroid breaks into, as pieces near the ship come in fast
+			Rest       float64 `json:"rest"`   // what is left is broken along with a portion if it is at most this share of one
+			ByHand     float64 `json:"byHand"` // how much faster the laser burns when the pilot aims it
+			Near       float64 `json:"near"`   // from here the pilot has the helm
+			Far        float64 `json:"far"`    // further out the work is over
 			MaxSpeed   float64 `json:"maxSpeed"`
 			Reach      float64 `json:"reach"`
 			AimOff     float64 `json:"aimOff"` // radians

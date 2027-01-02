@@ -80,7 +80,9 @@ Your speed is that of your [mining lasers](ships.md#slots) × your hull's bonus 
 
 - Steer with your left thumb or W A S D. Burn the bright spots on the side that faces you, and the asteroid breaks into pieces.
 - Break the pieces again, and fly near the ore that drifts out to scoop it up. Ore that you miss goes back into the asteroid after 15 seconds.
-- **Aim myself** gives you the laser too: your right thumb or the mouse points it.
+- **Aim myself** gives you the laser too: your right thumb or the mouse points it. It then burns 40% faster, so a good shot fills the hold a little sooner.
+
+With the ship aiming, both ways are equally fast.
 
 **Stop mining** ends either of them. If drones come, press **Combat**. Ships that are too big to mine cannot do this.
 
