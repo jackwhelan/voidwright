@@ -523,8 +523,6 @@ export interface Raid {
   turrets?: number;
   down?: number;
   credits: number;
-  /** This player was paid for a raid today. */
-  paid: boolean;
   damageDone: number;
   damageNeed: number;
 }

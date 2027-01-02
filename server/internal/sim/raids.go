@@ -23,14 +23,13 @@ const raidSalt int32 = 20717
 
 // raidState is saved with its pilot.
 type raidState struct {
-	Clock   float64              `json:"clock,omitempty"`   // seconds until the next warning, at full speed
-	Number  int                  `json:"number,omitempty"`  // raids so far. The first takes nothing.
-	Away    int                  `json:"away,omitempty"`    // raids in this absence
-	Last    string               `json:"last,omitempty"`    // holding ID of the last target
-	Unkept  map[string]float64   `json:"unkept,omitempty"`  // by holding, seconds since its defences were looked after
-	Warned  map[string]bool      `json:"warned,omitempty"`  // systems whose owner knows that they are about to be unsafe
-	Peace   float64              `json:"peace,omitempty"`   // seconds without raids, from helping to beat a stronghold
-	PaidDay int64                `json:"paidDay,omitempty"` // the day after the one they were last paid on
+	Clock   float64              `json:"clock,omitempty"`  // seconds until the next warning, at full speed
+	Number  int                  `json:"number,omitempty"` // raids so far. The first takes nothing.
+	Away    int                  `json:"away,omitempty"`   // raids in this absence
+	Last    string               `json:"last,omitempty"`   // holding ID of the last target
+	Unkept  map[string]float64   `json:"unkept,omitempty"` // by holding, seconds since its defences were looked after
+	Warned  map[string]bool      `json:"warned,omitempty"` // systems whose owner knows that they are about to be unsafe
+	Peace   float64              `json:"peace,omitempty"`  // seconds without raids, from helping to beat a stronghold
 	Now     *raid                `json:"now,omitempty"`
 	Reports []catalog.RaidReport `json:"reports,omitempty"` // newest first
 
@@ -737,17 +736,12 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 	w.savePlayerLocked(context.Background(), ps)
 }
 
-// payRaiderLocked rewards a pilot who helped to destroy a raid, once a day.
+// payRaiderLocked rewards a pilot who helped to destroy a raid, each time.
 func (w *World) payRaiderLocked(ps *PlayerSession, r *raid) {
 	if ps == nil || r.Damage[ps.ID] < catalog.Encounters.Raid.MinDamage {
 		return
 	}
 	ps.did("raids")
-	if w.raidPaidLocked(ps) {
-		w.pushEvent(ps, "info", "You were already paid for a raid today. Wrecks are still yours to salvage.")
-		return
-	}
-	ps.Raids.PaidDay = w.boardDay() + 1
 	w.rewardLocked(ps, r.level().Credits, r.level().Goods, "You helped to save "+r.Name)
 }
 
@@ -760,8 +754,6 @@ func safeReward(hazard int) (int64, map[catalog.ResourceID]int) {
 	}
 	return int64(float64(level.Credits) * share), goods
 }
-
-func (w *World) raidPaidLocked(ps *PlayerSession) bool { return ps.Raids.PaidDay == w.boardDay()+1 }
 
 // turretsOf counts what drones can shoot down at a place.
 func turretsOf(h *holding) (n int) {
@@ -1059,7 +1051,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		}
 		one := catalog.Raid{ID: r.ID, HoldingID: r.HoldingID, Name: h.name, PlaceID: r.PlaceID, SystemID: r.SystemID, Owner: owner.Callsign, Mine: mine, Hazard: r.Hazard,
 			Need: r.strength(owner), Points: p[r.SystemID], Free: r.Free, Arrived: r.Arrived, SecLeft: math.Ceil(r.SecLeft), Wave: r.Wave, Waves: len(r.level().Waves),
-			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, Paid: w.raidPaidLocked(ps), DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
+			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
 		if !r.Arrived && r.SecLeft > 120 {
 			one.SecLeft = about(r.SecLeft, 60)
 		}

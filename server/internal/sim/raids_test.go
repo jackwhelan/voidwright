@@ -258,7 +258,7 @@ func TestFightingARaid(t *testing.T) {
 		if ps.Raids.Now != nil || len(ps.Raids.Reports) != 1 || !ps.Raids.Reports[0].Beaten || op.Raided.Slower != 0 || ps.Player.Credits < credits+level.Credits { // and bounties
 			t.Errorf("hazard %d: %+v, %d cr", hazard, ps.Raids, ps.Player.Credits-credits)
 		}
-		// The second raid of a day pays nothing.
+		// A second raid on the same day pays in full again.
 		credits = ps.Player.Credits
 		w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 1)
 		for range 100 {
@@ -268,7 +268,7 @@ func TestFightingARaid(t *testing.T) {
 			ps.Player.Hull = 1e6
 			kill(w, ps, inst)
 		}
-		if ps.Raids.Now != nil || ps.Player.Credits >= credits+level.Credits {
+		if ps.Raids.Now != nil || ps.Player.Credits < credits+level.Credits {
 			t.Errorf("hazard %d: the second raid paid %d cr", hazard, ps.Player.Credits-credits)
 		}
 	}
@@ -602,7 +602,6 @@ func TestDefencesEarnAShare(t *testing.T) {
 		}
 		return ps.Player.Credits - had
 	}
-	tomorrow := func() { ps.Raids.PaidDay = 0 }
 	data := func() int { return ps.Warehouses[catalog.CoreHomeSystemID]["data_combat"] }
 
 	if got := raid(3, 0, 0); got != 250 || data() != 12 {
@@ -614,17 +613,15 @@ func TestDefencesEarnAShare(t *testing.T) {
 	if got := raid(3, 3, 200); got != 1000 || data() != 74 {
 		t.Errorf("a full win after it: %d cr and %d data", got, data())
 	}
-	if got := raid(3, 3, 200); got != 0 {
+	if got := raid(3, 3, 200); got != 1000 {
 		t.Errorf("a second full win: %d cr", got)
 	}
 	if got := raid(3, 0, 0); got != 250 {
 		t.Errorf("safe after a full win: %d cr", got)
 	}
-	tomorrow()
 	if got := raid(3, 1, 200); got != 250 {
 		t.Errorf("helping defences that need no help: %d cr", got)
 	}
-	tomorrow()
 	if got := raid(2, 1, 200); got != 0 {
 		t.Errorf("defences that needed help: %d cr", got)
 	}
@@ -634,7 +631,6 @@ func TestDefencesEarnAShare(t *testing.T) {
 	if got := raid(0, 3, 200); got != 1000 {
 		t.Errorf("a full win: %d cr", got)
 	}
-	tomorrow()
 	ps.Online = false
 	if got := raid(3, 0, 0); got != 250 {
 		t.Errorf("safe while away: %d cr", got)
@@ -725,7 +721,7 @@ func TestRaidIsSaved(t *testing.T) {
 	op := addColony(t, w, "p", ps.CurrentSystemID)
 	op.Raided.Slower, op.Raided.RepairSec = 25, 5000
 	setHazard(w, op.SystemID, 3)
-	ps.Raids = raidState{Number: 3, Clock: 5000, Away: 1, PaidDay: 9, Reports: []catalog.RaidReport{{Name: "A"}}}
+	ps.Raids = raidState{Number: 3, Clock: 5000, Away: 1, Reports: []catalog.RaidReport{{Name: "A"}}}
 	w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 1)
 	steps(w, 3)
 	inst.State.Drones = nil
@@ -741,7 +737,7 @@ func TestRaidIsSaved(t *testing.T) {
 	w = start()
 	ps = w.players["p"]
 	r := ps.Raids.Now
-	if r == nil || r.Cleared != 1 || r.Wave != 1 || !r.Arrived || r.Damage["p"] != 120 || w.raids[r.SystemID] != ps || ps.Raids.PaidDay != 9 || len(ps.Raids.Reports) != 1 || ps.Outposts[0].Raided.Slower != 25 {
+	if r == nil || r.Cleared != 1 || r.Wave != 1 || !r.Arrived || r.Damage["p"] != 120 || w.raids[r.SystemID] != ps || len(ps.Raids.Reports) != 1 || ps.Outposts[0].Raided.Slower != 25 {
 		t.Fatalf("after a restart: %+v", ps.Raids)
 	}
 	w.SetPlayerOnline("p", true)

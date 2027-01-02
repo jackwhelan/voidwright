@@ -35,7 +35,7 @@ export function raidToShow(snap: SimStateSnapshot, hidden: Set<string>): Raid | 
 export function raidText(r: Raid, here: boolean, away: string, docked = false): string {
   const what = r.mine ? r.name : `${r.owner}'s ${r.name}`;
   if (r.arrived) {
-    const share = !here ? '' : docked ? ' Undock to fight them.' : r.paid ? ' You were already paid for a raid today.' : r.damageDone >= r.damageNeed ? ' Your reward is secured if every wave falls.' : ` Destroy every wave for ${r.credits.toLocaleString()} cr.`;
+    const share = !here ? '' : docked ? ' Undock to fight them.' : r.damageDone >= r.damageNeed ? ' Your reward is secured if every wave falls.' : ` Destroy every wave for ${r.credits.toLocaleString()} cr.`;
     const down = here && r.down ? ` ${r.down} of ${r.turrets} turrets and shields are down until it is over.` : '';
     return `Raid on ${what}${away} · ${r.wave ? `wave ${r.wave} of ${r.waves}` : 'they are here'} · defence ${r.points} of ${r.need}.${r.oreAtRisk && r.mine ? ` ${r.oreAtRisk.toLocaleString()} ore at stake.` : ''}${down}${share}`;
   }

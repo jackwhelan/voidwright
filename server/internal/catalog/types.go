@@ -1015,7 +1015,6 @@ type Raid struct {
 	Turrets    int     `json:"turrets,omitempty"` // with shields, that the place has
 	Down       int     `json:"down,omitempty"`    // of them, shot down until the fight is over
 	Credits    int64   `json:"credits"`           // for each pilot who helps to destroy it
-	Paid       bool    `json:"paid"`              // this player was paid for a raid today
 	DamageDone float64 `json:"damageDone"`
 	DamageNeed float64 `json:"damageNeed"`
 }

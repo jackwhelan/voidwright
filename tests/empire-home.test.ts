@@ -18,7 +18,7 @@ const place = (id: string, over: object = {}) =>
   }) as unknown as SimStateSnapshot['outposts'][0];
 const outpost = (id: string, over: object = {}) => place(id, { tier: 'outpost', hex: undefined, works: undefined, ...over });
 const view = (over: object) => ({ ...start, ...over }) as unknown as SimStateSnapshot;
-const raid = (over: object) => ({ id: 'r', holdingId: 'o', name: 'Rock', placeId: 'x', systemId: far, owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3, oreAtRisk: 24, slower: 50, credits: 0, paid: false, damageDone: 0, damageNeed: 1, ...over });
+const raid = (over: object) => ({ id: 'r', holdingId: 'o', name: 'Rock', placeId: 'x', systemId: far, owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3, oreAtRisk: 24, slower: 50, credits: 0, damageDone: 0, damageNeed: 1, ...over });
 const raids = (over: object) => ({ raids: [], nextMin: 0, awayMin: 0, holdings: {}, reports: [], ...over });
 const ids = (snap: SimStateSnapshot) => getNeeds(snap).map((n) => n.id);
 

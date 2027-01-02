@@ -26,7 +26,7 @@ describe('drone raids', () => {
   const op = { id: 'outpost-1', planetId: 'x-p0', planetName: '<b>Rock</b>', systemId: 'core-1', systemName: 'X', tier: 'outpost', primaryResource: 'ferrite', secondaryResource: 'silicate', richness: 1,
     extractorLevel: 1, refineryLevel: 0, defenseLevel: 1, population: 0, fuelStock: 0, fuelCapacity: 0, storage: {}, storageCapacity: 240, buildPercent: 100, morale: 0, boostPercent: 0, boostSec: 0 } as unknown as SimStateSnapshot['outposts'][0];
   const raid = { id: 'r', holdingId: 'outpost-1', name: 'Rock', placeId: 'x-p0', systemId: 'core-1', owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3,
-    oreAtRisk: 24, slower: 50, credits: 1000, paid: false, damageDone: 0, damageNeed: 100 };
+    oreAtRisk: 24, slower: 50, credits: 1000, damageDone: 0, damageNeed: 100 };
   const st = createInitialEmpireState();
   const view = (over: Partial<NonNullable<SimStateSnapshot['raids']>>, more: Partial<SimStateSnapshot> = {}): SimStateSnapshot => ({
     ...start, outposts: [op], raids: { raids: [], nextMin: 0, awayMin: 0, holdings: { 'outpost-1': { points: 3, need: 8 } }, reports: [], ...over }, ...more });

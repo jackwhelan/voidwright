@@ -234,7 +234,7 @@ Built on 31 December 2026, in one piece with the battles, as Jack chose. The rul
 - **Turrets and shields can be shot down in the fight**, and stand again after it. Jack's rule is that whoever wins on paper also wins the fight, so at least half stay up at a place with enough points, and the points still decide.
 - **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
-- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, for every such raid and apart from the limit of once a day.
+- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, and that no raid reward has a limit of once a day: "if the user is playing enough they should get rewarded".
 - **Repair now** has a price for each size of place, from 250 cr for an outpost to 10,000 cr for a badly damaged city, and buys the parts that are missing. Jack asked for prices that grow with the place on 2 January 2027; before, no repair cost more than 3,000 cr.
 - **Damage slows a colony's mines and Labs only.** Food, people and wages are untouched. At a station it slows the owner's own workshop jobs.
 
@@ -372,7 +372,7 @@ So one good pilot can save a badly defended holding. If you die, the raid carrie
 | 4 | 1,400 cr, 70 Combat Data |
 | 5 | 1,800 cr, 90 Combat Data |
 
-A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later ones that day still give wrecks. Turrets alone earn nothing.
+A helper has done 100 damage. Each pilot is paid for **every raid** they help to destroy, and turrets alone earn their owner a quarter ([as built](#raids-as-built)).
 
 ### Repairs
 
@@ -473,7 +473,7 @@ A phone notification for a raid warning would help, but only if the player turns
 
 | | Effect for each active player in a week |
 |---|---|
-| Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets about 2, some 200 cr a day. With help for others, the average must stay near **400 cr a day**, the production plan's figure. If it is higher, rewards are cut. |
+| Raid rewards | No limit, as Jack decided. Worked out for 2 hours of play a day: 2 to 4 raids a week on a pilot's own places, 660 to 7,100 cr. Pilots who also fight each other's raids earn more. |
 | Strongholds | At most 22,500 cr, for the strongest pilots only |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
 | Repairs | A sink of 250 to 10,000 cr a raid, and a steady use for maintenance parts |
@@ -507,7 +507,7 @@ The rules live in `server/internal/sim/`, with numbers in `server/internal/catal
 
 | What | Where |
 |---|---|
-| Raid clock, raids since the last login, raid under way, last target, day of the last payment | With the player |
+| Raid clock, raids since the last login, raid under way, last target | With the player |
 | Damage and working hours left | On the outpost, colony or station |
 | Doctrines | With the player, as finished projects with a flag |
 | Passes and friends | With the owner's player record |
@@ -577,7 +577,7 @@ The ship line follows the ship plan's own steps.
 |---|---|
 | Raids feel like a chore | Good defences end them for weeks at that hazard, and governors keep them up. Watch how many warnings are ignored, and slow the clock if it is most. |
 | Raids are too weak to matter | Raise strength before raising losses. The limits while offline stay. |
-| Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
+| Players bait raids for rewards | The owner's clock cannot be hurried, so there are at most 4 raids in 24 hours of play |
 | Strongholds become a job for the strongest few | Rewards are once a week, and 4 pilots in tier III ships can beat the near one |
 | Nobody online to help | The near stronghold can be beaten alone in a cruiser |
 | The flagship takes much longer than 225 hours | Ore is the slowest part, then research data. Cut those first. The simulator measures each change. |

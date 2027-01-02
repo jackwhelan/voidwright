@@ -94,7 +94,7 @@ You can also beat a raid yourself, however weak your defences are.
 
 The raid is over after 10 minutes, or once no pilot has been flying there for 1 minute. Being docked, or having closed the game, does not count. In multiplayer, **pilots within 100 light years are called to help** when your defences are not enough. Each extra pilot brings one more patrol drone in every wave, up to 4.
 
-If all waves are destroyed, everyone who did at least 100 damage is paid, once a day:
+If all waves are destroyed, everyone who did at least 100 damage is paid, for every raid:
 
 | Hazard | Credits | Combat Data |
 |---|---|---|
@@ -104,7 +104,7 @@ If all waves are destroyed, everyone who did at least 100 damage is paid, once a
 | 4 | 1,400 | 70 |
 | 5 | 1,800 | 90 |
 
-**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. You earn it for every raid they stop, however many there are in a day, and it takes nothing off what you earn for beating a whole raid yourself.
+**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. You earn it for every raid they stop, however many there are in a day.
 
 The data goes to your warehouse at Cradle Prime. [Bounties](combat.md#daily-bounties) count the drones too.
 
