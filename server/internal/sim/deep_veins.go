@@ -86,7 +86,7 @@ func (w *World) deepTurnLocked() int64 {
 func (w *World) deepLocked() *deepSites {
 	turn := w.deepTurnLocked()
 	if w.deep == nil || w.deep.turn != turn {
-		w.deep = deepOf(deepKey{w.worldSeed, w.surfaceSecret, turn, w.skyMarksLocked()}, w.starIndex)
+		w.deep = deepOf(deepKey{w.worldSeed, w.surfaceSecret, turn, w.skyMarksLocked(turn)}, w.starIndex)
 	}
 	return w.deep
 }
@@ -112,7 +112,7 @@ func deepOf(key deepKey, index universe.StarIndex) *deepSites {
 // prepareDeepLocked works the next places out in the hour before the ore moves, so that no step has to wait for it.
 func (w *World) prepareDeepLocked() {
 	month := catalog.Rules.DeepVeins.MoveDays * 86_400_000
-	next := deepKey{w.worldSeed, w.surfaceSecret, w.deepTurnLocked() + 1, w.skyMarksLocked()}
+	next := deepKey{w.worldSeed, w.surfaceSecret, w.deepTurnLocked() + 1, w.skyMarksLocked(w.deepTurnLocked() + 1)}
 	if w.simulated || w.deepPrepared == next.turn || next.turn*month-w.now().UnixMilli() > 3600_000 {
 		return
 	}
@@ -221,12 +221,17 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 	return d
 }
 
-// skyMarksLocked writes the nebulae and black holes that events left.
-func (w *World) skyMarksLocked() string {
+// skyMarksLocked writes the nebulae and black holes that events left. The ore near one that is a star again stays until
+// all ore moves, so that nobody's clue is lost.
+func (w *World) skyMarksLocked(turn int64) string {
 	var out []string
 	for _, c := range w.sky.Changes {
-		if c.Kind == catalog.SkyNebula || c.Kind == catalog.SkyHole {
-			out = append(out, c.Kind+" "+c.SystemID)
+		kind := c.Kind
+		if kind == catalog.SkyStar && c.AtMs/(catalog.Rules.DeepVeins.MoveDays*86_400_000) >= turn {
+			kind = c.Was
+		}
+		if kind == catalog.SkyNebula || kind == catalog.SkyHole {
+			out = append(out, kind+" "+c.SystemID)
 		}
 	}
 	return strings.Join(out, ",")

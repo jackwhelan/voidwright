@@ -11,10 +11,7 @@ export const SKY = data as unknown as Omit<typeof data, 'comet' | 'nova'> & {
 export const skyEvent = (snap: SimStateSnapshot): SkyEvent | null => snap.sky?.event ?? null;
 
 /** What the pilot will lose unless they shield it. */
-export const unshielded = (snap: SimStateSnapshot): SkyRisk[] => {
-  const e = skyEvent(snap);
-  return e?.phase === 'swell' ? e.atRisk.filter((r) => !r.shielded) : [];
-};
+export const unshielded = (snap: SimStateSnapshot): SkyRisk[] => (snap.sky?.atRisk ?? []).filter((r) => !r.shielded);
 
 /** The event, if it is in the system the pilot is in. */
 export const skyHere = (snap: SimStateSnapshot): SkyEvent | null => {
