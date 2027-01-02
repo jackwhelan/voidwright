@@ -11,7 +11,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
 
-// Friends are pairs of pilots who both said yes. They see where the other is, and open stations, docks and relays to
+// Friends are pairs of pilots who both said yes. They can show where they are, and open stations, docks and relays to
 // each other. Each pilot's save holds the IDs of their friends, never a name, so that nothing is left of somebody who is renamed or deleted.
 
 const (
@@ -77,7 +77,7 @@ func (w *World) friendCommandLocked(ctx context.Context, ps *PlayerSession, head
 	case "DROP_FRIEND":
 		w.unfriendLocked(ctx, ps, c.PlayerID)
 	case "HIDE_WHERE":
-		ps.HideWhere = c.On
+		ps.ShowWhere = !c.On
 	}
 	return true, nil
 }
@@ -236,7 +236,7 @@ func (w *World) mendFriendsLocked() {
 	}
 }
 
-// friendsViewLocked lists a pilot's friends by name, those online first. Who hides looks offline.
+// friendsViewLocked lists a pilot's friends by name, those online first. Whoever has not chosen to show it looks offline.
 func (w *World) friendsViewLocked(ps *PlayerSession) []catalog.Friend {
 	out := make([]catalog.Friend, 0, len(ps.Friends))
 	for _, id := range ps.Friends {
@@ -245,7 +245,7 @@ func (w *World) friendsViewLocked(ps *PlayerSession) []catalog.Friend {
 			continue
 		}
 		f := catalog.Friend{PlayerID: id, Callsign: other.Callsign}
-		if other.Online && !other.HideWhere {
+		if other.Online && other.ShowWhere {
 			f.Online, f.SystemID = true, other.CurrentSystemID
 		}
 		out = append(out, f)

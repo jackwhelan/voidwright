@@ -45,7 +45,7 @@ export function renderFriendsHtml(snap: SimStateSnapshot, st: FriendsUiState): s
       <button id="btn-chat-password" type="button" class="vw-btn vw-btn-primary">Set a password</button></div>`;
   }
   const asks = (mp.friendAsks ?? [])
-    .map((f) => calloutHtml(`${escapeHtml(f.callsign)} wants to be your friend`, 'You would see where the other is, unless you hide it.', `
+    .map((f) => calloutHtml(`${escapeHtml(f.callsign)} wants to be your friend`, 'Friends pay no toll at each other’s relays. Each of you chooses whether to show where you are.', `
       <button type="button" class="vw-btn vw-btn-accent" data-friend-answer="${escapeHtml(f.playerId)}" data-yes="1">Say yes</button>
       <button type="button" class="vw-btn vw-btn-ghost" data-friend-answer="${escapeHtml(f.playerId)}">No</button>`))
     .join('');
@@ -61,14 +61,14 @@ export function renderFriendsHtml(snap: SimStateSnapshot, st: FriendsUiState): s
     .join('');
   return `<div class="vw-friends">
     ${asks}
-    ${rows || '<p class="vw-muted-note">No friends yet. Friends see where the other is, and never pay your relay toll. You can also open stations and ships to friends alone.</p>'}
+    ${rows || '<p class="vw-muted-note">No friends yet. Friends never pay your relay toll, and you can show them where you are. You can also open stations and ships to friends alone.</p>'}
     ${
       mp.friends.length >= MAX_FRIENDS
         ? `<p class="vw-muted-note">You have ${MAX_FRIENDS} friends, which is the most you can have.</p>`
         : `<div class="vw-chat-input-row"><input id="friend-callsign" class="vw-input" type="text" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="Name of a pilot" aria-label="Name of a pilot" />
       <button id="btn-ask-friend" type="button" class="vw-btn vw-btn-primary">Ask</button></div>`
     }
-    <label class="vw-mono-dim"><input id="friends-hide" type="checkbox" ${mp.hideWhere ? 'checked' : ''} /> Look offline to friends</label>
+    <label class="vw-mono-dim"><input id="friends-show" type="checkbox" ${mp.hideWhere ? '' : 'checked'} /> Show friends when I am online, and where</label>
   </div>`;
 }
 
@@ -108,5 +108,5 @@ export function bindFriends(root: HTMLElement, st: FriendsUiState, dispatch: (cm
   name?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') ask();
   });
-  root.querySelector('#friends-hide')?.addEventListener('change', (e) => dispatch({ type: 'HIDE_WHERE', on: (e.target as HTMLInputElement).checked }));
+  root.querySelector('#friends-show')?.addEventListener('change', (e) => dispatch({ type: 'HIDE_WHERE', on: !(e.target as HTMLInputElement).checked }));
 }

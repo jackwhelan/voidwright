@@ -59,7 +59,7 @@ Jack chose this piece first. **Built** on 2 January 2027: the safety gaps and th
 Three things already ask "who may?": a private station, the docks of a capital ship, and a relay with a toll. Passes, lanes and the Warden would add three more lists. **One list answers all of them.**
 
 - **Ask by callsign**, and the other accepts. Up to 50. The request carries no text, and there are **no private messages**, which keeps the game clear of new rules on [strangers writing to children](launch.md#laws-to-check).
-- **Friends see** who is online and in which system. One switch hides it.
+- **Friends see** who is online and in which system. Everyone is hidden until they turn it on, as Jack chose on 2 January 2027, because children can play.
 - **Each of your things has the same three settings:** everyone, friends, only me. Stations and ship docks get "friends" beside what they have now, and a relay gets "friends pass free".
 - **Inviting one pilot aboard** stays, for somebody who is not a friend.
 - Blocking ends a friendship. Guests need a password first, as for chat.
@@ -68,7 +68,7 @@ Three things already ask "who may?": a private station, the docks of a capital s
 
 **This replaces [relay passes](late-game.md#relay-passes).** Selling weekly passes needs a research project, prices, expiry and refunds, for something few pilots would buy. Free passage for friends is what people will ask for.
 
-Saved with the pilot: `friends`, `friendRequests`, `hideWhere`. `AccessMode` gains `FRIENDS`. Commands: `ASK_FRIEND`, `ANSWER_FRIEND`, `DROP_FRIEND`, `HIDE_WHERE`.
+Saved with the pilot: `friends`, `friendRequests`, `showWhere`. `AccessMode` gains `FRIENDS`. Commands: `ASK_FRIEND`, `ANSWER_FRIEND`, `DROP_FRIEND`, `HIDE_WHERE`.
 
 **Tests:** every way to pass on credits or goods, tried by a new guest. A friend, a stranger and a blocked pilot each try every station, dock and toll. Delete one of two friends and look for their name. An app from before still plays.
 

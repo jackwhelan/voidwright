@@ -97,12 +97,12 @@ Open the chat and choose **Friends**. Type the name of a pilot and press **Ask**
 
 | Friends | |
 |---|---|
-| See where you are | Your line shows that you are online, and in which system. Tap a friend, then **Set course**, to find their system on the map |
+| See where you are, if you turn it on | Your line then shows that you are online, and in which system. Tap a friend, then **Set course**, to find their system on the map |
 | Pay no toll | At your [relays](travel.md#jump-relays) |
 | Dock where you let them | Open a [station](stations.md#access-tolls-and-tax-multiplayer) or the docks of a [Caravan](cruisers.md#the-caravan) or [Haven](capital-ships.md#the-haven-as-a-home) to **Friends**, and strangers stay out |
 
 - You can have 50 friends. Your chat button shows a dot when somebody asks you.
-- **Look offline to friends** hides that you are online and where you are. It stays on until you turn it off.
+- You look offline to friends until you tick **Show friends when I am online, and where**. Each of you decides that for yourself, so a friend who seems offline may only not show it.
 - If you press **No**, they are not told. Asking you again within 30 days does nothing.
 - To end a friendship, tap the friend and press **Remove friend** twice. They are not told either. [Blocking](#reporting-and-blocking) someone ends it too.
 - There are no private messages. Friends talk in the chat, where everyone can read it.
