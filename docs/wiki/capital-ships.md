@@ -2,10 +2,12 @@
 
 The **Monolith** and the **Haven** are nearly twice as long as a [cruiser](cruisers.md), and only the flagship, the [**Leviathan**](#the-leviathan), is bigger. They are built, crewed, steered, left behind and repaired as cruisers are, so read that page first. This one says what is different.
 
+**Only capital ships, the Leviathan included, break the [shields of the far Hive stronghold](strongholds.md#the-shields-of-the-far-stronghold).** Nobody destroys it without one.
+
 |  | **Monolith** | **Haven** |
 |---|---|---|
 | Role | Battleship | Carrier |
-| What for | [Hive strongholds](strongholds.md), even the far one alone | A home for you, three small ships and six friends |
+| What for | [Hive strongholds](strongholds.md), even the far one alone | A home for you, three small ships and six friends. It can open the [far stronghold](strongholds.md#the-shields-of-the-far-stronghold) for them too |
 | Hull points | 7,000 | 5,000 |
 | Shield | 2.8 times the generator's | 2.4 times the generator's |
 | Hold | 500 m³ | 1,500 m³ |

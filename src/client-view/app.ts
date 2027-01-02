@@ -1759,7 +1759,7 @@ export class VoidwrightApp {
       const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
-      text = strongholdText(fortHere, true, !snap.multiplayer);
+      text = strongholdText(fortHere, true, !snap.multiplayer, p.hullId, snap.activeSystem.drones.filter((d) => d.sealed).length);
       if (!p.dockedStationId && canBegin) {
         const to = { id: fortHere.id, systemId: snap.currentSystemId };
         if (dist > ENCOUNTERS.stronghold.wakeRange * 0.8) {
@@ -1773,7 +1773,7 @@ export class VoidwrightApp {
     } else if (fortAway?.systemId && !here && !this.combat.active) {
       const target = starById(snap.knownStars, fortAway.systemId);
       if (target) {
-        text = `${strongholdText(fortAway, false, !snap.multiplayer)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
+        text = `${strongholdText(fortAway, false, !snap.multiplayer, p.hullId)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
         action = 'Show on map';
         next = { kind: 'map', to: { id: fortAway.id, systemId: target.id, x: 0, y: 0 } };
       }

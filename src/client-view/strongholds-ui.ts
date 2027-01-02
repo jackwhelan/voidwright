@@ -1,26 +1,41 @@
+import { HULLS } from '../sim-core/catalog';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { formatEta } from '../sim-core/queries';
-import type { DroneEntity, Stronghold } from '../sim-core/types';
+import type { DroneEntity, HullId, Stronghold } from '../sim-core/types';
 
 export const HIVE_COLOR = '#e06fa8';
 
 export const strongholdLevel = (s: Stronghold) => ENCOUNTERS.stronghold.levels[s.level - 1] ?? ENCOUNTERS.stronghold.levels[0];
 
-/** What a Hive stronghold is doing, in a line. */
-export function strongholdText(s: Stronghold, here: boolean, solo = false): string {
+/** Only these break the shields of the far stronghold. */
+export const isCapital = (hull: HullId) => HULLS[hull]?.yard?.at === 'great_slip';
+
+/** A part of a stronghold that the player's own ship can't harm now. */
+export const closedTo = (d: DroneEntity, hull: HullId) => !!d.covered || (!!d.sealed && !isCapital(hull));
+
+/** What a Hive stronghold is doing, in a line. `hull` is what the player flies, and `sealed` how many pylons still have their shield. */
+export function strongholdText(s: Stronghold, here: boolean, solo = false, hull: HullId = 'vesper', sealed = 0): string {
   const name = `Hive stronghold ${s.name}`;
   if (s.state === 'quiet') {
-    return `${name} · ${s.secLeft > 0 ? `rebuilding. It can be attacked in ${formatEta(s.secLeft)}.` : `bring ${solo ? '' : `${strongholdLevel(s).pilots} well-armed pilots, or `}a ${s.level > 1 ? 'battleship' : 'cruiser'}. It must fall in one go.`}`;
+    return `${name} · ${s.secLeft > 0 ? `rebuilding. It can be attacked in ${formatEta(s.secLeft)}.` : needs(s, solo, hull)}`;
   }
-  if (s.state === 'waking') return `${name} · the fight begins in ${formatEta(s.secLeft)}. ${here ? 'Get ready.' : 'Gather there.'}`;
+  if (s.state === 'waking') return `${name} · the fight begins in ${formatEta(s.secLeft)}. ${here ? 'Get ready.' : 'Gather there.'}${strongholdLevel(s).seal && !isCapital(hull) ? ' It takes a capital ship.' : ''}`;
   const parts = ['pylon', 'hangar'][s.phase - 1];
   const goal = parts ? `Destroy the ${s.left === 1 ? `last ${parts}` : `${s.left} ${parts}s`}` : 'Destroy the heart';
-  const share = !here ? '' : s.damageDone >= s.damageNeed ? ' Your share is secured if it falls.' : ' Do your part to earn a share.';
+  const share = !here ? '' : s.damageDone >= s.damageNeed ? s.share && s.share < 1 ? ` You have done ${Math.round(s.share * 100)}% of the damage.` : ' Your share is secured if it falls.' : ' Do your part to earn a share.';
+  // Others have nothing else to shoot at until the first shield is gone.
+  if (here && sealed > 0 && (isCapital(hull) || sealed >= s.left)) return `${isCapital(hull) ? `Break the shield${sealed === 1 ? ' of the last pylon' : `s of ${sealed} pylons`}. Only a ship like yours can` : 'Only a capital ship breaks the shields of the pylons. Keep the drones off it'} · ${Math.ceil(s.hull * 100)}% left.`;
   return `${here ? goal : `${name} is under attack`} · ${Math.ceil(s.hull * 100)}% left.${share}`;
 }
 
+function needs(s: Stronghold, solo: boolean, hull: HullId): string {
+  const { pilots, seal } = strongholdLevel(s);
+  if (seal) return isCapital(hull) ? 'your capital ship can break its shields. It must fall in one go.' : `only a capital ship can break its shields: a Monolith, Haven or Leviathan.${solo ? '' : ' Anyone can help.'}`;
+  return `bring ${solo ? '' : `${pilots} well-armed pilots, or `}a ${s.level > 1 ? 'battleship' : 'cruiser'}. It must fall in one go.`;
+}
+
 /** What keeps a part from harm. */
-export const coverOf = (d: DroneEntity) => (d.variant === 'hive_heart' ? 'By the hangars' : 'By the pylons');
+export const coverOf = (d: DroneEntity) => (d.sealed ? 'By a shield that only a capital ship breaks' : d.variant === 'hive_heart' ? 'By the hangars' : 'By the pylons');
 
 /** The places of its pylons and then its hangars, in space and in units of the picture. */
 export function partsOf(s: Stronghold): { at: [number, number]; x: number; y: number; pylon: boolean }[] {

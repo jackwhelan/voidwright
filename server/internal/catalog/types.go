@@ -515,6 +515,7 @@ type DroneEntity struct {
 	LeaveIn         float64            `json:"-"`                 // for visitors with nobody to hunt
 	CallID          string             `json:"-"`                 // belongs to this distress call or nest, and stays until it ends
 	Covered         bool               `json:"covered,omitempty"` // nothing harms it, as other parts of its stronghold still stand
+	Sealed          bool               `json:"sealed,omitempty"`  // only the guns of a capital ship harm it, until its shield breaks
 	Launched        bool               `json:"-"`                 // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
@@ -1114,6 +1115,7 @@ type Stronghold struct {
 	Helpers    int             `json:"helpers"` // pilots who have earned a share
 	DamageDone float64         `json:"damageDone"`
 	DamageNeed float64         `json:"damageNeed"`
+	Share      float64         `json:"share"` // of the reward that would be the pilot's now, from 0 to 1
 }
 
 // BountyProgress is a job on the game's board as one player sees it.

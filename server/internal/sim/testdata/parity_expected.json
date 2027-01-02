@@ -61,7 +61,7 @@
     ],
     "trip": 1
    },
-   "earned": 50055,
+   "earned": 77555,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -160,7 +160,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 999976.25,
+   "hullPoints": 1000000,
    "insurance": [
     "none",
     0,
@@ -1889,17 +1889,17 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 57,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -1965,7 +1965,7 @@
     ],
     "trip": 1
    },
-   "earned": 50380,
+   "earned": 77880,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -3778,18 +3778,18 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 57,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "ferrite": 10,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -13859,7 +13859,7 @@
     ],
     "trip": 1
    },
-   "earned": 40130,
+   "earned": 67630,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -13958,7 +13958,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 999976.25,
+   "hullPoints": 1000000,
    "insurance": [
     "none",
     0,
@@ -15675,17 +15675,17 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 58,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -19292,7 +19292,7 @@
     ],
     "trip": 1
    },
-   "earned": 50380,
+   "earned": 77880,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -21113,18 +21113,18 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 57,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "ferrite": 10,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -28762,20 +28762,20 @@
   },
   "a stronghold taken apart": {
    "beaten": true,
-   "credits": 157800,
+   "credits": 165300,
    "goods": {
-    "aetherite": 100,
+    "aetherite": 160,
     "alloy": 65,
     "circuitry": 67,
-    "data_combat": 380,
+    "data_combat": 560,
     "deuterium": 2358,
     "heavy_frame": 45,
     "helion3": 289,
-    "hive_core": 7,
+    "hive_core": 11,
     "hull_frame": 71,
     "plate": 60,
     "power_unit": 40,
-    "relic": 63,
+    "relic": 64,
     "silicate": 102
    },
    "peace": 168,
@@ -28787,6 +28787,8 @@
        -1913.949464,
        330.250724,
        13500,
+       0,
+       false,
        false
       ],
       [
@@ -28794,6 +28796,8 @@
        -1913.949464,
        -173.749276,
        13500,
+       0,
+       false,
        false
       ],
       [
@@ -28801,6 +28805,8 @@
        -2277.949464,
        330.250724,
        13500,
+       0,
+       false,
        false
       ],
       [
@@ -28808,6 +28814,8 @@
        -2277.949464,
        -173.749276,
        13500,
+       0,
+       false,
        false
       ],
       [
@@ -28815,27 +28823,35 @@
        -1840.449464,
        57.250724,
        30000,
-       true
+       0,
+       true,
+       false
       ],
       [
        "hive_hangar",
        -2358.449464,
        88.750724,
        30000,
-       true
+       0,
+       true,
+       false
       ],
       [
        "hive_heart",
        -2095.949464,
        78.250724,
        112500,
-       true
+       7500,
+       true,
+       false
       ],
       [
        "scout",
        -1763.316622,
        191.530835,
        165,
+       100,
+       false,
        false
       ],
       [
@@ -28843,6 +28859,8 @@
        -1747.820597,
        -50.682125,
        165,
+       100,
+       false,
        false
       ]
      ],
@@ -28857,6 +28875,8 @@
        -1840.449464,
        57.250724,
        30000,
+       0,
+       false,
        false
       ],
       [
@@ -28864,6 +28884,8 @@
        -2358.449464,
        88.750724,
        30000,
+       0,
+       false,
        false
       ],
       [
@@ -28871,13 +28893,17 @@
        -2095.949464,
        78.250724,
        112500,
-       true
+       7500,
+       true,
+       false
       ],
       [
        "scout",
        -1751.833894,
        206.003811,
        165,
+       100,
+       false,
        false
       ],
       [
@@ -28885,6 +28911,8 @@
        -1723.826042,
        -73.691477,
        165,
+       100,
+       false,
        false
       ],
       [
@@ -28892,6 +28920,8 @@
        -1617.752548,
        172.29795,
        42,
+       0,
+       false,
        false
       ],
       [
@@ -28899,6 +28929,8 @@
        -1704.587751,
        109.539317,
        42,
+       0,
+       false,
        false
       ],
       [
@@ -28906,6 +28938,8 @@
        -1682.784667,
        15.492091,
        42,
+       0,
+       false,
        false
       ]
      ],
@@ -28920,6 +28954,8 @@
        -2095.949464,
        78.250724,
        112500,
+       7500,
+       false,
        false
       ],
       [
@@ -28927,6 +28963,8 @@
        -1780.751756,
        167.417842,
        165,
+       100,
+       false,
        false
       ],
       [
@@ -28934,6 +28972,8 @@
        -1693.099594,
        -93.561077,
        165,
+       100,
+       false,
        false
       ],
       [
@@ -28941,6 +28981,8 @@
        -1553.792249,
        167.361968,
        42,
+       0,
+       false,
        false
       ],
       [
@@ -28948,6 +28990,8 @@
        -1667.477978,
        153.230695,
        42,
+       0,
+       false,
        false
       ],
       [
@@ -28955,6 +28999,8 @@
        -1709.635193,
        64.119451,
        42,
+       0,
+       false,
        false
       ]
      ],
@@ -28978,6 +29024,7 @@
     "phase": 0,
     "radiusLY": 0,
     "secLeft": 0,
+    "share": 0,
     "state": "quiet",
     "systemId": "cluster-vela-1",
     "x": -2095.949464,
@@ -30108,7 +30155,7 @@
     ],
     "trip": 1
    },
-   "earned": 50380,
+   "earned": 77880,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -30207,7 +30254,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 999976.25,
+   "hullPoints": 1000000,
    "insurance": [
     "none",
     0,
@@ -31951,17 +31998,17 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 57,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -35903,7 +35950,7 @@
     ],
     "trip": 1
    },
-   "earned": 49780,
+   "earned": 77280,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -36002,7 +36049,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 999976.25,
+   "hullPoints": 1000000,
    "insurance": [
     "none",
     0,
@@ -37729,17 +37776,17 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 57,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -66266,7 +66313,7 @@
     ],
     "trip": 1
    },
-   "earned": 49780,
+   "earned": 77280,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -66365,7 +66412,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 999976.25,
+   "hullPoints": 1000000,
    "insurance": [
     "none",
     0,
@@ -68092,17 +68139,17 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 57,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }
@@ -82559,6 +82606,268 @@
     4
    ]
   },
+  "the far stronghold, in a capital ship": {
+   "beaten": true,
+   "credits": 185300,
+   "goods": {
+    "aetherite": 320,
+    "alloy": 65,
+    "circuitry": 67,
+    "data_combat": 1060,
+    "deuterium": 2358,
+    "heavy_frame": 45,
+    "helion3": 289,
+    "hive_core": 23,
+    "hull_frame": 71,
+    "plate": 60,
+    "power_unit": 40,
+    "relic": 68,
+    "silicate": 102
+   },
+   "peace": 168,
+   "runs": [
+    {
+     "drones": [
+      [
+       "hive_pylon",
+       -1871.949464,
+       302.250724,
+       19800,
+       6000,
+       false,
+       true
+      ],
+      [
+       "hive_pylon",
+       -1871.949464,
+       -145.749276,
+       19800,
+       6000,
+       false,
+       true
+      ],
+      [
+       "hive_pylon",
+       -2319.949464,
+       302.250724,
+       19800,
+       6000,
+       false,
+       true
+      ],
+      [
+       "hive_pylon",
+       -2319.949464,
+       -145.749276,
+       19800,
+       6000,
+       false,
+       true
+      ],
+      [
+       "hive_hangar",
+       -1822.949464,
+       78.250724,
+       44000,
+       0,
+       true,
+       false
+      ],
+      [
+       "hive_hangar",
+       -2368.949464,
+       78.250724,
+       44000,
+       0,
+       true,
+       false
+      ],
+      [
+       "hive_heart",
+       -2095.949464,
+       78.250724,
+       165000,
+       11000,
+       true,
+       false
+      ],
+      [
+       "scout",
+       -1751.757151,
+       241.361995,
+       165,
+       100,
+       false,
+       false
+      ],
+      [
+       "scout",
+       -1749.806712,
+       -88.443747,
+       165,
+       100,
+       false,
+       false
+      ]
+     ],
+     "hull": 1,
+     "left": 4,
+     "phase": 1
+    },
+    {
+     "drones": [
+      [
+       "hive_hangar",
+       -1822.949464,
+       78.250724,
+       44000,
+       0,
+       false,
+       false
+      ],
+      [
+       "hive_hangar",
+       -2368.949464,
+       78.250724,
+       44000,
+       0,
+       false,
+       false
+      ],
+      [
+       "hive_heart",
+       -2095.949464,
+       78.250724,
+       165000,
+       11000,
+       true,
+       false
+      ],
+      [
+       "scout",
+       -1757.372582,
+       238.427418,
+       165,
+       100,
+       false,
+       false
+      ],
+      [
+       "scout",
+       -1708.867125,
+       -103.592024,
+       165,
+       100,
+       false,
+       false
+      ],
+      [
+       "minelayer",
+       -2096.886855,
+       164.37409,
+       155,
+       100,
+       false,
+       false
+      ],
+      [
+       "minelayer",
+       -2028.306661,
+       24.934952,
+       155,
+       100,
+       false,
+       false
+      ]
+     ],
+     "hull": 0.761589,
+     "left": 2,
+     "phase": 2
+    },
+    {
+     "drones": [
+      [
+       "hive_heart",
+       -2095.949464,
+       78.250724,
+       165000,
+       11000,
+       false,
+       false
+      ],
+      [
+       "scout",
+       -1798.869662,
+       206.446793,
+       165,
+       100,
+       false,
+       false
+      ],
+      [
+       "scout",
+       -1689.45514,
+       -104.949512,
+       165,
+       100,
+       false,
+       false
+      ],
+      [
+       "minelayer",
+       -2177.025994,
+       49.186845,
+       155,
+       100,
+       false,
+       false
+      ],
+      [
+       "minelayer",
+       -2181.805412,
+       85.096824,
+       155,
+       100,
+       false,
+       false
+      ],
+      [
+       "scout",
+       -1840.78321,
+       139.698758,
+       165,
+       100,
+       false,
+       false
+      ]
+     ],
+     "hull": 0.496689,
+     "left": 1,
+     "phase": 3
+    }
+   ],
+   "start": {
+    "clues": 0,
+    "damageDone": 0,
+    "damageNeed": 5000,
+    "helpers": 0,
+    "hull": 1,
+    "id": "stronghold-3-3",
+    "left": 0,
+    "level": 3,
+    "mapX": 22.414049,
+    "mapY": -11.024628,
+    "name": "Hollow Crown",
+    "phase": 0,
+    "radiusLY": 0,
+    "secLeft": 0,
+    "share": 0,
+    "state": "quiet",
+    "systemId": "cluster-vela-1",
+    "x": -2095.949464,
+    "y": 78.250724
+   }
+  },
   "three Towns with one governor": {
    "allowance": 24000,
    "cargo": {},
@@ -82620,7 +82929,7 @@
     ],
     "trip": 1
    },
-   "earned": 37855,
+   "earned": 65355,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -82719,7 +83028,7 @@
    "fleetUnpaid": false,
    "fuel": 110,
    "hull": "halberd",
-   "hullPoints": 999976.25,
+   "hullPoints": 1000000,
    "insurance": [
     "none",
     0,
@@ -84365,18 +84674,18 @@
      "silicate": 223
     },
     "core-0": {
-     "aetherite": 100,
+     "aetherite": 320,
      "alloy": 65,
      "circuitry": 67,
-     "data_combat": 380,
+     "data_combat": 1060,
      "deuterium": 2358,
      "heavy_frame": 45,
      "helion3": 289,
-     "hive_core": 7,
+     "hive_core": 23,
      "hull_frame": 71,
      "plate": 60,
      "power_unit": 40,
-     "relic": 63,
+     "relic": 68,
      "silicate": 102
     }
    }

@@ -64,7 +64,7 @@ export const ENCOUNTERS = encounters as unknown as {
     clues: number;
     /** World units to one of `pylonAt` and `hangarAt`. */
     size: number;
-    levels: { label: string; look: 'comb' | 'husk' | 'crown'; pilots: number; pylonAt: [number, number][]; hangarAt: [number, number][] }[];
+    levels: { label: string; look: 'comb' | 'husk' | 'crown'; pilots: number; /** Shield of each pylon, which only capital ships can break. */ seal?: number; pylonAt: [number, number][]; hangarAt: [number, number][] }[];
   };
   raid: {
     points: { turret: number; shield: number; defence: number; escort: number; wards: Record<string, number> };

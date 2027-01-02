@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -47,6 +48,10 @@ func besiege(t *testing.T, w *World, ps *PlayerSession, inst *SystemInstance) {
 		d := &inst.State.Drones[i]
 		if catalog.DroneTypes[d.Variant].Fixed != (crew > 2 || parts == 0) && !d.Covered && (target == nil || worth(d) < worth(target)) {
 			target = d
+		}
+		if d.Sealed && flyingCapital(ps) { // what only this ship can do
+			target = d
+			break
 		}
 		if p.Aim != nil && p.Aim.TargetID == d.ID {
 			target = d
@@ -91,6 +96,7 @@ func siegeTime(t *testing.T, level int, limit float64, fleet ...catalog.HullID) 
 		pilots = append(pilots, armed(w, ps, chassis, repeat(guns[i%len(guns)]+"_t3", catalog.Hulls[chassis].Mounts)))
 	}
 	w.openStrongholdLocked(h)
+	beaten := *h // keeps the damage map
 	for ; sec < limit && h.State == catalog.StrongholdFight; sec += 0.05 {
 		before := 0.0
 		for _, s := range pilots {
@@ -107,6 +113,12 @@ func siegeTime(t *testing.T, level int, limit float64, fleet ...catalog.HullID) 
 			before -= vitality(s.ps)
 		}
 		hurt += math.Max(0, before)
+	}
+	if len(fleet) > 1 {
+		shares, rewards := beaten.shares()
+		for i, s := range pilots {
+			t.Logf("%s: %.0f%% of %.1f rewards", fleet[i], shares[s.ps.ID]*100, rewards)
+		}
 	}
 	return sec, hurt / float64(len(fleet)) / (sec / 60)
 }
@@ -342,6 +354,129 @@ func TestStrongholdFallsInThreePhases(t *testing.T) {
 	}
 }
 
+// The pylons of the far one have shields that only a capital ship breaks. After that everyone can hurt them.
+func TestTheFarStrongholdNeedsACapitalShip(t *testing.T) {
+	w := newContractWorld(t)
+	for _, h := range w.strongholds[:2] {
+		if h.level().Seal != 0 {
+			t.Fatalf("stronghold %d needs a capital ship too", h.Level)
+		}
+	}
+	h := w.strongholds[2]
+	small, big := atStronghold(w, "worker", h), atStronghold(w, "issuer", h)
+	inst := w.ensureSystem(h.SystemID)
+	heard := len(small.Events)
+	w.openStrongholdLocked(h)
+	if got := small.Events[heard:]; len(got) != 1 || !strings.Contains(got[0].Message, "No capital ship is here") {
+		t.Fatalf("pilots were not told: %+v", got)
+	}
+	pylon := &inst.State.Drones[slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.Variant == catalog.DronePylon })]
+	hit := func(ps *PlayerSession, amount float64) {
+		t.Helper()
+		i := slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.ID == pylon.ID })
+		w.hitDroneLocked(inst, i, ps.ID, catalog.WeaponRailgun, amount, 1, 1)
+	}
+	for _, hull := range []catalog.HullID{catalog.HullAegis, catalog.HullRampart} {
+		small.Player.HullID = hull
+		hit(small, 1e7)
+		if pylon.Shield != h.level().Seal || pylon.Hull != pylon.MaxHull || h.damage[small.ID] != 0 {
+			t.Fatalf("a %s hurt a shielded pylon: %+v", hull, pylon)
+		}
+		if small.Player.X, small.Player.Y = pylon.X+100, pylon.Y; w.returnTargetLocked(small, inst, 2000) != nil {
+			t.Fatalf("the guns of a %s look for a pylon they can't hurt", hull)
+		}
+	}
+	// Turrets and patrols belong to nobody in a capital ship.
+	damageDrone(inst.State.Drones, pylon, 1e7, 1, 1, 1)
+	if pylon.Shield != h.level().Seal {
+		t.Fatal("a turret broke the shield")
+	}
+	for _, hull := range []catalog.HullID{catalog.HullMonolith, catalog.HullHaven, catalog.HullLeviathan} {
+		big.Player.HullID = hull
+		pylon.Shield, pylon.Sealed = h.level().Seal, true
+		hit(big, 1000)
+		if pylon.Shield != h.level().Seal-1000 || !pylon.Sealed {
+			t.Fatalf("a %s left the shield at %.0f", hull, pylon.Shield)
+		}
+		hit(small, 1e7)
+		if pylon.Shield != h.level().Seal-1000 {
+			t.Fatal("a small ship hurt a damaged shield")
+		}
+		hit(big, 1e4)
+		if pylon.Sealed || pylon.Shield != 0 {
+			t.Fatalf("a %s did not break the shield: %+v", hull, pylon)
+		}
+	}
+	was := pylon.Hull
+	if hit(small, 1000); pylon.Hull >= was || h.damage[small.ID] == 0 {
+		t.Fatal("a small ship can't hurt a pylon whose shield is gone")
+	}
+}
+
+func TestStrongholdRewardsAreSharedByDamage(t *testing.T) {
+	d := catalog.Encounters.Stronghold
+	for _, tc := range []struct {
+		name    string
+		damage  []float64 // the first two are pilots, and the rest add up as others would
+		rewards float64
+		first   float64 // share
+	}{
+		{"alone", []float64{150_000}, 1, 1},
+		{"two who did the same", []float64{80_000, 80_000}, 2, 0.5},
+		{"a second account that does the least it can", []float64{150_000, 3000}, 1.15, 150.0 / 153},
+		{"one who did too little", []float64{150_000, 2999}, 1, 1},
+	} {
+		w := newContractWorld(t)
+		h := w.strongholds[0]
+		level := h.level()
+		var pilots []*PlayerSession
+		paid := 0.0
+		cores, relics := 0, 0
+		for i, dealt := range tc.damage {
+			ps := atStronghold(w, []string{"worker", "issuer"}[i], h)
+			h.damage[ps.ID] = dealt
+			pilots, paid = append(pilots, ps), paid-float64(ps.Player.Credits)
+		}
+		if got := known(w, pilots[0], h); got != nil {
+			t.Fatal("known too early")
+		}
+		w.findStrongholdLocked(pilots[0], h)
+		if got := known(w, pilots[0], h).Share; math.Abs(got-tc.first) > 0.006 {
+			t.Errorf("%s: the screen says %.2f", tc.name, got)
+		}
+		before := pilots[0].Player.Credits
+		w.beatStrongholdLocked(h)
+		for _, ps := range pilots {
+			paid += float64(ps.Player.Credits)
+			cores += ps.Warehouses["core-0"][catalog.ResourceHiveCore]
+			relics += ps.Warehouses["core-0"][catalog.ResourceRelic]
+		}
+		if want := float64(level.Credits) * tc.rewards; math.Abs(paid-want) > 1 {
+			t.Errorf("%s: %.0f credits in all, want %.0f", tc.name, paid, want)
+		}
+		if want := float64(level.Credits) * tc.rewards * tc.first; math.Abs(float64(pilots[0].Player.Credits-before)-want) > 1 {
+			t.Errorf("%s: the first gets %d, want %.0f", tc.name, pilots[0].Player.Credits-before, want)
+		}
+		if cores != int(math.Round(float64(level.Cores)*tc.rewards)) || relics != int(math.Round(float64(level.Relics)*tc.rewards)) {
+			t.Errorf("%s: %d cores and %d relics in all", tc.name, cores, relics)
+		}
+		for i, ps := range pilots {
+			if got := ps.Raids.Peace == d.PeaceHours*3600; got != (tc.damage[i] >= h.DamageNeed) {
+				t.Errorf("%s: pilot %d has peace: %v", tc.name, i, got)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		units  int
+		shares []float64
+		want   []int
+	}{{6, []float64{0.9, 0.1}, []int{5, 1}}, {2, []float64{0.4, 0.3, 0.3}, []int{1, 1, 0}}, {0, []float64{1}, []int{0}}, {7, []float64{0.5, 0.5}, []int{4, 3}}} {
+		if got := divide(tc.units, tc.shares); !slices.Equal(got, tc.want) {
+			t.Errorf("%d by %v: %v, want %v", tc.units, tc.shares, got, tc.want)
+		}
+	}
+}
+
 func TestStrongholdMustFallInOneGo(t *testing.T) {
 	w := newContractWorld(t)
 	d, h := catalog.Encounters.Stronghold, w.strongholds[0]
@@ -460,8 +595,9 @@ func TestSieges(t *testing.T) {
 		{1, slices.Repeat([]catalog.HullID{halberd}, 2), 6, 13, 3000},
 		{2, slices.Repeat([]catalog.HullID{rampart}, 2), 7, 16, 4000},
 		{2, slices.Repeat([]catalog.HullID{aegis}, 6), 5, 12, 3500},
-		{3, slices.Repeat([]catalog.HullID{rampart}, 3), 7, 18, 4000},
-		{3, slices.Repeat([]catalog.HullID{aegis}, 8), 5, 14, 3500},
+		{3, []catalog.HullID{catalog.HullHaven, rampart, rampart}, 7, 18, 4000},
+		{3, append([]catalog.HullID{catalog.HullHaven}, slices.Repeat([]catalog.HullID{aegis}, 7)...), 5, 14, 3500},
+		{3, append([]catalog.HullID{monolith}, slices.Repeat([]catalog.HullID{aegis}, 7)...), 4, 14, 3500},
 		{1, []catalog.HullID{monolith}, 3, 9, 4000},
 		{3, []catalog.HullID{monolith}, 8, 18, 4000},
 		{3, []catalog.HullID{monolith, catalog.HullHaven}, 5, 13, 4000},

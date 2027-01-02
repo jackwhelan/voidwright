@@ -2,6 +2,7 @@ import { RESOURCES } from '../sim-core/catalog';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { formatEta, sharedStations } from '../sim-core/queries';
 import { researchBonus } from '../sim-core/research';
+import { strongholdLevel } from './strongholds-ui';
 import type { Raid, RaidReport, ResourceId, SimStateSnapshot, Stronghold } from '../sim-core/types';
 import { icon } from './icons';
 import { calloutHtml, rowHtml } from './ui-kit';
@@ -92,7 +93,7 @@ function strongholdHtml(snap: SimStateSnapshot, escape: Escape): string {
   if (!all.length) return '';
   const { clues, peaceHours } = ENCOUNTERS.stronghold;
   const row = (s: Stronghold) => s.systemId
-    ? rowHtml({ icon: 'ui_scan', title: escape(s.name), sub: `In ${escape(snap.knownStars.find((k) => k.id === s.systemId)?.name ?? s.systemId)}. Show it on the map`, attrs: `data-emp-map="${escape(s.systemId)}"` })
+    ? rowHtml({ icon: 'ui_scan', title: escape(s.name), sub: `In ${escape(snap.knownStars.find((k) => k.id === s.systemId)?.name ?? s.systemId)}. ${strongholdLevel(s).seal ? 'It takes a capital ship. ' : ''}Show it on the map`, attrs: `data-emp-map="${escape(s.systemId)}"` })
     : calloutHtml(`${escape(s.name)}: clue ${s.clues} of ${clues}`, 'A circle on your map shows about where it is. Another raid near it brings a clue, or two if you destroy every wave.');
   return `<div class="vw-rows" data-testid="stronghold"><h3>Raids come from Hive strongholds</h3>
     <p class="vw-muted-note">Pilots who help to destroy one have no raids for ${peaceHours / 24} days.</p>${all.map(row).join('')}</div>`;

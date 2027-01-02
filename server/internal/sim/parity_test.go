@@ -336,6 +336,10 @@ func TestRecordedResults(t *testing.T) {
 			check(step.Name, got)
 		case "stronghold":
 			inst, p := parityPlace(w, ps, 9000)
+			flown := p.HullID
+			if catalog.Encounters.Stronghold.Levels[step.Slot-1].Seal > 0 {
+				p.HullID = catalog.HullMonolith
+			}
 			h := w.placeStrongholdLocked(step.Slot, 3, inst.State.Star.ID)
 			w.strongholds, w.nests, w.calls = []*stronghold{h}, nil, nil
 			start := toJSON(h.Stronghold)
@@ -353,12 +357,13 @@ func TestRecordedResults(t *testing.T) {
 				}
 				drones := make([]interface{}, 0)
 				for _, d := range inst.State.Drones {
-					drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.Covered})
+					drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.Shield, d.Covered, d.Sealed})
 				}
 				runs = append(runs, object{"phase": h.Phase, "left": h.Left, "hull": h.Hull, "drones": drones})
 				destroyParts(w, h, ps.ID)
 			}
 			w.stepStrongholdLocked(inst, 0.05)
+			p.HullID = flown
 			check(step.Name, object{"start": start, "runs": runs, "beaten": h.State == catalog.StrongholdReturning, "peace": w.raidsViewLocked(ps).PeaceHours, "credits": ps.Player.Credits, "goods": toJSON(ps.Warehouses["core-0"])})
 		case "raid":
 			ps.CurrentSystemID = step.SystemID

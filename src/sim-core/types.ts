@@ -369,6 +369,8 @@ export interface DroneEntity {
   callId?: string;
   /** Part of a stronghold that can't be harmed until others are gone. */
   covered?: boolean;
+  /** Its shield lets through only what a capital ship shoots, until it breaks. */
+  sealed?: boolean;
   /** By a Hive carrier or stronghold. There is nothing to salvage. */
   launched?: boolean;
 }
@@ -441,6 +443,8 @@ export interface Stronghold {
   helpers: number;
   damageDone: number;
   damageNeed: number;
+  /** Of the reward that would be the player's now, from 0 to 1. Missing from older servers. */
+  share?: number;
 }
 
 /** A Hive nest as the player sees it. */
