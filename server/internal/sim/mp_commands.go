@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -24,6 +25,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 	ctx := context.Background()
 	now := time.Now().UnixMilli()
 
+	if did, err := w.friendCommandLocked(ctx, ps, cmdType, raw); did {
+		return true, err
+	}
 	switch cmdType {
 	case "SEND_CHAT":
 		var c struct {
@@ -264,7 +268,7 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			AccessMode  catalog.AccessMode `json:"accessMode"`
 			TollCredits float64            `json:"tollCredits"`
 		}
-		if json.Unmarshal(raw, &c) != nil || (c.AccessMode != catalog.AccessPublic && c.AccessMode != catalog.AccessPrivate) {
+		if json.Unmarshal(raw, &c) != nil || !slices.Contains([]catalog.AccessMode{catalog.AccessPublic, catalog.AccessFriends, catalog.AccessPrivate}, c.AccessMode) {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid relay access mode."}
 		}
 		if !isFinite(c.TollCredits) || c.TollCredits < 0 || c.TollCredits > 50000 {

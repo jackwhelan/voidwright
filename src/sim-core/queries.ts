@@ -352,6 +352,12 @@ const NO_STATIONS: SharedModularStructure[] = [];
 export const sharedStations = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'gameStations'>): SharedModularStructure[] =>
   snap.multiplayer?.sharedStructures ?? snap.gameStations ?? NO_STATIONS;
 
+export const isFriend = (mp: SimStateSnapshot['multiplayer'], playerId: string): boolean => mp?.friends?.some((f) => f.playerId === playerId) ?? false;
+
+/** Whether the pilot may dock at a station of another and use what it has. Mirrors mayUseLocked in server/internal/sim/friends.go. */
+export const mayUse = (snap: Pick<SimStateSnapshot, 'multiplayer'>, s: SharedModularStructure): boolean =>
+  s.accessMode === 'PUBLIC' || (s.accessMode === 'FRIENDS' && isFriend(snap.multiplayer, s.ownerId));
+
 /** Every station, each one once. */
 export const allStations = (snap: StationsSeen): (ModularStructure | SharedModularStructure)[] => {
   const shared = sharedStations(snap);
@@ -360,7 +366,7 @@ export const allStations = (snap: StationsSeen): (ModularStructure | SharedModul
 };
 
 /**
- * Tolls due for a relay jump, one per end of the link. An end is free when you own a relay there
+ * Tolls due for a relay jump, one per end of the link. An end is free when you or a friend own a relay there
  * or it is the Cradle Prime anchor or a repaired Precursor relay; otherwise the cheapest public relay in that system is used.
  * Mirrors relayTollsLocked in server/internal/sim/tolls.go.
  */
@@ -373,8 +379,9 @@ export function getRelayToll(
   for (const sysId of [fromSystemId, toSystemId]) {
     if (sysId === CORE_HOME_SYSTEM_ID || snap.repairedRelays?.includes(sysId)) continue;
     if (snap.structures.some((s) => s.systemId === sysId && s.hasJumpRelay)) continue;
-    const cheapest = sharedStations(snap)
-      .filter((s) => s.systemId === sysId && s.hasJumpRelay && s.accessMode === 'PUBLIC')
+    const relays = sharedStations(snap).filter((s) => s.systemId === sysId && s.hasJumpRelay && mayUse(snap, s));
+    if (relays.some((s) => isFriend(snap.multiplayer, s.ownerId))) continue;
+    const cheapest = relays
       .reduce<SharedModularStructure | null>((best, s) => (!best || s.tollCredits < best.tollCredits ? s : best), null);
     if (!cheapest || cheapest.tollCredits <= 0) continue;
     toll.credits += cheapest.tollCredits;

@@ -4,7 +4,7 @@ import { getReserveMax } from '../sim-core/exchange';
 import { HULLS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { getStorageUsed, hasSystemMarket, isResourceMineableInSystem } from '../sim-core/empire';
 import { FLEET_RESEARCH, FLEET_SHIP_DEFS, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { formatEta, sharedStations } from '../sim-core/queries';
+import { formatEta, mayUse, sharedStations } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import type { AutomatedShip, AutomatedShipRole, ResearchId, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { type EmpireTab, type EmpireUiState, escapeHtml } from './empire-ui';
@@ -44,7 +44,7 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
   const known = chartedStars(snap);
   const all = known.length > 0 ? known : [star];
   const charted = listedSystems(snap, all, [st.fleetTargetId]);
-  const markets = [...snap.structures, ...sharedStations(snap).filter((s) => s.accessMode === 'PUBLIC')];
+  const markets = [...snap.structures, ...sharedStations(snap).filter((s) => mayUse(snap, s))];
   const marketStars = listedSystems(snap, all.filter((s) => hasSystemMarket(s.id, snap.knownStars, markets)), [st.fleetHomeId]);
   const homeChoices = marketStars.length > 0 ? marketStars : charted;
   const targetId = st.fleetTargetCustomized && charted.some((s) => s.id === st.fleetTargetId) ? st.fleetTargetId : star.id;

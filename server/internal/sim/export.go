@@ -39,6 +39,8 @@ func (w *World) ExportPilot(id string) (pilot map[string]any, deeds []Deed, err 
 		delete(raids, "clock") // when the next one comes
 	}
 	delete(pilot, "awayPlan") // the same
+	delete(pilot, "friendRequests")
+	pilot["friends"] = w.friendsExportLocked(ps)
 	return pilot, w.deedsLocked(id), nil
 }
 

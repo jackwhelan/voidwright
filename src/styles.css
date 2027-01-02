@@ -1745,6 +1745,20 @@ body {
   min-height: 0;
   flex: 1;
 }
+.vw-comms-tabs {
+  flex: none;
+  margin-bottom: 8px;
+}
+.vw-comms-tabs .vw-seg-btn {
+  flex: 1;
+}
+.vw-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
 .vw-chat-wrap {
   display: flex;
   flex-direction: column;

@@ -27,6 +27,7 @@ const (
 
 // notInSolo are commands that need other players. Offers on the exchange don't, as NPC colonies accept them.
 var notInSolo = []string{"SEND_CHAT", "REPORT_CHAT", "REPORT", "ACCEPT_RULES", "DISMISS_NOTICES", "BLOCK_PLAYER",
+	"ASK_FRIEND", "ANSWER_FRIEND", "DROP_FRIEND", "HIDE_WHERE",
 	"SET_MARKET_TAX", "CREATE_CONTRACT", "ACCEPT_CONTRACT", "COMPLETE_CONTRACT", "CANCEL_CONTRACT",
 	"MINT_BPC", "BUILD_FROM_BPC", "SET_RELAY_ACCESS"}
 

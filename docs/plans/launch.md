@@ -316,7 +316,7 @@ Jack runs the game from Ireland, under their own name, so Irish and EU rules app
 
 ### The UK assessments
 
-Three drafts, written on 1 January 2027: illegal content, whether children can access the game, and risks to children. They are with Jack and not in this repository, because it is public and they describe weak points. Ofcom can ask to see them, but they need not be published. They are due [within 3 months](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/quick-guide-to-online-safety-risk-assessments/) of the service opening to people in the UK, are reviewed each year, and come before any big change such as private messages or pictures.
+Three drafts, written on 1 January 2027, before the [friends list](what-is-left.md#one-friends-list), which has to go in: illegal content, whether children can access the game, and risks to children. They are with Jack and not in this repository, because it is public and they describe weak points. Ofcom can ask to see them, but they need not be published. They are due [within 3 months](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/quick-guide-to-online-safety-risk-assessments/) of the service opening to people in the UK, are reviewed each year, and come before any big change such as private messages or pictures.
 
 ### Small steps
 

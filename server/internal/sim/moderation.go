@@ -88,7 +88,7 @@ func (w *World) reportNameLocked(ctx context.Context, ps *PlayerSession, raw jso
 	switch c.Kind {
 	case store.ReportStation:
 		for i := range w.sharedStructures {
-			if st := &w.sharedStructures[i]; st.ID == c.ID && (st.AccessMode == catalog.AccessPublic || st.OwnerID == ps.ID) && !isNPC(st.OwnerID) {
+			if st := &w.sharedStructures[i]; st.ID == c.ID && w.mayUseLocked(st, ps.ID) && !isNPC(st.OwnerID) {
 				r.Text, r.ReportedID, r.ReportedCallsign = st.Name, st.OwnerID, st.OwnerCallsign
 			}
 		}
@@ -262,6 +262,8 @@ func (w *World) blockPlayerLocked(ps *PlayerSession, raw json.RawMessage) *CmdEr
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can block %d pilots. Unblock one first.", maxBlocked)}
 	}
 	ps.Blocked = append(ps.Blocked, catalog.BlockedPilot{PlayerID: other.ID, Callsign: other.Callsign})
+	w.blockFriendLocked(context.Background(), ps, other)
+	ps.Player.Invited = slices.DeleteFunc(slices.Clone(ps.Player.Invited), func(id string) bool { return id == other.ID })
 	return nil
 }
 
@@ -832,6 +834,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	w.chat = slices.DeleteFunc(w.chat, func(m catalog.ChatMessage) bool { return m.FromPlayerID == id })
 	delete(w.bpcs, id)
 	w.unsettleLocked(ps)
+	w.forgetFriendLocked(ctx, id)
 	delete(w.players, id)
 	w.fleetsSeen = nil
 	for _, other := range w.players {
