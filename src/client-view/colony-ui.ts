@@ -39,7 +39,7 @@ import { RULES } from '../sim-core/rules';
 import type { LostColony, MultiplayerCommand, OutpostState, OutpostUpgradeTrack, ResearchId, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { hydrateStarSystem } from '../sim-core/universe';
 import { governorDef, homeOf, regionOf, SPECIALITIES, specialityMult, teamOf } from '../sim-core/colonies';
-import { councilFor, fundDays, othersHtml, planHtml, planRow, sameDeliveriesHtml, specialityHtml, specialityRow, teamHtml } from './colony-team-ui';
+import { councilFor, fundDays, othersHtml, planHtml, planRow, specialityHtml, specialityRow, teamHtml } from './colony-team-ui';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
@@ -652,7 +652,7 @@ function suppliesHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
       ${plan.buy ? `<button type="button" class="co-toggle" data-emp-delivery="${id}" data-what="keep"><span><strong>Keep at least ${cr(plan.keep)}</strong><small>Buying stops below this. Tap to change it.</small></span>${icon('ui_repair')}</button>` : ''}
       ${!plan.own && !plan.buy ? note('Nothing is sent. Bring supplies yourself.', 'amber') : ''}`
     : note('No relays join this colony to Cradle Prime, so nothing can be sent. Bring supplies in your hold.', 'amber');
-  return `<div class="co-lines" data-testid="colony-supplies">${lines}${partsLine(snap, op, st.amount)}</div>${comfortsHtml(snap, op, st)}<h3 class="vw-sub-head">Deliveries</h3><div class="co-lines">${deliveries}</div>${sameDeliveriesHtml(snap, op)}`;
+  return `<div class="co-lines" data-testid="colony-supplies">${lines}${partsLine(snap, op, st.amount)}</div>${comfortsHtml(snap, op, st)}<h3 class="vw-sub-head">Deliveries</h3><div class="co-lines">${deliveries}</div>`;
 }
 
 function repairsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -1010,10 +1010,6 @@ export function bindColonyEvents(
   each('[data-co-join]', (b) => {
     openHolding(st, st.open, 'governor');
     dispatch({ type: 'JOIN_GOVERNOR', outpostId: b.dataset.coJoin!, home: b.dataset.home! });
-  });
-  each('[data-co-same]', (b) => {
-    const op = snap.outposts.find((o) => o.id === b.dataset.coSame);
-    if (op) dispatch({ type: 'SET_DELIVERY', outpostId: op.id, ...deliveryPlan(op), all: true });
   });
   each('[data-co-speciality]', (b) => {
     openHolding(st, st.open);
