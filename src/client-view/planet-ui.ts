@@ -52,7 +52,7 @@ import { regionOf } from '../sim-core/colonies';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
 import type { AccessMode, MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, pooledCount } from './empire-ui';
-import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, portDoes, visitorsText, foldHtml, jobText, newColonyState, openHolding, supplyChoice, wardHtml } from './colony-ui';
+import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, portDoes, visitorsText, foldHtml, jobText, newColonyState, openHolding, supplyChoice, wardHtml, type ColonyPage } from './colony-ui';
 import { planetStep } from './planet-next';
 import { icon } from './icons';
 import { calloutHtml, lockedHtml, rowHtml } from './ui-kit';
@@ -212,15 +212,15 @@ export class PlanetScreen {
     return this.planetId !== null;
   }
 
-  /** Opens a planet, to look for a place for a monument if one is named. */
-  open(planetId: string, monument?: string): void {
+  /** Opens a planet, to look for a place for a monument if one is named, or at a page of the pilot's colony there. */
+  open(planetId: string, monument?: string, page?: ColonyPage): void {
     this.planetId = planetId;
     this.selected = this.moving = this.confirmRemove = -1;
     this.placing = monument ?? null;
     this.placeSoon = Boolean(monument);
     this.confirmTake = false;
     this.picked = null;
-    openHolding(this.colony, null);
+    openHolding(this.colony, null, page);
     this.region = 0;
     this.route = [];
     this.pack = null;
@@ -264,7 +264,7 @@ export class PlanetScreen {
     snap = this.getSnapshot();
     const view = this.view(snap);
     const op = snap.outposts.find((o) => o.planetId === planet.id);
-    if (op && this.colony.open !== op.id) openHolding(this.colony, op.id);
+    if (op && this.colony.open !== op.id) openHolding(this.colony, op.id, this.colony.open === null ? this.colony.page : 'main');
     const key = JSON.stringify([
       colonyKey(snap, this.colony), op?.governor, op?.event?.id, op?.delivery, op?.works, this.picked,
       view, snap.expedition, snap.crew, this.pack, this.letGo, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, this.confirmDrive, op?.hex, op?.tier,

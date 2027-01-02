@@ -190,7 +190,7 @@ A heavy ship **has a place**. In `player.ships` it carries `place { systemId, st
 
 **Aboard a ship with `docks`.** `DOCK { targetId: "aboard-<playerId>" }` docks with a pilot's ship, and `dockedStationId` is then that id. The guest goes where the captain goes, with a copy of the captain's `jumpTransit`. `OPEN_DOCKS { open, friends }` lets anyone in, or friends, and `INVITE_ABOARD { playerId, invite }` one pilot (`player.openDocks`, `player.friendsDock` and `player.invited`). `SEND_OFF { playerId }` launches a guest, online or not, and takes them off the list; it is refused in a jump, in a fight and where the guest's ship would not survive. `FUEL_ABOARD {}` fills a guest's tank. Whoever loses a small ship in the system of a `home` ship of their own that waits there is put at its helm, and a friend's that would let them dock takes them aboard, in a starter ship. Neither happens in the Core. A ship with `makes` takes `START_JOB` from its captain and guests, and the job's `place` is `aboard-<captain's id>`.
 
-Fields of `player` are never left out when they are empty: deltas only carry what changed, so an old value would stay.
+Fields of `player` are never left out when they are empty: an older client keeps the old value until it gets another.
 
 Wrecks have `search` while there may be more to find in them, and `more`, the Combat Data found after `salvage.dataSec` (`drones.json`). Players are never told whether a part is hidden. `SALVAGE { targetId }` takes the goods once beside the wreck and then searches it: `player.salvageSec` counts the seconds, and is 0 when nobody searches.
 
@@ -254,7 +254,7 @@ Clients that connect with `d=1` keep their own copy of the snapshot from `welcom
   "own": { "player.x": 104.2, "player.credits": 480 } }
 ```
 
-- `sys.set` and `own` hold whole new values by path, such as `scanPulse` or `activeSystem.asteroids`. Everything left out is unchanged. What changes rarely is checked 4 times a second, or at once after one of the player's own commands.
+- `sys.set` and `own` hold whole new values by path, such as `scanPulse` or `activeSystem.asteroids`. Everything left out is unchanged, and `null` means that there is none any more. What changes rarely is checked 4 times a second, or at once after one of the player's own commands.
 - First move the copy forward by the change in `simTime`: planets by `orbitSpeed`, and other ships and shots by `vx` and `vy`. The server does the same sum and only sends a correction when the result is off.
 - `sys.peers` has `join: [[motion, info]]`, `move: [motion]` and `gone: [number]`. `motion` is `[number, x, y, vx, vy, angle, shield, hull]`, and the number stands for that ship while it is in the system. The list includes the player's own ship. `info` also has `mounts` and `bays`, the parts that show on the hull, and is sent again after a refit.
 - `sys.drones` has `set`, with the `id` and changed fields of each drone (`null` removes a field), and `gone` with IDs.

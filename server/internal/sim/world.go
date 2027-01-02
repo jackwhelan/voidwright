@@ -1064,7 +1064,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen") * work,
 		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed") * work,
 		TurnRate:           hull.TurnRate * bays.Turn,
-		CargoCapacity:      math.Max(0, math.Round((hull.CargoCapacity+bays.Cargo)*tune(p, "cargo"))-passengerRoom(ps)),
+		CargoCapacity:      math.Max(0, wholeHold(ship, p.Tuning)-passengerRoom(ps)),
 		MaxFuel:            ship.FuelCapacity(),
 		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*ps.effect("jumpRange")*tune(p, "jumpRange")*10) / 10,
 		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*ps.effect("scanRange")*10) / 10,

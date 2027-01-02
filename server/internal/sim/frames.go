@@ -321,6 +321,7 @@ var notOwn = map[string]bool{
 	"outposts": true, "multiplayer.sharedStructures": true, "offers": true, "orders": true, "tradeHistory": true,
 	"multiplayer.onlineCount": true, "multiplayer.peers": true, "multiplayer.discoveries": true,
 	"multiplayer.contracts": true, "multiplayer.chat": true,
+	"knownStars": true, "clusters": true, // only in the welcome
 }
 
 func (w *World) systemFrameLocked(sysID string) *systemFeed {
@@ -615,16 +616,19 @@ func (e *encoder) field(v any, fd structField) []byte {
 	return e.encode(val.Addr().Interface())
 }
 
-// appendFields adds the fields that changed of the struct v points to.
+// appendFields adds the fields that changed of the struct v points to. One that JSON leaves out when it is empty is
+// sent as null, or the client would keep what it had.
 func (e *encoder) appendFields(out []byte, start int, sent map[string][]byte, prefix string, v any) []byte {
 	for _, fd := range e.fields(v) {
 		path := prefix + fd.name
 		if notOwn[path] {
 			continue
 		}
-		if val := e.field(v, fd); val != nil {
-			out = appendChanged(out, start, sent, path, val)
+		val := e.field(v, fd)
+		if val == nil {
+			val = []byte("null")
 		}
+		out = appendChanged(out, start, sent, path, val)
 	}
 	return out
 }

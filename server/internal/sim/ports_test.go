@@ -223,6 +223,17 @@ func TestPassengers(t *testing.T) {
 	if got := w.computeStats(ps).CargoCapacity; got != hold-room {
 		t.Errorf("hold of %v, want %v", got, hold-room)
 	}
+	// They can't be squeezed into a smaller ship.
+	small := *ps.Player.Flown()
+	small.ID = 99
+	ps.Player.Ships = append(ps.Player.Ships, small)
+	n := ps.Haul.Taken[0].Quantity
+	ps.Haul.Taken[0].Quantity = int(hold/catalog.Ports.Passengers.Volume) + 1 // as if this were a larger one
+	flying := ps.Player.ShipID
+	if err := send(w, "p", `{"type":"BOARD_SHIP","shipId":99}`); err == nil || ps.Player.ShipID != flying {
+		t.Error("passengers moved into a ship that is too small for them")
+	}
+	ps.Haul.Taken[0].Quantity = n
 	// Changing their mind at once is fine, but the group of the day is gone.
 	do(t, w, "p", `{"type":"DROP_HAUL","jobId":"`+j.ID+`"}`)
 	if len(ps.Haul.Taken) != 0 || ps.Haul.Record.Missed != 0 || take(j) == nil {

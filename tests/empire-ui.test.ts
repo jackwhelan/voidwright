@@ -73,6 +73,7 @@ describe('drone raids', () => {
     expect(found).not.toContain('Next drone raid');
 
     expect(strongholdText(fort, true)).toContain('bring 4 well-armed pilots, or a cruiser');
+    expect(strongholdText(fort, true, true)).toContain('bring a cruiser');
     const fight = { ...fort, state: 'fight', phase: 1, left: 3, hull: 0.813 } as Stronghold;
     expect(strongholdText(fight, true)).toBe('Destroy the 3 pylons · 82% left. Do your part to earn a share.');
     expect(strongholdText({ ...fight, phase: 2, left: 1, damageDone: 3000 }, true)).toBe('Destroy the last hangar · 82% left. Your share is secured if it falls.');

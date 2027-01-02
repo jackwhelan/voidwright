@@ -719,7 +719,7 @@ function projectHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const def = p && PROJECTS_BY_ID[p.kind];
   const here = op.systemId === snap.currentSystemId;
   return `${p && def ? `${note(escapeHtml(def.text))}${note(escapeHtml(def.effect), p.done ? 'success' : '')}${p.done ? '' : `${meterHtml(projectShare(p), 1)}${note(`${Math.floor(projectShare(p) * 100)}% paid for. Give as slowly as you like.`)}`}` : note(`Your City can have one. It costs ${cr(PROJECT_RULES.credits)} and goods, paid bit by bit. Beginning is free.`)}
-    <div class="co-foot">${here ? '' : note(`Fly to ${escapeHtml(op.systemName)} first.`)}${button(p?.done ? 'See it on the planet' : p ? 'Give goods' : 'Choose one on the planet', `data-emp-planet="${escapeHtml(op.planetId)}"`, 'primary', !here)}</div>`;
+    <div class="co-foot">${here ? '' : note(`Fly to ${escapeHtml(op.systemName)} first.`)}${button(p?.done ? 'See it on the planet' : p ? 'Give goods' : 'Choose one on the planet', `data-emp-planet="${escapeHtml(op.planetId)}"${p?.done ? '' : ' data-planet-page="project"'}`, 'primary', !here)}</div>`;
 }
 
 /** Whether ships of the game come to a colony's spaceport, and what keeps them away. */
@@ -736,7 +736,7 @@ export const portDoes = (level: number): string =>
 function portAwayHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const here = op.systemId === snap.currentSystemId;
   return `${note(escapeHtml(PORT.text))}${op.port ? `${note(`${visitorsText(op)}.`, visitors(op) ? 'success' : 'amber')}${note(portDoes(op.port.level))}` : note('It takes seven hexes, and none of your building places.')}
-    <div class="co-foot">${here ? '' : note(`Fly to ${escapeHtml(op.systemName)} first.`)}${button(op.port ? 'See it on the planet' : 'Choose a place on the planet', `data-emp-planet="${escapeHtml(op.planetId)}"`, 'primary', !here)}</div>`;
+    <div class="co-foot">${here ? '' : note(`Fly to ${escapeHtml(op.systemName)} first.`)}${button(op.port ? 'See it on the planet' : 'Choose a place on the planet', `data-emp-planet="${escapeHtml(op.planetId)}"${op.port ? '' : ' data-planet-page="port"'}`, 'primary', !here)}</div>`;
 }
 
 /** What a colony pays its owner in an hour, as the server reckons it. */
@@ -957,7 +957,7 @@ export function bindColonyEvents(
   st: ColonyUiState,
   dispatch: (cmd: SimCommand) => void,
   rerender: () => void,
-  openPlanet: (planetId: string) => void,
+  openPlanet: (planetId: string, monument?: string, page?: ColonyPage) => void,
 ): void {
   const each = (selector: string, run: (b: HTMLButtonElement) => void, draw = true) =>
     container.querySelectorAll<HTMLButtonElement>(selector).forEach((b) => b.addEventListener('click', () => {
@@ -1000,7 +1000,7 @@ export function bindColonyEvents(
     if (what === 'keep') plan.keep = KEEPS[(KEEPS.indexOf(plan.keep) + 1) % KEEPS.length];
     dispatch({ type: 'SET_DELIVERY', outpostId: op.id, own: what === 'own' ? !plan.own : plan.own, buy: what === 'buy' ? !plan.buy : plan.buy, keep: plan.keep });
   });
-  each('[data-emp-planet]', (b) => openPlanet(b.dataset.empPlanet!), false);
+  each('[data-emp-planet]', (b) => openPlanet(b.dataset.empPlanet!, undefined, b.dataset.planetPage as ColonyPage | undefined), false);
   each('[data-emp-event]', (b) => {
     openHolding(st, st.open);
     dispatch({ type: 'RESOLVE_COLONY_EVENT', outpostId: b.dataset.empEvent!, choice: Number(b.dataset.choice) });
