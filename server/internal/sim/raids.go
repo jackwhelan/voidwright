@@ -1057,7 +1057,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		}
 		one := catalog.Raid{ID: r.ID, HoldingID: r.HoldingID, Name: h.name, PlaceID: r.PlaceID, SystemID: r.SystemID, Owner: owner.Callsign, Mine: mine, Hazard: r.Hazard,
 			Need: r.strength(owner), Points: p[r.SystemID], Free: r.Free, Arrived: r.Arrived, SecLeft: math.Ceil(r.SecLeft), Wave: r.Wave, Waves: len(r.level().Waves),
-			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
+			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, DamageDone: math.Floor(w.countedLocked(r.Damage, ps, rules.MinDamage)), DamageNeed: rules.MinDamage}
 		if !r.Arrived && r.SecLeft > 120 {
 			one.SecLeft = about(r.SecLeft, 60)
 		}

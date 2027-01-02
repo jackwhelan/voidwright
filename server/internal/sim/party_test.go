@@ -281,6 +281,13 @@ func TestWingsEarnTogether(t *testing.T) {
 	if ids := got(hits, 0.2); ids != "issuer " {
 		t.Errorf("for a nest: %s", ids)
 	}
+	// The screens say that a reward is certain exactly when it is.
+	for id, worker := range map[string]float64{"worker": 20, "c": 5} {
+		hits := map[string]float64{"issuer": 90, id: worker}
+		if all := strings.Contains(got(hits, 0.2), id); all != (w.countedLocked(hits, w.players[id], 100) >= 100) {
+			t.Errorf("%s with %v: paid %v, and shown otherwise", id, worker, all)
+		}
+	}
 	hits["issuer"] = 89
 	if ids := got(hits, 0); ids != "" {
 		t.Errorf("not enough together: %s", ids)

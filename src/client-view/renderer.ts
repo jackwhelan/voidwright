@@ -1585,7 +1585,7 @@ export class TacticalRenderer {
       name(star.x, star.y + 30 / cam.mapZoom, who.join(', '), WING_COLOR, LABEL_RANK.hovered, star.y - 24 / cam.mapZoom);
     }
     const course = starOf(wingOf(snap)?.course ?? '');
-    if (course && inView(course.x, course.y)) name(course.x, course.y + 44 / cam.mapZoom, 'Your wing goes here', WING_COLOR, LABEL_RANK.find, course.y - 38 / cam.mapZoom);
+    if (course && inView(course.x, course.y)) name(course.x, course.y + 44 / cam.mapZoom, `Wing goes to ${course.name}`, WING_COLOR, LABEL_RANK.find, course.y - 38 / cam.mapZoom);
 
     // Distress calls stay visible however far out the map is.
     for (const call of snap.distress ?? []) {

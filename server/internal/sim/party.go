@@ -126,6 +126,22 @@ func (w *World) earnedLocked(damage map[string]float64, need, least float64) []*
 	return out
 }
 
+// countedLocked is the damage that counts for a pilot so far: that of the whole wing once their own part is enough for a
+// reward with it.
+func (w *World) countedLocked(damage map[string]float64, ps *PlayerSession, need float64) float64 {
+	own := damage[ps.ID]
+	if ps.party == nil || own <= 0 || own < need*catalog.Rules.Wing.LeastShare {
+		return own
+	}
+	sum := 0.0
+	for id, dealt := range damage {
+		if o := w.players[id]; o != nil && o.party == ps.party {
+			sum += dealt
+		}
+	}
+	return sum
+}
+
 // partyCommandLocked handles the commands about wings, and reports whether head is one.
 func (w *World) partyCommandLocked(ps *PlayerSession, head string, raw json.RawMessage) (bool, *CmdError) {
 	switch head {

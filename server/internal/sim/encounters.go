@@ -206,7 +206,7 @@ func (w *World) callsHeardLocked(ps *PlayerSession) []catalog.DistressCall {
 	for _, c := range w.calls {
 		if w.hearsLocked(ps, c) {
 			d := c.DistressCall
-			d.DamageDone = c.damage[ps.ID]
+			d.DamageDone = w.countedLocked(c.damage, ps, d.DamageNeed)
 			out = append(out, d)
 		}
 	}

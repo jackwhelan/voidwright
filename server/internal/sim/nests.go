@@ -198,7 +198,7 @@ func (w *World) nestsKnownLocked(ps *PlayerSession) []catalog.HiveNest {
 		}
 		view := n.HiveNest
 		view.SecLeft, view.NextWaveIn = math.Ceil(view.SecLeft), math.Ceil(view.NextWaveIn)
-		view.Hull, view.Helpers, view.DamageDone = math.Ceil(view.Hull), n.helpers(), math.Floor(n.damage[ps.ID])
+		view.Hull, view.Helpers, view.DamageDone = math.Ceil(view.Hull), n.helpers(), math.Floor(w.countedLocked(n.damage, ps, n.DamageNeed))
 		out = append(out, view)
 	}
 	return out
