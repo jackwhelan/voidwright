@@ -84,10 +84,11 @@ type reading struct {
 }
 
 type watch struct {
-	usual                      float64 // updates a second
-	saving, stalled, slow, big problem
-	lost                       int64 // changes already told about
-	lostAt                     time.Time
+	usual              float64 // updates a second
+	saving, refused    problem
+	stalled, slow, big problem
+	lost               int64 // changes already told about
+	lostAt             time.Time
 }
 
 func newWatch(hz int) *watch {
@@ -95,6 +96,8 @@ func newWatch(hz int) *watch {
 		usual: float64(hz),
 		saving: problem{after: saveTime, begins: "🔴 The game cannot save. Nothing is lost while the server keeps running, so do not restart it. Check the database and the disk first.",
 			ends: "🟢 The game saves again."},
+		refused: problem{begins: "🔴 The database refuses part of a trade, so the server saves nothing more. The game goes on for now, and pauses for everyone when too much waits. The server log says what was refused. See \"When the Database Fails\" in the deployment guide before you restart.",
+			ends: "🟢 The database took the trade, and the game saves again."},
 		stalled: problem{begins: "🔴 The game has frozen for everyone. If it does not recover within a few minutes, restart the server.", ends: "🟢 The game runs again."},
 		slow:    problem{after: slowTime, begins: "🟠 The game is running slowly for everyone. The server is too busy.", ends: "🟢 The game runs at full speed again."},
 		big:     problem{begins: "🟠 The server's disk is more than 80% full. Saving stops when it is full.", ends: "🟢 The server's disk has room again."},
@@ -107,7 +110,9 @@ func (w *watch) check(now time.Time, r reading) (messages []string) {
 			messages = append(messages, m)
 		}
 	}
-	add(w.saving.check(now, r.saves.Failing))
+	add(w.refused.check(now, r.saves.Refused))
+	// One message is enough, but an outage that turns into this is not over.
+	add(w.saving.check(now, r.saves.Failing && (!r.saves.Refused || w.saving.told)))
 	add(w.stalled.check(now, r.stalled))
 	add(w.slow.check(now, !r.stalled && r.updates < slowShare*w.usual))
 	add(w.big.check(now, r.disk > diskFull || w.big.told && r.disk > diskFine))
@@ -123,7 +128,7 @@ func (w *watch) trouble() string {
 	switch {
 	case w.stalled.told:
 		return "the game has stopped"
-	case w.saving.told:
+	case w.saving.told, w.refused.told:
 		return "the game cannot save"
 	}
 	return ""

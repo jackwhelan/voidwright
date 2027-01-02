@@ -107,6 +107,7 @@ If the address ever leaks, delete the webhook in Discord and make a new one.
 | Message | Sent when |
 | :--- | :--- |
 | The game cannot save | Saves have failed for a minute. Nothing is lost while the server keeps running, so repair the database first and don't restart |
+| The database refuses part of a trade | At once. Nothing more is saved until it is settled: see [what to do](#when-the-database-fails) |
 | The database refused changes | At most one an hour |
 | The game has frozen | Players got no update for 10 seconds |
 | The game is running slowly | Under three quarters of the usual updates a second, for 2 minutes |
@@ -175,7 +176,15 @@ Without Docker, run `voidwright-server give-credits <callsign> <amount>` with th
 
 What each command changes is saved together or not at all, so a crash never keeps half of a trade. While the database is down the game goes on, and the server keeps trying to save. Restart the database and everything that waited is saved in order.
 
-Don't restart the game server meanwhile: what waits is only in its memory. If more than 4,096 changes wait, the game pauses until saving works again.
+**If the database works but refuses part of a trade**, the server saves nothing more, because saving the rest would leave somebody without what they paid for. You get a message on Discord, and `saves_refused` is `true`. This should never happen, so there is a bug to find:
+
+1. Look for "the database refuses part of a trade" in the log. It says what was refused and why. Keep a copy of the log.
+2. If the cause is in the database, repair it. The server tries again every few seconds, and then saves everything that waited.
+3. If not, restart the server. The game goes back to the moment before that trade, and everything since is gone for everyone, so the sooner the better.
+
+Other changes that the database refuses, such as a chat message, are given up, and the rest is saved.
+
+Don't restart the game server while the database is down: what waits is only in its memory. If more than 4,096 changes wait, the game pauses until saving works again.
 
 `/metrics` shows how it goes:
 
@@ -183,6 +192,7 @@ Don't restart the game server meanwhile: what waits is only in its memory. If mo
 |---|---|
 | `saves_waiting` | Changes not saved yet. Normally close to 0. |
 | `saves_failing` | `true` while the database does not take them. The log says why. |
+| `saves_refused` | `true` while the database works but refuses part of a trade, and everything after it waits. |
 | `saves_lost` | Changes the database refused although it took others, since the server started. Should stay 0. Look for "gave up saving a change" in the log. |
 
 ### Giving Players Items

@@ -267,6 +267,7 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 		"ledger_tx_total": s.world.GetLedgerTxTotal(),
 		"saves_waiting":   saves.Waiting,
 		"saves_failing":   saves.Failing,
+		"saves_refused":   saves.Refused,
 		"saves_lost":      saves.Lost,
 		"beat_ms_p50":     half,
 		"beat_ms_p99":     most,

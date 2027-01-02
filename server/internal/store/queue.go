@@ -29,7 +29,10 @@ const (
 // Writes collect until Commit, which the world calls as it lets go of its lock. They are then saved
 // together or not at all, so a crash can never keep one half of a trade. One goroutine saves the
 // groups in the order they were made. While the database is down it keeps trying, and nothing is lost.
-// Only a write that the database refuses, while it takes others, is logged and given up.
+//
+// A write that the database refuses, while it takes others, is logged and given up, unless it came with a
+// trade. Then the queue holds that group and all later ones until the database takes it whole, as Jack chose:
+// saving the rest would leave somebody without what they paid for.
 //
 // Reads and the other writes go straight to the store: call Commit and Wait first to see queued ones.
 type Queue struct {
@@ -43,6 +46,7 @@ type Queue struct {
 	done    int64
 	lost    int64 // writes that were given up
 	running bool
+	refused bool                    // the database takes other writes, but not the trade that is next
 	failing bool                    // the last attempt failed
 	failed  map[string]bool         // players whose save was given up
 	unsaved map[string][]PlayerPart // parts from those saves, which that player's next save takes along
@@ -52,6 +56,8 @@ type Queue struct {
 
 type queuedWrite struct {
 	what       string
+	trade      bool // moves credits or goods, so what was written with it belongs to it
+	alone      bool // belongs to nothing else
 	do         func(context.Context, Store) error
 	player     string // whose save this is, if it is one
 	parts      []PlayerPart
@@ -72,6 +78,16 @@ func (q *Queue) addWrite(w *queuedWrite) {
 
 func (q *Queue) add(what string, do func(context.Context, Store) error) error {
 	q.addWrite(&queuedWrite{what: what, do: do})
+	return nil
+}
+
+func (q *Queue) addTrade(what string, do func(context.Context, Store) error) error {
+	q.addWrite(&queuedWrite{what: what, do: do, trade: true})
+	return nil
+}
+
+func (q *Queue) addAlone(what string, do func(context.Context, Store) error) error {
+	q.addWrite(&queuedWrite{what: what, do: do, alone: true})
 	return nil
 }
 
@@ -135,13 +151,14 @@ func (q *Queue) Stuck() bool {
 type QueueState struct {
 	Waiting int   // changes not saved yet
 	Failing bool  // the last attempt to save failed
+	Refused bool  // because of a trade that the database does not take, although it works
 	Lost    int64 // changes the database refused, since the start
 }
 
 func (q *Queue) State() QueueState {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	return QueueState{Waiting: q.waiting, Failing: q.failing, Lost: q.lost}
+	return QueueState{Waiting: q.waiting, Failing: q.failing, Refused: q.refused, Lost: q.lost}
 }
 
 // TakeFailedPlayers returns the players whose save has failed since the last call, to be saved again.
@@ -176,7 +193,7 @@ func (q *Queue) run() {
 }
 
 // write saves a group, however long that takes. If the database refuses it but takes other writes,
-// it saves what it can one by one.
+// it saves what it can one by one, but never a part of a trade.
 func (q *Queue) write(id string, group []*queuedWrite) {
 	q.mu.Lock()
 	for _, w := range group {
@@ -191,6 +208,7 @@ func (q *Queue) write(id string, group []*queuedWrite) {
 		err := q.attempt(id, group, try > 1)
 		q.mu.Lock()
 		q.failing = err != nil
+		q.refused = q.refused && err != nil
 		if err != nil && time.Since(q.errAt) > 10*time.Second {
 			q.errAt = time.Now()
 			slog.Error("could not save to the database", "what", group[0].what, "try", try, "waiting", q.waiting, "err", err)
@@ -220,10 +238,32 @@ func (q *Queue) write(id string, group []*queuedWrite) {
 				q.finish(group, err)
 				return
 			}
-			for i, w := range group {
-				q.write(fmt.Sprintf("%s-%d", id, i), []*queuedWrite{w})
+			if slices.ContainsFunc(group, func(w *queuedWrite) bool { return w.trade }) {
+				var trade []*queuedWrite
+				for i, w := range group {
+					if w.alone {
+						q.write(fmt.Sprintf("%s-%d", id, i), []*queuedWrite{w})
+					} else {
+						trade = append(trade, w)
+					}
+				}
+				if len(trade) < len(group) { // it may have been one of the others
+					q.write(id, trade)
+					return
+				}
+				q.mu.Lock()
+				if !q.refused {
+					q.refused = true
+					slog.Error("the database refuses part of a trade, so nothing more is saved until it takes it", "err", err)
+				}
+				q.mu.Unlock()
+				pause = 5 * time.Second
+			} else {
+				for i, w := range group {
+					q.write(fmt.Sprintf("%s-%d", id, i), []*queuedWrite{w})
+				}
+				return
 			}
-			return
 		}
 		time.Sleep(pause)
 		pause = min(2*pause, 5*time.Second)
@@ -304,7 +344,7 @@ func (q *Queue) RecordLedgerTx(_ context.Context, txID, reason string, entries [
 	if err := ValidateLedgerBatch(entries); err != nil {
 		return err
 	}
-	return q.add("ledger", func(ctx context.Context, st Store) error {
+	return q.addTrade("ledger", func(ctx context.Context, st Store) error {
 		return st.RecordLedgerTx(ctx, txID, reason, entries, createdAtMs)
 	})
 }
@@ -317,7 +357,7 @@ func (q *Queue) SaveSystemDelta(_ context.Context, systemID, deltaJSON string, u
 
 // RecordDiscovery always reports a new discovery: the world knows the earlier ones.
 func (q *Queue) RecordDiscovery(_ context.Context, d catalog.SystemDiscovery) (bool, error) {
-	return true, q.add("discovery", func(ctx context.Context, st Store) error {
+	return true, q.addAlone("discovery", func(ctx context.Context, st Store) error {
 		_, err := st.RecordDiscovery(ctx, d)
 		return err
 	})
@@ -328,31 +368,31 @@ func (q *Queue) SaveWorldState(_ context.Context, key, valueJSON string) error {
 }
 
 func (q *Queue) SaveSharedStructure(_ context.Context, s catalog.SharedModularStructure, stateJSON string) error {
-	return q.add("structure", func(ctx context.Context, st Store) error { return st.SaveSharedStructure(ctx, s, stateJSON) })
+	return q.addTrade("structure", func(ctx context.Context, st Store) error { return st.SaveSharedStructure(ctx, s, stateJSON) })
 }
 
 func (q *Queue) DeleteSharedStructure(_ context.Context, id string) error {
-	return q.add("structure removal", func(ctx context.Context, st Store) error { return st.DeleteSharedStructure(ctx, id) })
+	return q.addTrade("structure removal", func(ctx context.Context, st Store) error { return st.DeleteSharedStructure(ctx, id) })
 }
 
 func (q *Queue) SaveMarketOrder(_ context.Context, o catalog.MarketOrder, status string) error {
-	return q.add("market order", func(ctx context.Context, st Store) error { return st.SaveMarketOrder(ctx, o, status) })
+	return q.addTrade("market order", func(ctx context.Context, st Store) error { return st.SaveMarketOrder(ctx, o, status) })
 }
 
 func (q *Queue) SaveTradeDay(_ context.Context, r TradeDayRow) error {
-	return q.add("trade day", func(ctx context.Context, st Store) error { return st.SaveTradeDay(ctx, r) })
+	return q.addTrade("trade day", func(ctx context.Context, st Store) error { return st.SaveTradeDay(ctx, r) })
 }
 
 func (q *Queue) SaveContract(_ context.Context, c catalog.ContractItem) error {
-	return q.add("contract", func(ctx context.Context, st Store) error { return st.SaveContract(ctx, c) })
+	return q.addTrade("contract", func(ctx context.Context, st Store) error { return st.SaveContract(ctx, c) })
 }
 
 func (q *Queue) SaveBPC(_ context.Context, ownerID string, b catalog.BlueprintCopy, gridJSON string, createdAtMs int64) error {
-	return q.add("blueprint", func(ctx context.Context, st Store) error { return st.SaveBPC(ctx, ownerID, b, gridJSON, createdAtMs) })
+	return q.addTrade("blueprint", func(ctx context.Context, st Store) error { return st.SaveBPC(ctx, ownerID, b, gridJSON, createdAtMs) })
 }
 
 func (q *Queue) AppendChat(_ context.Context, m catalog.ChatMessage) error {
-	return q.add("chat", func(ctx context.Context, st Store) error { return st.AppendChat(ctx, m) })
+	return q.addAlone("chat", func(ctx context.Context, st Store) error { return st.AppendChat(ctx, m) })
 }
 
 // Atomically would skip the queue, so writes that go through one use Commit instead.
