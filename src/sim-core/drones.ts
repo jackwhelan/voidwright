@@ -4,13 +4,8 @@ import type { DroneEntity, ResourceId, SimStateSnapshot, StarSystemDef } from '.
 
 export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'snare' | 'sentinel' | 'carrier' | 'hive_pylon' | 'hive_hangar' | 'hive_heart';
 
-/** How likely there is a part in the wreck of a Hive ship. */
-export interface DroneClass { id: string; name: string; chance: number }
-
 export interface DroneDef {
   variant: DroneVariant;
-  /** Parts of a stronghold have none. */
-  class?: string;
   name: string;
   label: string;
   tip: string;
@@ -42,23 +37,18 @@ export interface DroneDef {
   pointDefence?: { range: number; everySec: number };
   data: number;
   loot: { id: ResourceId; min: number; max: number }[];
-  /** What may be hidden in its wreck. */
-  parts?: { id: ResourceId; weight: number }[];
 }
 
 export const DRONES = drones as unknown as {
   wreckMergeRange: number;
   /** What staying beside a wreck brings, and after how many seconds. */
   salvage: { dataSec: number; partSec: number };
-  classes: DroneClass[];
   coverDistance: number;
   types: DroneDef[];
   groups: { hazard: number; weight: number; drones: DroneVariant[] }[];
 };
 
 export const DRONE_TYPES = Object.fromEntries(DRONES.types.map((d) => [d.variant, d])) as Record<DroneVariant, DroneDef>;
-
-export const classOf = (v: DroneVariant): DroneClass | undefined => DRONES.classes.find((c) => c.id === DRONE_TYPES[v].class);
 
 /** The same for every mine. */
 export const MINES = DRONE_TYPES.minelayer.mines!;

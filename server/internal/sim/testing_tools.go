@@ -535,13 +535,13 @@ func (w *World) projectForTestLocked(ps *PlayerSession) (string, *CmdError) {
 func (w *World) wreckForTestLocked(ps *PlayerSession) string {
 	p, inst := &ps.Player, w.ensureSystem(ps.CurrentSystemID)
 	all := slices.DeleteFunc(slices.Clone(catalog.Drones.Types), func(d catalog.DroneDef) bool { return d.Fixed })
-	chance := func(d catalog.DroneDef) float64 { return catalog.DroneClasses[d.Class].Chance }
+	chance := func(d catalog.DroneDef) float64 { return catalog.DroneClasses[d.Class].Any() }
 	slices.SortStableFunc(all, func(a, b catalog.DroneDef) int { return cmp.Compare(chance(a), chance(b)) })
 	def, round := all[ps.triedWrecks%len(all)], ps.triedWrecks/len(all)
 	ps.triedWrecks++
 	id, angle := w.genID("wreck"), float64(ps.triedWrecks)*0.8 // beside the last one, not on it
 	wr := catalog.WreckEntity{ID: id, Name: def.Name + " Wreck", Origin: "drone", X: p.X + 200*math.Cos(angle), Y: p.Y + 200*math.Sin(angle), CreatedAt: w.simTime, Search: true,
-		Cargo: map[catalog.ResourceID]int{catalog.ResourceDataCombat: def.Data}, More: (def.Data + 1) / 2, Chance: 1, Part: def.Parts[round%len(def.Parts)].ID}
+		Cargo: map[catalog.ResourceID]int{catalog.ResourceDataCombat: def.Data}, More: (def.Data + 1) / 2, Part: def.Parts[round%len(def.Parts)].ID}
 	for _, l := range def.Loot {
 		wr.Cargo[l.ID] += l.Min
 	}

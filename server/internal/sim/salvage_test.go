@@ -125,27 +125,26 @@ func TestTheClassOfAShipDecidesWhatItsWreckHides(t *testing.T) {
 		if def.Fixed {
 			continue
 		}
-		found, n, want := map[catalog.ResourceID]int{}, 3000, catalog.DroneClasses[def.Class].Chance
+		found, n, tiers := map[catalog.ResourceID]int{}, 5000, [catalog.PartTiers]float64{}
 		for range n {
 			inst.State.Wrecks = nil
-			wr := kill(t, w, inst, 0, def.Variant)
-			if wr.Chance < want-1e-9 || wr.Chance > want+1e-9 || !wr.Search {
-				t.Fatalf("%s: the card says %v, want %v", def.Variant, wr.Chance, want)
-			}
-			found[wr.Part]++
-		}
-		if share := 1 - float64(found[""])/float64(n); share < want-0.03 || share > want+0.03 {
-			t.Errorf("%s: a part in %.2f of its wrecks, want %.2f", def.Variant, share, want)
+			found[kill(t, w, inst, 0, def.Variant).Part]++
 		}
 		delete(found, "")
 		for _, p := range def.Parts {
 			if found[p.ID] == 0 {
 				t.Errorf("%s never leaves a %s", def.Variant, p.ID)
 			}
+			tiers[catalog.PartTier(p.ID)] += float64(found[p.ID]) / float64(n)
 			delete(found, p.ID)
 		}
 		if len(found) > 0 {
 			t.Errorf("%s left %v", def.Variant, found)
+		}
+		for tier, want := range catalog.DroneClasses[def.Class].Chance {
+			if math.Abs(tiers[tier]-want) > 4*math.Sqrt(want*(1-want)/float64(n)) {
+				t.Errorf("%s: a part of tier %d in %.3f of its wrecks, want %.3f", def.Variant, tier, tiers[tier], want)
+			}
 		}
 	}
 }
@@ -154,19 +153,17 @@ func TestShipsThatShareAWreckLeaveOnePartAtMost(t *testing.T) {
 	w := newContractWorld(t)
 	inst := w.ensureSystem("cluster-vela-1")
 	wr := kill(t, w, inst, 0, "carrier", "scout", "sentinel", "carrier")
-	if len(inst.State.Wrecks) != 1 || wr.Chance != 1 || catalog.Resources[wr.Part].BasePrice < catalog.Resources["reactor_cell"].BasePrice || wr.More != 20+3+5+20 {
+	if len(inst.State.Wrecks) != 1 || catalog.Resources[wr.Part].BasePrice < catalog.Resources["reactor_cell"].BasePrice || wr.More != 20+3+5+20 {
 		t.Fatalf("%+v", inst.State.Wrecks)
 	}
 	if betterPart("grav_coil", "circuitry") != "grav_coil" || betterPart("circuitry", "grav_coil") != "grav_coil" || betterPart("", "circuitry") != "circuitry" {
 		t.Error("a worse part hides a better one")
 	}
 	inst.State.Wrecks = nil
-	if wr = kill(t, w, inst, 0, "warden", "sentinel"); math.Abs(wr.Chance-0.615) > 1e-9 {
-		t.Errorf("a Warden and a Sentinel: %v", wr.Chance)
-	}
+	wr = kill(t, w, inst, 0, "warden", "sentinel")
 	// What was searched already is worth it again once another ship falls there.
-	wr.Search, wr.Part, wr.Chance, wr.More = false, "", 0, 0
-	if wr = kill(t, w, inst, 0, "sentinel"); len(inst.State.Wrecks) != 1 || !wr.Search || math.Abs(wr.Chance-0.45) > 1e-9 || wr.More != 5 {
+	wr.Search, wr.Part, wr.More = false, "", 0
+	if wr = kill(t, w, inst, 0, "sentinel"); len(inst.State.Wrecks) != 1 || !wr.Search || wr.More != 5 {
 		t.Errorf("after a search: %+v", wr)
 	}
 }
@@ -185,11 +182,19 @@ func TestWorthOfHiddenParts(t *testing.T) {
 	}
 	for _, d := range catalog.Drones.Types {
 		if !d.Fixed {
-			worth, weight := 0.0, 0
-			for _, p := range d.Parts {
-				worth, weight = worth+float64(p.Weight)*price(p.ID), weight+p.Weight
+			all := 0.0
+			for tier, chance := range catalog.DroneClasses[d.Class].Chance {
+				worth, weight := 0.0, 0.0
+				for _, p := range d.Parts {
+					if catalog.PartTier(p.ID) == tier {
+						worth, weight = worth+float64(p.Weight)*price(p.ID), weight+float64(p.Weight)
+					}
+				}
+				if weight > 0 {
+					all += worth / weight * chance
+				}
 			}
-			t.Logf("%-10s goods %5.0f, parts %5.0f", d.Variant, goods(d), worth/float64(weight)*catalog.DroneClasses[d.Class].Chance)
+			t.Logf("%-10s goods %5.0f, parts %5.0f", d.Variant, goods(d), all)
 		}
 	}
 	for hazard := 1; hazard <= 5; hazard++ {

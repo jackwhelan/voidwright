@@ -20,20 +20,22 @@ const salvageSalt int32 = 31259
 func (w *World) hiddenPart(star catalog.StarSystemDef, dr *catalog.DroneEntity) catalog.ResourceID {
 	def := catalog.DroneTypes[dr.Variant]
 	rng := prng.NewSeededRng(prng.HashCoords(star.Seed^prng.HashString(dr.ID), int32(w.simTime), 0, salvageSalt))
-	if !rng.Chance(catalog.DroneClasses[def.Class].Chance) {
-		return ""
+	roll, tier := rng.Next(), 0
+	chances := catalog.DroneClasses[def.Class].Chance
+	for tier < len(chances) && roll >= chances[tier] {
+		roll -= chances[tier]
+		tier++
 	}
-	sum := 0
+	pick := []catalog.ResourceID{}
 	for _, p := range def.Parts {
-		sum += p.Weight
-	}
-	n := rng.Int(1, sum)
-	for _, p := range def.Parts {
-		if n -= p.Weight; n <= 0 {
-			return p.ID
+		if catalog.PartTier(p.ID) == tier {
+			pick = append(pick, slices.Repeat([]catalog.ResourceID{p.ID}, p.Weight)...)
 		}
 	}
-	return ""
+	if len(pick) == 0 {
+		return ""
+	}
+	return pick[rng.Int(0, len(pick)-1)]
 }
 
 // betterPart is the dearer of two parts. Each ship in a wreck has its own chance, but only the best part is found.
@@ -50,7 +52,6 @@ func (w *World) hidePartLocked(star catalog.StarSystemDef, wr *catalog.WreckEnti
 	if !wr.Search {
 		wr.Search, wr.CreatedAt = true, w.simTime
 	}
-	wr.Chance = 1 - (1-wr.Chance)*(1-catalog.DroneClasses[def.Class].Chance)
 	wr.Part = betterPart(wr.Part, w.hiddenPart(star, dr))
 	wr.More += int(math.Ceil(float64(def.Data) * catalog.Drones.Salvage.DataShare))
 }
@@ -94,7 +95,7 @@ func (w *World) searchWreckLocked(ps *PlayerSession, inst *SystemInstance, stats
 		} else {
 			w.pushEvent(ps, "info", "You have searched the whole wreck. There was no part in it.")
 		}
-		wr.Search, wr.Part, wr.Chance, found = false, "", 0, true
+		wr.Search, wr.Part, found = false, "", true
 	}
 	if !began && !found {
 		return

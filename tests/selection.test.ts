@@ -97,23 +97,6 @@ describe('what is selected', () => {
     }
   });
 
-  it('says what the class of a Hive ship makes its wreck worth', () => {
-    const snap = busy();
-    const fact = (id: string, label: string) => selectInSystem(snap, id)!.facts.find((f) => f.label === label)?.value;
-    const drone = snap.activeSystem.drones.at(-1)!;
-    expect(fact('dr-1', 'Class')).toBe('Swarm');
-    drone.variant = 'sentinel';
-    expect(fact('dr-1', 'Class')).toBe('Elite');
-    expect(fact('dr-1', 'Its wreck')).toBe('45% chance of a part: Power Unit, Reactor Cell, Grav Coil, Rail-Pulse Turret II');
-    drone.launched = true;
-    expect(fact('dr-1', 'Its wreck')).toBe('Worth nothing');
-    drone.variant = 'hive_heart'; // not a ship
-    expect(fact('dr-1', 'Class')).toBeUndefined();
-    expect(fact('wreck-1', 'If you stay')).toBeUndefined();
-    Object.assign(snap.activeSystem.wrecks.at(-1)!, { search: true, more: 9, chance: 0.615 });
-    expect(fact('wreck-1', 'If you stay')).toBe('8 s: 9 more Combat Data, 20 s: 62% chance of a part');
-  });
-
   it('offers the next jump and another path when one jump will not do', () => {
     const snap = fresh();
     const here = snap.activeSystem.star;

@@ -236,7 +236,7 @@ A beaten nest returns after **3 days**, in another system. It has to be found ag
 
 ### Hive cores
 
-Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. You can trade them with other players.
+Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. A Hive carrier's [wreck](#wrecks) hides a finished Hive Lance IV about once in a hundred. You can trade cores with other players.
 
 ## Wrecks
 
@@ -250,24 +250,33 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 | 8 seconds | Half the Combat Data again |
 | 20 seconds | Perhaps a part |
 
-How likely a part is, and which one, depends on the **class** of the Hive ship. Each has parts of its own, the likeliest first. The ones in bold are finished [modules](ships.md#modules) in a crate.
+How likely a part is, and of which tier, depends on the **class** of the Hive ship. Parts to build with go into the [workshop](crafting.md). The rest are finished [modules](ships.md#modules) in a crate, which you unpack at a market.
 
-| Class | Chance | Ship | What may be in it |
-|---|---|---|---|
-| **Swarm** | 3% | Swarm drone | Circuitry |
-| **Light** | 12% | Patrol drone | Hull Frame, Circuitry, **Side Thrusters I** |
-| | | Mender | Circuitry, **Shield Booster I** |
-| | | Minelayer | Hull Frame, **Cargo Rack I** |
-| | | Marksman | Circuitry, Power Unit, **Focused Lance II** |
-| **Heavy** | 30% | Warden | Heavy Frame, Power Unit, **Shield Booster II** |
-| | | Snare | Power Unit, Reactor Cell, **Fusion Thrusters II** |
-| **Elite** | 45% | Sentinel | Power Unit, Reactor Cell, Grav Coil, **Rail-Pulse Turret II** |
-| **Capital** | 100% | Hive carrier | Grav Coil, Reactor Cell, **Bulwark Armour III**, **Particle Lance III** |
+| Class | Ships | Any part | To build with | Tier I | Tier II | Tier III | Tier IV |
+|---|---|---|---|---|---|---|---|
+| **Swarm** | Swarm drone | 3% | 3% | – | – | – | – |
+| **Light** | Patrol drone, Mender, Minelayer, Marksman | 12% | 9% | 2% | 1% | – | – |
+| **Heavy** | Warden, Snare | 30% | 20% | 5% | 5% | – | – |
+| **Elite** | Sentinel | 45% | 33% | 4% | 8% | – | – |
+| **Capital** | Hive carrier | 100% | 75% | – | 20% | 4% | 1% |
 
-Select a Hive ship to see its class. On a phone, press **…** to see what its wreck may hide. Select a wreck to see the chance that there is a part in it.
+Each ship has parts of its own, the likeliest first:
 
-- **Ships that share a wreck** each add their chance, but there is **one part in it at most**, the dearest. A Warden and a Sentinel together make 62%.
+| Ship | To build with | Modules |
+|---|---|---|
+| Swarm drone | Circuitry | None |
+| Patrol drone | Hull Frame, Circuitry | Side Thrusters I, Twin Autocannon II |
+| Mender | Circuitry | Shield Booster I, Shield Booster II |
+| Minelayer | Hull Frame | Cargo Rack I, Expanded Hold II |
+| Marksman | Circuitry, Power Unit | Side Thrusters I, Focused Lance II |
+| Warden | Heavy Frame, Power Unit | Plate Armour I, Rad-Hardened Aegis II |
+| Snare | Power Unit, Reactor Cell | Side Thrusters I, Phase-Slip Drive II |
+| Sentinel | Power Unit, Reactor Cell, Grav Coil | Plate Armour I, Rail-Pulse Turret II |
+| Hive carrier | Reactor Cell, Grav Coil | Seeker Rack II, Bulwark Armour III, Lattice Booster III, Hive Lance IV |
 
+The game does not show these numbers on the ships or their wrecks.
+
+- **Ships that share a wreck** each have their own chance, but there is **one part in it at most**, the dearest. A Warden and a Sentinel together make 62%.
 - **Being hit or flying off ends the search.** You keep what you have, and can start the ring again.
 - Your [ambush risk](#ambushes) rises while you search.
 - Whether there is a part was settled when the ship died, so searching twice does not help. If another ship falls beside a wreck you have searched, you can search it again.

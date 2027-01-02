@@ -489,15 +489,6 @@
   .vw-tap-rest > :only-child {
     grid-column: 1 / -1;
   }
-  .vw-tap-rest > .vw-tap-about {
-    grid-column: 1 / -1;
-    color: var(--text-secondary);
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  .vw-tap-about + :last-child {
-    grid-column: 1 / -1;
-  }
   .vw-tap-rest .vw-btn {
     width: 100%;
     height: 100%;

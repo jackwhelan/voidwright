@@ -87,7 +87,8 @@ export type ResourceId =
   | 'packed_booster_t3'
   | 'packed_thrusters_t3'
   | 'packed_ward_t2'
-  | 'packed_ward_t3';
+  | 'packed_ward_t3'
+  | 'packed_lance_t4';
 
 /** The kinds that every ship has something of, if only a free one. */
 export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
@@ -603,8 +604,6 @@ export interface WreckEntity {
   search?: boolean;
   /** Combat Data for whoever stays beside it. */
   more?: number;
-  /** That there is a part in it. */
-  chance?: number;
 }
 
 export interface ProjectileEntity {
