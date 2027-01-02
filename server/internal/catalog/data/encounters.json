@@ -222,8 +222,8 @@
     "maxLaunched": 14,
     "fewShare": 0.35,
     "growth": 0.25,
-    "size": 280,
-    "outside": 480,
+    "size": 350,
+    "outside": 550,
     "names": ["Widow's Keep", "The Drowned Throne", "Cinder Bastion", "Hollow Crown", "The Last Hive", "Thornhold", "The Red Silence", "Marrow Gate"],
     "levels": [
       {
