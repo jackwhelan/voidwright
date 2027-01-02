@@ -453,8 +453,7 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 	if loot == nil {
 		loot = map[catalog.ResourceID]int{}
 	}
-	data := catalog.DroneTypes[dr.Variant].Data
-	loot[catalog.ResourceDataCombat] += data
+	loot[catalog.ResourceDataCombat] += catalog.DroneTypes[dr.Variant].Data
 	near := slices.IndexFunc(inst.State.Wrecks, func(wr catalog.WreckEntity) bool {
 		return wr.Origin == "drone" && math.Hypot(wr.X-dr.X, wr.Y-dr.Y) <= catalog.Drones.WreckMergeRange
 	})
@@ -462,9 +461,8 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 		near = len(inst.State.Wrecks)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
 			ID: w.genID("wreck"), Name: dr.Name + " Wreck",
-			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime, Search: true,
+			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime,
 		})
-		inst.State.Wrecks[near].Part = w.partInWreckLocked(inst.State.Star, inst.State.Wrecks[near].ID)
 	} else {
 		wr := &inst.State.Wrecks[near]
 		wr.Name, wr.Cargo = "Drone Wreckage", maps.Clone(wr.Cargo)
@@ -472,9 +470,7 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 			wr.Cargo[id] += n
 		}
 	}
-	if wr := &inst.State.Wrecks[near]; wr.Search {
-		wr.More += int(math.Ceil(float64(data) * catalog.Drones.Salvage.DataShare))
-	}
+	w.hidePartLocked(inst.State.Star, &inst.State.Wrecks[near], &dr)
 	wreckID := inst.State.Wrecks[near].ID
 	for _, p := range w.players {
 		if p.Player.SelectedTargetID != nil && *p.Player.SelectedTargetID == dr.ID {
@@ -813,7 +809,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 	sys := &inst.State
 	fire := func(x, y, dps, rng float64, color string, owner *PlayerSession, wreck bool) {
 		idx := nearestDrone(sys, x, y, rng)
-		if idx < 0 {
+		if idx < 0 || dps <= 0 {
 			return
 		}
 		dr := &sys.Drones[idx]
@@ -841,7 +837,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			r, lvl := catalog.Rules.Outpost, float64(min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
 			// An NPC's turrets leave a wreck only if a pilot helped, so nobody can wait there to be fed.
 			fire(x, y,
-				lvl*r.TurretDpsPerDefenseLevel, r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", w.players[owner.ID], !isNPC(owner.ID))
+				lvl*r.TurretDpsPerDefenseLevel*w.standingLocked(op.SystemID, op.ID), r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", w.players[owner.ID], !isNPC(owner.ID))
 		})
 	}
 	for i := range w.sharedStructures {
@@ -852,8 +848,8 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 		if st.Shield < st.MaxShield {
 			st.Shield = math.Min(st.MaxShield, st.Shield+st.MaxShield*catalog.Rules.Structure.ShieldRegenShare*dt)
 		}
-		if st.TurretDPS > 0 {
-			fire(st.X, st.Y, st.TurretDPS, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID], true)
+		if dps := st.TurretDPS * w.standingLocked(st.SystemID, st.ID); dps > 0 {
+			fire(st.X, st.Y, dps, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID], true)
 		}
 	}
 }

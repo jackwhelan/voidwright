@@ -78,7 +78,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.277778,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -87,7 +87,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 915
+     "totalUnitsMoved": 941
     },
     {
      "cargo": {
@@ -129,7 +129,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -138,7 +138,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -567,7 +567,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.004444,
+     "dataAccum": 0.006667,
      "defenseLevel": 0,
      "delivery": {
       "buy": true,
@@ -599,8 +599,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.688432,
-      "silicate": 0.957673
+      "deuterium": 0.596046,
+      "silicate": 0.292917
      },
      "monument": {
       "hex": 107,
@@ -631,9 +631,9 @@
      "storage": {
       "aetherite": 24,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
-      "silicate": 417
+      "silicate": 363
      },
      "storageCapacity": 700,
      "supplied": {
@@ -666,8 +666,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -684,8 +684,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -711,8 +711,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -729,8 +729,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -1848,8 +1848,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -1982,7 +1982,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.277778,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -1991,7 +1991,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 915
+     "totalUnitsMoved": 941
     },
     {
      "cargo": {
@@ -2033,7 +2033,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -2042,7 +2042,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -2471,7 +2471,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.004444,
+     "dataAccum": 0.006667,
      "defenseLevel": 1,
      "delivery": {
       "buy": true,
@@ -2503,8 +2503,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.688432,
-      "silicate": 0.957673
+      "deuterium": 0.596046,
+      "silicate": 0.292917
      },
      "monument": {
       "hex": 57,
@@ -2528,12 +2528,12 @@
       "aetherite": 24,
       "consumer_goods": 21,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
       "food": 209,
       "life_support": 25,
       "maintenance_parts": 61,
-      "silicate": 417
+      "silicate": 363
      },
      "storageCapacity": 1900,
      "supplied": {
@@ -2569,8 +2569,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -2587,8 +2587,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -2614,8 +2614,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -2632,8 +2632,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -3737,8 +3737,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -3816,7 +3816,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -3867,7 +3867,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -3876,7 +3876,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -4218,8 +4218,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -4230,14 +4230,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -4666,6 +4670,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -4689,10 +4697,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -4770,7 +4774,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -4821,7 +4825,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -4830,7 +4834,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -5183,8 +5187,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -5201,8 +5205,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -5228,8 +5232,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -5240,18 +5244,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -5678,9 +5678,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -5700,7 +5704,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -5755,7 +5759,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -5806,7 +5810,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -5815,7 +5819,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -6169,8 +6173,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -6187,8 +6191,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -6214,8 +6218,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -6226,18 +6230,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -6664,9 +6664,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -6686,7 +6690,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -6741,7 +6745,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.5,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -6792,7 +6796,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -6801,7 +6805,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2668
+     "totalUnitsMoved": 2732
     },
     {
      "cargo": {},
@@ -7151,8 +7155,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -7169,8 +7173,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -7196,8 +7200,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.488474,
-     "extractAccumSecondary": 0.001097,
+     "extractAccumPrimary": 0.501535,
+     "extractAccumSecondary": 0.022517,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -7208,14 +7212,18 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 29939,
+      "slower": 25
+     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 163,
-      "helion3": 51
+      "deuterium": 171,
+      "helion3": 46
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -7619,10 +7627,6 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
-     "raided": {
-      "repairSec": 46259,
-      "slower": 25
-     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -7667,6 +7671,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 74399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -7781,7 +7789,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -7832,7 +7840,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -7841,7 +7849,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -8194,8 +8202,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -8212,8 +8220,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -8239,8 +8247,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -8251,18 +8259,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -8690,9 +8694,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -8712,7 +8720,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -8905,7 +8913,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -8956,7 +8964,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -8965,7 +8973,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -9318,8 +9326,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -9336,8 +9344,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -9363,8 +9371,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -9375,18 +9383,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -9814,9 +9818,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -9836,7 +9844,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -9891,7 +9899,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -9942,7 +9950,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -9951,7 +9959,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -10293,8 +10301,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -10305,14 +10313,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -10761,6 +10773,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -10784,10 +10800,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -10867,7 +10879,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -10918,7 +10930,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -10927,7 +10939,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -11269,8 +11281,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -11281,14 +11293,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -11712,6 +11728,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -11735,10 +11755,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -11831,7 +11847,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -11868,7 +11884,9 @@
      "totalUnitsMoved": 1042
     },
     {
-     "cargo": {},
+     "cargo": {
+      "deuterium": 23
+     },
      "cargoCapacity": 45,
      "cycleDuration": 90,
      "cycleProgress": 0.04,
@@ -11880,7 +11898,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2508
+     "totalUnitsMoved": 2485
     },
     {
      "cargo": {},
@@ -12629,7 +12647,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 156.924,
+      "left": 72.924,
       "max": 180
      }
     }
@@ -12756,12 +12774,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 80439,
+      "repairSec": 17139,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 334
+      "deuterium": 340
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -12782,9 +12800,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 61599,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -12839,7 +12861,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.5,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -12890,7 +12912,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -12899,7 +12921,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2668
+     "totalUnitsMoved": 2732
     },
     {
      "cargo": {},
@@ -13248,8 +13270,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -13266,8 +13288,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -13293,8 +13315,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.488474,
-     "extractAccumSecondary": 0.001097,
+     "extractAccumPrimary": 0.501535,
+     "extractAccumSecondary": 0.022517,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -13305,14 +13327,18 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 29939,
+      "slower": 25
+     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 163,
-      "helion3": 51
+      "deuterium": 171,
+      "helion3": 46
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -13716,10 +13742,6 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
-     "raided": {
-      "repairSec": 46259,
-      "slower": 25
-     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -13764,6 +13786,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 74399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -13876,7 +13902,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -13885,7 +13911,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 906
+     "totalUnitsMoved": 933
     },
     {
      "cargo": {
@@ -13927,7 +13953,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -13936,7 +13962,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -14397,8 +14423,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.40323,
-      "silicate": 0.606596
+      "deuterium": 0.16775,
+      "silicate": 0.743724
      },
      "monument": {
       "hex": 107,
@@ -14433,10 +14459,10 @@
      "storage": {
       "aetherite": 24,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
       "food": 9,
-      "silicate": 408
+      "silicate": 354
      },
      "storageCapacity": 700,
      "supplied": {
@@ -14468,8 +14494,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -14486,8 +14512,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -14513,8 +14539,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -14525,18 +14551,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 12959,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -15505,7 +15527,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 64.732,
+      "left": 52.116,
       "max": 180
      }
     }
@@ -15633,9 +15655,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 2939,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -15654,6 +15680,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 47399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -15770,7 +15800,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -15821,7 +15851,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -15830,7 +15860,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -16320,8 +16350,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -16338,8 +16368,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -16365,8 +16395,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -16377,18 +16407,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -16817,9 +16843,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -16839,7 +16869,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -16947,20 +16977,20 @@
    "fleet": [
     {
      "cargo": {
-      "silicate": 45
+      "silicate": 2
      },
      "cargoCapacity": 45,
-     "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleDuration": 90,
+     "cycleProgress": 0.925,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
      "resourceId": "silicate",
      "role": "miner",
-     "state": "unloading",
+     "state": "mining",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -17002,7 +17032,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -17011,7 +17041,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -17507,8 +17537,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -17525,8 +17555,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -17552,8 +17582,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -17564,18 +17594,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 50759,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -17871,13 +17897,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 473.211111,
+      "left": 451.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 82.916,
       "max": 180
      }
     }
@@ -18005,9 +18031,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 40739,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -18026,6 +18056,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 85199,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -18135,20 +18169,20 @@
    "fleet": [
     {
      "cargo": {
-      "silicate": 45
+      "silicate": 2
      },
      "cargoCapacity": 45,
-     "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleDuration": 90,
+     "cycleProgress": 0.925,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
      "resourceId": "silicate",
      "role": "miner",
-     "state": "unloading",
+     "state": "mining",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -18190,7 +18224,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -18199,7 +18233,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -18677,8 +18711,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -18695,8 +18729,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -18722,8 +18756,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -18734,18 +18768,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 50759,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -19040,13 +19070,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 473.211111,
+      "left": 451.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 82.916,
       "max": 180
      }
     }
@@ -19174,9 +19204,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 40739,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -19195,6 +19229,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 85199,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -19309,7 +19347,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.277778,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -19318,7 +19356,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 915
+     "totalUnitsMoved": 941
     },
     {
      "cargo": {
@@ -19360,7 +19398,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -19369,7 +19407,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -19798,7 +19836,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.004444,
+     "dataAccum": 0.006667,
      "defenseLevel": 1,
      "delivery": {
       "buy": true,
@@ -19830,8 +19868,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.688432,
-      "silicate": 0.957673
+      "deuterium": 0.596046,
+      "silicate": 0.292917
      },
      "monument": {
       "hex": 57,
@@ -19855,12 +19893,12 @@
       "aetherite": 24,
       "consumer_goods": 21,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
       "food": 209,
       "life_support": 25,
       "maintenance_parts": 61,
-      "silicate": 417
+      "silicate": 363
      },
      "storageCapacity": 1900,
      "supplied": {
@@ -19896,8 +19934,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -19914,8 +19952,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -19941,8 +19979,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -19959,8 +19997,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -21072,8 +21110,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -21207,7 +21245,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.055556,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -21216,7 +21254,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -21258,7 +21296,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -21267,7 +21305,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -21749,8 +21787,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -21767,8 +21805,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -21794,8 +21832,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -21806,18 +21844,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 48959,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -22113,13 +22147,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 493.211111,
+      "left": 471.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 47.116,
       "max": 180
      }
     }
@@ -22247,9 +22281,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 38939,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -22268,6 +22306,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 83399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -22383,7 +22425,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.055556,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -22392,7 +22434,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -22434,7 +22476,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -22443,7 +22485,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -22921,8 +22963,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -22939,8 +22981,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -22966,8 +23008,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -22978,18 +23020,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 48959,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -23284,13 +23322,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 493.211111,
+      "left": 471.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 47.116,
       "max": 180
      }
     }
@@ -23418,9 +23456,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 38939,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -23439,6 +23481,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 83399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -23498,7 +23544,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -23549,7 +23595,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -23558,7 +23604,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -23900,8 +23946,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -23912,14 +23958,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -24348,6 +24398,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -24371,10 +24425,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -24461,7 +24511,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -24503,7 +24553,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -24512,7 +24562,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2639
     },
     {
      "cargo": {},
@@ -25203,13 +25253,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 116.455556,
+      "left": 111.455556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 176.124,
       "max": 180
      }
     }
@@ -25296,7 +25346,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 54639,
+      "repairSec": 80259,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -25322,9 +25372,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 35799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -25415,7 +25469,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -25453,7 +25507,7 @@
     },
     {
      "cargo": {
-      "deuterium": 14
+      "deuterium": 43
      },
      "cargoCapacity": 45,
      "cycleDuration": 90,
@@ -25466,7 +25520,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2514
+     "totalUnitsMoved": 2485
     },
     {
      "cargo": {},
@@ -26203,7 +26257,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 164.124,
+      "left": 80.124,
       "max": 180
      }
     }
@@ -26330,7 +26384,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 78639,
+      "repairSec": 15339,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -26356,9 +26410,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 59799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -26489,20 +26547,20 @@
    "fleet": [
     {
      "cargo": {
-      "silicate": 45
+      "silicate": 2
      },
      "cargoCapacity": 45,
-     "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleDuration": 90,
+     "cycleProgress": 0.925,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
      "resourceId": "silicate",
      "role": "miner",
-     "state": "unloading",
+     "state": "mining",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -26544,7 +26602,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -26553,7 +26611,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -27035,8 +27093,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -27053,8 +27111,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -27080,8 +27138,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -27092,18 +27150,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 50759,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -27398,13 +27452,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 473.211111,
+      "left": 451.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 82.916,
       "max": 180
      }
     }
@@ -27532,9 +27586,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 40739,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -27553,6 +27611,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 85199,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -27667,7 +27729,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.055556,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -27676,7 +27738,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -27718,7 +27780,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -27727,7 +27789,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -28205,8 +28267,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -28223,8 +28285,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -28250,8 +28312,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -28262,18 +28324,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 48959,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -28568,13 +28626,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 493.211111,
+      "left": 471.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 47.116,
       "max": 180
      }
     }
@@ -28702,9 +28760,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 38939,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -28723,6 +28785,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 83399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -28762,7 +28828,7 @@
   },
   "a stronghold taken apart": {
    "beaten": true,
-   "credits": 157800,
+   "credits": 157152,
    "goods": {
     "aetherite": 100,
     "alloy": 65,
@@ -28778,7 +28844,7 @@
     "relic": 63,
     "silicate": 102
    },
-   "peace": 168,
+   "peace": 277418,
    "runs": [
     {
      "drones": [
@@ -29080,7 +29146,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -29131,7 +29197,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -29140,7 +29206,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -29493,8 +29559,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -29511,8 +29577,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -29538,8 +29604,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -29550,18 +29616,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -29990,9 +30052,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -30012,7 +30078,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -30125,7 +30191,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.277778,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -30134,7 +30200,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 915
+     "totalUnitsMoved": 941
     },
     {
      "cargo": {
@@ -30176,7 +30242,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -30185,7 +30251,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -30614,7 +30680,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.004444,
+     "dataAccum": 0.006667,
      "defenseLevel": 1,
      "delivery": {
       "buy": true,
@@ -30646,8 +30712,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.688432,
-      "silicate": 0.957673
+      "deuterium": 0.596046,
+      "silicate": 0.292917
      },
      "monument": {
       "hex": 57,
@@ -30671,12 +30737,12 @@
       "aetherite": 24,
       "consumer_goods": 21,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
       "food": 209,
       "life_support": 25,
       "maintenance_parts": 61,
-      "silicate": 417
+      "silicate": 363
      },
      "storageCapacity": 1900,
      "supplied": {
@@ -30712,8 +30778,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -30730,8 +30796,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -30757,8 +30823,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -30775,8 +30841,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -31910,8 +31976,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -31988,7 +32054,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -32039,7 +32105,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -32048,7 +32114,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -32390,8 +32456,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -32402,14 +32468,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -32830,6 +32900,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -32853,10 +32927,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -32934,7 +33004,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -32985,7 +33055,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -32994,7 +33064,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -33336,8 +33406,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -33348,14 +33418,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -33778,6 +33852,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -33801,10 +33879,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -33866,169 +33940,169 @@
     [
      0.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      1.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      2.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      3.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      4.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      5.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      6.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      7.45,
      {
-      "data_combat": 12,
-      "ferrite": 5
+      "data_combat": 1,
+      "deuterium": 1
      },
      1
     ],
     [
      8.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      9.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      10.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      11.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      12.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      13.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      14.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      15.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      16.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      17.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      18.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      19.45,
      {
-      "data_combat": 18,
-      "ferrite": 5
+      "data_combat": 2,
+      "deuterium": 1
      },
      1
     ],
     [
      0,
      {
-      "data_combat": 18,
-      "ferrite": 5,
-      "hull_frame": 1
+      "circuitry": 1,
+      "data_combat": 2,
+      "deuterium": 1
      },
      0
     ]
@@ -34067,7 +34141,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -34705,7 +34779,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -34827,12 +34901,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -34853,9 +34927,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -34923,7 +35001,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -35657,7 +35735,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -35779,12 +35857,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -35805,9 +35883,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -35920,7 +36002,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.5,
+     "cycleProgress": 0.944444,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -35929,7 +36011,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 915
+     "totalUnitsMoved": 941
     },
     {
      "cargo": {
@@ -35971,7 +36053,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.666667,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -35980,7 +36062,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -36409,7 +36491,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.004444,
+     "dataAccum": 0.006667,
      "defenseLevel": 0,
      "delivery": {
       "buy": true,
@@ -36441,8 +36523,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.688432,
-      "silicate": 0.957673
+      "deuterium": 0.596046,
+      "silicate": 0.292917
      },
      "monument": {
       "hex": 107,
@@ -36473,9 +36555,9 @@
      "storage": {
       "aetherite": 24,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
-      "silicate": 417
+      "silicate": 363
      },
      "storageCapacity": 700,
      "supplied": {
@@ -36507,8 +36589,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -36525,8 +36607,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -36552,8 +36634,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -36570,8 +36652,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -37688,8 +37770,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -37781,7 +37863,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -37819,7 +37901,7 @@
     },
     {
      "cargo": {
-      "deuterium": 14
+      "deuterium": 43
      },
      "cargoCapacity": 45,
      "cycleDuration": 90,
@@ -37832,7 +37914,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2514
+     "totalUnitsMoved": 2485
     },
     {
      "cargo": {},
@@ -38527,7 +38609,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 164.124,
+      "left": 80.124,
       "max": 180
      }
     }
@@ -38654,7 +38736,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 78639,
+      "repairSec": 15339,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -38680,9 +38762,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 59799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -38755,7 +38841,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -39488,7 +39574,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -39610,12 +39696,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -39636,9 +39722,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -40453,7 +40543,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -40495,7 +40585,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -40504,7 +40594,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2639
     },
     {
      "cargo": {},
@@ -41195,13 +41285,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 116.455556,
+      "left": 111.455556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 176.124,
       "max": 180
      }
     }
@@ -41288,7 +41378,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 54639,
+      "repairSec": 80259,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -41314,9 +41404,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 35799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -41391,7 +41485,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -41442,7 +41536,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -41451,7 +41545,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -41793,8 +41887,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -41805,14 +41899,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -42239,6 +42337,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -42262,10 +42364,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -42972,7 +43070,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -43586,7 +43684,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -43708,12 +43806,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -43734,9 +43832,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -45977,7 +46079,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -46019,7 +46121,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -46028,7 +46130,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2639
     },
     {
      "cargo": {},
@@ -46725,13 +46827,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 116.455556,
+      "left": 111.455556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 176.124,
       "max": 180
      }
     }
@@ -46858,7 +46960,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 54639,
+      "repairSec": 80259,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -46884,9 +46986,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 35799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -47885,7 +47991,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -48507,7 +48613,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -48629,12 +48735,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -48655,9 +48761,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -51275,7 +51385,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -51948,7 +52058,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -52075,12 +52185,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -52101,9 +52211,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -56425,7 +56539,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -56467,7 +56581,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -56476,7 +56590,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2639
     },
     {
      "cargo": {},
@@ -57171,13 +57285,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 116.455556,
+      "left": 111.455556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 176.124,
       "max": 180
      }
     }
@@ -57304,7 +57418,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 54639,
+      "repairSec": 80259,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -57330,9 +57444,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 35799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -58288,7 +58406,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -58330,7 +58448,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.222222,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -58339,7 +58457,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2639
     },
     {
      "cargo": {},
@@ -59031,13 +59149,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 116.455556,
+      "left": 111.455556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 176.124,
       "max": 180
      }
     }
@@ -59143,7 +59261,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 54639,
+      "repairSec": 80259,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -59169,9 +59287,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 35799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -59246,7 +59368,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -59297,7 +59419,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -59306,7 +59428,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -59648,8 +59770,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -59660,14 +59782,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -60089,6 +60215,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -60112,10 +60242,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -61419,7 +61545,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.055556,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -61428,7 +61554,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -61470,7 +61596,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -61479,7 +61605,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -61961,8 +62087,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -61979,8 +62105,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -62006,8 +62132,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -62018,18 +62144,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 48959,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -62324,13 +62446,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 493.211111,
+      "left": 471.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 47.116,
       "max": 180
      }
     }
@@ -62458,9 +62580,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 38939,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -62479,6 +62605,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 83399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -62562,7 +62692,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -63317,7 +63447,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 148.524,
+      "left": 64.524,
       "max": 180
      }
     }
@@ -63444,12 +63574,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82539,
+      "repairSec": 19239,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 311
+      "deuterium": 340
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -63470,9 +63600,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 63699,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -64433,7 +64567,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -64484,7 +64618,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0.555556,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -64493,7 +64627,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2634
+     "totalUnitsMoved": 2696
     },
     {
      "cargo": {},
@@ -64835,8 +64969,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.235604,
-     "extractAccumSecondary": 0.026391,
+     "extractAccumPrimary": 0.241275,
+     "extractAccumSecondary": 0.035691,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -64847,14 +64981,18 @@
      "planetName": "Arctis Reach I",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 38319,
+      "slower": 25
+     },
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 181,
-      "helion3": 39
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -65283,6 +65421,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82779,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -65306,10 +65448,6 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
-     "raided": {
-      "repairSec": 55899,
-      "slower": 50
-     },
      "storage": {
       "ferrite": 34,
       "silicate": 306
@@ -65401,7 +65539,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -66023,7 +66161,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -66145,12 +66283,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -66171,9 +66309,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -66283,7 +66425,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.5,
+     "cycleProgress": 0.944444,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -66292,7 +66434,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 915
+     "totalUnitsMoved": 941
     },
     {
      "cargo": {
@@ -66334,7 +66476,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.666667,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -66343,7 +66485,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -66772,7 +66914,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.004444,
+     "dataAccum": 0.006667,
      "defenseLevel": 0,
      "delivery": {
       "buy": true,
@@ -66804,8 +66946,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.688432,
-      "silicate": 0.957673
+      "deuterium": 0.596046,
+      "silicate": 0.292917
      },
      "monument": {
       "hex": 107,
@@ -66836,9 +66978,9 @@
      "storage": {
       "aetherite": 24,
       "data": 10,
-      "deuterium": 121,
+      "deuterium": 175,
       "ferrite": 113,
-      "silicate": 417
+      "silicate": 363
      },
      "storageCapacity": 700,
      "supplied": {
@@ -66870,8 +67012,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -66888,8 +67030,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -66915,8 +67057,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -66933,8 +67075,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -68051,8 +68193,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -68859,7 +69001,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -69609,7 +69751,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -69731,12 +69873,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -69757,9 +69899,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -70072,13 +70218,14 @@
    }
   },
   "raids lost, weakened and beaten": {
-   "credits": 150300,
+   "credits": 149652,
    "runs": [
     {
      "fight": [],
      "holding": {
       "boughtParts": 4,
-      "credits": 3864,
+      "credits": 10864,
+      "full": 0,
       "need": 3,
       "parts": 4,
       "points": 0
@@ -70146,7 +70293,6 @@
         "need": 3,
         "oreAtRisk": 44,
         "owner": "worker",
-        "paid": false,
         "placeId": "cluster-vela-1-p0",
         "points": 0,
         "secLeft": 600,
@@ -70159,7 +70305,8 @@
      ],
      "holding": {
       "boughtParts": 4,
-      "credits": 3864,
+      "credits": 10864,
+      "full": 0,
       "need": 3,
       "parts": 4,
       "points": 0
@@ -70217,7 +70364,6 @@
         "need": 3,
         "oreAtRisk": 34,
         "owner": "worker",
-        "paid": false,
         "placeId": "cluster-vela-1-p0",
         "points": 0,
         "secLeft": 600,
@@ -70254,7 +70400,6 @@
         "need": 2,
         "oreAtRisk": 34,
         "owner": "worker",
-        "paid": false,
         "placeId": "cluster-vela-1-p0",
         "points": 0,
         "secLeft": 600,
@@ -70267,7 +70412,8 @@
      ],
      "holding": {
       "boughtParts": 4,
-      "credits": 3864,
+      "credits": 10864,
+      "full": 0,
       "need": 3,
       "parts": 4,
       "points": 0
@@ -70290,6 +70436,38 @@
       "ferrite": 113,
       "food": 30
      }
+    }
+   ],
+   "worn": [
+    {
+     "credits": 150300,
+     "holding": {
+      "boughtParts": 4,
+      "credits": 10864,
+      "full": 9,
+      "need": 3,
+      "parts": 4,
+      "points": 2
+     },
+     "upkeep": {
+      "boughtParts": 3,
+      "credits": 648,
+      "parts": 3,
+      "places": 1
+     }
+    },
+    {
+     "credits": 149652,
+     "holding": {
+      "boughtParts": 4,
+      "credits": 10864,
+      "full": 9,
+      "need": 3,
+      "parts": 4,
+      "points": 9,
+      "safeDays": 14
+     },
+     "upkeep": null
     }
    ]
   },
@@ -71974,7 +72152,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -72629,7 +72807,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -72751,12 +72929,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -72777,9 +72955,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -72845,7 +73027,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -73509,7 +73691,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -73631,12 +73813,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -73657,9 +73839,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -73725,7 +73911,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -74431,7 +74617,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -74561,12 +74747,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -74587,9 +74773,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -74655,7 +74845,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -75322,7 +75512,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -75444,12 +75634,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -75470,9 +75660,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -75540,7 +75734,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -76246,7 +76440,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -76368,12 +76562,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -76394,9 +76588,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -76464,7 +76662,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -77128,7 +77326,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -77250,12 +77448,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -77276,9 +77474,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -77344,7 +77546,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -78050,7 +78252,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -78172,12 +78374,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -78198,9 +78400,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -78271,7 +78477,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -78935,7 +79141,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 146.804,
+      "left": 62.804,
       "max": 180
      }
     }
@@ -79057,12 +79263,12 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 82969,
+      "repairSec": 19669,
       "slower": 25
      },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 306
+      "deuterium": 335
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -79083,9 +79289,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 64129,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -82637,7 +82847,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.055556,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -82646,7 +82856,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 647
+     "totalUnitsMoved": 794
     },
     {
      "cargo": {
@@ -82688,7 +82898,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.888889,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -82697,7 +82907,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2737
+     "totalUnitsMoved": 2823
     },
     {
      "cargo": {},
@@ -83224,8 +83434,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -83242,8 +83452,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -83269,8 +83479,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -83281,18 +83491,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 48959,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -84189,13 +84395,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 493.211111,
+      "left": 471.255556,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 180,
+      "left": 47.116,
       "max": 180
      }
     }
@@ -84323,9 +84529,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 38939,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 320
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -84344,6 +84554,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Smelter",
+     "raided": {
+      "repairSec": 83399,
+      "slower": 25
+     },
      "storage": {
       "deuterium": 120
      },
@@ -84741,7 +84955,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 563
+     "totalUnitsMoved": 647
     },
     {
      "cargo": {
@@ -84779,7 +84993,7 @@
     },
     {
      "cargo": {
-      "deuterium": 14
+      "deuterium": 43
      },
      "cargoCapacity": 45,
      "cycleDuration": 90,
@@ -84792,7 +85006,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2514
+     "totalUnitsMoved": 2485
     },
     {
      "cargo": {},
@@ -85490,7 +85704,7 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 164.124,
+      "left": 80.124,
       "max": 180
      }
     }
@@ -85617,7 +85831,7 @@
      "maxShield": 200,
      "name": "Vela Relay",
      "raided": {
-      "repairSec": 78639,
+      "repairSec": 15339,
       "slower": 25
      },
      "relayRangeLY": 150,
@@ -85643,9 +85857,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 59799,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -85760,7 +85978,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.166667,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -85811,7 +86029,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.888889,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -85820,7 +86038,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2691
+     "totalUnitsMoved": 2755
     },
     {
      "cargo": {},
@@ -86192,8 +86410,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.246946,
-     "extractAccumSecondary": 0.044991,
+     "extractAccumPrimary": 0.92876,
+     "extractAccumSecondary": 0.002034,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -86210,8 +86428,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 186,
-      "helion3": 36
+      "deuterium": 175,
+      "helion3": 43
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -86237,8 +86455,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.001699,
-     "extractAccumSecondary": 0.002711,
+     "extractAccumPrimary": 0.80495,
+     "extractAccumSecondary": 0.000119,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -86249,18 +86467,14 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
-     "raided": {
-      "repairSec": 52559,
-      "slower": 25
-     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 156,
-      "helion3": 56
+      "deuterium": 172,
+      "helion3": 45
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -86667,9 +86881,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 42539,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 34,
-      "silicate": 306
+      "ferrite": 20,
+      "silicate": 173
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -86689,7 +86907,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 108
+      "deuterium": 98
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",

@@ -53,7 +53,7 @@ You pay for your own fuel, also on the way to the pick-up and back. An Auger bur
 - **More than one trip** is fine. You can load more once what you took is delivered, or still in your hold.
 - **Sell everything** leaves the goods of your jobs aboard. Selling that good by itself does sell them, and your hold goes first.
 - **Repairing a relay, selling to a lone trader, supplies for a crew** and **Give all the goods I have here** leave them aboard too. The [workshop](crafting.md) and everything else that takes goods from your hold and stores use them only when there are no others.
-- **Any goods of that kind count.** If you lose the ship, buy or mine the same and deliver those.
+- **Any goods of that kind count.** If you lose the ship, buy or mine the same and deliver those. [Shielded Holds](research.md#shipwright) save a quarter of them, which then wait in your warehouse at Cradle Prime.
 - **Giving up** costs nothing before you load, or if you are back at the pick-up with everything still in your hold. If you delivered part of it and nothing is missing, you are paid for that part.
 - **If time runs out, or goods are missing when you give up,** you are paid for what arrived, and the job counts as missed on your record. After missing a job for a colony, no colony gives you another for 3 days.
 

@@ -4,75 +4,89 @@
     "dataSec": 8,
     "dataShare": 0.5,
     "partSec": 20,
-    "partChance": 0.3,
-    "parts": [["hull_frame", "circuitry"], ["power_unit"], ["power_unit"], ["grav_coil"], ["grav_coil"]],
     "fadeSec": 300
   },
+  "classes": [
+    { "id": "swarm", "name": "Swarm", "chance": [0.03, 0, 0, 0, 0] },
+    { "id": "light", "name": "Light", "chance": [0.09, 0.02, 0.01, 0, 0] },
+    { "id": "heavy", "name": "Heavy", "chance": [0.2, 0.05, 0.05, 0, 0] },
+    { "id": "elite", "name": "Elite", "chance": [0.33, 0.04, 0.08, 0, 0] },
+    { "id": "capital", "name": "Capital", "chance": [0.75, 0, 0.2, 0.04, 0.01] }
+  ],
   "coverDistance": 75,
   "types": [
     {
-      "variant": "scout", "name": "Rogue Patrol Drone", "label": "Patrol drone", "tip": "Circles you and shoots.",
+      "variant": "scout", "class": "light", "name": "Rogue Patrol Drone", "label": "Patrol drone", "tip": "Circles you and shoots.",
       "hull": 165, "shield": 100, "shieldRegen": 2, "armour": 0, "radius": 22, "speed": 155, "aggroRange": 320,
       "move": "circle", "standoff": 163.2, "dps": 11, "fireInterval": 0.85, "shotSpeed": 440, "weaponRange": 240,
-      "data": 5, "loot": [{ "id": "helion3", "min": 4, "max": 8 }, { "id": "deuterium", "min": 3, "max": 6 }]
+      "data": 5, "loot": [{ "id": "helion3", "min": 4, "max": 8 }, { "id": "deuterium", "min": 3, "max": 6 }],
+      "parts": [{ "id": "hull_frame", "weight": 2 }, { "id": "circuitry", "weight": 1 }, { "id": "packed_thrusters_t1", "weight": 1 }, { "id": "packed_autocannon_t2", "weight": 1 }]
     },
     {
-      "variant": "swarm", "name": "Swarm Drone", "label": "Swarm drone", "tip": "Weak alone. The pack surrounds you, so keep moving and hit several at once.",
+      "variant": "swarm", "class": "swarm", "name": "Swarm Drone", "label": "Swarm drone", "tip": "Weak alone. The pack surrounds you, so keep moving and hit several at once.",
       "hull": 42, "shield": 0, "shieldRegen": 0, "armour": 0, "radius": 18, "speed": 205, "aggroRange": 340,
       "move": "surround", "standoff": 95, "dps": 4, "fireInterval": 0.8, "shotSpeed": 440, "weaponRange": 150,
-      "data": 1, "loot": [{ "id": "deuterium", "min": 1, "max": 2 }]
+      "data": 1, "loot": [{ "id": "deuterium", "min": 1, "max": 2 }],
+      "parts": [{ "id": "circuitry", "weight": 1 }]
     },
     {
-      "variant": "marksman", "name": "Marksman", "label": "Marksman", "tip": "Follows you with its sight, then locks and fires one heavy shot. Dodge when the line turns solid, or get close.",
+      "variant": "marksman", "class": "light", "name": "Marksman", "label": "Marksman", "tip": "Follows you with its sight, then locks and fires one heavy shot. Dodge when the line turns solid, or get close.",
       "hull": 145, "shield": 90, "shieldRegen": 2, "armour": 0.15, "radius": 22, "speed": 110, "aggroRange": 480,
       "move": "support", "standoff": 400, "dps": 0, "fireInterval": 0, "shotSpeed": 0, "weaponRange": 470,
       "beam": { "chargeSec": 2, "lockSec": 0.7, "cooldownSec": 2.5, "damage": 65, "length": 560, "width": 34 },
-      "data": 6, "loot": [{ "id": "helion3", "min": 5, "max": 9 }, { "id": "silicate", "min": 4, "max": 8 }]
+      "data": 6, "loot": [{ "id": "helion3", "min": 5, "max": 9 }, { "id": "silicate", "min": 4, "max": 8 }],
+      "parts": [{ "id": "circuitry", "weight": 2 }, { "id": "power_unit", "weight": 1 }, { "id": "packed_thrusters_t1", "weight": 1 }, { "id": "packed_lance_t2", "weight": 1 }]
     },
     {
-      "variant": "warden", "name": "Warden", "label": "Warden", "tip": "Covers drones near it. Break its shield first, or draw the others out of its circle.",
+      "variant": "warden", "class": "heavy", "name": "Warden", "label": "Warden", "tip": "Covers drones near it. Break its shield first, or draw the others out of its circle.",
       "hull": 240, "shield": 175, "shieldRegen": 6, "armour": 0.3, "radius": 27, "speed": 130, "aggroRange": 360,
       "move": "circle", "standoff": 190, "dps": 7, "fireInterval": 1, "shotSpeed": 540, "weaponRange": 250,
       "ward": { "radius": 170, "share": 0.7 },
       "pointDefence": { "range": 150, "everySec": 20 },
-      "data": 8, "loot": [{ "id": "helion3", "min": 6, "max": 10 }, { "id": "ferrite", "min": 6, "max": 12 }]
+      "data": 8, "loot": [{ "id": "helion3", "min": 6, "max": 10 }, { "id": "ferrite", "min": 6, "max": 12 }],
+      "parts": [{ "id": "heavy_frame", "weight": 2 }, { "id": "power_unit", "weight": 1 }, { "id": "packed_armour_t1", "weight": 1 }, { "id": "packed_shield_t2", "weight": 1 }]
     },
     {
-      "variant": "mender", "name": "Mender", "label": "Mender", "tip": "Repairs the most damaged drone near it, but not itself. Destroy it early.",
+      "variant": "mender", "class": "light", "name": "Mender", "label": "Mender", "tip": "Repairs the most damaged drone near it, but not itself. Destroy it early.",
       "hull": 120, "shield": 65, "shieldRegen": 2, "armour": 0, "radius": 21, "speed": 140, "aggroRange": 360,
       "move": "support", "standoff": 300, "dps": 4, "fireInterval": 1, "shotSpeed": 440, "weaponRange": 320,
       "repair": { "range": 260, "hullPerSec": 9 },
-      "data": 6, "loot": [{ "id": "helion3", "min": 4, "max": 8 }, { "id": "silicate", "min": 4, "max": 8 }]
+      "data": 6, "loot": [{ "id": "helion3", "min": 4, "max": 8 }, { "id": "silicate", "min": 4, "max": 8 }],
+      "parts": [{ "id": "circuitry", "weight": 1 }, { "id": "packed_booster_t1", "weight": 1 }, { "id": "packed_booster_t2", "weight": 1 }]
     },
     {
-      "variant": "minelayer", "name": "Minelayer", "label": "Minelayer", "tip": "Runs in a wide circle and leaves mines behind. Cut it off instead of chasing it.",
+      "variant": "minelayer", "class": "light", "name": "Minelayer", "label": "Minelayer", "tip": "Runs in a wide circle and leaves mines behind. Cut it off instead of chasing it.",
       "hull": 155, "shield": 100, "shieldRegen": 2, "armour": 0, "radius": 22, "speed": 185, "aggroRange": 380,
       "move": "circuit", "standoff": 220, "dps": 7, "fireInterval": 0.9, "shotSpeed": 440, "weaponRange": 280,
       "mines": { "everySec": 1.6, "armSec": 1.5, "lifeSec": 16, "radius": 55, "damage": 55 },
-      "data": 6, "loot": [{ "id": "deuterium", "min": 5, "max": 9 }, { "id": "ferrite", "min": 6, "max": 12 }]
+      "data": 6, "loot": [{ "id": "deuterium", "min": 5, "max": 9 }, { "id": "ferrite", "min": 6, "max": 12 }],
+      "parts": [{ "id": "hull_frame", "weight": 1 }, { "id": "packed_hold_t1", "weight": 1 }, { "id": "packed_hold_t2", "weight": 1 }]
     },
     {
-      "variant": "snare", "name": "Hive Snare", "label": "Snare", "tip": "Nobody can jump or dock inside its circle. It hides behind the strongest drone. Destroy it, or fly out.",
+      "variant": "snare", "class": "heavy", "name": "Hive Snare", "label": "Snare", "tip": "Nobody can jump or dock inside its circle. It hides behind the strongest drone. Destroy it, or fly out.",
       "hull": 265, "shield": 130, "shieldRegen": 2, "armour": 0.15, "radius": 25, "speed": 90, "aggroRange": 640,
       "move": "support", "standoff": 420, "dps": 4, "fireInterval": 1, "shotSpeed": 440, "weaponRange": 320,
       "hold": { "radius": 600, "behind": 160 },
-      "data": 8, "loot": [{ "id": "aetherite", "min": 2, "max": 4 }, { "id": "helion3", "min": 5, "max": 9 }]
+      "data": 8, "loot": [{ "id": "aetherite", "min": 2, "max": 4 }, { "id": "helion3", "min": 5, "max": 9 }],
+      "parts": [{ "id": "power_unit", "weight": 2 }, { "id": "reactor_cell", "weight": 1 }, { "id": "packed_thrusters_t1", "weight": 1 }, { "id": "packed_drive_t2", "weight": 1 }]
     },
     {
-      "variant": "sentinel", "name": "Sentinel Enforcer", "label": "Sentinel", "tip": "Marks the path of its beam before it fires. Leave the red band, and shoot it while it stands still.",
+      "variant": "sentinel", "class": "elite", "name": "Sentinel Enforcer", "label": "Sentinel", "tip": "Marks the path of its beam before it fires. Leave the red band, and shoot it while it stands still.",
       "hull": 460, "shield": 265, "shieldRegen": 4, "armour": 0.35, "radius": 31, "speed": 125, "aggroRange": 380,
       "move": "circle", "standoff": 210.8, "dps": 24, "fireInterval": 0.65, "shotSpeed": 640, "weaponRange": 310,
       "beam": { "chargeSec": 1.5, "lockSec": 1.5, "cooldownSec": 6, "damage": 120, "length": 420, "width": 52 },
       "pointDefence": { "range": 150, "everySec": 25 },
-      "data": 10, "loot": [{ "id": "aetherite", "min": 4, "max": 7 }]
+      "data": 10, "loot": [{ "id": "aetherite", "min": 4, "max": 7 }],
+      "parts": [{ "id": "power_unit", "weight": 5 }, { "id": "reactor_cell", "weight": 3 }, { "id": "grav_coil", "weight": 1 }, { "id": "packed_armour_t1", "weight": 1 }, { "id": "packed_weapon_t2", "weight": 1 }]
     },
     {
-      "variant": "carrier", "name": "Hive Carrier", "label": "Hive carrier", "tip": "Slow and armoured. It launches more drones the weaker it gets, and marks the path of its beam before it fires.",
+      "variant": "carrier", "class": "capital", "name": "Hive Carrier", "label": "Hive carrier", "tip": "Slow and armoured. It launches more drones the weaker it gets, and marks the path of its beam before it fires.",
       "hull": 9000, "shield": 1500, "shieldRegen": 8, "armour": 0.3, "radius": 67, "speed": 55, "aggroRange": 800,
       "move": "circle", "standoff": 280, "dps": 30, "fireInterval": 0.5, "shotSpeed": 520, "weaponRange": 420,
       "beam": { "chargeSec": 2.2, "lockSec": 1.1, "cooldownSec": 6, "damage": 140, "length": 700, "width": 80 },
       "pointDefence": { "range": 200, "everySec": 8 },
-      "data": 40, "loot": [{ "id": "aetherite", "min": 8, "max": 14 }]
+      "data": 40, "loot": [{ "id": "aetherite", "min": 8, "max": 14 }],
+      "parts": [{ "id": "reactor_cell", "weight": 1 }, { "id": "grav_coil", "weight": 1 }, { "id": "packed_missiles_t2", "weight": 1 }, { "id": "packed_armour_t3", "weight": 1 }, { "id": "packed_booster_t3", "weight": 1 }, { "id": "packed_lance_t4", "weight": 1 }]
     },
     {
       "variant": "hive_pylon", "name": "Hive Pylon", "label": "Hive pylon", "tip": "Four of these keep everything else in a stronghold from harm. Destroy them first, and leave the red band before the beam fires.",

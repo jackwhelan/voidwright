@@ -18,7 +18,7 @@ const place = (id: string, over: object = {}) =>
   }) as unknown as SimStateSnapshot['outposts'][0];
 const outpost = (id: string, over: object = {}) => place(id, { tier: 'outpost', hex: undefined, works: undefined, ...over });
 const view = (over: object) => ({ ...start, ...over }) as unknown as SimStateSnapshot;
-const raid = (over: object) => ({ id: 'r', holdingId: 'o', name: 'Rock', placeId: 'x', systemId: far, owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3, oreAtRisk: 24, slower: 50, credits: 0, paid: false, damageDone: 0, damageNeed: 1, ...over });
+const raid = (over: object) => ({ id: 'r', holdingId: 'o', name: 'Rock', placeId: 'x', systemId: far, owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3, oreAtRisk: 24, slower: 50, credits: 0, damageDone: 0, damageNeed: 1, ...over });
 const raids = (over: object) => ({ raids: [], nextMin: 0, awayMin: 0, holdings: {}, reports: [], ...over });
 const ids = (snap: SimStateSnapshot) => getNeeds(snap).map((n) => n.id);
 
@@ -60,6 +60,13 @@ describe('what needs the player', () => {
     expect(need({ delivery: { own: true, buy: true, keep: 0 } })!.does).toEqual({ 'data-emp-colony': 'Hope' });
     expect(need({ systemId: far })!.does).toEqual({ 'data-emp-colony': 'Hope' });
     expect(need({ population: 5 })).toBeUndefined();
+  });
+
+  it('warns of defences that wear out, before the place stops being safe', () => {
+    const need = (over: object) => getNeeds(view({ outposts: [outpost('Rock')], raids: raids({ upkeep: { places: 1, credits: 0, parts: 3, boughtParts: 0 }, holdings: { Rock: { points: 8, need: 8, full: 9, safeDays: 1, ...over } } }) }))[0];
+    expect(need({})).toMatchObject({ id: 'defences', text: 'It is safe from raids for 1 more day. Supplies for it take 3 parts of yours.', does: { 'data-emp-restore': '1' } });
+    expect(need({ points: 7, safeDays: 0 }).text).toContain('not safe from raids any more');
+    for (const over of [{ safeDays: 2 }, { kept: true }, { points: 3, full: 3, safeDays: 0 }]) expect(need(over)).toBeUndefined();
   });
 
   it('repairs only what can be paid for', () => {

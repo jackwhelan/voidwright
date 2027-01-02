@@ -159,6 +159,12 @@ describe('governors and councils', () => {
     expect(ask({ project: { kind: 'great_dome', hex: 9 }, monument: { kind: 'obelisk', hex: 3 } })).toContain('its Great Dome and Star Obelisk. Take them down first');
   });
 
+  it('warns that letting a colony go loses the ward in it', () => {
+    const ask = (over: Partial<OutpostState>) => page(town(over), { page: 'details', confirmLetGo: 'op1' });
+    expect(ask({})).not.toContain('Take it out first');
+    expect(ask({ ward: 'ward_t3' })).toContain('You lose the Neutronium Ward in its Storm Shield. Take it out first to keep it.');
+  });
+
   it('says where the goods of a colony that is let go will be', () => {
     const ask = (systemId: string, over: Partial<SimStateSnapshot> = {}) => page(town({ systemId }), { page: 'details', confirmLetGo: 'op1' }, over);
     const far = base.knownStars.find((s) => !s.hasCoreStation)!.id;

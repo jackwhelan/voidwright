@@ -56,6 +56,8 @@ type decline struct {
 	empty    float64 // when nothing is left of its condition
 	parts    bool    // it begins for want of parts
 	rate     float64
+	stock    float64 // days that its parts last
+	lead     float64 // days that somebody is in charge
 }
 
 // declinesLocked says when each colony would fall, as stepCareLocked will have it.
@@ -85,7 +87,7 @@ func (w *World) declinesLocked(ps *PlayerSession) (out []decline) {
 				rate = def.FallPerDay
 			}
 		}
-		d := decline{op: op, begins: math.Min(parts, lead), parts: parts < lead, rate: rate}
+		d := decline{op: op, begins: math.Min(parts, lead), parts: parts < lead, rate: rate, stock: parts, lead: lead}
 		neglect := math.Max(0, op.Neglect-c.RisePerDay*d.begins)
 		worst := 100 - c.Stages[len(c.Stages)-2].Least
 		if d.disarray = d.begins + (worst-neglect)/rate; neglect > worst {
@@ -259,10 +261,14 @@ func (w *World) coloniesAheadLocked(ps *PlayerSession) []catalog.AheadNote {
 // is away, as in stepRaidClockLocked. Which holding they pick depends on the ore there, so it stays open.
 func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	rules, s := &catalog.Encounters.Raid, &ps.Raids
-	all, points := w.raidableLocked(ps), w.defencePointsLocked(ps)
+	all, guards := w.raidableLocked(ps), w.guardsLocked(ps)
+	var points map[string]int // when a raid arrives, as defences wane
 	weak := func(h holding) bool { return points[h.sysID] < raidNeed(ps, w.raidHazard(&h), 1) }
-	if !slices.ContainsFunc(all, weak) {
-		return nil
+	// One that wears out sooner has been told in the game already.
+	if first, days := w.firstUnsafeLocked(ps, all, guards); first != nil && days > rules.Wane.WarnDays {
+		warn := rules.Wane.WarnDays
+		out = append(out, catalog.AheadNote{Kind: catalog.AheadRaid, InSec: (days - warn) * daySec, Title: "The defences of " + first.name + " are wearing out",
+			Text: fmt.Sprintf("In about %.0f days they no longer stop a raid. Open the game to look after them.", warn)})
 	}
 	at, clock, number, n := s.Peace, s.Clock, s.Number, 0
 	if r := s.Now; r != nil { // they know of this one
@@ -279,6 +285,7 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 		told := at + clock/rules.AwayRate
 		arrives := told + rules.WarnMin*60*ps.effect("raidWarning")
 		at, clock = arrives+rules.EmptySec, rules.EveryHours*3600
+		points = pointsIn(guards, arrives)
 		from := all
 		if len(all) > 1 {
 			from = slices.DeleteFunc(slices.Clone(all), func(h holding) bool { return h.id == last })
@@ -303,6 +310,17 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 		out = append(out, note)
 	}
 	return out
+}
+
+// firstUnsafeLocked is the first place whose defences stop being enough, and how many full days they still are.
+func (w *World) firstUnsafeLocked(ps *PlayerSession, all []holding, guards []guard) (first *holding, days float64) {
+	left := safeDays(guards, w.needsLocked(ps, all))
+	for i := range all {
+		if n, safe := left[all[i].sysID]; safe && n < mostSafeDays && (first == nil || float64(n) < days) {
+			first, days = &all[i], float64(n)
+		}
+	}
+	return first, days
 }
 
 // doneAheadLocked is when what the pilot has started is finished, and waits for them again.

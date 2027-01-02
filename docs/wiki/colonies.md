@@ -43,7 +43,7 @@ You can upgrade an outpost from anywhere. Costs vary with the planet, and Surfac
 
 **Hazards:** outside the Core, each hazard level cuts output by 15%, down to 55% at worst. Each defence level or [AI escort](fleet.md) in the system cancels one.
 
-**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them, or 4 with [Fortified Outposts](research.md#defence).
+**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them, or 4 with [Fortified Outposts](research.md#defence). Defences [wear out slowly](raids.md#defences-wear-out), and a governor or one tap in Empire restores them.
 
 ## Founding a colony
 
@@ -162,7 +162,7 @@ A **Storm Shield** of level 3 can hold one of your [ships' wards](ships.md#wards
 2. Fly to the colony's system.
 3. Open the colony in **Empire**, then **All details**, and press **Put in the Voidglass Ward** or **Put in the Neutronium Ward**. You can also tap the Storm Shield on the planet.
 
-It is free, and you can take the ward out again at any time. You also get it back if you remove the shield or let the colony go. Only when you lose the colony is the ward lost.
+It is free, and you can take the ward out again at any time. You also get it back if you remove the shield. **If you lose the colony or let it go, the ward is lost**, so take it out first.
 
 ### Growing up
 
@@ -517,7 +517,7 @@ Open **Going away for a while?** in **Empire** and press **I'm going away**. A f
 
 #### Letting a colony go
 
-If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. If it has no market, they go to your hold if you are there, and otherwise when you next arrive. What doesn't fit waits for your next visit. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
+If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. If it has no market, they go to your hold if you are there, and otherwise when you next arrive. What doesn't fit waits for your next visit. You get nothing for a grand project or monument there, so take it down first if you want half of it back. A [ward](#a-ward-for-a-colony) in its Storm Shield is lost too, unless you take it out first. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 
@@ -549,6 +549,7 @@ Tap **Choose a governor** on the colony's page, and pick how often you want to b
 - **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Both questions stand on one page. Tap an answer to each, see what they cost and do together, and press **Give these answers**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free. A change in mine output lasts 2 days and replaces one that is still running.
 - **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.
 - **One council puts things right:** unrest ends at once, and a Steward is back to normal.
+- **Defences:** they also [keep the colony's defences up](raids.md#defences-wear-out), with Maintenance Parts from its store. Deliveries bring a few more parts for that.
 - **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.
 - **The clock runs on while you are away**, also when the colony itself is paused. These are real days, also in solo while the game is closed.
 
@@ -625,4 +626,4 @@ This [research](research.md) is for pilots with many colonies, and for long brea
 
 ## While you are away
 
-Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on, and up to 3 [raids](raids.md) can come, 4 days apart.
+Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance), the [wear of defences](raids.md#defences-wear-out) and governors' clocks go on, and up to 3 [raids](raids.md) can come, 4 days apart.

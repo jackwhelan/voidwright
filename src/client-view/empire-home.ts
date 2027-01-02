@@ -17,7 +17,7 @@ import { goalsRowHtml } from './guide-ui';
 import { icon } from './icons';
 import { unshielded } from '../sim-core/sky';
 import { longTime } from './sky-ui';
-import { daysOr, raidSafe, raidStakes, repairPrice } from './raids-ui';
+import { daysOr, raidSafe, raidStakes, repairPrice, upkeepPrice, wearsOut } from './raids-ui';
 import { canStart, researchPace } from './research-ui';
 import { STATION_FROM } from './stations-ui';
 import { calloutHtml, lockedHtml, rowHtml, type Tone } from './ui-kit';
@@ -127,6 +127,19 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
       id: `mend:${h.id}`, icon: 'ui_repair', tone: 'warn', title: `Repair ${h.name}`,
       text: `A raid damaged it: it works ${h.raided!.slower}% slower. ${price.affordable ? `Costs ${price.text}.` : `You need ${price.text}.`}`,
       button: price.affordable ? 'Repair' : 'Open', does: price.affordable ? { 'data-emp-mend': h.id } : { 'data-emp-tab': snap.structures.some((s) => s.id === h.id) ? 'build' : 'outposts' },
+    });
+  }
+
+  const upkeep = upkeepPrice(snap);
+  const tired = Object.entries(snap.raids?.holdings ?? {}).filter(([, d]) => wearsOut(d)).sort(([, a], [, b]) => (a.safeDays ?? 0) - (b.safeDays ?? 0));
+  if (upkeep && tired.length) {
+    const [id, d] = tired[0];
+    const name = snap.outposts.find((o) => o.id === id)?.planetName ?? snap.structures.find((s) => s.id === id)?.name ?? '';
+    const left = d.points < d.need ? 'not safe from raids any more' : `safe from raids for ${d.safeDays ? count(d.safeDays, 'more day') : 'less than a day'}`;
+    out.push({
+      id: 'defences', icon: 'ui_shield', tone: 'warn', title: tired.length > 1 ? `The defences of ${tired.length} places are wearing out` : `The defences of ${name} are wearing out`,
+      text: `${tired.length > 1 ? `${name} is` : 'It is'} ${left}. Supplies for ${snap.raids!.upkeep!.places > 1 ? `all ${snap.raids!.upkeep!.places} that need them` : 'it'} take ${upkeep.text}.`,
+      button: 'Restore', does: { 'data-emp-restore': '1' },
     });
   }
 

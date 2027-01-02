@@ -786,21 +786,28 @@ func (s *simulation) expedition(b *simPlayer) bool {
 			s.w.transferLootLocked(b.ps, stats, der.Loot)
 			der.Salvaged, der.Loot = true, map[catalog.ResourceID]int{}
 		}
-		fought := map[[2]float64]bool{}
+		fought, found := map[[2]float64]bool{}, map[[2]float64]catalog.ResourceID{}
 		inst.State.Drones = slices.DeleteFunc(inst.State.Drones, func(d catalog.DroneEntity) bool {
 			if d.Loot[catalog.ResourceRelic] == 0 && !drones {
 				return false
 			}
 			inst.bury(d)
 			s.found += d.Loot[catalog.ResourceRelic]
-			if at := [2]float64{d.AnchorX, d.AnchorY}; !fought[at] { // a group is one fight
+			at := [2]float64{d.AnchorX, d.AnchorY}
+			if !fought[at] { // a group is one fight, and leaves one wreck to search
 				fought[at] = true
-				b.spend(simApproachSec + simFightSec)
+				b.spend(simApproachSec + simFightSec + catalog.Drones.Salvage.PartSec)
 			}
+			found[at] = betterPart(found[at], s.w.hiddenPart(inst.State.Star, &d))
 			s.w.transferLootLocked(b.ps, stats, d.Loot)
 			s.w.addDataLocked(b.ps, catalog.ResourceDataCombat, catalog.DroneTypes[d.Variant].Data, "world:salvage")
 			return true
 		})
+		for _, part := range found {
+			if part != "" {
+				s.w.transferLootLocked(b.ps, stats, map[catalog.ResourceID]int{part: 1})
+			}
+		}
 	}
 	for i := len(route) - 2; i >= 0; i-- {
 		if !s.jump(b, route[i]) {

@@ -82,6 +82,7 @@ type PlayerSession struct {
 	savedParts        map[partKey]uint64         // hash of each row as last saved
 	touchedGround     map[string]bool            // planets whose record may have changed since
 	triedAwaySec      float64                    // how long ToolAway pretends the pilot has been away, until they do something
+	triedWrecks       int                        // how many wrecks ToolWreck has left
 	mined             map[catalog.ResourceID]int // that the ledger has yet to hear of
 	minedIn           string                     // whose belt goes into the next save with them
 	minedDue          float64
@@ -766,7 +767,7 @@ func (w *World) setOnlineLocked(playerID string, online bool) {
 		if ps.Connections == 0 {
 			ps.Player.Aim, ps.Player.Helm = nil, nil
 			ps.Raids.Away = 0
-			ps.Raids.rest(ps.OfflineSec)
+			w.restFromRaidsLocked(ps)
 			w.noticeDeepLocked(ps)
 		}
 		ps.Connections++

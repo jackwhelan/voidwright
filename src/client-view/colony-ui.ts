@@ -757,11 +757,12 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const ruin = collapses(op, joinedToCradle(snap, op));
   const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
   const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
+  const ward = op.ward ? ` You lose the ${escapeHtml(MODULES[op.ward].name)} in its Storm Shield. Take it out first to keep it.` : '';
   const open = sharedStations(snap).filter((x) => mayUse(snap, x));
   const where = hasSystemMarket(op.systemId, snap.knownStars, [...snap.structures, ...open]) ? ', in your warehouse there.'
     : op.systemId === snap.currentSystemId ? '. What does not fit in your hold waits until you arrive there again.' : '. There is no market there, so they come aboard the next time you arrive there, as far as they fit.';
   const letGo = st.confirmLetGo === op.id
-    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings${where}${gone} You can't undo this.`,
+    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings${where}${gone}${ward} You can't undo this.`,
       `${button('Let it go', `data-emp-letgo="${id}"`, 'danger')}${button('Keep it', 'data-emp-letgo=""', 'ghost')}`, 'bad')
     : button('Let this colony go', `data-emp-letgo="${id}"`, 'ghost');
   const turrets = getOutpostDefenseModifiers(op, starById(snap.knownStars, op.systemId)).orbitalTurretDps;
@@ -789,7 +790,7 @@ export function wardHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const spare = Object.keys(ENCOUNTERS.raid.points.wards).filter((id) => id !== op.ward && (snap.player.parts[id] ?? 0) > 0);
   const put = (id: string, label: string, kind: string) => button(label, `data-co-ward="${escapeHtml(op.id)}" data-kind="${id}"`, kind, !here);
   const body = op.ward
-    ? note(`${escapeHtml(MODULES[op.ward].name)}: ${does(op.ward)}. It is lost only if you lose the colony.`)
+    ? note(`${escapeHtml(MODULES[op.ward].name)}: ${does(op.ward)}. You lose it if you lose the colony or let it go.`)
     : shield.level < 3 ? note('At level 3, the Storm Shield can hold a ward made for a ship. It makes the colony safer.')
       : note(spare.length ? 'The Storm Shield can hold one of your spare wards. You can take it out again at any time.' : 'The Storm Shield can hold a ward made for a ship. You have no spare one.');
   const buttons = shield.level < 3 && !op.ward ? '' : spare.map((id) => `${op.ward ? '' : note(`${escapeHtml(MODULES[id].name)}: ${does(id)}.`)}${put(id, `${op.ward ? 'Change it for the' : 'Put in the'} ${escapeHtml(MODULES[id].name)}`, op.ward ? 'ghost' : 'primary')}`).join('') + (op.ward ? put('', 'Take it out', 'ghost') : '');
@@ -1010,6 +1011,7 @@ export function bindColonyEvents(
     const worn = snap.outposts.filter((o) => (b.dataset.empRepair === 'all' ? o.tier === 'colony' && o.works && repairCost(o) > 0 && partsAt(snap, o) > 0 : o.id === b.dataset.empRepair));
     worn.sort((x, y) => y.population - x.population).forEach((o) => dispatch({ type: 'REPAIR_COLONY', outpostId: o.id }));
   });
+  each('[data-emp-restore]', () => dispatch({ type: 'RESTORE_DEFENCES' }));
   each('[data-emp-mend]', (b) => dispatch({ type: 'REPAIR_HOLDING', holdingId: b.dataset.empMend! }));
   each('[data-emp-away]', (b) => dispatch({ type: b.dataset.empAway as 'GO_AWAY' | 'COME_BACK' }));
   each('[data-emp-letgo]', (b) => {

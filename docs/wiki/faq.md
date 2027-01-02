@@ -21,7 +21,7 @@ You worked in one system for too long. See [Ambushes](combat.md#ambushes).
 The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 
 **How do I get tier IV modules?**
-With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules).
+With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules). Very rarely, the [wreck](combat.md#wrecks) of a Hive carrier hides one.
 
 **How do I earn credits without mining or fighting?**
 [Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.
@@ -69,7 +69,7 @@ Scan in the Frontier, and follow the systems it names. Vaults outside the Core a
 No. Only drones do, and outside the Core they also [raid your outposts, colonies and stations](raids.md).
 
 **Can I lose a colony in a raid?**
-Never. A raid takes at most a quarter of its stored ore, and nothing at all if it has [enough defences](raids.md#being-safe).
+Never. A raid takes at most a quarter of its stored ore, and nothing at all if it has [enough defences](raids.md#being-safe) that you [keep up](raids.md#defences-wear-out).
 
 **Someone is being unpleasant in chat. What can I do?**
 Press **⋯** beside their message to [report or block them](multiplayer.md#reporting-and-blocking).

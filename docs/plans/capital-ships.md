@@ -548,12 +548,22 @@ Not tried: a real phone, and two Havens with 30 pilots in one system.
 
 | Elsewhere | Monolith | Leviathan |
 |---|---|---|
-| Deep nest, alone | 266 s, 78% hull left | 278 s, 63% hull left |
-| Deep nest, with 4 escorts | 194 s, 100%, none lost | 224 s, 100%, none lost |
+| Deep nest, alone | 269 s, 49% hull left | 283 s, 75% hull left |
+| Deep nest, with 4 escorts (one fight each, before the bigger Hive ships and with 2.2 for the Leviathan) | 194 s, 100%, none lost | 224 s, 100%, none lost |
 | Near stronghold | 4.9 min | 5.1 min |
 | Far stronghold | 11.0 min | 8.2 min |
 
-At first neither lost hull at the nest, where the plan wanted the Leviathan to lose a third, because its shield came back faster than the nest could hurt a perfect pilot. Jack chose harder nests, so drones of the Deep and Far nests do 1.4 times the damage to a Monolith and 2.2 times to a Leviathan (`bigShipHarm`). The Haven is left out: it is weakly armed, and alone it loses there already.
+At first neither lost hull at the nest, where the plan wanted the Leviathan to lose a third, because its shield came back faster than the nest could hurt a perfect pilot. Jack chose harder nests, so drones of the Deep and Far nests do 1.4 times the damage to a Monolith and 1.8 times to a Leviathan (`bigShipHarm`), which Jack lowered from 2.2 on 2 January 2027. The Haven is left out: it is weakly armed, and alone it loses there already.
+
+Each line is 24 fights alone, from 12 directions at the Deep and the Far nest, with Siege Batteries. The careless pilot sits still, never braces and shoots at whatever is nearest. Every fight takes 4 to 5 minutes.
+
+| Ship | Damage | Flown well: hull left, and the worst fight | Careless: hull left, and the worst fight | Crippled |
+|---|---|---|---|---|
+| Monolith | 1 | 94%, 79% | 81%, 59% | Never |
+| Monolith | **1.4** | 49%, 20% | 30%, crippled | 1 of 24, careless |
+| Leviathan | 1 | 100%, 100% | 100%, 100% | Never |
+| Leviathan | **1.8** | 75%, 56% | 62%, 53% | Never |
+| Leviathan | 2.2 | 48%, 23% | 31%, 20% | Never |
 
 Drones aim at escorts but keep moving against the pilot. When they followed the escorts, a Warden stayed with the carrier and the Haven lost a fight it wins alone. A near stronghold takes as long as with a Monolith, because its heart grows with the ships that come. `go test -v -run 'MeasuredHunters|Sieges' ./internal/sim` prints these.
 

@@ -257,6 +257,7 @@ Every item ID:
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
 | Biosample | `biosample` |
+| Hive Lance IV Crate | `packed_lance_t4` |
 | Hull Frame | `hull_frame` |
 | Industrial Data | `data_industrial` |
 | Iridium | `iridium` |

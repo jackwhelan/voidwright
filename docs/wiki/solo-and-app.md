@@ -60,7 +60,7 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Found 4 Towns at once** | Founds a Town in this system and in the three nearest ones with room, for free, close enough for [one governor](colonies.md#one-governor-for-several-colonies) to run them all. Each further tap adds four more |
 | **Send drones to raid me** | Starts a [raid](raids.md) on your nearest outpost, colony or station outside the Core, and puts some ore in its store. The drones arrive after a minute, or at once if you tap again. If you own nothing outside the Core, it first founds a colony in the system you are in. In the Core, jump out first |
 | **Make my colony here ready for a ward** | Gives your colony in this system a level 3 Storm Shield, and you a spare [ward](colonies.md#a-ward-for-a-colony) of each kind. You need a colony here first: **Found or grow a colony** |
-| **Leave a drone wreck here** | A [wreck](combat.md#wrecks) with a part hidden in it drifts beside your ship. Press **Salvage** and stay until the ring is full. Undock first |
+| **Leave a Hive wreck here** | The [wreck](combat.md#wrecks) of a Hive ship with a part hidden in it drifts beside yours. Press **Salvage** and stay until the ring is full. Each further tap brings a stronger ship, from the Swarm drone to the carrier. Undock first |
 | **Destroy my ship** | Shows what you keep when you [lose a ship](combat.md#losing-your-ship). What you fly is really lost, so board a small ship first, and undock outside the Core |
 | **Find a Hive stronghold** | Puts the near [stronghold](strongholds.md) on your map, then the middle one, then the far one. One that you destroyed comes back at once. **Fly the Rampart** gives you a ship that can take the near one alone, and **Fly the Monolith** one that can take any |
 | **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
@@ -105,7 +105,7 @@ The app can warn you while the game is closed, online and in solo. Once you have
 | Switch | Tells you |
 |---|---|
 | **Colonies in trouble** | A day before a colony [starts to fall apart](colonies.md#condition-and-maintenance), 7 days before it is in disarray, 7 days and 1 day before you [lose it](colonies.md#losing-a-colony), and when it is lost |
-| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it |
+| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it, and 2 days before your defences [wear out](raids.md#defences-wear-out) too far |
 | **Finished work** | When your research, your workshops or a big ship are done, or its shipyard waits for parts. Online, if the server sends your notifications, also when your offer on the [exchange](trading.md) is complete, or another pilot finished your contract or haul job |
 | **Quiet at night** | On at first: nothing comes from 22:00 to 08:00. Messages wait until the morning, and you hear of a raid at night the evening before |
 
