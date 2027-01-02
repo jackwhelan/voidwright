@@ -10,6 +10,8 @@ export interface StartState {
   busy: boolean;
   message: string;
   updateUrl: string | null;
+  /** The server no longer accepts this version of the game. */
+  outdated: boolean;
   /** The offline save could not be opened, so a new game must be offered. */
   soloUnreadable: boolean;
   /** Ticked that they are old enough and accept the rules. */
@@ -79,6 +81,13 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
     </div>`;
   if (st.busy) {
     return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Loading…</div>${message}${offline}`;
+  }
+  // Nothing else online would work.
+  if (st.outdated) {
+    const button = native
+      ? `<a class="vw-btn vw-btn-big vw-btn-primary" href="${APP_DOWNLOAD_URL}" target="_blank" rel="noopener">Update the game</a>`
+      : '<button id="start-update" class="vw-btn vw-btn-big vw-btn-primary" type="button">Update the game</button>';
+    return `${message}<div class="vw-start-choice">${button}<p>You keep your pilot, and everything you have.</p></div>${offline}`;
   }
   const row = (mode: StartMode, icon: string, title: string, sub: string) => rowHtml({ icon, title, sub, attrs: `data-start-mode="${mode}"` });
   const foot = `

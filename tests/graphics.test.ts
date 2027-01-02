@@ -12,7 +12,7 @@ import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
 import { eyesOf, gaze, lid } from '../src/client-view/art/hive-motion';
 import { EYES, isHive } from '../src/client-view/art/hive-hulls';
 import { lookNumbers, lookOf, PART_SPOTS } from '../src/client-view/art/ship-hulls';
-import { GraphicsSettings } from '../src/client-view/graphics-settings';
+import { GraphicsSettings, modelIn } from '../src/client-view/graphics-settings';
 import { EXPLORED, KNOW_TERRAIN } from '../src/sim-core/expedition';
 import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
 import { GRID_TILE_LIST } from '../src/sim-core/phase1-catalog';
@@ -249,6 +249,17 @@ describe('graphics settings', () => {
     expect(g.quality).toBe('high');
     const again = new GraphicsSettings(true, 8, false);
     expect([again.setting, again.calm]).toEqual(['high', true]);
+  });
+
+  it('says how fast the game runs, and on what', () => {
+    store.clear();
+    const g = new GraphicsSettings(true, 8, false);
+    expect(g.report('Pixel 7')).toBe('Measuring…, medium quality, Pixel 7');
+    run(g, 1000, 70, 20);
+    expect(g.report('Pixel 7')).toBe('50 frames a second, medium quality, Pixel 7');
+    expect(modelIn('Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240105.004; wv) AppleWebKit/537.36')).toBe('Pixel 7');
+    expect(modelIn('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36')).toBe('Android');
+    expect(modelIn('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe('iPhone');
   });
 
   it('ignores time in the background and damaged storage', () => {

@@ -88,11 +88,15 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to place orders."}
 	}
 	price, qty := int64(c.Price), int(c.Quantity)
-	fills, limited, err := w.matchOrderLocked(ps, c.Side, c.ResourceID, price, qty, c.Immediate)
+	fills, limited, unfair, err := w.matchOrderLocked(ps, c.Side, c.ResourceID, price, qty, c.Immediate)
 	if err != nil {
 		return err
 	}
 	rest := qty - qtySum(fills)
+	tooGenerous := newGuestErr("trade with other pilots so far from the usual price")
+	if !c.Immediate && rest > 0 && w.givesAwayLocked(ps, c.Side, c.ResourceID, price) {
+		return tooGenerous
+	}
 	var spent, received int64
 	for _, f := range fills {
 		value, tax := f.value(), w.marketTaxLocked(ps, f.value())
@@ -102,6 +106,9 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 	if c.Immediate {
 		if len(fills) == 0 && limited {
 			return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now." + w.onServer(" Sell to other pilots, or come back later.", " Come back later.")}
+		}
+		if len(fills) == 0 && unfair {
+			return tooGenerous
 		}
 		if len(fills) == 0 {
 			return &CmdError{Code: "NOT_FOUND", Message: "That offer is gone."}
@@ -220,8 +227,9 @@ func (w *World) bookLocked(side string, rid catalog.ResourceID, sysID string) []
 
 // matchOrderLocked picks the orders a new one trades with. It refuses a new order that
 // would reach the player's own, once better offers are used up. An immediate trade passes those by.
-// It also says if colonies wanted more than their limit for this pilot allows.
-func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.ResourceID, price int64, qty int, immediate bool) (fills []orderFill, limited bool, err *CmdError) {
+// It also says if colonies wanted more than their limit for this pilot allows, and if it passed by offers
+// of pilots that would take too much from a new guest.
+func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.ResourceID, price int64, qty int, immediate bool) (fills []orderFill, limited, unfair bool, err *CmdError) {
 	allowance := ps.ExchangeAllowance
 	for _, e := range w.bookLocked(side, rid, ps.CurrentSystemID) {
 		if qty == 0 || side == "buy" && e.price > float64(price)+1e-9 || side == "sell" && e.price < float64(price)-1e-9 {
@@ -231,7 +239,11 @@ func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.Res
 			if immediate {
 				continue
 			}
-			return nil, false, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first, or trade less."}
+			return nil, false, false, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first, or trade less."}
+		}
+		if !e.npc && w.givesAwayLocked(ps, side, rid, e.order.Price) {
+			unfair = true
+			continue
 		}
 		n := min(qty, e.order.Remaining)
 		if e.npc && side == "sell" {
@@ -246,7 +258,7 @@ func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.Res
 		fills = append(fills, orderFill{e.order, e.npc, n, int64(math.Ceil(e.each*float64(n) - 1e-6))})
 		qty -= n
 	}
-	return fills, limited, nil
+	return fills, limited, unfair, nil
 }
 
 // acceptLocked trades units between ps and a waiting offer. The seller pays the sale fee. Whoever accepts

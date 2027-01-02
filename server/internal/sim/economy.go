@@ -12,6 +12,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
@@ -51,7 +52,22 @@ type EconomyReport struct {
 	PlayerTrade  int64         `json:"playerTrade"`
 	NPCTrade     int64         `json:"npcTrade"`
 	Exchange     string        `json:"exchange"` // its allowance, in words
+	// Givers sent other pilots more than half of what they earned in the last week. Someone who
+	// feeds one pilot from many shows up here.
+	Givers []GiverTotal `json:"givers"`
+	// Colonies counts those of players, and InnerColonies those in the Core and Frontier, where new pilots need room.
+	Colonies      int `json:"colonies"`
+	InnerColonies int `json:"innerColonies"`
 }
+
+type GiverTotal struct {
+	Callsign string `json:"callsign"`
+	Gave     int64  `json:"gave"`
+	Earned   int64  `json:"earned"`
+}
+
+// leastGiven keeps small gifts between friends out of the report.
+const leastGiven = 1000
 
 func (r EconomyReport) TotalCreated() int64   { return sumTotals(r.Created) }
 func (r EconomyReport) TotalDestroyed() int64 { return sumTotals(r.Destroyed) }
@@ -82,9 +98,28 @@ func (w *World) EconomyReport(ctx context.Context, days int, now time.Time) (Eco
 		}
 		flows[i], dates[i] = f, from.Format(time.DateOnly)
 	}
+	givers, err := w.store.BigGivers(ctx, now.AddDate(0, 0, -7).UnixMilli(), now.UnixMilli()+1, leastGiven)
+	if err != nil {
+		return EconomyReport{}, err
+	}
 	r := sumFlows(dates, flows)
 	w.mu.RLock()
 	defer w.mu.RUnlock()
+	for _, g := range givers {
+		if ps := w.players[g.PlayerID]; ps != nil {
+			r.Givers = append(r.Givers, GiverTotal{ps.Callsign, g.Gave, g.Earned})
+		}
+	}
+	for _, ps := range w.players {
+		for i := range ps.Outposts {
+			if op := &ps.Outposts[i]; op.Tier == catalog.OutpostTierColony {
+				r.Colonies++
+				if innerSystem(w.stars[op.SystemID]) {
+					r.InnerColonies++
+				}
+			}
+		}
+	}
 	w.addWalletsLocked(&r)
 	r.Exchange = w.allowanceTextLocked()
 	return r, nil
@@ -183,6 +218,17 @@ func (r EconomyReport) Print(out io.Writer) {
 		p("Destroyed", commas(destroyed), fmt.Sprintf("(%s of created)", percent(share(destroyed, created))))
 		p("Traded between players", commas(r.PlayerTrade), fmt.Sprintf("(%s of all trade)", percent(r.PlayerTradeShare())))
 	})
+	if r.Colonies > 0 {
+		fmt.Fprintf(out, "\nPlayers have %s colonies, %s of them in the Core and Frontier.\n", commas(int64(r.Colonies)), commas(int64(r.InnerColonies)))
+	}
+	if len(r.Givers) > 0 {
+		fmt.Fprintln(out, "\nGave other pilots more than half of what they earned in the last 7 days")
+		table(out, func(p func(cells ...string)) {
+			for _, g := range r.Givers {
+				p("  "+g.Callsign, commas(g.Gave), "earned "+commas(g.Earned))
+			}
+		})
+	}
 	if r.Exchange != "" {
 		fmt.Fprintf(out, "\nThe exchange %s.\n", r.Exchange)
 	}

@@ -1523,6 +1523,8 @@ export interface MultiplayerSnapshotExt {
   notices?: Notice[];
   /** The server can send messages to phones. */
   push?: boolean;
+  /** Until when a new guest can give others nothing. Missing for everyone else. */
+  giftsFromMs?: number;
 }
 
 /** A message from the operator that the player has not read yet, oldest first. */

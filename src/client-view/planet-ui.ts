@@ -54,7 +54,7 @@ import { escapeHtml, pooledCount } from './empire-ui';
 import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, portDoes, visitorsText, foldHtml, jobText, newColonyState, openHolding, supplyChoice } from './colony-ui';
 import { planetStep } from './planet-next';
 import { icon } from './icons';
-import { calloutHtml, rowHtml } from './ui-kit';
+import { calloutHtml, lockedHtml, rowHtml } from './ui-kit';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountAction, type AmountChoice } from './goods-move';
 import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
@@ -735,7 +735,8 @@ export class PlanetScreen {
     const chosen = this.hexHtml(snap, v, op, null);
     const info = snap.planetInfo?.[planet.id];
     const facts = foldHtml('ui_planet', 'About this planet', info ? `${escapeHtml(info.world)}, ${(info.gravity / 100).toFixed(2)} g, ${info.temperature} °C` : '', 'facts', describePlanet(snap, planet.id));
-    const rest = `<div class="vw-rows">${this.surveyHtml(snap, planet, v)}${facts}${this.tradeHtml(snap, planet)}${LEGEND}</div>${this.trustHtml(snap, planet)}`;
+    const kept = info?.kept && op?.hex === undefined ? lockedHtml('The free land here', 'Kept for pilots without a colony') : '';
+    const rest = `<div class="vw-rows">${kept}${this.surveyHtml(snap, planet, v)}${facts}${this.tradeHtml(snap, planet)}${LEGEND}</div>${this.trustHtml(snap, planet)}`;
     if (op?.hex !== undefined) {
       if (!op.works) return `${chosen}<p class="vw-muted-note">This server does not know buildings yet. They arrive when it is updated.</p>${rest}`;
       // One thing at a time: the hex that was tapped, a page of the colony, or how it is doing.
@@ -1263,7 +1264,7 @@ export class PlanetScreen {
     if (!snap.unlockedResearch.includes('colony_habitats')) return 'Research Closed-Loop Colony Domes to found colonies.';
     const { star } = snap.activeSystem;
     if (star.security !== 'CORE' && !isSystemInRelayNetwork(star.id, snap.relayLinks)) return 'Jump relays must join this system to Cradle Prime before you can found a colony here.';
-    return snap.holdings.noRoom ?? '';
+    return snap.holdings.noRoom ?? (snap.planetInfo?.[op.planetId]?.kept ? 'The rest of this planet is kept for pilots without a colony. Go further out for your next.' : '');
   }
 
   private settleCost(snap: SimStateSnapshot, op: OutpostState, v: SurfaceView | null, hex: number): number {

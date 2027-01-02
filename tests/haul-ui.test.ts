@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { doStep, haulBar, newHaulUiState, nextStep, ownHauls, postChoice, renderHaulsHtml } from '../src/client-view/haul-ui';
-import { renderContractsTabHtml } from '../src/client-view/mp-ui';
+import { pilotTradeHtml, renderContractsTabHtml } from '../src/client-view/mp-ui';
 import { payBetween } from '../src/sim-core/hauls';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import type { ContractItem, HaulJob, SimStateSnapshot } from '../src/sim-core/types';
@@ -96,6 +96,17 @@ describe('haul jobs', () => {
     expect(html).toContain('&lt;b&gt;');
     expect(html).not.toContain('data-haul-accept');
     expect(renderContractsTabHtml(game([], { contracts: [move] }))).toContain('No pilot has posted one right now');
+  });
+
+  it('tells a new guest how to post jobs instead of showing a form', () => {
+    const fresh = game([], { contracts: [] });
+    fresh.multiplayer!.giftsFromMs = Date.now() + 1e7;
+    for (const html of [renderHaulsHtml(fresh, { ...newHaulUiState(), post: { ...newHaulUiState().post, open: 'post' } }), renderContractsTabHtml(fresh), pilotTradeHtml(fresh)]) {
+      expect(html).toContain('data-keep-pilot');
+      expect(html).not.toMatch(/btn-mp-p2p|btn-mp-create-ctr|haul-goods/);
+    }
+    fresh.multiplayer!.giftsFromMs = undefined;
+    expect(pilotTradeHtml(fresh)).toContain('btn-mp-p2p');
   });
 
   it('shows who took your goods, and offers to withdraw until they are loaded', () => {

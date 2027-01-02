@@ -423,6 +423,8 @@ export class RemoteWsTransport implements SimTransport {
   private lastChat = { seq: 0, text: '' };
   /** The pilot is banned. The notice says for how long. */
   onBanned: ((notice: string) => void) | null = null;
+  /** The server has no place for this pilot now, or this game is too old for it (`outdated`). */
+  onTurnedAway: ((notice: string, outdated: boolean) => void) | null = null;
   private readonly compress: boolean;
   private lastFrameAt = 0;
   private suspended = false;
@@ -505,7 +507,7 @@ export class RemoteWsTransport implements SimTransport {
     this.connectionState = this.reconnectAttempts > 0 ? 'reconnecting' : 'connecting';
     try {
       const sep = this.wsUrl.includes('?') ? '&' : '?';
-      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}&d=1&map=${MAP_VERSION}${this.compress ? '&z=1' : ''}`;
+      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}&d=1&p=${CLIENT_VERSION}&map=${MAP_VERSION}${this.compress ? '&z=1' : ''}`;
       const ws = this.openSocket(url);
       this.ws = ws;
       this.mirror = null;
@@ -572,6 +574,12 @@ export class RemoteWsTransport implements SimTransport {
           this.manuallyClosed = true;
           this.connectionState = 'disconnected';
           this.onBanned?.(ev.reason || 'This pilot is banned.');
+          return;
+        }
+        if (ev.code === CLOSE_FULL || ev.code === CLOSE_UPDATE) {
+          this.manuallyClosed = true;
+          this.connectionState = 'disconnected';
+          this.onTurnedAway?.(ev.reason, ev.code === CLOSE_UPDATE);
           return;
         }
         if (this.manuallyClosed || this.suspended) {
@@ -792,6 +800,11 @@ const UNNOTICED = new Set(['VIEW_PLANET', 'SELECT_TARGET', 'MANUAL_THRUST', 'AIM
 /** WebSocket close code for a login the server no longer accepts. */
 const CLOSE_SIGN_IN_AGAIN = 4001;
 const CLOSE_BANNED = 4003;
+const CLOSE_FULL = 4004;
+const CLOSE_UPDATE = 4005;
+
+/** The commands and messages this game knows. A server refuses versions that would no longer work; see clientVersion in server/internal/net/server.go. */
+const CLIENT_VERSION = 1;
 /** The server sends 20 updates a second, so this much silence means the connection is dead. */
 const SILENCE_MS = 6000;
 

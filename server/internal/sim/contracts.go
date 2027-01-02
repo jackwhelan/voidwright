@@ -87,6 +87,10 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 	if json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.RewardCredits, 1, maxContractCredits) {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid contract reward."}
 	}
+	// Even small rewards would add up, as a second pilot can finish one job after another.
+	if w.newGuestLocked(ps) {
+		return newGuestErr("post jobs")
+	}
 	if c.Kind == "move" {
 		return w.createMoveLocked(ctx, ps, raw)
 	}
@@ -197,6 +201,9 @@ func (w *World) acceptContractLocked(ctx context.Context, ps *PlayerSession, raw
 	}
 	if ct.Status != "open" || ct.IssuerID == ps.ID {
 		return &CmdError{Code: "FORBIDDEN", Message: "Contract cannot be accepted."}
+	}
+	if err := w.mayAcceptLocked(ps, ct); err != nil {
+		return err
 	}
 	if ct.Kind == "move" {
 		return w.acceptMoveLocked(ctx, ps, ct)

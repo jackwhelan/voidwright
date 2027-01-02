@@ -206,6 +206,10 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		combatLeft = ps.CombatLeft
 	}
 	allowanceMax, allowancePerHour := w.allowanceLocked()
+	var giftsFrom int64
+	if ps.Guest {
+		giftsFrom = w.newUntilMsLocked(ps)
+	}
 	return &catalog.SimStateSnapshot{
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
 		CurrentSystemID: ps.CurrentSystemID, Player: ps.Player,
@@ -225,7 +229,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
 			Guest: ps.Guest, MustAccept: !ps.acceptedRules(), MustRename: ps.MustRename, ChatClosed: w.chatClosed, Push: w.push,
-			Notices: append([]catalog.Notice{}, ps.Notices...),
+			Notices: append([]catalog.Notice{}, ps.Notices...), GiftsFromMs: giftsFrom,
 		},
 	}
 }
@@ -1030,7 +1034,11 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	}
 	var toll int64
 	if relayLinked {
-		toll = totalToll(w.relayTollsLocked(ps.ID, cur.ID, targetID))
+		tolls := w.relayTollsLocked(ps.ID, cur.ID, targetID)
+		if err := w.mayPayTollsLocked(ps, tolls); err != nil {
+			return err
+		}
+		toll = totalToll(tolls)
 	}
 	if ps.Player.Fuel < float64(fuelCost) {
 		return &CmdError{Code: "INSUFFICIENT_FUEL", Message: "Insufficient jump fuel."}

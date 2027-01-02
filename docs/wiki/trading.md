@@ -120,4 +120,4 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 
 ## Sending credits (multiplayer)
 
-To give credits to another pilot, dock in the same system and use **Send credits to a pilot** at the bottom of **Trade**.
+To give credits to another pilot, dock in the same system and use **Send credits to a pilot** at the bottom of **Trade**. Guests can do so after their [first day](multiplayer.md#your-first-day), or at once with a password.

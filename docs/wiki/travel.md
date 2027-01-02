@@ -170,7 +170,7 @@ A relay links its system to **every other relay you can use, and to Cradle Prime
 
 Relay jumps ignore your jump range, burn 65% less fuel and take 70% less time.
 
-You can use your own relays and any public one. Owners may charge a toll of up to 50,000 cr. You pay at each end that belongs to someone else, and Cradle is always free. The map shows the toll before you jump, and you never pay more than it showed.
+You can use your own relays and any public one. Owners may charge a toll of up to 50,000 cr. You pay at each end that belongs to someone else, and Cradle is always free. Guests on their [first day](multiplayer.md#your-first-day) can use relays that ask up to 200 cr. The map shows the toll before you jump, and you never pay more than it showed.
 
 Repaired [Precursor relays](#dead-relays) reach 220 LY and never charge a toll.
 

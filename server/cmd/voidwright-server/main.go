@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime/pprof"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 	_ "time/tzdata" // phones have quiet hours, and a container may not know the time zones
@@ -56,6 +57,17 @@ func openStore(ctx context.Context, driver, path, url string) (store.Store, erro
 	return nil, fmt.Errorf("unknown DB_DRIVER %q: use sqlite or postgres", driver)
 }
 
+// publishedPassword was the default in docker-compose.yml, so everyone knows it.
+const publishedPassword = "voidwright_dev_pw"
+
+// checkDatabase refuses a database whose password anyone can look up, unless it is for development.
+func checkDatabase(driver, url string, development bool) error {
+	if driver == "postgres" && strings.Contains(url, ":"+publishedPassword+"@") && !development {
+		return errors.New("the database still has the published password. Choose your own, as in docs/DEPLOYMENT.md, \"Changing the Database Password\"")
+	}
+	return nil
+}
+
 func configuredStore(ctx context.Context) (store.Store, error) {
 	return openStore(ctx, envOr("DB_DRIVER", "sqlite"), envOr("DB_PATH", "./voidwright.db"), os.Getenv("DATABASE_URL"))
 }
@@ -98,6 +110,10 @@ func main() {
 		logger.Error("refusing to start", "err", err)
 		os.Exit(1)
 	}
+	if err := checkDatabase(driver, os.Getenv("DATABASE_URL"), os.Getenv("DEVELOPMENT") == "1"); err != nil {
+		logger.Error("refusing to start", "err", err)
+		os.Exit(1)
+	}
 
 	st, err := configuredStore(context.Background())
 	if err != nil {
@@ -120,6 +136,7 @@ func main() {
 	world.SetTextRule(func(text string, use sim.TextUse) string { return filter.Problem(text, words.Kind(use)) })
 
 	srv := net.NewServer(world, st, auth.NewService(authSecret), shardName, corsOrigins, logger)
+	srv.SetMaxPlayers(envIntOr("MAX_PLAYERS", 140))
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	srv.StartTickLoop(ctx)

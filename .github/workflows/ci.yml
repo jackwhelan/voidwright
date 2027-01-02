@@ -76,5 +76,12 @@ jobs:
             echo "ERROR: Compose must refuse to start without AUTH_SECRET"
             exit 1
           fi
-          AUTH_SECRET=ci docker compose config -q
+          if AUTH_SECRET=ci docker compose config -q 2>/dev/null; then
+            echo "ERROR: Compose must refuse to start without POSTGRES_PASSWORD"
+            exit 1
+          fi
+          AUTH_SECRET=ci POSTGRES_PASSWORD=ci docker compose config -q
+      - name: Try the update script
+        working-directory: .
+        run: tests/update-script.sh
       - run: go build -o bin/voidwright-server ./cmd/voidwright-server

@@ -219,7 +219,7 @@ func (s *server) start() (time.Duration, error) {
 		args = append([]string{"taskset", "-c", s.o.cpus}, args...)
 	}
 	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Env = append(os.Environ(), "AUTH_SECRET="+s.secret, fmt.Sprintf("PORT=%d", s.port), "ALERT_URL=", "CPU_PROFILE="+s.o.profile)
+	cmd.Env = append(os.Environ(), "AUTH_SECRET="+s.secret, fmt.Sprintf("PORT=%d", s.port), "ALERT_URL=", "MAX_PLAYERS=0", "DEVELOPMENT=1", "CPU_PROFILE="+s.o.profile)
 	if s.o.cpus != "" {
 		cmd.Env = append(cmd.Env, fmt.Sprintf("GOMAXPROCS=%d", len(strings.Split(s.o.cpus, ","))))
 	}

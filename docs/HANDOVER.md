@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. Jack has not confirmed the order yet. Spaceports have a plan of their own, and moving Hive bases and the bug bash were under way the same night.
+**[The next ten builds](plans/next-ten.md)** are all built. On 2 January 2027 Jack asked for the rest to be planned in depth. [The plan](plans/what-is-left.md) has eight pieces in order, and starts with the gaps to close before strangers join. **Jack chose piece 1 first**, the gaps to close before strangers join, then the quicker tier III, then empires that run themselves. Jack also chose one governor for several colonies, and an ending as one of the last pieces. The safety gaps are built, and the friends list is next. Spaceports have a plan of their own and are being built.
 
 ## Open work
 
@@ -52,13 +52,14 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[The friendlier interface](plans/README.md#a-friendlier-interface)**, phase 9 | Built: every screen was gone over once. Jack picked the looks of the big ones from pictures on 1 January 2027. | Trying it on a real phone, Android's back button above all. Jack has the list of smaller choices to review. |
 | **[Recovery codes, sign-ins that expire, and data export](plans/launch.md#accounts)**, from launch step 4 | Built: a code replaces a lost password, a new password signs out other devices, devices sign out after 90 days without playing, and players can download their data. `export-player` does it for the operator. | Trying **Download my data** in the phone app, where the browser should open. |
 | **[Laws for a game run from Ireland](plans/launch.md#laws-to-check)**, from launch step 4 | Irish, EU and UK rules are checked. Drafts of the UK assessments are with Jack, outside this public repository. | People in the UK can play from the start, so Jack checks and signs the assessments, and gets advice on a UK representative for data protection. Jack also signs the data protection impact assessment, drafted in the same document. |
+| **[Safety gaps](plans/what-is-left.md#safety-gaps)**, the first half of piece 1 | Built: new guests can give nothing away for a day, a limit on players, a word to apps that are too old, land kept for first colonies, a private port, no published database password, an update script that goes back, and a speed line in the settings. No new world is needed. | **Before the next update of the live server, Jack checks [the database password](DEPLOYMENT.md#changing-the-database-password)**: the server does not start with the published one. Jack compares the `voidwright-update` on that machine, which nobody else has seen, with `scripts/voidwright-update.sh`. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
 
 [What is left, and in which order](plans/what-is-left.md). In short:
 
-1. Before strangers join: a gift limit for new guests, a closed port, a limit on players, land kept for new pilots, and a friends list.
+1. Before strangers join: the safety gaps are built, and a friends list is left.
 2. A quicker tier III, which is two numbers and measured.
 3. Empires that run themselves: one governor for several colonies, what a colony is for, and building plans.
 4. Defence research, wards for colonies, and salvage.
@@ -81,7 +82,6 @@ Never put the value of a secret in the repository, a pull request or a chat.
 
 ## Questions waiting for Jack
 
-- The order of [what is left](plans/what-is-left.md#the-order), whether one governor may run several colonies, and whether the game gets [an ending](plans/what-is-left.md#7-the-long-signal). None blocks pieces 1 and 2.
 - The launch proposals that [the next ten builds](plans/next-ten.md) don't settle: iPhone before iPad, and phone notifications without email.
 
 ## Decided by Jack, or only proposed
@@ -121,5 +121,4 @@ Easily mistaken for decisions, but chosen by Claude:
 - **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.
-- The Compose file opens port 8080 to every network. The fix is in [what is left](plans/what-is-left.md#safety-gaps).
-- **A new guest can send any amount of credits to another pilot.** The limit was planned for before launch and is [not built](plans/what-is-left.md#safety-gaps).
+- **The gift limit is not a wall.** A patient cheat waits a day, or leaves goods in a wreck. `economy-report` lists pilots who give most of what they earn away.

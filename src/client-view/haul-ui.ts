@@ -8,6 +8,7 @@ import { RULES } from '../sim-core/rules';
 import type { ContractItem, HaulJob, HaulRecord, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { isAboard } from './deck-ui';
 import { escapeHtml } from './empire-ui';
+import { newGuestHtml } from './forms';
 import { amountChooserHtml, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { nameMenuActions, nameMenuButton } from './mp-ui';
 import { foldHtml, openRowHtml } from './open-row';
@@ -346,6 +347,8 @@ export function postChoice(snap: SimStateSnapshot, st: HaulUiState): AmountChoic
 
 function postHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   const form = () => {
+    const wait = newGuestHtml(snap.multiplayer, 'post jobs');
+    if (wait) return wait;
     const { goods, chosen, targets, target } = postForm(snap, st);
     if (!chosen) return '<p class="vw-muted-note">Store goods in a warehouse first. Then others can bring them somewhere else for you.</p>';
     if (!target) return '<p class="vw-muted-note">You know of no other station that is open to everyone, so there is nowhere to bring them.</p>';
@@ -396,7 +399,7 @@ export function renderHaulsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMen
 
 /** What makes the panel need drawing anew. */
 export const haulKey = (snap: SimStateSnapshot, st: HaulUiState): unknown => [
-  snap.hauls, st.open, st.post.open, st.goods, st.target, snap.npcTradePaid,
+  snap.hauls, snap.multiplayer?.giftsFromMs, st.open, st.post.open, st.goods, st.target, snap.npcTradePaid,
   moves(snap).map((c) => [c.id, c.status, c.loaded, c.delivered, c.assigneeRecord]),
 ];
 

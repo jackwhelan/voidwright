@@ -147,6 +147,10 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if amt == 0 && q == 0 {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Nothing to transfer."}
 		}
+		worth := amt + goodsValue(c.ResourceID, q)
+		if err := w.mayGiveLocked(ps, worth); err != nil {
+			return true, err
+		}
 		if ps.Player.Credits < amt {
 			return true, &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 		}
@@ -162,6 +166,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		}
 		ps.Player.Credits -= amt
 		target.Player.Credits += amt
+		if w.newUntilMsLocked(ps) > 0 {
+			ps.GaveNew += worth
+		}
 		entries := append(
 			moveEntries("player:"+ps.ID, "player:"+target.ID, "credits", amt),
 			moveEntries("player:"+ps.ID, "player:"+target.ID, string(c.ResourceID), int64(q))...,

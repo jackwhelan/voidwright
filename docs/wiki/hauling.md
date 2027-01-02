@@ -47,6 +47,8 @@ You are a **proven hauler** once you have delivered 5 jobs and at least 90% of a
 
 ## Pay someone to move your goods (multiplayer)
 
+Guests can post jobs after their [first day](multiplayer.md#your-first-day), or at once with a password.
+
 1. [Store](trading.md#warehouses) the goods in a warehouse.
 2. Under **Jobs**, tap **Pay a pilot to move goods**.
 3. Pick the goods, where they should go, how many, and what you pay. Leave the pay empty for the usual amount.

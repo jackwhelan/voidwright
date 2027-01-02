@@ -80,6 +80,13 @@ export function whyNoWriting(mp: MultiplayerSnapshotExt | undefined): 'guest' | 
   return mp?.guest ? 'guest' : mp?.mustAccept ? 'rules' : null;
 }
 
+/** What a guest on their first day sees instead of a form that gives something to others, or ''. */
+export function newGuestHtml(mp: MultiplayerSnapshotExt | undefined, what: string): string {
+  if (!mp?.giftsFromMs) return '';
+  return `<p class="vw-muted-note">Guests can ${what} after their first day. Or keep your pilot with a password, and do it now.</p>
+      <button type="button" class="vw-btn vw-btn-primary" data-keep-pilot>Keep your pilot</button>`;
+}
+
 /** Said where a name would be typed. */
 export function plainNameNote(mp: MultiplayerSnapshotExt | undefined, what: string): string {
   return `${what} ${whyNoWriting(mp) === 'guest' ? 'To choose your own, set a password in settings.' : 'To choose your own, open Chat and accept the rules.'}`;

@@ -170,6 +170,10 @@ func (s *LocalStore) CreditFlows(context.Context, int64, int64) ([]CreditFlow, e
 	return nil, nil
 }
 
+func (s *LocalStore) BigGivers(context.Context, int64, int64, int64) ([]Giver, error) {
+	return nil, nil
+}
+
 func (s *LocalStore) SaveSystemDelta(_ context.Context, systemID, deltaJSON string, _ int64) error {
 	s.set(localSystem+systemID, deltaJSON)
 	return nil

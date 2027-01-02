@@ -42,6 +42,8 @@ type Server struct {
 	signIns     *auth.TokenBucket // by network address
 	shardName   string
 	corsOrigins string
+	maxPlayers  int // online at once, or 0 for no limit
+	minClient   int // the oldest clientVersion that can play
 	startedAt   time.Time
 	upgrader    websocket.Upgrader
 	zipUpgrader websocket.Upgrader // compresses messages, for players on mobile data
@@ -96,6 +98,7 @@ func NewServer(w *sim.World, st store.Store, authSvc *auth.Service, shardName, c
 		signIns:     auth.NewTokenBucket(1.0/6, 20),
 		shardName:   shardName,
 		corsOrigins: corsOrigins,
+		minClient:   oldestClient,
 		startedAt:   time.Now(),
 		clients:     make(map[*wsClient]bool),
 		lobby:       make(map[string]int),
@@ -248,6 +251,9 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"activeSystems":   s.world.GetActiveSystemsCount(),
 		"tickHz":          s.world.GetTickHz(),
 		"protocolVersion": 1,
+		"maxPlayers":      s.maxPlayers,
+		"clientVersion":   clientVersion,
+		"oldestClient":    s.minClient,
 	})
 }
 
@@ -308,6 +314,9 @@ func (s *Server) handleGuestAuth(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
 		return
 	}
+	if s.refuseFull(w) {
+		return
+	}
 	pid, tok, err := s.createPlayer(r.Context(), cs, "", "")
 	if err != nil {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign unavailable"})
@@ -364,6 +373,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 
 	if problem := s.world.CallsignProblem(cs); problem != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
+		return
+	}
+	if s.refuseFull(w) {
 		return
 	}
 	pid, tok, err := s.createPlayer(r.Context(), cs, pwHash, codeHash)
@@ -530,16 +542,51 @@ func clip(text string) string {
 // closeBanned comes with the notice for the player.
 const closeBanned = 4003
 
+// closeFull tells the client to wait for a place, and closeUpdate that it is too old for this server.
+const (
+	closeFull   = 4004
+	closeUpdate = 4005
+)
+
+const (
+	// clientVersion is what clients of today send as p when they connect. Raise it here and in
+	// src/client-view/transport.ts when commands or messages change so that an older client would fail.
+	clientVersion = 1
+	// oldestClient is the oldest that can still play. Clients from before there was a version count as 0.
+	oldestClient = 0
+)
+
+const (
+	fullNotice   = "The server is full. Try again in a few minutes, or play offline."
+	updateNotice = "Update the game to play online: get the newest app, or load the website again."
+)
+
+// SetMaxPlayers limits how many can be online at once. 0 is no limit.
+func (s *Server) SetMaxPlayers(n int) { s.maxPlayers = n }
+
+// refuse closes a connection and tells the client why.
+func refuse(conn *websocket.Conn, code int, reason string) {
+	_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(code, clip(reason)), time.Now().Add(time.Second))
+	_ = conn.Close()
+}
+
+// refuseFull answers someone who wants to start a new pilot on a full server.
+func (s *Server) refuseFull(w http.ResponseWriter) bool {
+	full := s.world.Full(s.maxPlayers)
+	if full {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": fullNotice})
+	}
+	return full
+}
+
 // If the pilot does exist, their save could not be read at start-up. The client must then keep the
 // login, which is all a guest has, and try again later.
 func (s *Server) rejectLogin(conn *websocket.Conn, pid string) {
 	if _, err := s.store.GetPlayerByID(context.Background(), pid); err == nil && !s.world.HasPlayer(pid) {
-		_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseTryAgainLater, "save unavailable"), time.Now().Add(time.Second))
-		_ = conn.Close()
+		refuse(conn, websocket.CloseTryAgainLater, "save unavailable")
 		return
 	}
-	_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeSignInAgain, "sign in again"), time.Now().Add(time.Second))
-	_ = conn.Close()
+	refuse(conn, closeSignInAgain, "sign in again")
 }
 
 func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
@@ -554,6 +601,14 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	conn.SetReadLimit(maxMessage)
 	client := &wsClient{conn: conn, send: make(chan []byte, 64), done: make(chan struct{}), server: s}
 
+	if version, _ := strconv.Atoi(r.URL.Query().Get("p")); version < s.minClient {
+		code := closeUpdate
+		if version == 0 { // knows no such code, but shows the reason of this one
+			code = closeBanned
+		}
+		refuse(conn, code, updateNotice)
+		return
+	}
 	from := addressOf(r)
 	if !s.enterLobby(from) {
 		_ = conn.Close()
@@ -566,15 +621,17 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if notice := s.world.BanNotice(client.playerID); notice != "" {
-		_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeBanned, clip(notice)), time.Now().Add(time.Second))
-		_ = conn.Close()
+		refuse(conn, closeBanned, notice)
 		return
 	}
 	client.hasMap = r.URL.Query().Get("map") == strconv.Itoa(universe.MapVersion)
 	if r.URL.Query().Get("d") == "1" {
 		client.feed = &sim.Feed{PlayerID: client.playerID}
 	}
-	s.world.SetPlayerOnline(client.playerID, true)
+	if !s.world.Enter(client.playerID, s.maxPlayers) {
+		refuse(conn, closeFull, fullNotice)
+		return
+	}
 	s.addClient(client)
 	if notice := s.world.BanNotice(client.playerID); notice != "" { // it came in this very moment
 		s.disconnect(client.playerID, closeBanned, notice)

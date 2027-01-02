@@ -93,6 +93,9 @@ func (w *World) giveToProjectLocked(ps *PlayerSession, planetID string, hub int,
 	if op.SystemID != ps.CurrentSystemID {
 		return &CmdError{Code: "FORBIDDEN", Message: "Fly to " + op.SystemName + " to give something."}
 	}
+	if owner != ps && w.newGuestLocked(ps) {
+		return newGuestErr("give goods to others")
+	}
 	p, me := op.Project, "player:"+ps.ID
 	def := catalog.ProjectsByID[p.Kind]
 	var entries []store.LedgerEntry

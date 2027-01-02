@@ -26,6 +26,8 @@ type planetData struct {
 	surface *planet.Surface
 	sites   map[int]map[int]string // by epoch
 	usedAt  time.Time
+	hubs    []int   // of the colonies that taken was worked out for
+	taken   float64 // share of its land that colonies keep others from
 }
 
 // groundKept is how long the ground of a planet stays in memory after its last use.
@@ -273,6 +275,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 				info.Towns = append(info.Towns, town)
 			}
 		})
+		info.Kept = len(info.Towns) > 0 && w.keptForNewLocked(ps, pl.ID)
 		out[pl.ID] = info
 	}
 	return out
@@ -495,6 +498,9 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	}
 	if why := w.roomForColonyLocked(ps, op.SystemID); why != "" {
 		return &CmdError{Code: "LIMIT", Message: why}
+	}
+	if w.keptForNewLocked(ps, op.PlanetID) {
+		return &CmdError{Code: "LIMIT", Message: "The rest of this planet is kept for pilots without a colony. Go further out for your next."}
 	}
 	g := w.groundLocked(ps, op.PlanetID, false)
 	if g == nil {

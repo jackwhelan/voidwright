@@ -98,6 +98,7 @@ type PlayerSession struct {
 	chatFreeAt        float64             // simTime by which their messages so far are paid for
 	reportFreeAt      float64             // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
+	GaveNew           int64 // what they sent others on their first day, in credits
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
 	BanReason         string
@@ -477,7 +478,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
 				w.loadRaidsLocked(ps, saved.Raids)
-				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
+				ps.Blocked, ps.MutedUntilMs, ps.GaveNew = saved.Blocked, saved.MutedUntilMs, saved.GaveNew
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
 				ps.Notices = saved.Notices
 				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
@@ -588,6 +589,7 @@ type persistedPlayerState struct {
 	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
+	GaveNew           int64                                 `json:"gaveNew,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
 	BanReason         string                                `json:"banReason,omitempty"`
@@ -707,9 +709,34 @@ func (w *World) HasPlayer(playerID string) bool {
 // SetPlayerOnline records one connection opening or closing. A player may hold several
 // at once, and only leaves the world when the last closes; mid-combat the ship then
 // stays behind for combatLingerSec.
+// KeepsPlace is how long a pilot who left can come back to a full server.
+var KeepsPlace = 5 * time.Minute
+
+// Full says if no more pilots can join. A limit of 0 is none.
+func (w *World) Full(limit int) bool {
+	return limit > 0 && w.GetOnlineCount() >= limit
+}
+
+// Enter brings a pilot online, unless limit others are. Whoever was here moments ago, such as
+// before their phone lost its signal, still has a place, and so has a pilot who was only just made.
+func (w *World) Enter(playerID string, limit int) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	ps := w.players[playerID]
+	if ps != nil && limit > 0 && !ps.Online && ps.OfflineSec >= KeepsPlace.Seconds() && w.onlineLocked() >= limit {
+		return false
+	}
+	w.setOnlineLocked(playerID, true)
+	return true
+}
+
 func (w *World) SetPlayerOnline(playerID string, online bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	w.setOnlineLocked(playerID, online)
+}
+
+func (w *World) setOnlineLocked(playerID string, online bool) {
 	ps, ok := w.players[playerID]
 	if !ok {
 		return
@@ -746,13 +773,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 func (w *World) GetOnlineCount() int {
 	w.mu.RLock()
 	defer w.mu.RUnlock()
-	c := 0
-	for _, p := range w.players {
-		if p.Online {
-			c++
-		}
-	}
-	return c
+	return w.onlineLocked()
 }
 
 func (w *World) GetActiveSystemsCount() int {
@@ -843,6 +864,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
+		GaveNew:           ps.GaveNew,
 		MutedUntilMs:      ps.MutedUntilMs,
 		BannedUntilMs:     ps.BannedUntilMs,
 		BanReason:         ps.BanReason,
