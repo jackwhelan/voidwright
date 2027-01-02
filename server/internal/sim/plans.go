@@ -251,13 +251,13 @@ func (w *World) fundPrice(op *catalog.OutpostState) float64 {
 }
 
 // buyFromFundLocked lets a governor buy parts while the owner is away, once half of what should be there is gone.
-func (w *World) buyFromFundLocked(ps *PlayerSession, op *catalog.OutpostState, most int) {
+func (w *World) buyFromFundLocked(ps *PlayerSession, op *catalog.OutpostState, most, low int) {
 	part := catalog.Town.Care.Part
 	if ps.Online || ps.CareFund <= 0 || op.Governor == nil || !hasResearch(ps, catalog.Colonies.Systems.Research) {
 		return
 	}
 	want := most - op.Storage[part] - ps.Warehouses[op.SystemID][part]
-	if want*2 <= most || !w.joinedLocked(ps, op.SystemID) {
+	if want*2 <= most && most-want >= low || !w.joinedLocked(ps, op.SystemID) {
 		return
 	}
 	each := w.fundPrice(op)
