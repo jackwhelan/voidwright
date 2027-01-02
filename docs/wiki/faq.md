@@ -74,6 +74,12 @@ Never. A raid takes at most a quarter of its stored ore, and nothing at all if i
 **Someone is being unpleasant in chat. What can I do?**
 Press **⋯** beside their message to [report or block them](multiplayer.md#reporting-and-blocking).
 
+**Why can't I send credits?**
+Guests can after their [first day](multiplayer.md#your-first-day). Set a password in settings to do it now. You both have to be docked in the same system.
+
+**The server is full. What now?**
+Try again in a few minutes, or play offline. Your pilot is safe: see [When the server is full](multiplayer.md#when-the-server-is-full).
+
 **How do I delete my account?**
 In settings, or on a web page: see [Deleting your account](multiplayer.md#deleting-your-account).
 

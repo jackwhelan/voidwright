@@ -302,6 +302,15 @@ func (s *PostgresStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]
 	return scanCreditFlows(rows)
 }
 
+func (s *PostgresStore) BigGivers(ctx context.Context, fromMs, toMs, least int64) ([]Giver, error) {
+	rows, err := s.conn.Query(ctx, giversSQL, fromMs, toMs, least)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanGivers(rows)
+}
+
 func (s *PostgresStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error {
 	_, err := s.conn.Exec(ctx,
 		`INSERT INTO system_deltas (system_id, delta_json, updated_at_ms) VALUES ($1,$2,$3)

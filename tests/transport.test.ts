@@ -304,7 +304,7 @@ describe('SimTransport & multiplayer helpers', () => {
       readyState = 1;
       onopen: (() => void) | null = null;
       onmessage: ((ev: { data: string }) => void) | null = null;
-      onclose: ((ev: { code: number }) => void) | null = null;
+      onclose: ((ev: { code: number; reason?: string }) => void) | null = null;
       onerror: (() => void) | null = null;
       constructor(readonly url: string) {
         FakeSocket.all.push(this);
@@ -427,6 +427,20 @@ describe('SimTransport & multiplayer helpers', () => {
       vi.advanceTimersByTime(2000);
       t.step(0.05);
       expect(FakeSocket.all).toHaveLength(2);
+    });
+
+    it('stops retrying when the server is full or needs a newer game', () => {
+      for (const [code, outdated] of [[4004, false], [4005, true]] as const) {
+        FakeSocket.all = [];
+        const t = open();
+        const away = vi.fn();
+        t.onTurnedAway = away;
+        expect(FakeSocket.all[0].url).toContain('&p=1');
+        FakeSocket.all[0].onclose?.({ code, reason: 'Wait.' });
+        vi.advanceTimersByTime(60_000);
+        expect(away).toHaveBeenCalledWith('Wait.', outdated);
+        expect(FakeSocket.all).toHaveLength(1);
+      }
     });
 
     it('stops retrying when the server rejects the login', () => {

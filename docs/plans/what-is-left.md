@@ -1,8 +1,8 @@
 # Plan: what is left, and in which order
 
-[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Nothing on this page is built.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
+[Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **The [safety gaps](#safety-gaps) are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
 
-What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q.
+What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q. On the same day Jack chose what to build first (piece 1, then 2, then 3), one governor for several colonies, and that there will be an ending.
 
 ## Where the phases stand
 
@@ -33,17 +33,19 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 
 ## 1. Before strangers join
 
-Everything here is missing in the code today, although the plans call it needed before launch.
+Jack chose this piece first. The safety gaps are built, and the friends list comes next.
 
 ### Safety gaps
 
-| Gap | Today | Do |
+**All built** on 2 January 2027. "Before" is how it was.
+
+| Gap | Before | Now |
 |---|---|---|
-| **Gift limit for new guests** | A guest made a minute ago can send any amount to another pilot. Ten free accounts can feed one. | [The rule in the markets plan](markets.md#the-guest-gift-limit): no gifts in a guest's first 24 hours, lifted at once by a password. It now also covers exchange offers: nothing above 3 times or below a third of the value between a new guest and another pilot. Needs the day each pilot was made, which is not stored yet. |
-| **Port 8080** | The Compose file opens it to every network, so players can get round Caddy | Bind it to the machine itself |
-| **Database password** | A published default is used if none is set | Refuse to start with it, except in development |
+| **Gift limit for new guests** | A guest made a minute ago can send any amount to another pilot. Ten free accounts can feed one. | [The rule in the markets plan](markets.md#the-guest-gift-limit): no gifts in a guest's first 24 hours, lifted at once by a password. It now also covers exchange offers: nothing above 3 times or below a third of the value between a new guest and another pilot. |
+| **Port 8080** | The Compose file opens it to every network, so players can get round Caddy | Only the machine itself can reach it |
+| **Database password** | A published default is used if none is set | The server refuses to start with it, except in development |
 | **Too many players** | No limit | `MAX_PLAYERS`, 140 until the rented server gives a [better number](load-tests.md). Whoever was online in the last 5 minutes still gets back in. |
-| **Old apps** | An app that is too old for the server is not told so. It only says when a newer one exists. | The server says which version it needs, and the app shows "Update the game" with a button |
+| **Old apps** | An app that is too old for the server is not told so. It only says when a newer one exists. | The server says which version it needs, and the app shows "Update the game" with a button. It accepts every app until a change needs more |
 | **Land near Cradle** | The first hundred pilots could fill it | [Half the land on Core and Frontier planets is kept](expansion.md#room-for-everyone) for pilots without a colony |
 | **Going back after a bad update** | By hand | `voidwright-update` keeps the previous version and returns to it if `/healthz` fails for 2 minutes |
 | **Slow phones** | Nobody can tell how fast the game runs | A line in the settings with frames a second, the quality in use and the phone's model, and a button to copy it |

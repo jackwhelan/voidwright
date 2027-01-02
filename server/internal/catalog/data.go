@@ -203,8 +203,9 @@ type GameRules struct {
 		DistanceLY       float64 `json:"distanceLY"`   // from Cradle, where both cost twice as much
 		FullOreCount     int     `json:"fullOreCount"` // colonies past this dig half as much
 		MaxCount         int     `json:"maxCount"`
-		MaxInner         int     `json:"maxInner"` // in the Core and Frontier together
-		MaxNear          int     `json:"maxNear"`  // within NearLY of Cradle
+		MaxInner         int     `json:"maxInner"`  // in the Core and Frontier together
+		InnerKept        float64 `json:"innerKept"` // share of the land on a planet there that is for pilots without a colony
+		MaxNear          int     `json:"maxNear"`   // within NearLY of Cradle
 		NearLY           float64 `json:"nearLY"`
 
 		EvolveCredits    int64   `json:"evolveCredits"`

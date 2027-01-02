@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
@@ -140,6 +141,20 @@ const creditFlowsSQL = `SELECT reason,
 	FROM ledger_entries WHERE asset = 'credits' AND created_at_ms >= $1 AND created_at_ms < $2
 	GROUP BY reason ORDER BY reason`
 
+// Giver is a player who gave credits to others, and what they earned in the same time. Gifts they
+// got, and credits that were only returned to them, do not count as earned.
+type Giver struct {
+	PlayerID string
+	Gave     int64
+	Earned   int64
+}
+
+const giversSQL = `SELECT account, gave, earned FROM (SELECT account,
+	CAST(SUM(CASE WHEN reason = 'p2p_transfer' THEN debit ELSE 0 END) AS BIGINT) AS gave,
+	CAST(SUM(CASE WHEN reason IN ('p2p_transfer', 'contract_forfeit', 'contract_collateral_return', 'contract_refund', 'order_cancel_buy') THEN 0 ELSE credit END) AS BIGINT) AS earned
+	FROM ledger_entries WHERE asset = 'credits' AND account LIKE 'player:%' AND created_at_ms >= $1 AND created_at_ms < $2
+	GROUP BY account) AS sums WHERE gave >= $3 AND gave * 2 > earned ORDER BY gave DESC LIMIT 20`
+
 type Store interface {
 	Close() error
 
@@ -171,6 +186,10 @@ type Store interface {
 	LedgerCount(ctx context.Context) (int64, error)
 	// CreditFlows totals credit movements by reason for fromMs <= time < toMs.
 	CreditFlows(ctx context.Context, fromMs, toMs int64) ([]CreditFlow, error)
+
+	// BigGivers lists players who gave away at least least credits, and more than half of what they
+	// earned, for fromMs <= time < toMs. Most first.
+	BigGivers(ctx context.Context, fromMs, toMs, least int64) ([]Giver, error)
 
 	// Sparse deltas & shared archipelago discoveries
 	SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error
@@ -266,6 +285,19 @@ type rowScanner interface {
 	Next() bool
 	Scan(dest ...any) error
 	Err() error
+}
+
+func scanGivers(rows rowScanner) ([]Giver, error) {
+	var out []Giver
+	for rows.Next() {
+		var g Giver
+		if err := rows.Scan(&g.PlayerID, &g.Gave, &g.Earned); err != nil {
+			return nil, err
+		}
+		g.PlayerID = strings.TrimPrefix(g.PlayerID, "player:")
+		out = append(out, g)
+	}
+	return out, rows.Err()
 }
 
 func scanCreditFlows(rows rowScanner) ([]CreditFlow, error) {

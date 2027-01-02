@@ -56,6 +56,8 @@ export interface PlanetInfo {
   traits: string[];
   hiddenTraits: number;
   surveyed: boolean;
+  /** The rest of the land is for pilots without a colony, which this one has. */
+  kept?: boolean;
   /** Whose lights everyone sees from orbit, with a finished grand project. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. Once pilots have brought some: the days that each supply lasts, the days supplied in this stage, whether there is no land left, and who brought most for each stage. */
   towns?: {
     hex: number;

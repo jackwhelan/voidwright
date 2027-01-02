@@ -129,7 +129,11 @@ Solo has the same. The server only keeps a pilot's own list, about 5 KB, and nev
 
 # The guest gift limit
 
-**Not built, and needed [before strangers join](what-is-left.md#safety-gaps).**
+**Built** on 2 January 2027, and stricter than planned in three places:
+
+- New guests cannot post jobs at all. Rewards under 1,000 cr would have added up, as a second pilot can finish one job after another.
+- Deposits, tolls above 200 cr, cheap sales, and goods for another's ship or project count as gifts too.
+- No new field was needed for the age: the ID of each pilot says when it was made.
 
 A guest account is free to make, and each has its own selling limit. Someone could make ten, sell ore and send all the credits to one pilot.
 
@@ -143,7 +147,6 @@ They can receive gifts, sell, buy and take contracts as anyone. Choosing a passw
 
 - Accounts under 24 hours old **with** a password can send at most 10,000 cr a day.
 - **It is not a wall.** A patient cheat waits a day. So the economy report also lists pilots who gave away more than half of what they earned in a week, for the operator to look at.
-- Needs `createdAtMs` for each pilot. The server doesn't store it today. Pilots from before count as old.
 
 # Simulated traders
 
@@ -182,7 +185,7 @@ A dozen named traders fly between Cradle and the NPC markets, buying and selling
 |---|---|---|
 | Haul contracts (built) | A contract gained `loaded`, `delivered`, `dueAtMs` and `provenOnly`, and pilots a record. Goods not loaded yet sit in the ledger's contract account. | [In the protocol](../PROTOCOL.md#haul-jobs) |
 | Prices | `seenPrices` in the pilot's save | `SEND_PRICES { targetCallsign }` |
-| Gift limit | `createdAtMs` | – |
+| Gift limit (built) | `gaveNew`, what a pilot sent on their first day | – |
 | Traders | A small world state: stock, mood and pot | – |
 
 Everything is an addition with a safe default. Existing contracts keep working.
@@ -198,7 +201,7 @@ Everything is an addition with a safe default. Existing contracts keep working.
 
 | Step | What | Depends on | Before launch? | Tested by |
 |---|---|---|---|---|
-| **1** | Guest gift limit | – | **Yes** | Every way to pass on credits, tried by a new guest |
+| **1** (built) | Guest gift limit | – | **Yes** | Every way to pass on credits, tried by a new guest |
 | **2** (built) | Haul contracts | – | **Yes** | 6,000 random steps with losses, cancels and crashes: goods and credits always balance. Deletions have their own test. |
 | **3** | Prices with their age | – | If there is time | No message holds a price the pilot has not seen |
 | **4** | Simulated traders, solo first, then quiet servers | NPC markets, the shared pot | Not needed | 30 days in solo: no way to earn by buying and selling to traders alone. The pot is never passed. |

@@ -317,7 +317,7 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
     snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
-    mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.mustAccept],
+    mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.giftsFromMs, mp.mustAccept],
   ]);
 }
 

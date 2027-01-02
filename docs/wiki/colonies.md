@@ -295,6 +295,8 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 
 **Land near Cradle is kept for new pilots.** You can found 1 colony in the Core and Frontier together, and 2 within 60 LY of Cradle. Further out you can have as many as you like, up to 100 in all.
 
+**Half the land on each planet in the Core and Frontier is for first colonies** on a shared server. Once colonies have taken the other half, only a pilot without a colony can settle there. The planet's page then says that the free land is kept.
+
 ## Running a colony
 
 Tap a colony in **Empire → Colonies and outposts**. Those with the worst problem are at the top of the list. The same page opens beside the map when you open the planet.

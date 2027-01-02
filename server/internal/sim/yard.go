@@ -156,6 +156,9 @@ func (w *World) givePartsLocked(ps, owner *PlayerSession, id int) *CmdError {
 	if s.SystemID != ps.CurrentSystemID || ps.Player.JumpTransit != nil {
 		return &CmdError{Code: "TOO_FAR", Message: "Fly to " + w.stars[s.SystemID].Name + " to bring parts."}
 	}
+	if owner != ps && w.newGuestLocked(ps) {
+		return newGuestErr("give parts to others")
+	}
 	take, worth := map[catalog.ResourceID]int{}, 0
 	for rid, n := range siteMissing(s) {
 		if n = min(n, w.pooledLocked(ps, rid, true)); n > 0 {

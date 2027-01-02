@@ -6,7 +6,7 @@ Plans that are really one system, and one for publishing the game. Indented page
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
   - [The ledger](ledger.md): what pilots earn, every cost, and how to reach the growth target. It holds the shared prices.
-  - [Markets](markets.md): haul contracts (built), prices that show their age, the guest gift limit and simulated traders.
+  - [Markets](markets.md): haul contracts (built), prices that show their age, the guest gift limit (built) and simulated traders.
 - [Production](production.md): refining, components and player-built gear. Steps 1 and 2 are built.
   - [Maintenance parts, wards and very rare ores](wear-and-wards.md): upkeep for AI ships, and protection for the outer galaxy.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.

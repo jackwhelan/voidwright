@@ -74,7 +74,7 @@ function keepPilotHtml(session: SavedSession): string {
   return `
     <form id="keep-form" class="vw-callout" data-testid="keep-pilot">
       <strong>Keep ${escapeHtml(session.callsign)}</strong>
-      <p>This pilot only exists on this device. Set a password to play it anywhere, and to chat and name things.</p>
+      <p>This pilot only exists on this device. Set a password to play it anywhere, and to chat, name things and send credits.</p>
       <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password, 8 characters or more" aria-label="New password">
       <div class="vw-callout-actions"><button id="btn-mp-keep" type="submit" class="vw-btn vw-btn-primary">Create account</button></div>
     </form>`;

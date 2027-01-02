@@ -98,7 +98,11 @@ func (w *World) startRelayRoadLocked(ps *PlayerSession, stats catalog.ComputedSh
 		if !okA || !okB || starDist(from, to) > math.Min(reachA, reachB) {
 			return &CmdError{Code: "OUT_OF_RANGE", Message: fmt.Sprintf("No relay link from %s to %s.", from.Name, to.Name)}
 		}
-		due := totalToll(w.relayTollsLocked(ps.ID, from.ID, id))
+		tolls := w.relayTollsLocked(ps.ID, from.ID, id)
+		if err := w.mayPayTollsLocked(ps, tolls); err != nil {
+			return err
+		}
+		due := totalToll(tolls)
 		stops = append(stops, catalog.RelayStop{SystemID: id, TollCredits: due})
 		fill, ok := fillRelay(tank, relayFuel(from, to, stats), fuelFrom)
 		covered = covered && ok
