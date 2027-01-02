@@ -502,7 +502,7 @@ export function landmarksIn(snap: SimStateSnapshot): Landmarks {
   if (!snap.repairedRelays) return NO_LANDMARKS;
   const changes = snap.sky?.changes ?? [];
   if (!changes.length) return landmarksOf(snap.worldSeed);
-  const key = `${snap.worldSeed}|${changes.map((c) => c.kind + c.systemId).join()}`;
+  const key = `${snap.worldSeed}|${changes.map((c) => c.kind + c.systemId + (c.untilMs ?? '')).join()}`;
   if (changed.key !== key) changed = { key, marks: withSky(landmarksOf(snap.worldSeed), snap.worldSeed, changes) };
   return changed.marks;
 }

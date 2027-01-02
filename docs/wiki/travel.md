@@ -36,7 +36,7 @@ Regions also change [the colonies in them](colonies.md#what-the-region-does), th
 
 ## Landmarks
 
-Past 60 LY from Cradle, some systems have something special. A scan or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. [Comets and supernovas](sky-events.md) add new ones: fields of ice, nebulae and black holes. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
+Past 60 LY from Cradle, some systems have something special. A scan or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. [Comets and supernovas](sky-events.md) add new ones: fields of ice, and nebulae and black holes that [last for some months](sky-events.md#the-sky-goes-round). To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
 
 ### Black holes
 

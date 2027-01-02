@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"context"
 	"encoding/json"
 	"math"
 	"slices"
@@ -195,7 +196,7 @@ func (w *World) storyCommandLocked(ps *PlayerSession, head string, raw json.RawM
 	return true, nil
 }
 
-// giveStoryGiftLocked says nothing, as the message with the gift does.
+// giveStoryGiftLocked says only where a big gift is. The message with the gift says what it is.
 func (w *World) giveStoryGiftLocked(ps *PlayerSession, g *catalog.StoryGift) {
 	if g == nil {
 		return
@@ -205,7 +206,19 @@ func (w *World) giveStoryGiftLocked(ps *PlayerSession, g *catalog.StoryGift) {
 			ps.Player.Fuel += add
 		}
 	}
-	if len(g.Goods) > 0 {
+	if g.Big {
+		at := ps.landingSystem()
+		if !w.hasSystemMarket(ps, at) {
+			at = catalog.CoreHomeSystemID
+		}
+		for _, id := range catalog.ResourceOrder {
+			if n := g.Goods[id]; n > 0 {
+				ps.addToWarehouse(at, id, n)
+				w.recordLedger(context.Background(), "story_gift", moveEntries("npc:story", "player:"+ps.ID, string(id), int64(n)))
+			}
+		}
+		w.pushEvent(ps, "success", "Your gift is in your warehouse in "+w.stars[at].Name+".")
+	} else if len(g.Goods) > 0 {
 		goods := make(map[catalog.ResourceID]int, len(g.Goods))
 		for id, n := range g.Goods {
 			goods[id] = n

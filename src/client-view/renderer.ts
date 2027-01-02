@@ -1239,7 +1239,8 @@ export class TacticalRenderer {
       if (cloud) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.6;
+        // One that gathers into a star thins out in its last month.
+        ctx.globalAlpha = 0.6 * (n.untilMs ? Math.max(0.25, Math.min(1, (n.untilMs - Date.now()) / (30 * 86400000))) : 1);
         ctx.translate(n.x, n.y);
         ctx.rotate(i * 2.4);
         ctx.drawImage(cloud, -half, -half, half * 2, half * 2);
