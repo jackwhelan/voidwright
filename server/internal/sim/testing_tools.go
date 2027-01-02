@@ -55,6 +55,9 @@ const (
 
 	ToolStronghold = "stronghold" // shows where the nearest Hive stronghold is, then the next
 
+	ToolNamed = "named" // brings a named hunter, the same one again after it has fled
+	ToolTrace = "trace" // gives the pilot the next trace of one
+
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
 	toolSpares  = 8    // of each part
@@ -162,6 +165,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		said = "Eight hours have passed."
 	case ToolDay:
 		w.ageSkyLocked(dayMs)
+		w.ageHuntersLocked(dayMs)
 		w.ageLostLocked(1)
 		w.ageHaulsLocked(ps, 1)
 		ageCrewLocked(ps, 24*3600)
@@ -170,6 +174,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		said = "It is as if you had been away for a day."
 	case ToolAway:
 		w.ageSkyLocked(30 * dayMs)
+		w.ageHuntersLocked(30 * dayMs)
 		w.ageLostLocked(30)
 		w.ageHaulsLocked(ps, 30)
 		ageCrewLocked(ps, 30*24*3600)
@@ -217,6 +222,16 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		}
 	case ToolStronghold:
 		said = w.strongholdForTestLocked(ps)
+	case ToolNamed, ToolTrace:
+		var err *CmdError
+		if tool == ToolNamed {
+			said, err = w.bringHunterForTestLocked(ps)
+		} else {
+			said, err = w.traceForTestLocked(ps)
+		}
+		if err != nil {
+			return err
+		}
 	case ToolRaid:
 		var err *CmdError
 		if said, err = w.raidForTestLocked(ps); err != nil {

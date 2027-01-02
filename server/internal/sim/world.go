@@ -78,10 +78,14 @@ type PlayerSession struct {
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
 	HiveClues         map[string]int      // by stronghold ID
+	Hunts             map[string]*hunt    // by hunter ID
+	Trophies          []catalog.Trophy
+	HuntSeen          bool // they have opened the page about hunters
 	Raids             raidState
 	savedParts        map[partKey]uint64         // hash of each row as last saved
 	touchedGround     map[string]bool            // planets whose record may have changed since
 	triedAwaySec      float64                    // how long ToolAway pretends the pilot has been away, until they do something
+	triedHunters      int                        // how many hunters ToolNamed has brought
 	triedWrecks       int                        // how many wrecks ToolWreck has left
 	mined             map[catalog.ResourceID]int // that the ledger has yet to hear of
 	minedIn           string                     // whose belt goes into the next save with them
@@ -223,6 +227,7 @@ type World struct {
 	calls            []*distressCall
 	nests            []*hiveNest
 	strongholds      []*stronghold
+	named            []*namedHunter
 	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
 	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
@@ -330,6 +335,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		return nil, err
 	}
 	if err := w.loadStrongholdsLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadNamedHuntersLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	return w, nil
@@ -491,6 +499,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
+				ps.Hunts, ps.Trophies, ps.HuntSeen = saved.Hunts, saved.Trophies, saved.HuntSeen
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Friends, ps.FriendAsks, ps.ShowWhere = saved.Friends, saved.FriendAsks, saved.ShowWhere
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
@@ -606,6 +615,9 @@ type persistedPlayerState struct {
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
 	HiveClues         map[string]int                        `json:"hiveClues,omitempty"`
+	Hunts             map[string]*hunt                      `json:"hunts,omitempty"`
+	Trophies          []catalog.Trophy                      `json:"trophies,omitempty"`
+	HuntSeen          bool                                  `json:"huntSeen,omitempty"`
 	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
@@ -885,6 +897,9 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
 		HiveClues:         ps.HiveClues,
+		Hunts:             ps.Hunts,
+		Trophies:          ps.Trophies,
+		HuntSeen:          ps.HuntSeen,
 		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
@@ -1384,6 +1399,7 @@ func (w *World) Step(dt float64) {
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
 		w.stepStrongholdLocked(inst, sdt)
+		w.stepNamedHuntersLocked(inst, sdt)
 		w.stepRaidFightLocked(inst, sdt)
 		w.stepCometHiveLocked(inst, sdt)
 		w.stepSwellingLocked(inst, sdt)
@@ -1399,6 +1415,7 @@ func (w *World) Step(dt float64) {
 		w.placeCallsLocked(mdt)
 		w.stepNestsElsewhereLocked(mdt)
 		w.stepStrongholdsElsewhereLocked(mdt)
+		w.stepHuntersElsewhereLocked(mdt)
 		w.stepTownsLocked(2)
 		w.stepSkyLocked()
 	}

@@ -25,6 +25,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
 | Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
 | The fortresses the raids come from, and how to destroy them | [Hive strongholds](strongholds.md) |
+| The five Hive ships with a name, and how to hunt them | [Hive hunters](hunters.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
 | The five people who write to you, and their stories | [Messages from people](people.md) |
 | Comets, stars that burst, and how to shield what you built | [Comets and supernovas](sky-events.md) |

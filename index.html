@@ -137,6 +137,7 @@
         <!-- The face of whoever wrote, while it is unread -->
         <button id="btn-people" class="vw-people-btn hidden" type="button"></button>
         <button id="btn-sky" class="vw-people-btn hidden" type="button"></button>
+        <button id="btn-hunters" class="vw-people-btn hidden" type="button"></button>
 
         <!-- Mobile Floating Action Buttons (Ping above Re-center) -->
         <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Scan for new star systems">
@@ -382,6 +383,17 @@
               <button id="btn-close-sky" class="vw-btn vw-btn-ghost" type="button">Close</button>
             </div>
             <div class="vw-modal-body" id="sky-body"></div>
+          </div>
+        </div>
+
+        <!-- The named hunters of the Hive -->
+        <div id="hunters-modal" data-testid="hunters-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hunters-title">
+          <div class="vw-modal vw-modal-narrow">
+            <div class="vw-modal-header">
+              <h2 id="hunters-title" class="vw-modal-title">Hive hunters</h2>
+              <button id="btn-close-hunters" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-modal-body" id="hunters-body"></div>
           </div>
         </div>
 

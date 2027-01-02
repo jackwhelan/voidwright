@@ -21,7 +21,7 @@ You worked in one system for too long. See [Ambushes](combat.md#ambushes).
 The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 
 **How do I get tier IV modules?**
-With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules). Very rarely, the [wreck](combat.md#wrecks) of a Hive carrier hides one.
+With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules). [Hive hunters](hunters.md) give cores too, and very rarely their [wreck](combat.md#wrecks) hides a finished module.
 
 **How do I earn credits without mining or fighting?**
 [Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.

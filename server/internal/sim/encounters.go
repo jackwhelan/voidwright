@@ -70,6 +70,12 @@ func (w *World) ambushLocked(ps *PlayerSession, inst *SystemInstance, snareChanc
 	rng := prng.NewSeededRng(prng.HashCoords(star.Seed, int32(w.simTime), 0, ambushSalt))
 	group := universe.PickGroup(rng, a.Groups, hazardOf(star))
 	from := rng.Range(0, math.Pi*2)
+	if snareChance < 1 {
+		if h := w.comesForLocked(ps, rng); h != nil {
+			w.comeForLocked(h, ps, from)
+			return
+		}
+	}
 	said := "Ambush! Drones attack."
 	if rng.Chance(snareChance) {
 		group, said = append(slices.Clone(group), catalog.DroneSnare), "Ambush! A Snare is with them: you can't jump or dock near it."
@@ -257,6 +263,9 @@ func (w *World) callSiteLocked(ps *PlayerSession) string {
 	}
 	for sysID := range w.raids {
 		busy[sysID] = true
+	}
+	for _, h := range w.named {
+		busy[h.SystemID] = true
 	}
 	if w.sky.Now != nil {
 		busy[w.sky.Now.sys()] = true

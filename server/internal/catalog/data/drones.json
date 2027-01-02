@@ -11,7 +11,8 @@
     { "id": "light", "name": "Light", "chance": [0.09, 0.02, 0.01, 0, 0] },
     { "id": "heavy", "name": "Heavy", "chance": [0.2, 0.05, 0.05, 0, 0] },
     { "id": "elite", "name": "Elite", "chance": [0.33, 0.04, 0.08, 0, 0] },
-    { "id": "capital", "name": "Capital", "chance": [0.75, 0, 0.2, 0.04, 0.01] }
+    { "id": "capital", "name": "Capital", "chance": [0.75, 0, 0.2, 0.05, 0] },
+    { "id": "hunter", "name": "Hunter", "chance": [0.42, 0, 0.38, 0.18, 0.02] }
   ],
   "coverDistance": 75,
   "types": [
@@ -86,7 +87,7 @@
       "beam": { "chargeSec": 2.2, "lockSec": 1.1, "cooldownSec": 6, "damage": 140, "length": 700, "width": 80 },
       "pointDefence": { "range": 200, "everySec": 8 },
       "data": 40, "loot": [{ "id": "aetherite", "min": 8, "max": 14 }],
-      "parts": [{ "id": "reactor_cell", "weight": 1 }, { "id": "grav_coil", "weight": 1 }, { "id": "packed_missiles_t2", "weight": 1 }, { "id": "packed_armour_t3", "weight": 1 }, { "id": "packed_booster_t3", "weight": 1 }, { "id": "packed_lance_t4", "weight": 1 }]
+      "parts": [{ "id": "reactor_cell", "weight": 1 }, { "id": "grav_coil", "weight": 1 }, { "id": "packed_missiles_t2", "weight": 1 }, { "id": "packed_armour_t3", "weight": 1 }, { "id": "packed_booster_t3", "weight": 1 }]
     },
     {
       "variant": "hive_pylon", "name": "Hive Pylon", "label": "Hive pylon", "tip": "Four of these keep everything else in a stronghold from harm. Destroy them first, and leave the red band before the beam fires.",

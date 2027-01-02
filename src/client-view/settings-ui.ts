@@ -36,6 +36,8 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['fortify', 'Make my colony here ready for a ward', 'A level 3 Storm Shield, and a spare ward of each kind. Put one in under Empire, the colony, All details'],
     ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart can take the near one alone, and the Monolith any of them'],
     ['hunter', 'Bring the Hive', 'A Hive carrier comes for you in 10 seconds. Fly a Monolith, a Haven or the Leviathan first'],
+    ['named', 'Bring a Hive hunter', 'One with a name comes for you, and you know its weakness. Tap again after it runs, to finish it, and then for the next, harder one. Undock first'],
+    ['trace', 'Find a trace of a hunter', 'As if you had searched a wreck in its region. Three traces show all about one. Your menu, Hive hunters, has the rest'],
     ['snare', 'Ambush me with a Snare', 'The Hive ship that stops you from jumping and docking, with a few drones. Undock first'],
   ]],
   ['Travel', [
@@ -59,7 +61,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 ];
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
-  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
+  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', named: 'ui_hunter', trace: 'ui_hunter', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
   monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', fortify: 'ui_shield', wreck: 'ui_hold', loseship: 'ui_ship', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan', story: 'ui_people', comet: 'ui_comet', nova: 'ui_comet', skyskip: 'ui_speed', skyturn: 'ui_comet', skypart: 'ui_check',
 };
 

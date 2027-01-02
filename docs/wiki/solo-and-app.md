@@ -70,6 +70,8 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a scan would |
 | **Fly the Rampart**, **Fly the Caravan**, **Fly the Monolith**, **Fly the Haven**, **Fly the Leviathan** | Puts you in a fitted [cruiser](cruisers.md) or [capital ship](capital-ships.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock or a Great Slip, and skip hours |
 | **Bring the Hive** | A [Hive carrier](capital-ships.md#the-hive-comes-looking) comes for your capital ship after 10 seconds. Fly a Monolith, a Haven or the Leviathan first, and undock |
+| **Bring a Hive hunter** | A [hunter](hunters.md) comes for you at once, and you know everything about it. Tap again after it runs, and it comes back with its scar for the second fight. After it dies, the next tap brings the next, harder one. Undock first |
+| **Find a trace of a hunter** | Your next trace of a [hunter](hunters.md), as if you had searched a wreck in its region |
 | **Bring a comet** | A [comet](sky-events.md#a-comet) comes at once, in safe or deep space by chance. What was going on in the sky ends |
 | **Make a star swell** | A [star](sky-events.md#a-star-about-to-burst) gets ready to burst. If you have a place outside the Core, it is a star close to it, so you can try the shields. Bring a strong ship, such as with **Fly the Monolith** |
 | **Do my part** | Does your part at the comet or the star. The comet then needs a few more seconds of mining or shooting to break |

@@ -1,7 +1,7 @@
 import type { DigView, Painter } from './dig-view';
 import { readingColor, readingText } from './deep-ui';
 import { HULLS, RESOURCES } from '../sim-core/catalog';
-import { DRONE_TYPES, DRONES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
+import { DRONE_TYPES, DRONES, MINES, radiusOf, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { starById, starsInBox } from '../sim-core/galaxy';
 import { parseGridKey } from '../sim-core/modular';
@@ -26,13 +26,15 @@ import { skyHere } from '../sim-core/sky';
 import { drawComet, drawCometTail, drawNova, drawSecondLight, drawSkyOnMap, type SkyPainter, starLook } from './sky-art';
 import { HiveMotion } from './art/hive-motion';
 import { REACH as STRONGHOLD_REACH, StrongholdArt } from './art/stronghold-art';
+import { HUNTERS, hunterWaits, huntOf } from '../sim-core/hunters';
+import { HUNTER_COLOR } from './hunters-ui';
 import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './strongholds-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
 import { mapSize } from '../sim-core/planets';
 import { isPort, portPlace } from '../sim-core/ports';
 import { planetCount } from '../sim-core/universe';
-import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
+import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HunterMark, HunterView, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -167,6 +169,8 @@ export function vesselSpots(sys: SimStateSnapshot['activeSystem']): Vessel[] {
 }
 
 export class TacticalRenderer {
+  /** A hunter whose region shows on the map although nobody has found a trace of it. */
+  hunterShown: string | null = null;
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   readonly art = new Art();
@@ -961,12 +965,15 @@ export class TacticalRenderer {
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
     for (const m of monumentsBySystem(snap).get(sys.star.id) ?? []) if (!m.planetId) this.drawMonument(m, snap, cam.sysZoom);
 
+    const waits = hunterWaits(snap);
+    if (waits) this.drawWaitingHunter(waits, snap.simTime, cam.sysZoom);
+
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
     if (this.art.works) this.effects.drawTrails(ctx, performance.now());
 
     // Rogue Drones
     for (const dr of sys.drones) {
-      if (dr.covered) continue;
+      if (dr.covered && !dr.hunter?.flees) continue;
       const selected = p.selectedTargetId === dr.id;
       if (selected) {
         ctx.save();
@@ -979,10 +986,18 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      const { fixed, radius } = DRONE_TYPES[dr.variant];
+      const { fixed } = DRONE_TYPES[dr.variant];
+      const radius = radiusOf(dr);
       const scale = radius / 16;
       const shape = dr.variant as FlyingVariant;
-      if (!fixed && !this.picture(shape, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
+      const veiled = dr.hunter?.veil;
+      if (dr.hunter) this.drawHunterMood(dr, dr.hunter, snap.simTime, cam.sysZoom);
+      const kind = (dr.hunter ? `hunter_${dr.hunter.look}${dr.hunter.scar ? '_scar' : ''}` : shape) as ObjectKind;
+      if (veiled) {
+        ctx.save();
+        ctx.globalAlpha = 0.22 + 0.08 * Math.sin(snap.simTime * 5);
+      }
+      if (!fixed && !this.picture(kind, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
         ctx.save();
         ctx.translate(dr.x, dr.y);
         ctx.rotate(dr.angle);
@@ -1006,7 +1021,8 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      if (!fixed) this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, '#e05a4f', cam.sysZoom);
+      if (veiled) ctx.restore();
+      if (!fixed && !veiled) this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, dr.hunter ? HUNTER_COLOR : '#e05a4f', cam.sysZoom);
 
       // Drone mini HP/Shield bar
       const big = Math.max(1, scale / 1.5);
@@ -1030,8 +1046,8 @@ export class TacticalRenderer {
       ctx.fillStyle = '#e05a4f';
       ctx.fillRect(bx, by + 3, bw * (dr.hull / dr.maxHull), 2);
 
-      if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24 * big, '#e05a4f', cam.sysZoom);
-      if (dr.variant !== 'swarm' || selected) this.drawName(dr.x, dr.y + radius + 10 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
+      if (selected) this.drawSelectionBrackets(dr.x, dr.y, dr.hunter ? radius * 1.25 : 24 * big, '#e05a4f', cam.sysZoom);
+      if (dr.variant !== 'swarm' || selected) this.drawName(dr.x, dr.y + radius + 10 / cam.sysZoom, combatAim === null || dr.hunter ? dr.name : DRONE_TYPES[dr.variant].label, dr.hunter ? HUNTER_COLOR : '#e05a4f', cam.sysZoom);
     }
 
     // Active Mining & Salvage Beams
@@ -1610,6 +1626,32 @@ export class TacticalRenderer {
       name(star.x, star.y - 26 / cam.mapZoom, awake ? 'Hive nest, awake' : 'Hive nest', '#f08abb', awake ? LABEL_RANK.danger : LABEL_RANK.place, star.y + 32 / cam.mapZoom);
     }
 
+    // Named hunters: claw marks where one is, or the region it hunts in
+    for (const h of huntOf(snap).hunters) {
+      const exact = Boolean(h.systemId);
+      const star = h.state !== 'gone' && (exact || h.traces > 0 || h.fought || h.id === this.hunterShown) ? starById(snap.knownStars, h.systemId ?? h.aroundId) : undefined;
+      if (!star) continue;
+      const reach = exact ? 24 / cam.mapZoom : HUNTERS.regionLY;
+      if (Math.abs(star.x - cam.mapX) > halfW + reach || Math.abs(star.y - cam.mapY) > halfH + reach) continue;
+      ctx.save();
+      ctx.strokeStyle = HUNTER_COLOR;
+      ctx.fillStyle = HUNTER_COLOR;
+      if (exact) this.scratches(star.x + 17 / cam.mapZoom, star.y - 13 / cam.mapZoom, 1 / cam.mapZoom, 1);
+      else {
+        ctx.lineWidth = 2 / cam.mapZoom;
+        ctx.setLineDash([3 / cam.mapZoom, 6 / cam.mapZoom]);
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, reach, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.05;
+        ctx.fill();
+        ctx.globalAlpha = 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (exact) name(star.x, star.y - 30 / cam.mapZoom, h.name, HUNTER_COLOR, h.fights ? LABEL_RANK.danger : LABEL_RANK.place, star.y + 36 / cam.mapZoom);
+      else if (reach * cam.mapZoom > 30) name(star.x, star.y - reach * 0.6, `${h.name} hunts here`, HUNTER_COLOR, LABEL_RANK.place);
+    }
+
     // Hive strongholds: a circle they are somewhere in, or one hexagon in another
     for (const s of snap.strongholds ?? []) {
       const reach = s.radiusLY || 24 / cam.mapZoom;
@@ -1836,6 +1878,57 @@ export class TacticalRenderer {
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  /** What a named hunter is about to do, or is open to now. */
+  private drawHunterMood(dr: DroneEntity, mark: HunterMark, time: number, zoom: number): void {
+    const ring = (color: string, r: number, width: number, dash: number[] = []) => {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width / zoom;
+      ctx.setLineDash(dash.map((n) => n / zoom));
+      ctx.beginPath();
+      ctx.arc(dr.x, dr.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    };
+    const r = HUNTERS.radius;
+    const beat = (time * 2.5) % 1;
+    if (mark.glow) ring('rgba(255, 196, 90, 0.95)', r * (2.3 - beat), 4);
+    if (mark.rush) ring('rgba(255, 90, 60, 0.9)', r * 1.35, 5);
+    if (mark.still) ring('rgba(120, 220, 255, 0.85)', r * 1.5, 2.5, [5, 7]);
+    if (mark.weak) ring('rgba(255, 255, 255, 0.9)', r * 1.15, 4);
+  }
+
+  /** Where a hunter waits that is not awake yet, for a pilot who knows of it. */
+  private drawWaitingHunter(h: HunterView, time: number, zoom: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = HUNTER_COLOR;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 2 / zoom;
+    ctx.setLineDash([12 / zoom, 9 / zoom]);
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, HUNTERS.wakeRange, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    this.scratches(h.x, h.y, 1.6 / zoom, 0.7 + 0.3 * Math.sin(time * 2));
+    ctx.restore();
+    this.drawName(h.x, h.y + 32 / zoom, h.name, HUNTER_COLOR, zoom);
+  }
+
+  /** The sign of a named hunter: three claw marks. */
+  private scratches(x: number, y: number, unit: number, alpha: number): void {
+    const ctx = this.ctx;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 2.6 * unit;
+    ctx.beginPath();
+    for (const i of [-1, 0, 1]) {
+      ctx.moveTo(x + (i * 6 - 3) * unit, y - 9 * unit);
+      ctx.quadraticCurveTo(x + (i * 6 + 2) * unit, y, x + (i * 6 + 2) * unit, y + 9 * unit);
+    }
+    ctx.stroke();
   }
 
   /** What a drone does beyond itself: a Warden's cover and the path of a beam. */
@@ -2287,7 +2380,7 @@ export class TacticalRenderer {
     const halfW = this.width / 2 / zoom - 30 / zoom;
     const halfH = this.height / 2 / zoom - 70 / zoom;
     for (const dr of snap.activeSystem.drones) {
-      if (dr.covered) continue;
+      if (dr.covered && !dr.hunter?.flees) continue;
       const dx = dr.x - p.x;
       const dy = dr.y - p.y;
       const scale = Math.min(halfW / Math.max(1, Math.abs(dx)), halfH / Math.max(1, Math.abs(dy)));
@@ -2296,7 +2389,7 @@ export class TacticalRenderer {
       ctx.translate(p.x + dx * scale, p.y + dy * scale);
       ctx.scale(1 / zoom, 1 / zoom);
       ctx.rotate(Math.atan2(dy, dx));
-      ctx.fillStyle = '#e05a4f';
+      ctx.fillStyle = dr.hunter ? HUNTER_COLOR : '#e05a4f';
       ctx.beginPath();
       ctx.moveTo(10, 0);
       ctx.lineTo(-6, -7);
@@ -2836,7 +2929,7 @@ export class TacticalRenderer {
 
     for (const dr of s.drones) {
       if (dr.covered) continue;
-      const { radius } = DRONE_TYPES[dr.variant];
+      const radius = radiusOf(dr);
       if (Math.hypot(dr.x - wx, dr.y - wy) <= Math.max(radius, 20) + pad) return { id: dr.id, kind: 'drone' };
     }
     for (const ship of snap.fleetShips) {

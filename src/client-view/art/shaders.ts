@@ -2,6 +2,7 @@
 
 import { townSource } from './town-models';
 import { hiveSource, isHive } from './hive-hulls';
+import { HUNTER_KINDS } from './hunter-hulls';
 import { isShip, shipSource } from './ship-hulls';
 
 const COMMON = `precision highp float;
@@ -120,6 +121,7 @@ export const OBJECT_KINDS = [
   'monolith', 'haven', 'st_great_slip',
   'leviathan',
   'snare',
+  ...HUNTER_KINDS,
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 

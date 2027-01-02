@@ -1,4 +1,5 @@
 import drones from '../../server/internal/catalog/data/drones.json';
+import { HUNTERS } from './hunters';
 import { hashCoords, SeededRng } from './prng';
 import type { DroneEntity, ResourceId, SimStateSnapshot, StarSystemDef } from './types';
 
@@ -47,6 +48,9 @@ export const DRONES = drones as unknown as {
   types: DroneDef[];
   groups: { hazard: number; weight: number; drones: DroneVariant[] }[];
 };
+
+/** How large one is, also for hits. */
+export const radiusOf = (d: DroneEntity): number => (d.hunter ? HUNTERS.radius : DRONE_TYPES[d.variant].radius);
 
 export const DRONE_TYPES = Object.fromEntries(DRONES.types.map((d) => [d.variant, d])) as Record<DroneVariant, DroneDef>;
 
