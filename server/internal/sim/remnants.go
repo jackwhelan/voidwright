@@ -8,8 +8,8 @@ import (
 )
 
 // The sky goes round. A nebula or black hole that an event left lasts about three months, and then becomes a star
-// again, which may burst one day. Nothing that anybody built is lost by it, and the colony of those who were saved
-// stays. What comes from the galaxy's seed never changes.
+// again, which may burst one day. That is as dangerous to places around it as the burst was, as in blast.go. The colony
+// of those who were saved stays. What comes from the galaxy's seed never changes.
 
 // leaveRemnantLocked puts a nebula or black hole where a star was.
 func (w *World) leaveRemnantLocked(c catalog.SkyChange) {
@@ -17,36 +17,52 @@ func (w *World) leaveRemnantLocked(c catalog.SkyChange) {
 	w.sky.Changes = append(w.sky.Changes, c)
 }
 
-// stepRemnantsLocked tells of those that change soon, and turns back those whose time has come.
+// stepRemnantsLocked tells of those that change soon, and turns back those whose time has come. There is always a full
+// week between the two, also if the game was closed.
 func (w *World) stepRemnantsLocked(now int64) {
+	warn := int64(catalog.Sky.TurnWarnDays * dayMs)
 	due := func(c catalog.SkyChange) bool {
-		return c.UntilMs > 0 && (now >= c.UntilMs || !c.Warned && now >= c.UntilMs-int64(catalog.Sky.TurnWarnDays*dayMs))
+		return c.UntilMs > 0 && (c.Warned && now >= c.UntilMs || !c.Warned && now >= c.UntilMs-warn)
 	}
 	if !slices.ContainsFunc(w.sky.Changes, due) {
 		return
 	}
 	w.sky.Changes = slices.Clone(w.sky.Changes) // snapshots that are on their way hold the old one
 	for i := range w.sky.Changes {
-		c := &w.sky.Changes[i]
-		switch {
-		case !due(*c):
-		case now >= c.UntilMs:
-			w.turnBackLocked(c)
-		default:
-			c.Warned = true
-			in := awayText(float64(c.UntilMs-now) / 1000)
-			msg := fmt.Sprintf("The %s is gathering into a star. In %s it will be gone from your map.", c.Name, in)
-			if c.Kind == catalog.SkyHole {
-				msg = fmt.Sprintf("The black hole %s is fading. In %s it will be a star again, and fling no more ships.", c.Name, in)
+		if c := &w.sky.Changes[i]; due(*c) {
+			if c.Warned {
+				w.turnBackLocked(c)
+			} else {
+				c.Warned, c.UntilMs = true, max(c.UntilMs, now+warn)
+				w.warnOfTurnLocked(c)
 			}
-			w.tellSkyNewsLocked(msg)
-			w.saveSkyLocked()
 		}
 	}
+	w.findRisksLocked()
+	w.saveSkyLocked()
+}
+
+func (w *World) warnOfTurnLocked(c *catalog.SkyChange) {
+	d := skyDanger{w.stars[c.SystemID], c.Kind, c.UntilMs}
+	w.findRisksLocked()
+	in := awayText(float64(c.UntilMs-w.now().UnixMilli()) / 1000)
+	msg := fmt.Sprintf("The %s is gathering into a star. In %s it will be gone from your map.", c.Name, in)
+	if c.Kind == catalog.SkyHole {
+		msg = fmt.Sprintf("The black hole %s is fading. In %s it will be a star again, and fling no more ships.", c.Name, in)
+	}
+	for _, ps := range w.players {
+		if at := w.openRisksLocked(ps, c.SystemID); ps.Online && len(at) > 0 {
+			w.pushEvent(ps, "danger", fmt.Sprintf("A star will be born at %s in %s, and would destroy %s. Shield your places under Jobs or Empire.", d.star.Name, in, riskNames(at)))
+		} else if ps.Online && readyForSky(ps) {
+			w.pushEvent(ps, "info", msg)
+		}
+	}
+	w.warnAwayLocked(d)
 }
 
 func (w *World) turnBackLocked(c *catalog.SkyChange) {
 	star := w.stars[c.SystemID]
+	w.strikePlacesLocked(skyDanger{star: star, cause: c.Kind})
 	line := skyLine{ChronicleLine: catalog.ChronicleLine{AtMs: c.UntilMs, Kind: catalog.SkyNova, Name: c.Name, SystemID: c.SystemID, End: catalog.SkyGathered}}
 	msg := fmt.Sprintf("The %s has gathered into a star. %s shines again.", c.Name, star.Name)
 	if c.Kind == catalog.SkyHole {
@@ -56,11 +72,6 @@ func (w *World) turnBackLocked(c *catalog.SkyChange) {
 	c.Was, c.Kind, c.AtMs, c.UntilMs, c.RadiusLY = c.Kind, catalog.SkyStar, c.UntilMs, 0, 0
 	w.writeSkyLocked(line)
 	w.changeSkyLocked()
-	w.tellSkyNewsLocked(msg)
-	w.saveSkyLocked()
-}
-
-func (w *World) tellSkyNewsLocked(msg string) {
 	for _, ps := range w.players {
 		if ps.Online && readyForSky(ps) {
 			w.pushEvent(ps, "info", msg)
@@ -76,7 +87,7 @@ func (w *World) turnSkyForTestLocked() (string, *CmdError) {
 	for i := range w.sky.Changes {
 		if c := &w.sky.Changes[i]; c.UntilMs > 0 {
 			n++
-			if c.UntilMs <= now+warn {
+			if c.Warned {
 				c.UntilMs, over = now, true
 			} else {
 				c.UntilMs = now + warn

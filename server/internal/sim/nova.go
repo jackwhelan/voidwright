@@ -295,7 +295,7 @@ func (w *World) burstLocked() {
 	e, now, n := w.sky.Now, w.now().UnixMilli(), &catalog.Sky.Nova
 	star := w.stars[e.sys()]
 	w.throwOutLocked(star)
-	w.strikePlacesLocked(e, star)
+	w.strikePlacesLocked(skyDanger{star: star, cause: dangerStar})
 	e.TurnMs, e.Left = e.nextMs(), catalog.SkyQuiet
 	change := catalog.SkyChange{SystemID: star.ID, Name: star.Name, AtMs: now}
 	switch {

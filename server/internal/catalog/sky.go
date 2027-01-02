@@ -72,8 +72,11 @@ type ChronicleLine struct {
 	Colony   string   `json:"colony,omitempty"`
 }
 
-// SkyRisk is a place of a pilot that the burst of a star would reach.
+// SkyRisk is a place of a pilot that a star would reach when it bursts, or is born again.
 type SkyRisk struct {
+	StarID   string  `json:"starId"`
+	Cause    string  `json:"cause"` // what is there now: star, nebula or black_hole
+	InSec    int64   `json:"inSec"` // until then, in whole minutes until the last two
 	ID       string  `json:"id"`
 	Cost     int64   `json:"cost"` // of its shield
 	Shielded bool    `json:"shielded"`
@@ -114,13 +117,12 @@ type SkyEvent struct {
 	Probing  float64 `json:"probing"`  // seconds until the probe is out, or 0
 	Left     SkyEnd  `json:"left,omitempty"`
 	Colony   string  `json:"colony,omitempty"`
-	// Of this pilot, in reach of the burst.
-	AtRisk []SkyRisk `json:"atRisk"`
 }
 
 type SkyView struct {
 	Event     *SkyEvent       `json:"event"`
 	Changes   []SkyChange     `json:"changes"`
+	AtRisk    []SkyRisk       `json:"atRisk"` // of this pilot, the soonest first
 	Chronicle []ChronicleLine `json:"chronicle"`
 }
 

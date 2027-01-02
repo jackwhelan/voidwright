@@ -8,7 +8,7 @@ Find out what goes on, and what you can do:
 - Look under **Jobs** at any station, or under **In the sky** in the menu of the flight screen.
 - Look at the [map](travel.md#the-map).
 
-You can ignore most of it. Only one thing needs you: [a star that bursts close to something you built](#shield-your-places).
+You can ignore most of it. Only one thing needs you: [a star that bursts, or is born, close to something you built](#shield-your-places).
 
 ## Your part
 
@@ -86,7 +86,9 @@ If nobody helped at all, the star is gone and leaves nothing.
 A nebula or black hole that a star left lasts **about three months**. Then the nebula gathers into a star, or the black hole fades, and the star shines again. One day it may burst once more.
 
 - **You see it coming.** The page **In the sky** says how long each has. The news comes a week before, and a nebula thins out on the map in its last month.
-- **You lose nothing you built.** Colonies, outposts and stations stay, and so does the colony of the people you saved. Only what the nebula or black hole did for you ends: its cover, or its [fling](travel.md#black-holes).
+- **It is as dangerous as the burst.** If you built something at it, or within 15 light years, you have a week to [shield it](#shield-your-places), at the same prices. Without a shield it is lost in the same way. A shield you bought for the burst does not count again.
+- **The colony of the people you saved stays.** They have shields of their own.
+- What the nebula or black hole did for you ends: its cover, or its [fling](travel.md#black-holes).
 - **[Very rare ore](mining.md#very-rare-ore)** near it stays until all of it moves, which it does every 30 days.
 
 The nebulae and black holes that were there from the beginning stay for good.

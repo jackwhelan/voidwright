@@ -34,13 +34,14 @@ var skyWord = map[catalog.SkyKind]string{catalog.SkyComet: "comet", catalog.SkyN
 
 // skyState is saved as one value.
 type skyState struct {
-	Number    int32               `json:"number"` // of events so far. It decides everything random about the next.
-	NextAt    int64               `json:"nextAt"`
-	Paused    bool                `json:"paused,omitempty"` // by the operator
-	Now       *skyEvent           `json:"now,omitempty"`
-	Changes   []catalog.SkyChange `json:"changes,omitempty"`
-	Chronicle []skyLine           `json:"chronicle,omitempty"`
-	Returning []skyReturn         `json:"returning,omitempty"`
+	Number    int32                          `json:"number"` // of events so far. It decides everything random about the next.
+	NextAt    int64                          `json:"nextAt"`
+	Paused    bool                           `json:"paused,omitempty"` // by the operator
+	Now       *skyEvent                      `json:"now,omitempty"`
+	Changes   []catalog.SkyChange            `json:"changes,omitempty"`
+	Chronicle []skyLine                      `json:"chronicle,omitempty"`
+	Returning []skyReturn                    `json:"returning,omitempty"`
+	Shields   map[string]map[string][]string `json:"shields,omitempty"` // places that will stand, by star and owner
 }
 
 // skyEvent is what happens now. How far it is follows from the clock, so a restart changes nothing.
@@ -69,14 +70,13 @@ type skyEvent struct {
 
 // skyPart is what one pilot did.
 type skyPart struct {
-	Work     float64  `json:"work,omitempty"` // minutes at a comet
-	Helped   float64  `json:"helped,omitempty"`
-	Measured float64  `json:"measured,omitempty"`
-	Probes   []int    `json:"probes,omitempty"`
-	Half     bool     `json:"half,omitempty"` // has what half a part earns
-	Paid     bool     `json:"paid,omitempty"`
-	Seen     bool     `json:"seen,omitempty"`
-	Shielded []string `json:"shielded,omitempty"` // places that will stand when the star bursts
+	Work     float64 `json:"work,omitempty"` // minutes at a comet
+	Helped   float64 `json:"helped,omitempty"`
+	Measured float64 `json:"measured,omitempty"`
+	Probes   []int   `json:"probes,omitempty"`
+	Half     bool    `json:"half,omitempty"` // has what half a part earns
+	Paid     bool    `json:"paid,omitempty"`
+	Seen     bool    `json:"seen,omitempty"`
 }
 
 func (p *skyPart) total() float64 { return p.Work + p.Helped + p.Measured }
@@ -169,7 +169,7 @@ type skyPlay struct {
 	shared  []catalog.ChronicleLine      // for every pilot's snapshot
 	probes  map[string]*skyProbe         // that are out now, by pilot
 	x, y    float64                      // of the comet or the camp
-	risks   map[string][]catalog.SkyRisk // what the star would reach, by owner
+	risks   map[string][]catalog.SkyRisk // what stars would reach, by owner
 	close   bool                         // a Test tool wants a star near places of the pilot
 	placed  string                       // the event and system that x and y are for
 }
@@ -256,6 +256,7 @@ func (w *World) stepSkyLocked() {
 		s.NextAt = now + int64(catalog.Sky.FirstDays*dayMs)
 		w.saveSkyLocked()
 	}
+	w.findRisksLocked()
 	w.stepRemnantsLocked(now)
 	if s.Now == nil {
 		if s.Paused || now < s.NextAt {
@@ -327,7 +328,11 @@ func (w *World) startSkyLocked(kind catalog.SkyKind) bool {
 	w.skyPlay = skyPlay{}
 	w.findRisksLocked()
 	w.tellOfSkyLocked()
-	w.warnAwayLocked()
+	for _, d := range w.dangersLocked() {
+		if d.cause == dangerStar {
+			w.warnAwayLocked(d)
+		}
+	}
 	w.saveSkyLocked()
 	return true
 }
@@ -404,7 +409,7 @@ func (w *World) tellOfSkyLocked() {
 		stage = skyToldTurn
 	}
 	for _, ps := range w.players {
-		if ps.Online && (readyForSky(ps) || len(w.skyPlay.risks[ps.ID]) > 0) && e.Told[ps.ID] < stage {
+		if ps.Online && (readyForSky(ps) || len(w.openRisksLocked(ps, e.sys())) > 0) && e.Told[ps.ID] < stage {
 			w.tellOneOfSkyLocked(ps, stage)
 		}
 	}
@@ -444,7 +449,7 @@ func (w *World) tellOneOfSkyLocked(ps *PlayerSession, stage int) {
 			msg += " It left a black hole."
 		}
 	}
-	if at := unshielded(w.skyPlay.risks[ps.ID]); e.phase() == catalog.SkySwell && len(at) > 0 {
+	if at := w.openRisksLocked(ps, e.sys()); e.phase() == catalog.SkySwell && len(at) > 0 {
 		w.pushEvent(ps, "danger", fmt.Sprintf("The star %s will burst in %s, and would destroy %s. Shield your places under Jobs or Empire.", star.Name, awayText(float64(e.nextMs()-w.now().UnixMilli())/1000), riskNames(at)))
 		return
 	}
@@ -515,9 +520,18 @@ func (w *World) skySpotLocked() (x, y float64) {
 	return p.x, p.y
 }
 
+// skySecLocked is how long until then, in whole minutes, so that it is not sent anew each second.
+func (w *World) skySecLocked(ms int64) int64 {
+	sec := max(0, ms-w.now().UnixMilli()) / 1000
+	if sec > 120 {
+		sec -= sec % 60
+	}
+	return sec
+}
+
 func (w *World) skyViewLocked(ps *PlayerSession) catalog.SkyView {
 	s := &w.sky
-	v := catalog.SkyView{Changes: s.Changes, Chronicle: w.skyPlay.shared}
+	v := catalog.SkyView{Changes: s.Changes, AtRisk: append([]catalog.SkyRisk{}, w.skyPlay.risks[ps.ID]...), Chronicle: w.skyPlay.shared}
 	if v.Changes == nil {
 		v.Changes = []catalog.SkyChange{}
 	}
@@ -540,18 +554,10 @@ func (w *World) skyViewLocked(ps *PlayerSession) catalog.SkyView {
 		part = &skyPart{}
 	}
 	x, y := w.skySpotLocked()
-	left := func(ms int64) int64 { // in whole minutes, so that it is not sent anew each second
-		sec := max(0, ms-w.now().UnixMilli()) / 1000
-		if sec > 120 {
-			sec -= sec % 60
-		}
-		return sec
-	}
 	v.Event = &catalog.SkyEvent{
-		ID: e.id(), Kind: e.Kind, Name: e.Name, Phase: e.phase(), SystemID: e.sys(), Path: e.Path, Stop: e.Stop, Inward: e.Inward, NextSec: left(e.nextMs()), EndsSec: left(e.endsMs()),
+		ID: e.id(), Kind: e.Kind, Name: e.Name, Phase: e.phase(), SystemID: e.sys(), Path: e.Path, Stop: e.Stop, Inward: e.Inward, NextSec: w.skySecLocked(e.nextMs()), EndsSec: w.skySecLocked(e.endsMs()),
 		X: math.Round(x), Y: math.Round(y), Back: e.Back, Need: e.Need, Part: roundTo(part.total(), 10), Half: part.Half, Paid: part.Paid, Pilots: e.pilots(), Seen: part.Seen,
 		People: e.People, Saved: roundTo(e.Saved, 10), Measured: roundTo(e.Measured, 10), Helped: roundTo(part.Helped, 10), Probes: append([]int{}, part.Probes...), Left: e.Left, Colony: e.Colony,
-		AtRisk: append([]catalog.SkyRisk{}, w.skyPlay.risks[ps.ID]...),
 	}
 	if e.Need > 0 {
 		v.Event.Done = math.Floor(math.Min(1, e.Done/e.Need)*1000) / 1000
@@ -604,6 +610,9 @@ func (w *World) forgetSkyLocked(id string) {
 		delete(e.Parts, id)
 		delete(e.Told, id)
 		delete(w.skyPlay.probes, id)
+	}
+	for _, by := range w.sky.Shields {
+		delete(by, id)
 	}
 	w.renameSkyLocked(id, "", store.FormerPilot)
 }
@@ -673,6 +682,7 @@ func (w *World) ControlSky(do, kind string) (string, error) {
 // dropSkyLocked ends an event as if it had never come.
 func (w *World) dropSkyLocked() {
 	e := w.sky.Now
+	delete(w.sky.Shields, e.sys())
 	w.clearCometLocked()
 	for _, ps := range w.players {
 		if ps.Player.Settlers > 0 {
@@ -708,7 +718,7 @@ func (w *World) skyForTestLocked(ps *PlayerSession, kind catalog.SkyKind) (strin
 	if kind == catalog.SkyComet {
 		return fmt.Sprintf("A comet has come, in %s. It is under Jobs, and on your map. Turn on instant jumps to get there at once.", whereabouts(w.stars[e.sys()])), nil
 	}
-	if len(w.skyPlay.risks[ps.ID]) > 0 {
+	if len(w.openRisksLocked(ps, e.sys())) > 0 {
 		return "A star near your places is about to burst. Shield them under Empire, or see what happens without. It is under Jobs, and on your map.", nil
 	}
 	return "A star is about to burst. It is under Jobs, and on your map. Turn on instant jumps to get there at once.", nil

@@ -318,7 +318,7 @@ func TestSkyTools(t *testing.T) {
 		t.Errorf("the comet is at stop %d", v.Event.Stop)
 	}
 	use(sim.ToolColony) // in the Core, where nothing is in danger
-	if v := use(sim.ToolNova); v.Event == nil || v.Event.Kind != catalog.SkyNova || len(v.Event.AtRisk) > 0 {
+	if v := use(sim.ToolNova); v.Event == nil || v.Event.Kind != catalog.SkyNova || len(v.AtRisk) > 0 {
 		t.Fatalf("no supernova: %+v", v.Event)
 	}
 	if v := use(sim.ToolSkyPart); !v.Event.Paid {

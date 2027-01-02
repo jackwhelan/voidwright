@@ -1844,8 +1844,8 @@ export type SimCommand =
   | { type: 'TAKE_SETTLERS' }
   | { type: 'GIVE_SUPPLIES'; resourceId: ResourceId }
   | { type: 'PLACE_PROBE' }
-  /** Pays for shields against a star that is about to burst. `most` is the price the pilot saw. */
-  | { type: 'SHIELD_PLACES'; ids: string[]; most: number }
+  /** Pays for shields against a star that is about to burst, or to be born. `most` is the price the pilot saw. */
+  | { type: 'SHIELD_PLACES'; starId: string; ids: string[]; most: number }
   | { type: 'TAKE_HAUL'; jobId: string }
   /** The next three are for jobs of colonies and of players. A player's job is named by its contract id. */
   | { type: 'LOAD_HAUL'; jobId: string }
@@ -1989,7 +1989,12 @@ export interface SkyChange {
   was?: 'nebula' | 'black_hole';
 }
 
+/** A place of this pilot that a star would reach when it bursts, or is born again from what it left. */
 export interface SkyRisk {
+  starId: string;
+  /** What is there now. */
+  cause: 'star' | 'nebula' | 'black_hole';
+  inSec: number;
   id: string;
   /** Credits for its shield. */
   cost: number;
@@ -2039,8 +2044,6 @@ export interface SkyEvent {
   probing: number;
   left?: SkyEnd;
   colony?: string;
-  /** What the burst would reach of this pilot's. */
-  atRisk: SkyRisk[];
 }
 
 /** An event that is over. */
@@ -2058,6 +2061,8 @@ export interface ChronicleLine {
 export interface SkyView {
   event: SkyEvent | null;
   changes: SkyChange[];
+  /** The soonest first. */
+  atRisk: SkyRisk[];
   chronicle: ChronicleLine[];
 }
 
