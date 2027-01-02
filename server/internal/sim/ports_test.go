@@ -142,7 +142,7 @@ func TestSpaceport(t *testing.T) {
 	if op.Storage[ferrite] != 15 || ps.Warehouses[op.SystemID][ferrite] != 15 {
 		t.Errorf("%v in the city, %v in the warehouse", op.Storage, ps.Warehouses[op.SystemID])
 	}
-	if err := send(w, "p", `{"type":"UPGRADE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, op.Port.Hex); err != nil || op.Port.Level != 2 || op.Port.Access != catalog.AccessPrivate || op.Port.Tax != 3 {
+	if err := send(w, "p", `{"type":"UPGRADE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, op.Port.Hex); err != nil || op.Port.Level != 2 || op.Port.Access != catalog.AccessFriends || op.Port.Tax != 3 {
 		t.Fatalf("%v: %+v", err, op.Port)
 	}
 	if err := send(w, "p", `{"type":"REMOVE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, op.Port.Hex); err != nil || op.Port != nil {
