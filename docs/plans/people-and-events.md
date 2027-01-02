@@ -32,8 +32,8 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 | 4 | Defence and salvage (4) | – | Small, built |
 | 5 | [Active mining](#active-mining) | – | Medium, built |
 | 6 | [Story characters](#story-characters) | – | Medium, built |
-| 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium |
-| 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium |
+| 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium, built |
+| 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium, supernova built |
 | 9 | [Named hunters](#named-hive-hunters) | 6 | Medium |
 | 10 | [Crew with lives](#crew-with-lives) and [captains](#captains-for-ai-ships) | 6 | Medium |
 | 11 | [Wings](#wings) | The friends list, built | Medium |
@@ -109,13 +109,15 @@ Jack likes them if they mean something. So each **leaves something lasting, asks
 1. **Ice and dust.** Around it drift pieces of ice with Deuterium, Helion-3 and some Aetherite. It is the best place for [active mining](#active-mining).
 2. **The shell.** Mining and shooting at the comet itself wear down its shell. Everyone's work counts for one shared bar. How much is needed follows how many pilots took part, as with nests, so one pilot alone can do it in about 45 minutes.
 3. **The Hive wants it too.** From the third system on, waves come as at a distress call.
-4. **The end depends on you.** If the shell breaks, its heart lies open for the last day: everyone who did their part, about 30 minutes of work, takes one piece of very rare ore and some Precursor Data. If it doesn't, the comet leaves, and comes back a year later under the same name.
+4. **The end depends on you.** If the shell breaks, its heart lies open for the last day: everyone who did their part, about 30 minutes of work, takes one piece of very rare ore and some Precursor Data. If it doesn't, the comet leaves, and comes back once, about a month after it first came. Jack found a year far too long.
 
 **What stays:** a broken comet becomes a **field of ice** in the system where it broke, for good, with half as much Deuterium and Helion-3 again. It carries the comet's name, and the Chronicle lists who opened it.
 
 ### A supernova
 
-**Ten days, of which seven are a warning.** A star in the Deep Void or beyond begins to swell. Chosen so that nobody loses anything: no player owns anything within 15 LY, no station or relay stands there, and no stronghold, nest or deep site. From then on nobody can build there.
+**Ten days, of which seven are a warning.** A star in the Deep Void or beyond begins to swell. Nobody has built at the star itself, and no station or relay, stronghold, nest or deep site is there. From then on nobody can build there.
+
+**It can destroy what players have within 15 LY.** Jack chose this on 2 January 2027: "yes after a weeks warning and there must be a way to prevent it by logging in and taking some action". The owner presses Shield and pays for each place, as Jack chose the same day over a free button: a tenth of what it cost, from 200 to 3,000 cr. Without it, outposts are destroyed, colonies are lost as by neglect, and stations are damaged. Ships, warehouses, monuments and the Core are safe.
 
 | Before it bursts, you can | How |
 |---|---|
@@ -132,6 +134,14 @@ Everyone can do both, and what the galaxy did more of decides **what it leaves**
 - **The burst** can be watched from any system within 200 LY: a second light in the sky for three days. Whoever is still in the system gets a minute's warning and is carried out by the wave. The ship arrives damaged, but is never lost.
 - **Limits:** at most 4 remnants of supernovas in a galaxy. After that, stars only flare.
 - **Voidglass and Chronite** are more common near nebulae and black holes, so their clues lead there from the next week on.
+
+**As built** on 2 January 2027 ([for players](../wiki/sky-events.md)), this differs from the plan:
+
+- A comet stays 33.6 hours at each stop, so five fill the week. Chance decides whether it starts in safe space and flies out, or far out and comes in, as Jack chose. So a first ship can always go to one end, and the page says how safe each stop is.
+- Half of the supernovas pick a star near somebody's place, if there is one that fits. Otherwise the danger would hardly ever come up. Everything closer than 65 LY to Cradle is out of reach.
+- 15 minutes of work earn half the reward, and 30 all of it, which includes 3,000 cr. A supernova pays at once. Ties favour saving people.
+- In solo an event runs on in real time while the pilot is away, as Jack chose, and the phone warns of a place in danger there too.
+- The numbers are in `sky.json`, the rules in `sim/sky.go`, `comet.go`, `nova.go` and `blast.go`. The economy simulator runs without events.
 
 ### In the code
 

@@ -1,0 +1,79 @@
+{
+  "firstDays": 2,
+  "quietDays": [18, 24],
+  "activeDays": 7,
+  "mostRemnants": 4,
+  "fullPart": 30,
+  "credits": 3000,
+  "useRange": 260,
+  "comet": {
+    "person": "rook",
+    "stopHours": 33.6,
+    "heartHours": 24,
+    "stopsLY": [[6, 28], [26, 50], [100, 160], [165, 240], [245, 335]],
+    "stopHazard": [0, 1, 3, 3, 3],
+    "deepShare": 0.5,
+    "turn": 0.45,
+    "returnDays": 14,
+    "shellMin": 45,
+    "pilotMin": 10,
+    "mostMin": 600,
+    "gunShare": 1.5,
+    "killMin": 1,
+    "radius": 84,
+    "ice": {
+      "pieces": 7,
+      "backSec": 75,
+      "near": 175,
+      "far": 300,
+      "goods": [
+        { "ore": "deuterium", "least": 40, "most": 70, "weight": 5 },
+        { "ore": "helion3", "least": 14, "most": 26, "weight": 3 },
+        { "ore": "aetherite", "least": 3, "most": 6, "weight": 1 }
+      ]
+    },
+    "hive": { "fromStop": 3, "firstSec": 90, "everySec": 300, "distance": 620 },
+    "hearts": [
+      { "ore": "voidglass", "units": 1 },
+      { "ore": "voidglass", "units": 2 },
+      { "ore": "chronite", "units": 2 },
+      { "ore": "chronite", "units": 3 },
+      { "ore": "neutronium", "units": 1 }
+    ],
+    "data": 20,
+    "field": { "share": 0.5, "least": { "deuterium": 40, "helion3": 30 }, "pieces": 2 },
+    "names": ["Hallow", "Pale Ferryman", "Long Anna", "Winterkey", "Ember's Ghost", "The Milkmaid", "Saint Brendan", "Cold Lantern", "Old Whistler", "Silver Thread", "The Late Guest", "Snowblind"]
+  },
+  "nova": {
+    "person": "sethi",
+    "swellDays": 7,
+    "lightDays": 3,
+    "lightLY": 200,
+    "siteLY": [80, 230],
+    "blast": { "reachLY": 15, "nearShare": 0.5, "stationSlower": 60, "repairHours": 72, "priceShare": 0.1, "priceLeast": 200, "priceMost": 3000 },
+    "warnSec": 60,
+    "hullLoss": 0.35,
+    "hullLeast": 0.2,
+    "people": 10,
+    "pilotPeople": 10,
+    "mostPeople": 200,
+    "personPoints": 3,
+    "personVolume": 3,
+    "supplies": { "food": 0.25, "ferrite": 0.1, "silicate": 0.1, "deuterium": 0.15, "helion3": 0.4, "medicine": 1, "life_support": 1, "maintenance_parts": 0.8 },
+    "probePoints": 10,
+    "probeSec": 8,
+    "rings": [
+      { "name": "Far", "from": 640, "to": 900 },
+      { "name": "Middle", "from": 380, "to": 540 },
+      { "name": "Close", "from": 150, "to": 250 }
+    ],
+    "heatWithin": 290,
+    "heatShare": 0.02,
+    "wardHeat": 0.5,
+    "nebulaLY": 25,
+    "colonyLY": [8, 90],
+    "colonyPeople": [60, 140],
+    "data": 30
+  },
+  "chronicle": 60
+}

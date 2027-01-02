@@ -11,6 +11,7 @@ import (
 	"hash"
 	"math"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -69,6 +70,7 @@ type deepKey struct {
 	seed   uint32
 	secret string
 	turn   int64
+	sky    string // nebulae and black holes from events, as skyMarks writes them
 }
 
 var (
@@ -84,7 +86,7 @@ func (w *World) deepTurnLocked() int64 {
 func (w *World) deepLocked() *deepSites {
 	turn := w.deepTurnLocked()
 	if w.deep == nil || w.deep.turn != turn {
-		w.deep = deepOf(deepKey{w.worldSeed, w.surfaceSecret, turn}, w.starIndex)
+		w.deep = deepOf(deepKey{w.worldSeed, w.surfaceSecret, turn, w.skyMarksLocked()}, w.starIndex)
 	}
 	return w.deep
 }
@@ -110,7 +112,7 @@ func deepOf(key deepKey, index universe.StarIndex) *deepSites {
 // prepareDeepLocked works the next places out in the hour before the ore moves, so that no step has to wait for it.
 func (w *World) prepareDeepLocked() {
 	month := catalog.Rules.DeepVeins.MoveDays * 86_400_000
-	next := deepKey{w.worldSeed, w.surfaceSecret, w.deepTurnLocked() + 1}
+	next := deepKey{w.worldSeed, w.surfaceSecret, w.deepTurnLocked() + 1, w.skyMarksLocked()}
 	if w.simulated || w.deepPrepared == next.turn || next.turn*month-w.now().UnixMilli() > 3600_000 {
 		return
 	}
@@ -120,7 +122,7 @@ func (w *World) prepareDeepLocked() {
 
 func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarIndex) *deepSites {
 	rules, marks := catalog.Rules.DeepVeins, universe.LandmarksOf(key.seed)
-	nearHole := map[string]bool{}
+	nearHole, newly := map[string]bool{}, newMarks(key.sky, stars, index)
 	for _, s := range stars {
 		if marks.Sites[s.ID] == catalog.LandmarkBlackHole {
 			index.Near(s.X, s.Y, rules.BlackHoleLY, func(o catalog.StarSystemDef, _ float64) { nearHole[o.ID] = true })
@@ -152,6 +154,7 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 	}
 	d := &deepSites{turn: key.turn, byID: map[string]*deepSite{}, bySystem: map[string][]*deepSite{}}
 	all := map[catalog.ResourceID][]candidate{}
+	var extra []candidate
 	moving := fmt.Sprintf("deep-veins-%d", key.turn)
 	add := func(ore catalog.ResourceID, s catalog.StarSystemDef) {
 		turn := "deep-veins"
@@ -183,7 +186,11 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 					chance *= rules.BlackHoleMult
 				}
 			}
-			all[ore] = append(all[ore], candidate{s, fraction(roll[4*n:]) / chance})
+			score := fraction(roll[4*n:]) / chance
+			all[ore] = append(all[ore], candidate{s, score})
+			if ore == newly[s.ID] && score >= 1 && score < map[catalog.ResourceID]float64{catalog.ResourceVoidglass: rules.NebulaMult, catalog.ResourceChronite: rules.BlackHoleMult}[ore] {
+				extra = append(extra, candidate{s, score}) // only adds, so no vein that a pilot knows is gone
+			}
 		}
 	}
 
@@ -205,8 +212,42 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 			}
 		}
 	}
+	for _, c := range extra {
+		if ore := newly[c.star.ID]; !slices.ContainsFunc(d.bySystem[c.star.ID], func(s *deepSite) bool { return s.vein.ResourceID == ore }) {
+			add(ore, *c.star)
+		}
+	}
 	slices.SortFunc(d.list, func(a, b *deepSite) int { return cmp.Compare(a.vein.ID, b.vein.ID) })
 	return d
+}
+
+// skyMarksLocked writes the nebulae and black holes that events left.
+func (w *World) skyMarksLocked() string {
+	var out []string
+	for _, c := range w.sky.Changes {
+		if c.Kind == catalog.SkyNebula || c.Kind == catalog.SkyHole {
+			out = append(out, c.Kind+" "+c.SystemID)
+		}
+	}
+	return strings.Join(out, ",")
+}
+
+// newMarks says which hidden ore is more common in a system since an event.
+func newMarks(sky string, stars []catalog.StarSystemDef, index universe.StarIndex) map[string]catalog.ResourceID {
+	out := map[string]catalog.ResourceID{}
+	for mark := range strings.SplitSeq(sky, ",") {
+		kind, id, _ := strings.Cut(mark, " ")
+		at := slices.IndexFunc(stars, func(s catalog.StarSystemDef) bool { return s.ID == id })
+		if at < 0 {
+			continue
+		}
+		ore, ly := catalog.ResourceVoidglass, catalog.Sky.Nova.NebulaLY
+		if kind == catalog.SkyHole {
+			ore, ly = catalog.ResourceChronite, catalog.Rules.DeepVeins.BlackHoleLY
+		}
+		index.Near(stars[at].X, stars[at].Y, ly, func(o catalog.StarSystemDef, _ float64) { out[o.ID] = ore })
+	}
+	return out
 }
 
 // wardReach is where a Meridian with a tier III drive gets to by way of systems within a hazard level.

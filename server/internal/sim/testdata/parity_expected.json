@@ -99820,6 +99820,2637 @@
    [],
    []
   ],
+  "skyLandmarks": {
+   "clouded": 3572,
+   "count": 719,
+   "first": [
+    {
+     "name": "Saint Elmo's Veil",
+     "radiusLY": 86.928027,
+     "x": -1966.941159,
+     "y": -357.69491
+    },
+    {
+     "name": "Violet Veil",
+     "radiusLY": 95.594308,
+     "x": -1897.76103,
+     "y": 125.834466
+    },
+    {
+     "name": "Saint Elmo's Mantle",
+     "radiusLY": 104.756597,
+     "x": -1674.962949,
+     "y": -880.783517
+    },
+    {
+     "name": "Rust Shroud",
+     "radiusLY": 100.707593,
+     "x": -1720.102589,
+     "y": -329.639207
+    },
+    {
+     "name": "Lantern Mantle",
+     "radiusLY": 75.438501,
+     "x": -1723.403303,
+     "y": -183.434059
+    }
+   ],
+   "nebulae": 105,
+   "sites": [
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-10_-1-0",
+     "kind": "black_hole",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -475.050582,
+     "y": -567.840031
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-11_-22-5",
+     "kind": "trader",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -190.411481,
+     "y": -379.424781
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-11_3-9",
+     "kind": "relay",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": -139.909481,
+     "y": -437.811446
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-12_-4-2",
+     "kind": "trader",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      }
+     ],
+     "x": -542.574754,
+     "y": -450.756636
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-13_-20-2",
+     "kind": "black_hole",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      }
+     ],
+     "x": -8.359634,
+     "y": 360.49948
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-14_47-2",
+     "kind": "relay",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": 340.293622,
+     "y": -579.363707
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-15_17-1",
+     "kind": "relay",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -82.310597,
+     "y": -621.764685
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-17_-3-1",
+     "kind": "trader",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": -140.38592,
+     "y": -602.856998
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-17_40-3",
+     "kind": "relay",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": 205.375208,
+     "y": -408.303791
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-19_12-1",
+     "kind": "black_hole",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      }
+     ],
+     "x": 296.693931,
+     "y": -128.966963
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-1_29-8",
+     "kind": "relay",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -252.76743,
+     "y": 284.632178
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-20_41-3",
+     "kind": "trader",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": -103.856173,
+     "y": -412.903306
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-22_29-1",
+     "kind": "relay",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": 210.656277,
+     "y": -256.021337
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-23_34-1",
+     "kind": "black_hole",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": -496.639023,
+     "y": -441.413014
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-25_32-1",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": 482.264806,
+     "y": -128.825018
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-27_12-4",
+     "kind": "trader",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 73.894593,
+     "y": 742.820264
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-29_-3-4",
+     "kind": "relay",
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": -119.077498,
+     "y": 295.323908
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-29_37-5",
+     "kind": "relay",
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": 64.411463,
+     "y": -314.064413
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-2_31-3",
+     "kind": "trader",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -248.47449,
+     "y": 256.979712
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-31_-11-2",
+     "kind": "trader",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -289.223386,
+     "y": -193.832985
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-32_7-2",
+     "kind": "relay",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": 559.890545,
+     "y": -142.258984
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-33_13-4",
+     "kind": "trader",
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -508.24694,
+     "y": 177.987677
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-35_-5-1",
+     "kind": "black_hole",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 222.71643,
+     "y": -604.914173
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-36_-4-3",
+     "kind": "relay",
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": 114.747118,
+     "y": -366.172534
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-37_17-1",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": 441.776725,
+     "y": 136.36165
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-38_25-0",
+     "kind": "relay",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": -424.332283,
+     "y": 52.095274
+    },
+    {
+     "goods": {
+      "aetherite": 20,
+      "ferrite": 240,
+      "helion3": 80,
+      "silicate": 160
+     },
+     "id": "cell_-3_0-3",
+     "kind": "relay",
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -58.787274,
+     "y": -595.29709
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-40_-6-4",
+     "kind": "relay",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": 178.75522,
+     "y": -605.23504
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-41_-3-2",
+     "kind": "trader",
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": 223.720846,
+     "y": 329.010395
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-43_-2-3",
+     "kind": "black_hole",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": -141.940759,
+     "y": -431.298685
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-46_-10-2",
+     "kind": "relay",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -332.406269,
+     "y": 577.988396
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-4_-36-3",
+     "kind": "relay",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": 178.840524,
+     "y": -643.21585
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-4_46-4",
+     "kind": "black_hole",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 708.56516,
+     "y": -239.542761
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-6_11-2",
+     "kind": "relay",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 291.023384,
+     "y": 338.294973
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-7_-30-3",
+     "kind": "relay",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": 476.552781,
+     "y": -87.14703
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_-8_-36-5",
+     "kind": "trader",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": -667.823766,
+     "y": 299.34713
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_-9_-19-1",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": 313.981789,
+     "y": -157.691826
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_10_-36-5",
+     "kind": "relay",
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": -448.892097,
+     "y": 543.353222
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_11_-30-0",
+     "kind": "relay",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": -515.817036,
+     "y": -85.203451
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_11_41-1",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -296.912025,
+     "y": 378.452249
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_12_13-6",
+     "kind": "trader",
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": 250.211861,
+     "y": 357.251277
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_13_-47-5",
+     "kind": "trader",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": -281.621654,
+     "y": 132.857567
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_14_12-5",
+     "kind": "relay",
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": -501.727298,
+     "y": -502.493651
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_15_30-3",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": 477.362602,
+     "y": -539.912921
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_17_11-0",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      }
+     ],
+     "x": -173.970605,
+     "y": -311.0807
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_18_12-0",
+     "kind": "black_hole",
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -611.560626,
+     "y": 307.798932
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_1_-12-1",
+     "kind": "trader",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 79.037275,
+     "y": 561.029152
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_21_27-1",
+     "kind": "black_hole",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": -393.550535,
+     "y": -170.010455
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_22_-8-6",
+     "kind": "trader",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": -420.607981,
+     "y": -331.214898
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_25_-8-3",
+     "kind": "relay",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 298.003783,
+     "y": 28.425374
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_26_14-6",
+     "kind": "trader",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -365.87831,
+     "y": 141.946113
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_28_29-2",
+     "kind": "black_hole",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -312.503031,
+     "y": -227.755206
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_29_4-1",
+     "kind": "black_hole",
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": 543.313624,
+     "y": -471.333101
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_30_-10-7",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 574.934304,
+     "y": 212.093567
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_31_-7-2",
+     "kind": "trader",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": 497.698226,
+     "y": -184.478725
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_32_-36-7",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -634.524974,
+     "y": 304.887687
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_33_-18-2",
+     "kind": "trader",
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": 541.186928,
+     "y": -210.339226
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_34_21-2",
+     "kind": "relay",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": 305.81204,
+     "y": 97.731922
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_36_18-6",
+     "kind": "trader",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      }
+     ],
+     "x": 399.19477,
+     "y": -31.160473
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_37_-7-3",
+     "kind": "relay",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      }
+     ],
+     "x": -306.014719,
+     "y": -314.876465
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_37_8-5",
+     "kind": "trader",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": -429.302139,
+     "y": 426.873102
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_39_26-8",
+     "kind": "relay",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": -205.795741,
+     "y": 594.245879
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_3_22-1",
+     "kind": "trader",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": 458.891437,
+     "y": 239.528804
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_41_17-1",
+     "kind": "trader",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": -438.040115,
+     "y": 172.103062
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_44_12-5",
+     "kind": "black_hole",
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "get": "relic",
+       "gets": 1,
+       "give": "aetherite",
+       "left": 1,
+       "units": 12
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": 240.381138,
+     "y": 166.075976
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_46_14-1",
+     "kind": "relay",
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      }
+     ],
+     "x": -320.563497,
+     "y": 166.595219
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_4_-28-4",
+     "kind": "black_hole",
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "aetherite",
+       "gets": 6,
+       "give": "helion3",
+       "left": 3,
+       "units": 20
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 513.959302,
+     "y": 431.569107
+    },
+    {
+     "goods": {
+      "aetherite": 20,
+      "ferrite": 240,
+      "helion3": 80,
+      "silicate": 160
+     },
+     "id": "cell_4_6-4",
+     "kind": "relay",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 274.449467,
+     "y": -247.245403
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_5_21-3",
+     "kind": "black_hole",
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": 242.78811,
+     "y": -328.895729
+    },
+    {
+     "goods": {
+      "aetherite": 30,
+      "ferrite": 360,
+      "helion3": 120,
+      "silicate": 240
+     },
+     "id": "cell_7_-21-3",
+     "kind": "relay",
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      },
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      }
+     ],
+     "x": -563.827894,
+     "y": -368.208301
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_7_34-1",
+     "kind": "relay",
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "get": "data_precursor",
+       "gets": 8,
+       "give": "aetherite",
+       "left": 2,
+       "units": 10
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data_combat",
+       "gets": 16,
+       "give": "helion3",
+       "left": 3,
+       "units": 15
+      }
+     ],
+     "x": -416.309215,
+     "y": 165.846292
+    },
+    {
+     "goods": {
+      "aetherite": 40,
+      "ferrite": 480,
+      "helion3": 160,
+      "silicate": 320
+     },
+     "id": "cell_8_-47-2",
+     "kind": "relay",
+     "name": "The Tinker",
+     "offers": [
+      {
+       "get": "data_industrial",
+       "gets": 8,
+       "give": "ferrite",
+       "left": 3,
+       "units": 60
+      },
+      {
+       "get": "helion3",
+       "gets": 8,
+       "give": "deuterium",
+       "left": 4,
+       "units": 40
+      },
+      {
+       "get": "data",
+       "gets": 12,
+       "give": "silicate",
+       "left": 3,
+       "units": 50
+      }
+     ],
+     "x": -200.289306,
+     "y": 540.572928
+    }
+   ]
+  },
   "stats": {
    "aegis armed": {
     "cargoCapacity": 150,

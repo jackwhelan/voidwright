@@ -2,7 +2,7 @@ import data from '../../server/internal/catalog/data/landmarks.json';
 import { generateGalaxy, starList, starsNear } from './galaxy';
 import { hashCoords, SeededRng } from './prng';
 import { RULES } from './rules';
-import type { LandmarkKind, Nebula, ResourceId } from './types';
+import type { LandmarkKind, Nebula, ResourceId, SkyChange } from './types';
 
 // Landmarks mirror server/internal/universe/landmarks.go. Keep them in step.
 // They come from the seed and stand in systems that are there anyway, so no star moves for them.
@@ -87,4 +87,22 @@ export function landmarksOf(worldSeed: number): Landmarks {
   const all = { sites, nebulae, clouded };
   made.set(worldSeed, all);
   return all;
+}
+
+/** The landmarks together with what comets and supernovas left. With in server/internal/universe/landmarks.go does the same. */
+export function withSky(marks: Landmarks, worldSeed: number, changes: readonly SkyChange[]): Landmarks {
+  const stars = generateGalaxy(worldSeed);
+  const sites = new Map(marks.sites);
+  const nebulae = [...marks.nebulae];
+  const clouded = new Map(marks.clouded);
+  for (const c of changes) {
+    const star = stars.stars.get(c.systemId);
+    if (!star) continue;
+    if (c.kind === 'black_hole') sites.set(star.id, 'black_hole');
+    if (c.kind !== 'nebula') continue;
+    const nebula = { name: c.name, x: star.x, y: star.y, radiusLY: c.radiusLY ?? 0 };
+    nebulae.push(nebula);
+    for (const s of starsNear(starList(stars), star.x, star.y, nebula.radiusLY)) if (s.security === 'DEEP_VOID' && !clouded.has(s.id)) clouded.set(s.id, nebula);
+  }
+  return { sites, nebulae, clouded };
 }

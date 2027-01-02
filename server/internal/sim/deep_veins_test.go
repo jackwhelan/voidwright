@@ -84,7 +84,7 @@ func TestVeryRareOreIsInReach(t *testing.T) {
 	w := newContractWorld(t)
 	reach := map[string]map[string]bool{}
 	for i := range 40 {
-		d := makeDeep(deepKey{w.worldSeed, fmt.Sprint("secret ", i), int64(i)}, w.starList, w.starIndex)
+		d := makeDeep(deepKey{w.worldSeed, fmt.Sprint("secret ", i), int64(i), ""}, w.starList, w.starIndex)
 		for _, need := range catalog.Rules.DeepVeins.AtLeast {
 			key := fmt.Sprint(need.Hazard, need.WithinLY)
 			if reach[key] == nil {

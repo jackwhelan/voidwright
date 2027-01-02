@@ -81,6 +81,16 @@ func (w *World) deedsLocked(id string) []Deed {
 			}
 		}
 	}
+	for _, l := range w.sky.Chronicle {
+		for _, f := range l.Who {
+			if f.ID == id {
+				deeds = append(deeds, Deed{What: "helped at a " + skyWord[l.Kind], Where: l.SystemID})
+			}
+		}
+	}
+	if e := w.sky.Now; e != nil && e.Parts[id] != nil && e.Parts[id].total() > 0 {
+		deeds = append(deeds, Deed{What: "helps at a " + skyWord[e.Kind], Where: e.sys(), Units: int(e.Parts[id].total())})
+	}
 	for _, l := range w.lost {
 		project(&l.Colony)
 		if l.Former == id {

@@ -10,7 +10,7 @@ import {
 import { corePart, fittedParts, flownShip, hazardRating, isHeavy, modulesOf } from './ships';
 import { isHeld } from './drones';
 import { isRelayLinked } from './empire';
-import { LANDMARKS, type Landmarks, landmarksOf } from './landmarks';
+import { LANDMARKS, type Landmarks, landmarksOf, withSky } from './landmarks';
 import { starById } from './galaxy';
 import { CORE_HOME_SYSTEM_ID } from './universe';
 import { RULES } from './rules';
@@ -495,10 +495,16 @@ export function quoteInsuranceFromSnapshot(
 }
 
 const NO_LANDMARKS: Landmarks = { sites: new Map(), nebulae: [], clouded: new Map() };
+let changed = { key: '', marks: NO_LANDMARKS };
 
 /** The landmarks of the world being played. A server from before landmarks has none. */
 export function landmarksIn(snap: SimStateSnapshot): Landmarks {
-  return snap.repairedRelays ? landmarksOf(snap.worldSeed) : NO_LANDMARKS;
+  if (!snap.repairedRelays) return NO_LANDMARKS;
+  const changes = snap.sky?.changes ?? [];
+  if (!changes.length) return landmarksOf(snap.worldSeed);
+  const key = `${snap.worldSeed}|${changes.map((c) => c.kind + c.systemId).join()}`;
+  if (changed.key !== key) changed = { key, marks: withSky(landmarksOf(snap.worldSeed), snap.worldSeed, changes) };
+  return changed.marks;
 }
 
 /** How far a ping reaches from where the pilot is. */
