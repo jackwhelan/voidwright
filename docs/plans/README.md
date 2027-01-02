@@ -16,6 +16,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [Bigger ships](capital-ships.md): frigates, cruisers, capital ships and a flagship 340 units long. All of them are built.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other. Phase 6 is planned on these pages, and not built:
   - [Living colonies](living-colonies.md): buildings on the ground, supplies, and growing from camp to city.
+  - [Spaceports](spaceports.md): landing in a city, its visitors and passengers.
   - [Planets](planets.md): sizes, regions, creatures and landmarks.
   - [Expeditions](expeditions.md): crew, equipment, camps and going underground.
   - [Expanding without a limit](expansion.md): many colonies, provinces, and land kept for new players.

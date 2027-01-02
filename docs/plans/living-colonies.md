@@ -259,6 +259,8 @@ What the ship building plan can rely on:
 
 ## Spaceports
 
+**[Spaceports](spaceports.md) have a plan of their own now**, which replaces this paragraph and the line in the table of buildings. Not built.
+
 A Spaceport makes the colony a public place to dock, with fuel, repairs, a warehouse and market orders. It works like a station with a Market tile, so tax and access follow the same rules. Pilots can sell supplies straight into the colony's repeat orders.
 
 ## On a phone
