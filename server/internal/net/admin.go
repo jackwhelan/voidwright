@@ -110,6 +110,18 @@ func (s *Server) handleAdminAllowance(w http.ResponseWriter, r *http.Request) {
 	s.finishAdmin(w, "admin set the exchange allowance", result, err)
 }
 
+func (s *Server) handleAdminSky(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Do   string `json:"do"`
+		Kind string `json:"kind"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.ControlSky(req.Do, req.Kind)
+	s.finishAdmin(w, "admin looked after the sky", result, err)
+}
+
 func (s *Server) handleAdminReports(w http.ResponseWriter, r *http.Request) {
 	if !s.readAdminRequest(w, r, &struct{}{}) {
 		return

@@ -129,6 +129,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/auth/callsign", s.limitSignIns(s.handleCallsign))
 	mux.HandleFunc("/api/auth/delete", s.limitSignIns(s.handleDeleteAccount))
 	mux.HandleFunc("/api/admin/allowance", s.handleAdminAllowance)
+	mux.HandleFunc("/api/admin/sky", s.handleAdminSky)
 	mux.HandleFunc("/api/admin/credits", s.handleAdminCredits)
 	mux.HandleFunc("/api/admin/economy", s.handleAdminEconomy)
 	mux.HandleFunc("/api/admin/item", s.handleAdminItem)

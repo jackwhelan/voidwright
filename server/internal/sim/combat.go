@@ -296,6 +296,11 @@ func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, g catalog.G
 		ex, ey = x+math.Cos(ang)*best, y+math.Sin(ang)*best
 		r := catalog.Rules.Combat
 		w.hitDroneLocked(inst, hit, ps.ID, g.Type, g.DPS*seconds*batteryShare(isHeavy(p), &inst.State.Drones[hit]), tune(p, "shieldDamage")*r.ShieldMult[g.Type], tune(p, "hullDamage")*r.HullMult[g.Type])
+	} else if w.cometHitLocked(inst.State.Star.ID, x, y, ex, ey) {
+		cx, cy := w.skySpotLocked()
+		best = math.Max(0, math.Hypot(cx-x, cy-y)-catalog.Sky.Comet.Radius)
+		ex, ey = x+math.Cos(ang)*best, y+math.Sin(ang)*best
+		w.shootCometLocked(ps.ID, g.DPS*seconds)
 	}
 	inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "lance", X1: x, Y1: y, X2: ex, Y2: ey, Color: "#5de0d6", Barrels: barrels(g)})
 	return hit >= 0
@@ -755,6 +760,10 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 				}
 				break
 			}
+			if !hit && w.cometHitLocked(inst.State.Star.ID, ox, oy, pr.X, pr.Y) {
+				hit = true
+				w.shootCometLocked(pr.OwnerID, pr.Damage)
+			}
 		} else if pr.Kind == catalog.ShotMine {
 			hit = w.stepMineLocked(inst, pr)
 		} else {
@@ -870,6 +879,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		policy = catalog.InsurancePolicies[catalog.InsuranceNone]
 	}
 	inCore := lostIn.Security == catalog.SecurityCore
+	w.dropSettlersLocked(ps)
 	if !inCore {
 		w.losePassengersLocked(ps)
 	}

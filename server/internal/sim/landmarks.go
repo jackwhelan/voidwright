@@ -33,7 +33,6 @@ type landmarkState struct {
 }
 
 func (w *World) loadLandmarksLocked(ctx context.Context) error {
-	w.landmarks = universe.LandmarksOf(w.worldSeed)
 	if w.store != nil {
 		js, err := w.store.LoadWorldState(ctx, landmarksStateKey)
 		if err != nil {

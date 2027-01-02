@@ -755,7 +755,7 @@ func parityTables(seed uint32) object {
 	}
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
-		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "found": found, "town": town, "mineable": mineable, "upgrades": upgrades,
+		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed, nil), "skyLandmarks": parityLandmarks(seed, skyChanges(seed)), "jumpSeconds": jumps, "deploy": deploy, "found": found, "town": town, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "haulPay": pay, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare, "crew": parityCrew(),
 	}
 }
@@ -788,8 +788,33 @@ func parityCrew() object {
 	return out
 }
 
-func parityLandmarks(seed uint32) object {
+// skyChanges is one of each thing that an event can leave. skyChanges in parity.test.ts does the same.
+func skyChanges(seed uint32) (out []catalog.SkyChange) {
+	var wild []string
+	for id, s := range universe.GenerateGalaxy(seed).Stars {
+		if s.Security == catalog.SecurityDeepVoid && math.Hypot(s.X, s.Y) > 120 {
+			wild = append(wild, id)
+		}
+	}
+	slices.Sort(wild)
+	for i, kind := range []string{"black_hole", "nebula", "ice", "colony"} {
+		c := catalog.SkyChange{SystemID: wild[i*7], Name: fmt.Sprintf("Left %d", i)}
+		raw, _ := json.Marshal(kind)
+		_ = json.Unmarshal(raw, &c.Kind)
+		if kind == "nebula" {
+			c.RadiusLY = 25
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func parityLandmarks(seed uint32, changes []catalog.SkyChange) object {
 	l, stars := universe.LandmarksOf(seed), universe.GenerateGalaxy(seed).Stars
+	if changes != nil {
+		list := slices.Collect(maps.Values(stars))
+		l = l.With(changes, stars, universe.IndexStars(list))
+	}
 	sites := []object{}
 	for i, id := range slices.Sorted(maps.Keys(l.Sites)) {
 		if i%10 == 0 {

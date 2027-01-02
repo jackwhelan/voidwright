@@ -103,6 +103,7 @@ func (w *World) PlaceNPCs() {
 	zones := w.zonesLocked()
 	w.placeLostLocked() // first, so that no other colony takes their place
 	w.chooseColoniesLocked(zones)
+	w.skyColoniesLocked()
 	w.placeTownsLocked()
 	names := map[string]bool{}
 	for zone, stars := range zones {

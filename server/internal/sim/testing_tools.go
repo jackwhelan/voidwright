@@ -47,6 +47,11 @@ const (
 	ToolLoseShip = "loseship" // destroys the pilot's ship
 	ToolFortify  = "fortify"  // raises the Storm Shield of the pilot's colony here to its highest level, and gives one of each ward
 
+	ToolComet   = "comet"   // brings a comet, in place of what goes on in the sky
+	ToolNova    = "nova"    // the same with a star that is about to burst
+	ToolSkySkip = "skyskip" // moves that on: the comet to its next stop, and the star to a minute before it bursts
+	ToolSkyPart = "skypart" // does the pilot's part of it
+
 	ToolStronghold = "stronghold" // shows where the nearest Hive stronghold is, then the next
 
 	toolCredits = 100_000_000
@@ -155,6 +160,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.playOnLocked(8 * 3600)
 		said = "Eight hours have passed."
 	case ToolDay:
+		w.ageSkyLocked(dayMs)
 		w.ageLostLocked(1)
 		w.ageHaulsLocked(ps, 1)
 		ageCrewLocked(ps, 24*3600)
@@ -162,6 +168,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 24*3600)
 		said = "It is as if you had been away for a day."
 	case ToolAway:
+		w.ageSkyLocked(30 * dayMs)
 		w.ageLostLocked(30)
 		w.ageHaulsLocked(ps, 30)
 		ageCrewLocked(ps, 30*24*3600)
@@ -188,6 +195,21 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolFortify:
 		var err *CmdError
 		if said, err = w.fortifyForTestLocked(ps); err != nil {
+			return err
+		}
+	case ToolComet, ToolNova, ToolSkySkip, ToolSkyPart:
+		var err *CmdError
+		switch tool {
+		case ToolComet:
+			said, err = w.skyForTestLocked(ps, catalog.SkyComet)
+		case ToolNova:
+			said, err = w.skyForTestLocked(ps, catalog.SkyNova)
+		case ToolSkySkip:
+			said, err = w.skySkipForTestLocked()
+		default:
+			said, err = w.skyPartForTestLocked(ps)
+		}
+		if err != nil {
 			return err
 		}
 	case ToolStronghold:

@@ -54,6 +54,9 @@ func (w *World) monumentCommandLocked(ps *PlayerSession, command string, raw jso
 	if (c.OutpostID == "") != (c.Hex == nil) {
 		return bad
 	}
+	if err := w.nobodyBuildsLocked(ps.CurrentSystemID); err != nil {
+		return err
+	}
 	def, known := catalog.MonumentsByID[c.Kind]
 	if !known {
 		return bad
