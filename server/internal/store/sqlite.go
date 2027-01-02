@@ -537,7 +537,7 @@ func (s *SQLiteStore) LoadRecentChat(ctx context.Context, limit int) ([]catalog.
 		limit = 50
 	}
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages ORDER BY ts DESC LIMIT ?`, limit)
+		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages WHERE channel <> 'wing' ORDER BY ts DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, err
 	}

@@ -15,6 +15,8 @@ import { starById } from './galaxy';
 import { CORE_HOME_SYSTEM_ID } from './universe';
 import { RULES } from './rules';
 import type {
+  MultiplayerSnapshotExt,
+  WingView,
   ComputedShipStats,
   Gun,
   ModuleDef,
@@ -352,7 +354,10 @@ const NO_STATIONS: SharedModularStructure[] = [];
 export const sharedStations = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'gameStations'>): SharedModularStructure[] =>
   snap.multiplayer?.sharedStructures ?? snap.gameStations ?? NO_STATIONS;
 
-export const isFriend = (mp: SimStateSnapshot['multiplayer'], playerId: string): boolean => mp?.friends?.some((f) => f.playerId === playerId) ?? false;
+/** Who else flies here. Only a test wing does in solo. */
+export const flyers = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'testWing'>): WingView | undefined => snap.multiplayer ?? snap.testWing;
+
+export const isFriend = (mp: Pick<MultiplayerSnapshotExt, 'friends'> | undefined, playerId: string): boolean => mp?.friends?.some((f) => f.playerId === playerId) ?? false;
 
 /** Whether the pilot may dock at a station of another and use what it has. Mirrors mayUseLocked in server/internal/sim/friends.go. */
 export const mayUse = (snap: Pick<SimStateSnapshot, 'multiplayer'>, s: SharedModularStructure): boolean =>

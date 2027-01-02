@@ -235,6 +235,19 @@
     "mappedCircles": 0.5,
     "minCircleLY": 3
   },
+  "wing": {
+    "most": 6,
+    "awaySec": 900,
+    "leadAwaySec": 60,
+    "askSec": 180,
+    "askAgainSec": 600,
+    "followSec": 3,
+    "followToll": 500,
+    "leastShare": 0.2,
+    "callSec": 12,
+    "targetSec": 60,
+    "pastChatSec": 1800
+  },
   "insurance": {
     "payShare": 0.6,
     "claimHours": 24

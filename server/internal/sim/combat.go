@@ -529,6 +529,11 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 		killer.StatsTracker.DronesDestroyed++
 		killer.Dirty = true
 		w.creditDroneKillLocked(killer.ID, inst.State.Star.ID)
+		for _, mate := range w.matesLocked(killer) {
+			if dr.HitBy[mate.ID] > 0 {
+				w.creditDroneKillLocked(mate.ID, inst.State.Star.ID)
+			}
+		}
 	}
 }
 

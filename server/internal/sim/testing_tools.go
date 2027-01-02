@@ -27,6 +27,7 @@ const (
 	ToolHunter     = "hunter"     // brings the Hive carrier that hunts capital ships
 	ToolSnare      = "snare"      // brings an ambush that keeps the pilot from jumping
 	ToolRepair     = "repair"     // hull, shields and fuel
+	ToolWing       = "wing"       // brings two pilots who only pretend, for a wing, and then changes who leads
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
@@ -124,6 +125,8 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		}
 		w.ambushLocked(ps, w.ensureSystem(ps.CurrentSystemID), 1)
 		said = "A Snare and its friends are here. Try to jump."
+	case ToolWing:
+		said = w.partyForTestLocked(ps)
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."

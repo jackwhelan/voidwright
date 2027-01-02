@@ -361,7 +361,7 @@ func (w *World) huntViewLocked(ps *PlayerSession) catalog.HuntView {
 		}
 		if f := h.fight; f != nil && f.sysID == ps.CurrentSystemID {
 			o.Fights, o.Hull = true, f.hull
-			o.Part = math.Min(1, math.Floor(f.damage[ps.ID]/h.need()*100)/100)
+			o.Part = math.Min(1, math.Floor(w.countedLocked(f.damage, ps, h.need())/h.need()*100)/100)
 		}
 		o.Sure = h.Earned[ps.ID]
 		v.Hunters = append(v.Hunters, o)
@@ -404,15 +404,16 @@ func (w *World) scarHunterLocked(h *namedHunter) {
 	w.saveHuntersLocked()
 }
 
-// earnersLocked are the pilots who have done their part, in this fight or the one before it. The best are first.
+// earnersLocked are the pilots who have done their part, in this fight or the one before it. A wing counts as one. The best are first.
 func (h *namedHunter) earnersLocked(w *World) []*PlayerSession {
 	var by []*PlayerSession
 	dealt := map[string]float64{}
 	if h.fight != nil {
 		dealt = h.fight.damage
 	}
+	earned := w.earnedLocked(dealt, h.need(), catalog.Rules.Wing.LeastShare)
 	for id, ps := range w.players {
-		if dealt[id] >= h.need() || h.Earned[id] {
+		if slices.Contains(earned, ps) || h.Earned[id] {
 			by = append(by, ps)
 		}
 	}

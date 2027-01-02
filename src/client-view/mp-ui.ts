@@ -8,14 +8,16 @@ import { type AccountUiState, newAccountUiState } from './account-ui';
 import type { ChatMessage, ContractItem, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { newGuestHtml, plainNameNote, whyNoWriting } from './forms';
-import { askFriendButton, type FriendsUiState } from './friends-ui';
+import { askFriendButton, type CommsTab, type FriendsUiState } from './friends-ui';
 import { jobGroup, jobRow } from './haul-ui';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS, RULES_LINK } from './native';
 import { foldHtml } from './open-row';
 import { meterHtml } from './ui-kit';
+import { newWingUiState, type WingUiState } from './wing-ui';
 
 export interface MpUiState extends FriendsUiState {
-  commsTab: 'chat' | 'friends';
+  commsTab: CommsTab;
+  wing: WingUiState;
   serverUrl: string;
   callsign: string;
   authMode: 'guest' | 'register' | 'login';
@@ -51,6 +53,7 @@ export function createInitialMpUiState(): MpUiState {
     statusMsg: '',
     chatChannel: 'global',
     commsTab: 'chat',
+    wing: newWingUiState(),
     openFriend: null,
     dropFriend: null,
     resetArmed: false,
@@ -307,6 +310,32 @@ function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: b
   </div>`;
 }
 
+function chatRowsHtml(mp: MultiplayerSnapshotExt | undefined, messages: ChatMessage[], menuId: string | null): string {
+  return messages
+    .slice(-18)
+    .map((m) => {
+      const canModerate = Boolean(mp?.blocked) && m.fromPlayerId !== mp?.playerId;
+      return chatLineHtml(m, canModerate, canReportName(mp, m.fromPlayerId), canModerate && menuId === m.id, askFriendButton(mp, m.fromPlayerId, m.fromCallsign));
+    })
+    .join('');
+}
+
+/** What the pilot's wing says to each other. */
+export function wingChatHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatMenuId'>): string {
+  const mp = snap.multiplayer;
+  if (!mp?.wing) return '';
+  return `<div class="vw-chat-log vw-wing-chat">${chatRowsHtml(mp, mp.wing.chat, st.chatMenuId) || '<p class="vw-muted-note">Only your wing reads what you write here.</p>'}</div>${chatInputHtml(mp, 'wing')}`;
+}
+
+/** What was said in wings that the pilot is no longer in. Those they blocked since are in it, as it is there to report them. */
+export function wingPastHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatMenuId' | 'wing'>): string {
+  const past = snap.multiplayer?.wingPast;
+  if (!past?.length) return '';
+  return `<button type="button" class="vw-link-btn" data-wing-past="1" aria-expanded="${st.wing.pastOpen}">Messages from a wing you left</button>${
+    st.wing.pastOpen ? `<p class="vw-muted-note">They stay here for half an hour, so that you can still report one with ⋯.</p><div class="vw-chat-log vw-wing-chat">${chatRowsHtml(snap.multiplayer, past, st.chatMenuId)}</div>` : ''
+  }`;
+}
+
 export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatChannel' | 'chatMenuId' | 'showBlocked' | 'showPilots' | 'nameMenuId'>): string {
   const mp = snap.multiplayer;
   const pilots = (mp?.peers ?? []).filter((p) => canReportName(mp, p.playerId) && !mp.blocked?.some((b) => b.playerId === p.playerId));
@@ -321,13 +350,7 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 
       }`
     : '';
   const blocked = snap.multiplayer?.blocked;
-  const rows = readableChat(snap)
-    .slice(-18)
-    .map((m) => {
-      const canModerate = Boolean(blocked) && m.fromPlayerId !== snap.multiplayer?.playerId;
-      return chatLineHtml(m, canModerate, canReportName(snap.multiplayer, m.fromPlayerId), canModerate && st.chatMenuId === m.id, askFriendButton(mp, m.fromPlayerId, m.fromCallsign));
-    })
-    .join('');
+  const rows = chatRowsHtml(mp, readableChat(snap), st.chatMenuId);
   const blockedHtml = blocked?.length
     ? `<button id="btn-chat-blocked" type="button" class="vw-link-btn" aria-expanded="${st.showBlocked}">Blocked pilots (${blocked.length})</button>
       ${
@@ -360,22 +383,22 @@ function noticesHtml(notices: Notice[]): string {
     </div>`;
 }
 
-function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: MpUiState['chatChannel']): string {
+function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: ChatMessage['channel']): string {
   if (mp?.chatClosed) return '<p class="vw-muted-note">Chat is closed for now. You can still read it.</p>';
   if (mp?.guest) {
-    return `<p class="vw-muted-note">Guests can read chat. To write, set a password. You keep your pilot.</p>
+    return `<p class="vw-muted-note">Guests can read chat${channel === 'wing' ? ', and use the calls above' : ''}. To write, set a password. You keep your pilot.</p>
       <button id="btn-chat-password" type="button" class="vw-btn vw-btn-primary">Set a password</button>`;
   }
   if (mp?.mustAccept) {
     return `<p class="vw-muted-note">Before you write or name anything, please read these: ${LEGAL_LINKS}</p>
       <button id="btn-chat-accept" type="button" class="vw-btn vw-btn-primary">I am 13 or older and accept the rules</button>`;
   }
-  return `<p class="vw-muted-note">Strangers read this. Never share your real name, address, school, phone number or photos.</p>
+  return `<p class="vw-muted-note">${channel === 'wing' ? '' : 'Strangers read this. '}Never share your real name, address, school, phone number or photos.</p>
       <div class="vw-chat-input-row">
-        <select id="mp-chat-channel" class="vw-input" aria-label="Who can read it">
+        ${channel === 'wing' ? '' : `<select id="mp-chat-channel" class="vw-input" aria-label="Who can read it">
           <option value="global" ${channel === 'global' ? 'selected' : ''}>Everyone</option>
           <option value="system" ${channel === 'system' ? 'selected' : ''}>This system</option>
-        </select>
+        </select>`}
         <input id="mp-chat-input" data-testid="chat-input" class="vw-input" type="text" maxlength="280" placeholder="Write a message" aria-label="Write a message" />
         <button id="btn-mp-send-chat" type="button" class="vw-btn vw-btn-primary">Send</button>
       </div>`;

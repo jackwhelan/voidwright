@@ -28,6 +28,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 	if did, err := w.friendCommandLocked(ctx, ps, cmdType, raw); did {
 		return true, err
 	}
+	if did, err := w.partyCommandLocked(ps, cmdType, raw); did {
+		return true, err
+	}
 	switch cmdType {
 	case "SEND_CHAT":
 		var c struct {
@@ -53,6 +56,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if err := w.mayWriteLocked(ps, text, TextChat); err != nil {
 			return true, err
 		}
+		if c.Channel == catalog.ChannelWing && ps.party == nil {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "You are not in a wing any more."}
+		}
 		free := math.Max(ps.chatFreeAt, w.simTime)
 		if free > w.simTime+(chatBurst-1)*chatEverySec {
 			return true, &CmdError{Code: "RATE_LIMITED", Message: "You are sending messages too fast. Wait a moment."}
@@ -65,6 +71,10 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		msg := catalog.ChatMessage{
 			ID: w.genID("chat"), Channel: ch, SystemID: ps.CurrentSystemID,
 			FromPlayerID: ps.ID, FromCallsign: ps.Callsign, Text: text, TS: now,
+		}
+		if c.Channel == catalog.ChannelWing {
+			w.partyChatLocked(ctx, ps.party, msg)
+			return true, nil
 		}
 		w.chat = append(w.chat, msg)
 		if len(w.chat) > 100 {

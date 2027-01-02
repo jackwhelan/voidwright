@@ -1,4 +1,5 @@
 import { radiusOf } from '../../sim-core/drones';
+import { flyers } from '../../sim-core/queries';
 import type { SimStateSnapshot } from '../../sim-core/types';
 import type { Art } from './art';
 import { sizeOf } from './ship-hulls';
@@ -117,7 +118,7 @@ export class Effects {
       watch('me', { x: p.x, y: p.y, hull: p.hull, shield: p.shield, maxHull: snap.stats.maxHull, radius: 14 * sizeOf(p.hullId) });
       this.follow('me', p.x, p.y, p.vx, p.vy, SHIELD, 6 * sizeOf(p.hullId), now);
     }
-    for (const peer of snap.multiplayer?.peers ?? []) {
+    for (const peer of flyers(snap)?.peers ?? []) {
       if (peer.dockedStationId) continue;
       const id = `peer:${peer.playerId}`;
       watch(id, { x: peer.x, y: peer.y, hull: peer.hull, shield: peer.shield, maxHull: peer.maxHull, radius: 14 * sizeOf(peer.hullId) });
@@ -125,7 +126,7 @@ export class Effects {
     }
 
     // Other pilots who come or go by jump. Those who dock stay in the list.
-    const pilots = new Set((snap.multiplayer?.peers ?? []).map((peer) => `peer:${peer.playerId}`));
+    const pilots = new Set((flyers(snap)?.peers ?? []).map((peer) => `peer:${peer.playerId}`));
     if (now - this.systemSince > 1500) {
       for (const id of pilots) if (!this.pilots.has(id) && next.has(id)) this.jump(next.get(id)!.x, next.get(id)!.y, amount);
       for (const id of this.pilots) if (!pilots.has(id) && this.seen.has(id)) this.jump(this.seen.get(id)!.x, this.seen.get(id)!.y, amount);
@@ -284,7 +285,7 @@ export class Effects {
   private shieldHit(id: string, at: Seen, snap: SimStateSnapshot, amount: number): void {
     if (this.shieldHits.some((h) => h.id === id && h.age < 0.08)) return;
     const mine = id === 'me' || id.startsWith('peer:');
-    const from: { x: number; y: number }[] = mine ? snap.activeSystem.drones : [snap.player, ...(snap.multiplayer?.peers ?? [])];
+    const from: { x: number; y: number }[] = mine ? snap.activeSystem.drones : [snap.player, ...(flyers(snap)?.peers ?? [])];
     let best: { x: number; y: number } | null = null;
     let reach = 900;
     for (const f of from) {

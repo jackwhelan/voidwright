@@ -51,7 +51,7 @@ A browser from before 2023 can't play offline. The menu says so if you try.
 
 ### Test tools
 
-Solo has tools for trying things without playing for hours first. Open the [settings](controls.md#settings), then **Test tools**, and then a group: ships and goods, colonies and planets, travel, the sky, or time. What a tool did is shown above the groups.
+Solo has tools for trying things without playing for hours first. Open the [settings](controls.md#settings), then **Test tools**, and then a group: ships and goods, colonies and planets, flying together, travel, the sky, or time. What a tool did is shown above the groups.
 
 | Button | What it does |
 |---|---|
@@ -79,6 +79,7 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Do my part** | Does your part at the comet or the star. The comet then needs a few more seconds of mining or shooting to break |
 | **Skip ahead** | The comet moves to its next stop. A star bursts in a minute, or at once if you tap again. One more tap ends the event |
 | **Change a nebula or black hole back** | One that a [star left](sky-events.md#the-sky-goes-round) has a week to go. Tap again and it is a star. Make a star swell and do your part first, then skip ahead |
+| **Fly with a test wing** | Two pilots run by the game ask you to fly in a [wing](wings.md). Undock, and say yes. Each further tap changes who leads: they follow you, or fly on after about 15 seconds in each system. They are gone when you close the game |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |

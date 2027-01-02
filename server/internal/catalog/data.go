@@ -370,6 +370,20 @@ type GameRules struct {
 		MappedCircles float64 `json:"mappedCircles"` // how wide circles are with Anomaly Mapping, as a share
 		MinCircleLY   float64 `json:"minCircleLY"`
 	} `json:"deepVeins"`
+	// Wing is for pilots who fly together.
+	Wing struct {
+		Most        int     `json:"most"`        // pilots in one
+		AwaySec     float64 `json:"awaySec"`     // offline, after which a pilot is no longer in it
+		LeadAwaySec float64 `json:"leadAwaySec"` // the same for the lead
+		AskSec      float64 `json:"askSec"`      // that a question waits for an answer
+		AskAgainSec float64 `json:"askAgainSec"` // that a "no" holds
+		FollowSec   float64 `json:"followSec"`   // the least that a follower's drive charges, so that they can still cancel
+		FollowToll  int64   `json:"followToll"`  // the most a jump may cost in tolls for somebody who only follows
+		LeastShare  float64 `json:"leastShare"`  // of the damage that earns a reward alone, for those whose wing did the rest
+		CallSec     float64 `json:"callSec"`     // that a call shows
+		TargetSec   float64 `json:"targetSec"`   // the same for what somebody pointed at
+		PastChatSec float64 `json:"pastChatSec"` // that pilots can still read and report the chat of a wing they left
+	} `json:"wing"`
 	Insurance struct {
 		PayShare   float64 `json:"payShare"`   // of the value of the ship
 		ClaimHours float64 `json:"claimHours"` // between payouts

@@ -16,12 +16,14 @@ export interface FriendsUiState {
   dropFriend: string | null;
 }
 
-/** The two pages of Chat. An older server has no friends. */
-export function commsTabsHtml(mp: MultiplayerSnapshotExt | undefined, tab: 'chat' | 'friends'): string {
+export type CommsTab = 'chat' | 'friends' | 'wing';
+
+/** The pages of Chat. An older server has no friends, or no wings. */
+export function commsTabsHtml(mp: MultiplayerSnapshotExt | undefined, tab: CommsTab): string {
   if (!mp?.friends) return '';
   const asks = mp.friendAsks?.length ?? 0;
-  const one = (id: 'chat' | 'friends', label: string) => `<button type="button" class="vw-seg-btn ${tab === id ? 'active' : ''}" data-comms-tab="${id}" aria-pressed="${tab === id}">${label}</button>`;
-  return `<div class="vw-segmented vw-comms-tabs" role="group" aria-label="Chat or friends">${one('chat', 'Chat')}${one('friends', `Friends${asks ? ` (${asks} new)` : ''}`)}</div>`;
+  const one = (id: CommsTab, label: string) => `<button type="button" class="vw-seg-btn ${tab === id ? 'active' : ''}" data-comms-tab="${id}" aria-pressed="${tab === id}">${label}</button>`;
+  return `<div class="vw-segmented vw-comms-tabs" role="group" aria-label="Chat, friends or wing">${one('chat', 'Chat')}${one('friends', `Friends${asks ? ` (${asks} new)` : ''}`)}${mp.wingAsks ? one('wing', mp.wing ? `Wing (${mp.wing.members.length})` : mp.wingAsks.length ? 'Wing (1 new)' : 'Wing') : ''}</div>`;
 }
 
 /** Everything the page shows, to know when to draw it again. */

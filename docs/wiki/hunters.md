@@ -82,7 +82,7 @@ Each hunter has one of these:
 
 ## What you get
 
-Everyone who did **at least a fifth of the damage in one of the two fights** is paid when it dies, also if they are not there.
+Everyone who did **at least a fifth of the damage in one of the two fights** is paid when it dies, also if they are not there. A [wing](wings.md#fighting-together) counts as one pilot for this.
 
 | Hazard | Hive Cores | Combat Data |
 |---|---|---|
