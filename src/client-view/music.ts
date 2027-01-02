@@ -1,7 +1,7 @@
 import type { SimStateSnapshot } from '../sim-core/types';
 
 /** What goes on, as far as music is concerned. `src/music/README.md` says how each gets its tracks. */
-export type Situation = 'menu' | 'explore' | 'station' | 'planet' | 'jump' | 'ambush' | 'battle';
+export type Situation = 'menu' | 'explore' | 'station' | 'planet' | 'jump' | 'fight' | 'ambush' | 'battle';
 
 /** What plays instead where a situation has no track of its own. */
 const INSTEAD: Record<Situation, Situation[]> = {
@@ -10,11 +10,15 @@ const INSTEAD: Record<Situation, Situation[]> = {
   station: ['explore'],
   planet: ['explore'],
   jump: ['explore'],
-  ambush: ['battle', 'explore'],
-  battle: ['ambush', 'explore'],
+  fight: ['ambush', 'battle', 'explore'],
+  ambush: ['fight', 'battle', 'explore'],
+  battle: ['ambush', 'fight', 'explore'],
 };
 /** These start over each time. The others go on where they were. */
-const FROM_THE_TOP: Situation[] = ['jump', 'ambush', 'battle'];
+const FROM_THE_TOP: Situation[] = ['jump', 'fight', 'ambush', 'battle'];
+/** Kinds of danger, the worst last. */
+const DANGERS = ['fight', 'ambush', 'battle'] as const;
+type Danger = (typeof DANGERS)[number];
 /** Fight music goes on for a moment, so that it doesn't come and go between two drones. */
 const CALM_AFTER_MS = 7000;
 /** With the pilot at the guns, drones this near are a fight even before they notice. */
@@ -65,24 +69,27 @@ function inBattle(snap: SimStateSnapshot): boolean {
   );
 }
 
-/** Any other danger from drones: on their way, or after this ship. */
-function inAmbush(snap: SimStateSnapshot, combat: boolean): boolean {
+/** Any other danger from drones: those of an ambush, on their way or here, or any that are after this ship. */
+function dangerFrom(snap: SimStateSnapshot, combat: boolean): Danger | null {
+  if (inBattle(snap)) return 'battle';
   const p = snap.player;
-  return p.ambushIn > 0 || p.noticeIn > 0 || p.hitDelay > 0 || snap.activeSystem.drones.some((d) => near(d, p, combat ? NEAR : d.aggroRange));
+  const close = snap.activeSystem.drones.filter((d) => near(d, p, combat ? NEAR : d.aggroRange));
+  if (p.ambushIn > 0 || p.noticeIn > 0 || close.some((d) => d.visitor)) return 'ambush';
+  return p.hitDelay > 0 || close.length ? 'fight' : null;
 }
 
 /** Tells what the music should follow, from one moment to the next. */
 export class Mood {
-  private danger: 'ambush' | 'battle' | null = null;
+  private danger: Danger | null = null;
   private until = 0;
 
   now(snap: SimStateSnapshot, at: Scene, now: number): Situation {
     const p = snap.player;
-    const danger = at.menu || p.dockedStationId || p.jumpTransit ? null : inBattle(snap) ? 'battle' : inAmbush(snap, at.combat) ? 'ambush' : null;
+    const danger = at.menu || p.dockedStationId || p.jumpTransit ? null : dangerFrom(snap, at.combat);
     if (at.menu || p.dockedStationId || p.jumpTransit) this.danger = null; // out of reach at once
     if (danger) {
-      // The last drones of a battle don't turn it into an ambush.
-      if (danger === 'battle' || this.danger !== 'battle' || now >= this.until) this.danger = danger;
+      // The last drones of a battle don't turn it into something smaller.
+      if (!this.danger || DANGERS.indexOf(danger) >= DANGERS.indexOf(this.danger) || now >= this.until) this.danger = danger;
       if (danger === this.danger) this.until = now + CALM_AFTER_MS;
     } else if (now >= this.until) {
       this.danger = null;
