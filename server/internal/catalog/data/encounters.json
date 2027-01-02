@@ -221,6 +221,9 @@
     "maxPilots": 15,
     "maxLaunched": 14,
     "fewShare": 0.35,
+    "idleSec": 120,
+    "aloneBelow": 6,
+    "fixedShare": 0.3,
     "fullDamage": 20000,
     "growth": 0.25,
     "size": 350,
@@ -254,7 +257,7 @@
       {
         "label": "Far", "look": "crown", "hazard": 4, "minLY": 550, "maxLY": 950,
         "pylonAt": [[0.64, 0.64], [0.64, -0.64], [-0.64, 0.64], [-0.64, -0.64]], "hangarAt": [[0.78, 0], [-0.78, 0]],
-        "pilots": 11, "minDamage": 5000, "strength": 2.2, "seal": 4000,
+        "pilots": 8, "minDamage": 5000, "strength": 2.2, "seal": 4000, "mend": 0.01,
         "credits": 10000, "cores": 12, "relics": 4, "goods": { "data_combat": 500, "aetherite": 160 },
         "extra": ["scout", "marksman", "swarm", "swarm"],
         "phases": [

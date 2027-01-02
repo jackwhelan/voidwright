@@ -29010,6 +29010,7 @@
     }
    ],
    "start": {
+    "alone": false,
     "clues": 0,
     "damageDone": 0,
     "damageNeed": 4000,
@@ -82847,6 +82848,7 @@
     }
    ],
    "start": {
+    "alone": false,
     "clues": 0,
     "damageDone": 0,
     "damageNeed": 5000,

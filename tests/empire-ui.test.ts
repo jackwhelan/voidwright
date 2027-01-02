@@ -78,11 +78,15 @@ describe('drone raids', () => {
     expect(strongholdText(fight, true)).toBe('Destroy the 3 pylons · 82% left. Do your part to earn a share.');
     expect(strongholdText({ ...fight, phase: 2, left: 1, damageDone: 3000 }, true)).toBe('Destroy the last hangar · 82% left. Your share is secured if it falls.');
     expect(strongholdText({ ...fight, phase: 3 }, false)).toContain('is under attack');
-    expect(strongholdText({ ...fight, damageDone: 3000, share: 0.324 }, true)).toContain('You have done 32% of the damage.');
+    expect(strongholdText({ ...fight, damageDone: 3000, share: 0.324 }, true)).toContain('Your part of the reward is 32% so far.');
     const far = { ...fort, level: 3 };
     expect(strongholdText(far, true)).toContain('only a capital ship can break its shields: a Monolith, Haven or Leviathan. Anyone can help.');
     expect(strongholdText(far, true, true, 'rampart')).toMatch(/Leviathan\.$/);
     expect(strongholdText(far, true, true, 'haven')).toContain('your capital ship can break its shields');
+    expect(strongholdText(far, true, true, 'monolith')).toMatch(/can break its shields\. It must/);
+    expect(strongholdText(far, true, false, 'monolith')).toContain("one pilot alone can't destroy it. Bring at least one more.");
+    expect(strongholdText(far, true, false, 'leviathan')).not.toContain('alone');
+    expect(strongholdText({ ...far, state: 'fight', phase: 3, left: 1, alone: true }, true, false, 'monolith')).toContain('Call another pilot.');
     expect(strongholdText({ ...far, state: 'waking', secLeft: 60 }, true)).toContain('It takes a capital ship.');
     const farFight = { ...far, state: 'fight', phase: 1, left: 4 } as Stronghold;
     expect(strongholdText(farFight, true, false, 'aegis', 4)).toContain('Keep the drones off it');

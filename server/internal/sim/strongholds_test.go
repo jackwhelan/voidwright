@@ -69,9 +69,10 @@ func besiege(t *testing.T, w *World, ps *PlayerSession, inst *SystemInstance) {
 }
 
 // siegeTime is how long a fleet takes to beat a stronghold, or limit, and the damage each ship takes in a minute.
-func siegeTime(t *testing.T, level int, limit float64, fleet ...catalog.HullID) (sec, hurt float64) {
+func siegeTime(t *testing.T, level int, solo bool, limit float64, fleet ...catalog.HullID) (sec, hurt float64) {
 	t.Helper()
 	w := newContractWorld(t)
+	w.solo = solo
 	h := w.strongholds[level-1]
 	inst := w.ensureSystem(h.SystemID)
 	inst.State.Derelicts = nil
@@ -413,6 +414,45 @@ func TestTheFarStrongholdNeedsACapitalShip(t *testing.T) {
 	}
 }
 
+// Alone on a shared server, a Monolith falls short at the far stronghold, with escorts too. In solo it can win.
+func TestTheFarStrongholdTakesTwoPilotsOnline(t *testing.T) {
+	w := newContractWorld(t)
+	h := w.strongholds[2]
+	big, friend := atStronghold(w, "issuer", h), atStronghold(w, "worker", h)
+	inst := w.ensureSystem(h.SystemID)
+	big.Player.HullID, friend.Player.HullID = catalog.HullMonolith, catalog.HullAegis
+	big.FleetShips = slices.Repeat([]catalog.AutomatedShip{{ID: "e", Role: catalog.RoleEscort, State: fleetWing, TargetSystemID: h.SystemID}}, 6)
+	w.openStrongholdLocked(h)
+	h.damage[big.ID] = 1e5
+	healed := func() float64 {
+		heart := &inst.State.Drones[slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.Variant == catalog.DroneHeart })]
+		heart.Hull = heart.MaxHull / 2
+		was := heart.Hull
+		w.stepStrongholdLocked(inst, 1)
+		return heart.Hull - was
+	}
+	check := func(what string, alone bool) {
+		t.Helper()
+		if got := healed(); (got > 0) != alone || h.Alone != alone {
+			t.Errorf("%s: healed %.0f, alone %v", what, got, h.Alone)
+		}
+	}
+	check("a friend who does nothing", true)
+	w.solo = true
+	check("solo", false)
+	w.solo = false
+	big.Player.HullID = catalog.HullLeviathan
+	check("a Leviathan", false)
+	big.Player.HullID = catalog.HullHaven
+	check("a Haven", true)
+	h.damage[friend.ID] = 100
+	check("a friend who fights", false)
+	friend.CurrentSystemID = "core-0"
+	check("a friend who left after doing little", true)
+	h.damage[friend.ID] = h.DamageNeed
+	check("a friend who did their part and lost their ship", false)
+}
+
 func TestStrongholdRewardsAreSharedByDamage(t *testing.T) {
 	d := catalog.Encounters.Stronghold
 	for _, tc := range []struct {
@@ -423,7 +463,8 @@ func TestStrongholdRewardsAreSharedByDamage(t *testing.T) {
 	}{
 		{"alone", []float64{150_000}, 1, 1},
 		{"two who did the same", []float64{80_000, 80_000}, 2, 0.5},
-		{"a second account that does the least it can", []float64{150_000, 3000}, 1.15, 150.0 / 153},
+		{"one who did most of it", []float64{120_000, 40_000}, 2, 0.15 + 0.7*0.75},
+		{"a second account that does the least it can", []float64{150_000, 3000}, 1.15, 0.15 + 0.7*150/153},
 		{"one who did too little", []float64{150_000, 2999}, 1, 1},
 	} {
 		w := newContractWorld(t)
@@ -466,6 +507,34 @@ func TestStrongholdRewardsAreSharedByDamage(t *testing.T) {
 			}
 		}
 	}
+	// A ship that repairs its guests earns the fixed part without a shot, and only for guests who fight.
+	w := newContractWorld(t)
+	h := w.strongholds[0]
+	fighter, captain := atStronghold(w, "worker", h), atStronghold(w, "issuer", h)
+	if err := w.UseTestTool(captain.ID, ToolHaven); err != nil {
+		t.Fatal(err)
+	}
+	captain.Player.X, captain.Player.Y = h.X+5000, h.Y
+	w.openStrongholdLocked(h)
+	at := aboardPrefix + captain.ID
+	fighter.Player.DockedStationID = &at
+	repair := func() {
+		for h.mended[captain.ID] < h.DamageNeed {
+			was := h.mended[captain.ID]
+			fighter.Player.Hull = 1
+			if w.rideLocked(fighter, 1); h.mended[captain.ID] == was {
+				return
+			}
+		}
+	}
+	if repair(); h.mended[captain.ID] != 0 {
+		t.Fatal("repairs of a pilot who does not fight count")
+	}
+	h.damage[fighter.ID] = 150_000
+	repair()
+	if shares, rewards := h.shares(); math.Abs(shares[captain.ID]-d.FixedShare/2) > 1e-9 || math.Abs(shares[fighter.ID]+shares[captain.ID]-1) > 1e-9 || rewards >= 1.2 {
+		t.Fatalf("shares %v of %.2f rewards", shares, rewards)
+	}
 	for _, tc := range []struct {
 		units  int
 		shares []float64
@@ -474,6 +543,31 @@ func TestStrongholdRewardsAreSharedByDamage(t *testing.T) {
 		if got := divide(tc.units, tc.shares); !slices.Equal(got, tc.want) {
 			t.Errorf("%d by %v: %v, want %v", tc.units, tc.shares, got, tc.want)
 		}
+	}
+}
+
+// A big ship shoots small drones by itself. That earns nothing for a pilot who only left it there.
+func TestAnIdleShipEarnsNothing(t *testing.T) {
+	w := newContractWorld(t)
+	h := w.strongholds[2]
+	ps := atStronghold(w, "worker", h)
+	if err := w.UseTestTool(ps.ID, ToolMonolith); err != nil {
+		t.Fatal(err)
+	}
+	ps.Player.X, ps.Player.Y = h.X+450, h.Y
+	w.openStrongholdLocked(h)
+	steps(w, catalog.Encounters.Stronghold.IdleSec+5)
+	was := h.damage[ps.ID]
+	w.Step(0.05)
+	inst := w.ensureSystem(h.SystemID)
+	w.hitDroneLocked(inst, 0, ps.ID, catalog.WeaponAutocannon, 500, 1, 1)
+	if h.damage[ps.ID] != was || was >= h.DamageNeed {
+		t.Fatalf("an idle ship did %.0f, then %.0f", was, h.damage[ps.ID])
+	}
+	do(t, w, ps.ID, fmt.Sprintf(`{"type":"ATTACK","targetId":"%s"}`, inst.State.Drones[0].ID))
+	w.hitDroneLocked(inst, 0, ps.ID, catalog.WeaponAutocannon, 500, 1, 1)
+	if h.damage[ps.ID] <= was {
+		t.Fatal("what a pilot orders does not count")
 	}
 }
 
@@ -581,6 +675,27 @@ func TestStrongholdTestTool(t *testing.T) {
 	}
 }
 
+// The same Monolith that wins in solo gets nowhere alone on a server, also if its pilot is better than any person.
+func TestALoneMonolithFallsShortOnline(t *testing.T) {
+	t.Parallel()
+	if sec, _ := siegeTime(t, 3, false, 25*60, catalog.HullMonolith); sec < 25*60-1 {
+		t.Errorf("won after %.1f minutes", sec/60)
+	}
+	if sec, _ := siegeTime(t, 2, false, 15*60, catalog.HullMonolith); sec > 14*60 {
+		t.Errorf("the middle one took %.1f minutes", sec/60)
+	}
+	sec, _ := siegeTime(t, 3, false, 20*60, catalog.HullMonolith, catalog.HullAegis)
+	t.Logf("with one Aegis: %.1f min", sec/60)
+	if sec > 15*60 {
+		t.Errorf("with a friend it took %.1f minutes", sec/60)
+	}
+	sec, _ = siegeTime(t, 3, false, 20*60, catalog.HullLeviathan)
+	t.Logf("a Leviathan alone: %.1f min", sec/60)
+	if sec > 15*60 {
+		t.Errorf("a Leviathan took %.1f minutes", sec/60)
+	}
+}
+
 // Real pilots, who dodge, flee and come back, take about half as long again as these, who never die.
 func TestSieges(t *testing.T) {
 	aegis, halberd, rampart, monolith := catalog.HullAegis, catalog.HullHalberd, catalog.HullRampart, catalog.HullMonolith
@@ -595,10 +710,11 @@ func TestSieges(t *testing.T) {
 		{1, slices.Repeat([]catalog.HullID{halberd}, 2), 6, 13, 3000},
 		{2, slices.Repeat([]catalog.HullID{rampart}, 2), 7, 16, 4000},
 		{2, slices.Repeat([]catalog.HullID{aegis}, 6), 5, 12, 3500},
-		{3, []catalog.HullID{catalog.HullHaven, rampart, rampart}, 7, 18, 4000},
-		{3, append([]catalog.HullID{catalog.HullHaven}, slices.Repeat([]catalog.HullID{aegis}, 7)...), 5, 14, 3500},
+		{3, []catalog.HullID{catalog.HullHaven, rampart, rampart}, 7, 22, 4000},
+		{3, append([]catalog.HullID{catalog.HullHaven}, slices.Repeat([]catalog.HullID{aegis}, 7)...), 5, 20, 3500},
 		{3, append([]catalog.HullID{monolith}, slices.Repeat([]catalog.HullID{aegis}, 7)...), 4, 14, 3500},
 		{1, []catalog.HullID{monolith}, 3, 9, 4000},
+		{2, []catalog.HullID{monolith}, 4, 14, 4000},
 		{3, []catalog.HullID{monolith}, 8, 18, 4000},
 		{3, []catalog.HullID{monolith, catalog.HullHaven}, 5, 13, 4000},
 		{1, []catalog.HullID{catalog.HullLeviathan}, 2, 7, 5500},
@@ -606,7 +722,7 @@ func TestSieges(t *testing.T) {
 	} {
 		t.Run(fmt.Sprintf("%d/%d %s", tc.level, len(tc.fleet), tc.fleet[0]), func(t *testing.T) {
 			t.Parallel()
-			sec, hurt := siegeTime(t, tc.level, tc.max*60+60, tc.fleet...)
+			sec, hurt := siegeTime(t, tc.level, len(tc.fleet) == 1, tc.max*60+60, tc.fleet...)
 			t.Logf("level %d, %d %s: %.1f min, each takes %.0f damage a minute", tc.level, len(tc.fleet), tc.fleet[0], sec/60, hurt)
 			if sec < tc.min*60 || sec > tc.max*60 || hurt > tc.toughness {
 				t.Errorf("want %.0f to %.0f minutes, and at most %.0f damage a minute", tc.min, tc.max, tc.toughness)
