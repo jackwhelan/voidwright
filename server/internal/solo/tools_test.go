@@ -318,7 +318,7 @@ func TestSkyTools(t *testing.T) {
 		t.Errorf("the comet is at stop %d", v.Event.Stop)
 	}
 	use(sim.ToolColony) // in the Core, where nothing is in danger
-	if v := use(sim.ToolNova); v.Event == nil || v.Event.Kind != catalog.SkyNova || len(v.Event.AtRisk) > 0 {
+	if v := use(sim.ToolNova); v.Event == nil || v.Event.Kind != catalog.SkyNova || len(v.AtRisk) > 0 {
 		t.Fatalf("no supernova: %+v", v.Event)
 	}
 	if v := use(sim.ToolSkyPart); !v.Event.Paid {
@@ -330,5 +330,11 @@ func TestSkyTools(t *testing.T) {
 	}
 	if v := use(sim.ToolSkySkip); v.Event != nil || len(v.Chronicle) != 1 {
 		t.Errorf("the event is not over: %+v", v)
+	}
+	if v := use(sim.ToolSkyTurn); v.Changes[0].Kind != catalog.SkyNebula {
+		t.Errorf("gone without a warning: %+v", v.Changes)
+	}
+	if v := use(sim.ToolSkyTurn); v.Changes[0].Kind != catalog.SkyStar || v.Chronicle[0].End != catalog.SkyGathered {
+		t.Errorf("still there: %+v", v)
 	}
 }

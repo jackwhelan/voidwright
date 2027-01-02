@@ -100,7 +100,7 @@ export function withSky(marks: Landmarks, worldSeed: number, changes: readonly S
     if (!star) continue;
     if (c.kind === 'black_hole') sites.set(star.id, 'black_hole');
     if (c.kind !== 'nebula') continue;
-    const nebula = { name: c.name, x: star.x, y: star.y, radiusLY: c.radiusLY ?? 0 };
+    const nebula = { name: c.name, x: star.x, y: star.y, radiusLY: c.radiusLY ?? 0, untilMs: c.untilMs };
     nebulae.push(nebula);
     for (const s of starsNear(starList(stars), star.x, star.y, nebula.radiusLY)) if (s.security === 'DEEP_VOID' && !clouded.has(s.id)) clouded.set(s.id, nebula);
   }
