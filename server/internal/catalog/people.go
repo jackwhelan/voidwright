@@ -24,6 +24,7 @@ type StoryAnswer struct {
 type StoryGift struct {
 	Fuel  int                `json:"fuel,omitempty"`
 	Goods map[ResourceID]int `json:"goods,omitempty"`
+	Big   bool               `json:"big,omitempty"`  // the end of a story: the goods go to a warehouse, where no drone can get them
 	Vein  bool               `json:"vein,omitempty"` // the nearest hidden ore that the pilot knows nothing of
 }
 
@@ -91,6 +92,9 @@ func validatePeople() error {
 			}
 			if c.Counts {
 				counted = len(c.Answers)
+			}
+			if last := i == len(p.Chapters)-1; last != (c.Gift != nil && c.Gift.Big) {
+				return fmt.Errorf("%s: each story ends with its one big gift", at)
 			}
 			if c.Gift != nil {
 				for id, n := range c.Gift.Goods {

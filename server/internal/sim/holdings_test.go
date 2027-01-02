@@ -94,6 +94,7 @@ func TestHoldingsAreSavedInTheirOwnRows(t *testing.T) {
 	}
 	ps := w.players["p"]
 	save := func() []string {
+		w.WaitForSaves() // a new world saves itself
 		st.wrote = nil
 		w.savePlayerLocked(ctx, ps)
 		w.WaitForSaves()

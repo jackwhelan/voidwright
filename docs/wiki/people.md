@@ -32,7 +32,19 @@ At most three messages wait unread at a time. If you have already done what a pe
 
 ## Gifts
 
-Some messages come with something useful: a little fuel, food, maintenance parts, research data, a Hive Core, or the place of a very rare ore on your map. You get it when you answer. Goods go into your hold, and what doesn't fit goes into your warehouse in that system.
+You get a gift when you answer the message it comes with. Along the way they are small: a little fuel, food, maintenance parts or research data. These go into your hold, and what doesn't fit goes into your warehouse in that system.
+
+**The fifth message of each story brings a big one.** It is the same for both endings:
+
+| From | Gift |
+|---|---|
+| **Maren** | A [Freighter](ships.md#hulls), in a crate |
+| **Rook** | A [Voidglass Ward](ships.md#wards), in a crate, and the place of the nearest very rare ore you don't know of |
+| **Ilse** | A Mass Driver III, in a crate, and 8 Hive Cores. That is what you need for a [Hive Driver IV](ships.md#tier-iv-modules), apart from the credits |
+| **Dr. Sethi** | 6 [relics](mining.md#relics) |
+| **Tully** | 20 Heavy Frames and 10 Power Units, which is what a Town needs to [become a City](colonies.md), apart from the credits |
+
+A big gift waits in your warehouse in the system you are in, or at Cradle Prime if there is no market where you are. Open a [crate](crafting.md#crates) at any market, under **Make**.
 
 ## If you don't want them
 
