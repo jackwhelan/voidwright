@@ -1,6 +1,6 @@
 # Expansion plans
 
-**Picking up the work?** The [handover page](../HANDOVER.md) says what is open. **[What is left, and in which order](what-is-left.md)** plans everything that is not built yet, and goes before the older pages where they differ.
+**Picking up the work?** The [handover page](../HANDOVER.md) says what is open. **[What is left, and in which order](what-is-left.md)** plans everything that is not built yet, and goes before the older pages where they differ. **[People, hunters and events](people-and-events.md)** adds the ideas Jack picked on 2 January 2027, and has the order for everything from piece 4 on.
 
 Plans that are really one system, and one for publishing the game. Indented pages belong to the plan above them.
 

@@ -67,7 +67,8 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 2. A quicker tier III: built.
 3. Empires that run themselves: built.
 4. Defence research, wards for colonies, and salvage.
-5. Doctrines. 6. Landmarks and creatures. 7. An ending at the rim. 8. Public works.
+5. Active mining. Jack wants it, and has a try-out with two ways to mine. It waits for Jack's answer.
+6. Everything after that is in [the newer order](plans/people-and-events.md#the-order): characters, a comet and a supernova, other events, named Hive hunters, crew and captains, wings, doctrines, landmarks and creatures, an ending at the rim, companies. Jack picked the new ideas on 2 January 2027. The order and the details are proposals.
 
 These wait for nothing and can be done at any time:
 
