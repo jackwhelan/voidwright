@@ -63,11 +63,11 @@ export function paintTownPicture(root: HTMLElement, snap: SimStateSnapshot, art:
   });
   ctx.globalAlpha = 1;
 
-  const key = JSON.stringify([op.id, op.hex, op.stage, op.buildings, op.roads, op.project, op.monument, lookOf(op)]);
+  const key = JSON.stringify([op.id, op.hex, op.stage, op.buildings, op.roads, op.project, op.monument, op.port, lookOf(op)]);
   if (drawn?.key !== key) {
     drawn = {
       key,
-      settlements: [{ hex: op.hex, owner: '', mine: true, stage: op.stage, buildings: op.buildings, roads: op.roads, monument: op.monument, look: lookOf(op),
+      settlements: [{ hex: op.hex, owner: '', mine: true, stage: op.stage, buildings: op.buildings, roads: op.roads, monument: op.monument, port: op.port, look: lookOf(op),
         project: op.project && { ...op.project, level: op.project.done ? 3 : projectShare(op.project) >= 0.5 ? 2 : 1 } } as unknown as SurfaceSettlement],
     };
   }

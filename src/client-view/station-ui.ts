@@ -1,3 +1,4 @@
+import { isPort, portId } from '../sim-core/ports';
 import { FUEL_PRICE_PER_UNIT, HULL_LIST, HULLS, REPAIR_PRICE_PER_HP } from '../sim-core/catalog';
 import { haulGoods } from '../sim-core/hauls';
 import { FLEET_RESEARCH, RESEARCH_TREE } from '../sim-core/phase1-catalog';
@@ -8,7 +9,7 @@ import { bindDeckEvents, deckKey, deckStatus, flyingFactory, isAboard, refitsAbo
 import { bindFleetCommissionEvents, type EmpireTab, type EmpireUiState, escapeHtml, renderFleetCommissionCardHtml } from './empire-ui';
 import { asIfFlying, bindFittingEvents, bindHangarEvents, type FittingState, renderFittingHtml, renderHangarHtml, settleTrial, YARD_REACH } from './fitting-ui';
 import { keepFocus, keepInputs } from './forms';
-import { type AmountState, bindAmountEvents, getStationChoice } from './goods-move';
+import { type AmountState, bindAmountEvents, cityHere, getStationChoice } from './goods-move';
 import { icon } from './icons';
 import { bindHaulEvents, haulKey, haulStatus, type HaulUiState, renderHaulsHtml } from './haul-ui';
 import { insuranceStatus, renderInsuranceHtml } from './insurance-ui';
@@ -249,15 +250,16 @@ function lacksHtml(snap: SimStateSnapshot, place: StationPlace): string {
   if (lacks.length === 0) return '';
   const own = snap.structures.some((s) => s.id === place.id);
   const so = place.hasMarket ? '' : ' You can’t trade, refuel or repair here.';
-  return `<p class="vw-muted-note">This station has no ${lacks.join(' and no ')}.${so}${own ? ` Add ${lacks.length > 1 ? 'them' : 'one'} on the Empire screen.` : ''}</p>`;
+  return `<p class="vw-muted-note">This ${isPort(place.id) ? 'Spaceport' : 'station'} has no ${lacks.join(' and no ')}.${so}${own ? ` Add ${lacks.length > 1 ? 'them' : 'one'} on the Empire screen.` : ''}</p>`;
 }
 
 /** The line under the station's name. */
 export function stationSub(snap: SimStateSnapshot, place: StationPlace): string {
   const me = snap.multiplayer?.callsign;
-  const owner = place.ownerCallsign && place.ownerCallsign !== me ? `${place.ownerCallsign}'s station. ` : '';
+  const own = isPort(place.id) && snap.outposts.some((o) => o.port && o.hex !== undefined && portId(o.planetId, o.hex) === place.id);
+  const owner = place.ownerCallsign && place.ownerCallsign !== me && !own ? `${place.ownerCallsign}${isPort(place.id) ? '’s' : "'s station"}. ` : '';
   if (isAboard(snap.player)) return 'You are aboard as a guest';
-  return `${owner}${snap.player.dockedStationId ? `Docked in your ${HULLS[snap.player.hullId].name}` : 'You are at the controls'}${place.hasJumpRelay ? '. It has a jump relay' : ''}`;
+  return `${owner}${snap.player.dockedStationId ? `${isPort(place.id) ? 'Landed' : 'Docked'} in your ${HULLS[snap.player.hullId].name}` : 'You are at the controls'}${place.hasJumpRelay ? '. It has a jump relay' : ''}`;
 }
 
 // ---- Pages ----
@@ -313,7 +315,7 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     p.insuranceTier, p.insuredFor, Math.ceil(p.claimWaitSec / 3600),
     snap.unlockedResearch, snap.fleetShips.length, snap.chartedSystemIds.size,
     ui.empire.fleetRole, ui.empire.fleetHomeId, ui.empire.fleetTargetId, ui.empire.fleetResource,
-    snap.activeMarketPrices, snap.warehouses, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
+    snap.activeMarketPrices, snap.warehouses, cityHere(snap)?.storage, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
     snap.offers, snap.orders.map((o) => [o.id, o.remaining]),

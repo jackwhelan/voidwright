@@ -1,6 +1,6 @@
 import { isHive } from './hive-hulls';
 import { isShip, lookNumbers } from './ship-hulls';
-import { TOWN_KINDS } from './town-models';
+import { LARGE_KINDS, TOWN_KINDS } from './town-models';
 import { PROJECT_KINDS } from './project-models';
 import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource, type ShaderName } from './shaders';
 
@@ -564,7 +564,7 @@ export class Art {
   building(look: BuildingLook, style: TownStyle, night: boolean, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
     const kind = TOWN_KINDS.indexOf(look.kind) + (style.gentle ? TOWN_KINDS.length : 0);
     if (!TOWN_KINDS.includes(look.kind)) return { canvas: null, final: true }; // from a newer server
-    const size = this.sizeFor(Math.min(px, PROJECT_KINDS.includes(look.kind) ? { high: 512, medium: 384, low: 256 }[this.quality] : this.quality === 'high' ? 384 : 256));
+    const size = this.sizeFor(Math.min(px, LARGE_KINDS.includes(look.kind) ? { high: 512, medium: 384, low: 256 }[this.quality] : this.quality === 'high' ? 384 : 256));
     const prefix = `town|${kind}|${look.level}|${look.seed}|${look.worn}|${night}|${style.tint}|${style.cap}|`;
     const own = this.get({ key: prefix + size, shader: 'town', kind, w: size, h: size, q: 1, c: [0, 0, 0], v: [0, 0], t: 0, town: { ...look, night, style } });
     const shown = own ?? this.anySize(prefix, true)?.canvas ?? null;

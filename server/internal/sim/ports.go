@@ -146,6 +146,9 @@ func (w *World) landLocked(ps *PlayerSession, held bool, dt float64, stats catal
 	p.X, p.Y, p.VX, p.VY = x, y, 0, 0
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	w.pushEvent(ps, "success", "Landed at "+st.Name+".")
+	if _, op := w.colonyOfPortLocked(st.ID); op != nil {
+		planet.SeeTown(w.groundLocked(ps, op.PlanetID, true), *op.Hex)
+	}
 	w.dropOffLocked(ps, st)
 	ps.Dirty = true
 }

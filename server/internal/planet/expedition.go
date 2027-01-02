@@ -423,10 +423,10 @@ func View(g *Ground, vaultOpen, hallOpen bool, settlements []catalog.SurfaceSett
 			features[i] = f
 		}
 	}
-	// The first scan shows what others have built, but not before.
+	// The first scan shows what others have built, and so does landing there, but not before.
 	if !knows(rec, 0, knowRough) {
 		for i := range settlements {
-			if !settlements[i].Mine {
+			if !settlements[i].Mine && !knows(rec, settlements[i].Hex, knowTerrain) {
 				settlements[i].Buildings, settlements[i].Roads, settlements[i].Project, settlements[i].Monument, settlements[i].Port = nil, nil, nil, nil, nil
 			}
 		}

@@ -1,4 +1,5 @@
 import { RESOURCES } from './catalog';
+import ports from '../../server/internal/catalog/data/ports.json';
 import { RULES } from './rules';
 import type { ResourceId, SimStateSnapshot, StarSystemDef } from './types';
 
@@ -14,6 +15,10 @@ export function suggestedPay(resourceId: ResourceId, units: number, ly: number, 
 export const payBetween = (resourceId: ResourceId, units: number, a: StarSystemDef, b: StarSystemDef): number =>
   suggestedPay(resourceId, units, Math.hypot(a.x - b.x, a.y - b.y), Math.max(a.hazardLevel, b.hazardLevel));
 
+/** How much of the hold a pilot's passengers take, in m³. It is taken off the hold's size. passengerRoom in server/internal/sim/ports.go does the same. */
+export const passengerRoom = (snap: Pick<SimStateSnapshot, 'hauls'>): number =>
+  (snap.hauls?.taken ?? []).reduce((sum, j) => sum + (j.group ? j.quantity * ports.passengers.volume : 0), 0);
+
 /** What is in the hold that is not for a haul job. */
 export function ownCargo(snap: SimStateSnapshot): (id: ResourceId) => number {
   const notTheirs = haulGoods(snap);
@@ -25,6 +30,6 @@ export function haulGoods(snap: SimStateSnapshot): Partial<Record<ResourceId, nu
   const out: Partial<Record<ResourceId, number>> = {};
   const mp = snap.multiplayer;
   const moves = (mp?.contracts ?? []).filter((c) => c.kind === 'move' && c.status === 'accepted' && c.assigneeId === mp!.playerId);
-  for (const j of [...(snap.hauls?.taken ?? []), ...moves]) out[j.resourceId!] = (out[j.resourceId!] ?? 0) + (j.loaded ?? 0) - (j.delivered ?? 0);
+  for (const j of [...(snap.hauls?.taken ?? []).filter((t) => !t.group), ...moves]) out[j.resourceId!] = (out[j.resourceId!] ?? 0) + (j.loaded ?? 0) - (j.delivered ?? 0);
   return out;
 }

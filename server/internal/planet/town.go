@@ -35,6 +35,12 @@ func Settle(g *Ground, hex int) {
 	learn(g.Record, Within(hex, reach, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
 }
 
+// SeeTown shows a pilot who lands in a colony the land around it, but not what lies under it.
+func SeeTown(g *Ground, hex int) {
+	stages := catalog.Town.Stages
+	learn(g.Record, Within(hex, stages[len(stages)-1].Border+catalog.Ports.Past+3, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain)
+}
+
 // Occupied is whether something of a colony stands on a hex.
 func Occupied(op *catalog.OutpostState, hex, width int) bool {
 	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Monument != nil && op.Monument.Hex == hex || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1 ||

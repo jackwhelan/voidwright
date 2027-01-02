@@ -1,3 +1,5 @@
+import { portPads } from './port-models';
+
 /** Small drawings of what stands on a colony's hexes, seen from above and a little from the south. */
 
 type Ctx = CanvasRenderingContext2D;
@@ -25,6 +27,31 @@ export function drawBuilding(ctx: Ctx, kind: string, level: number, x: number, y
   } else {
     (DRAW[kind] ?? DRAW.warehouse)(ctx, level, night);
     for (let i = 0; i < level - 1; i++) disc(ctx, (i - (level - 2) / 2) * 0.24, 0.66, 0.08, LIT);
+  }
+  ctx.restore();
+}
+
+/** The plain drawing of a spaceport, with its pads where ships stand. */
+export function drawPort(ctx: Ctx, gentle: boolean, level: number, x: number, y: number, size: number, night: number): void {
+  const unit = Math.sqrt(7);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = '#5c6670';
+  for (let i = -1; i < 6; i++) {
+    const [cx, cy] = i < 0 ? [0, 0] : [Math.cos((i * Math.PI) / 3) * Math.sqrt(3), Math.sin((i * Math.PI) / 3) * Math.sqrt(3)];
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) ctx.lineTo(cx + 0.98 * Math.sin((k * Math.PI) / 3), cy + 0.98 * Math.cos((k * Math.PI) / 3));
+    ctx.fill();
+  }
+  disc(ctx, 0, 0, 2.1, gentle ? '#8b96a1' : DARK);
+  const pads = portPads(gentle, level);
+  const top = Math.max(...pads.map((p) => p.z));
+  if (gentle) block(ctx, -0.25, 0.1, 0.5, 0.4, (top * 0.78 + 0.4) * unit, '#dfe5ea');
+  for (const p of pads) {
+    const [px, py] = [p.x * unit, -(p.y + p.z * 0.78) * unit];
+    disc(ctx, px, py, p.r * unit * 1.15, '#ff6f9c');
+    disc(ctx, px, py, p.r * unit, night > 0.25 ? '#3a4450' : '#262e37');
   }
   ctx.restore();
 }

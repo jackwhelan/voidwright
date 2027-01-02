@@ -93,6 +93,7 @@ export interface SurfaceSettlement {
   roads?: number[];
   project?: ProjectView;
   monument?: { kind: string; hex: number };
+  port?: { hex: number; level: number };
 }
 /** What is left of a colony. */
 export interface SurfaceRuin {
@@ -102,6 +103,7 @@ export interface SurfaceRuin {
   roads?: number[];
   project?: ProjectView;
   monument?: { kind: string; hex: number };
+  port?: { hex: number; level: number };
   claim?: number; // days in which only its former owner may settle here
   mine?: boolean; // that is this player
 }

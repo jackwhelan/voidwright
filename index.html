@@ -88,6 +88,8 @@
       <!-- Main Viewport Area -->
       <main class="vw-stage">
         <canvas id="tactical-canvas" aria-label="Voidwright tactical space viewport"></canvas>
+        <!-- The city around a ship that has landed at a spaceport -->
+        <canvas id="city-canvas" class="hidden" aria-label="The city you have landed in"></canvas>
 
         <!-- Behind the menu button on a phone -->
         <div id="flight-menu" class="vw-flight-menu hidden"><div id="flight-menu-rows"></div></div>
@@ -347,7 +349,7 @@
             <div class="vw-station-cols">
               <nav class="vw-station-nav" aria-label="Station">
                 <div id="station-tabs" class="vw-station-tabs"></div>
-                <button id="btn-undock" class="vw-station-tab vw-undock" type="button"><i class="vw-ico vw-ico-md vw-ico-ui_undock" aria-hidden="true"></i><span>Undock</span></button>
+                <button id="btn-undock" class="vw-station-tab vw-undock" type="button"><i class="vw-ico vw-ico-md vw-ico-ui_undock" aria-hidden="true"></i><span id="undock-label">Undock</span></button>
               </nav>
               <div id="modal-tab-content" class="vw-modal-body"></div>
             </div>

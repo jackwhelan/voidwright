@@ -6,7 +6,8 @@ import { sellEverything } from './exchange-plan';
 import { haulGoods } from '../sim-core/hauls';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
-import { allStations, assessJumpFromSnapshot, estimateMiningFromSnapshot, formatEta, getInsuranceWarning } from '../sim-core/queries';
+import { allStations, assessJumpFromSnapshot, estimateMiningFromSnapshot, formatEta, getInsuranceWarning, portsOn, sharedStations } from '../sim-core/queries';
+import { isPort, portPlace } from '../sim-core/ports';
 import { isHeavy } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
 import type { AutomatedShip, ModularStructure, MultiplayerCommand, RemotePeerState, ResourceId, SharedModularStructure, SimCommand, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
@@ -135,6 +136,7 @@ export const localFleet = (snap: SimStateSnapshot): AutomatedShip[] =>
   snap.fleetShips.filter((s) => getAutomatedShipVisibleSystemId(s) === snap.activeSystem.star.id && (s.x !== 0 || s.y !== 0));
 
 export function structureById(snap: SimStateSnapshot, id: string | null): ModularStructure | SharedModularStructure | undefined {
+  if (isPort(id)) return sharedStations(snap).find((s) => s.id === id);
   return localStructures(snap).find((s) => s.id === id) ?? snap.structures.find((s) => s.id === id && s.systemId === snap.currentSystemId);
 }
 
@@ -202,10 +204,12 @@ const ownerOf = (own: ModularStructure | SharedModularStructure | undefined) => 
 function dockedSelection(snap: SimStateSnapshot, id: string, confirmRecycle: string | null): Selection {
   const p = snap.player;
   const aboard = isAboard(p);
+  const landed = isPort(id);
+  const others = landed ? (snap.multiplayer?.peers.filter((o) => o.dockedStationId === id).length ?? 0) : 0;
   const captain = captainOf(snap, id);
   const core = snap.activeSystem.stations.find((s) => s.id === id);
   const own = structureById(snap, id);
-  const name = core?.name ?? own?.name ?? (captain ? `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'ship'}` : 'a friend’s ship');
+  const name = core?.name ?? own?.name ?? (captain ? `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'ship'}` : landed ? 'a Spaceport' : 'a friend’s ship');
   const market = Boolean(core ?? own?.hasMarket);
   const worth = market ? sellEverything(snap).credits : 0;
   const notTheirs = haulGoods(snap);
@@ -218,22 +222,22 @@ function dockedSelection(snap: SimStateSnapshot, id: string, confirmRecycle: str
   return {
     id,
     kind: 'docked',
-    type: 'Docked',
-    icon: aboard ? 'ui_ship' : 'ui_market',
-    title: aboard ? `Aboard ${name}` : `Docked at ${name}`,
-    line: worth > 0 ? (full ? 'Your hold is full. Sell it here' : `Your hold is worth about ${money(worth)}`) : any || snap.cargoUsed > 0 ? 'You are docked' : 'Your hold is empty',
+    type: landed ? 'Landed' : 'Docked',
+    icon: aboard ? 'ui_ship' : landed ? 'ui_colony' : 'ui_market',
+    title: aboard ? `Aboard ${name}` : landed ? name : `Docked at ${name}`,
+    line: others > 0 ? `You have landed. ${others === 1 ? 'Another pilot is' : `${others} other pilots are`} here` : worth > 0 ? (full ? 'Your hold is full. Sell it here' : `Your hold is worth about ${money(worth)}`) : landed ? 'You have landed' : any || snap.cargoUsed > 0 ? 'You are docked' : 'Your hold is empty',
     facts: [],
     warnings: [],
     actions: [
-      { id: 'dock', label: aboard ? 'Open deck' : 'Open station', enabled: true, place: 'main', follow: true, intent: { kind: 'open-station' } },
-      { id: 'undock', label: 'Undock', enabled: !p.jumpTransit, place: 'side', follow: true, intent: command({ type: 'UNDOCK' }) },
+      { id: 'dock', label: aboard ? 'Open deck' : landed ? 'Open Spaceport' : 'Open station', enabled: true, place: 'main', follow: true, intent: { kind: 'open-station' } },
+      { id: 'undock', label: landed ? 'Take off' : 'Undock', enabled: !p.jumpTransit, place: 'side', follow: true, intent: command({ type: 'UNDOCK' }) },
       ...(aboard
         ? []
         : [
             { id: 'sell', label: 'Sell hold', enabled: !noSale, reason: noSale, sub: `about ${money(worth)}`, place: 'quick' as const, intent: { kind: 'sell-hold' as const } },
             { id: 'refuel', label: 'Refuel', enabled: !noFuel, reason: noFuel, sub: money(Math.min(p.credits, Math.ceil(room * FUEL_PRICE_PER_UNIT))), place: 'quick' as const, intent: command({ type: 'REFUEL' }) },
           ]),
-      ...(own ? ownerActions(snap, own, confirmRecycle) : []),
+      ...(own && !landed ? ownerActions(snap, own, confirmRecycle) : []),
     ],
     owner: ownerOf(own),
   };
@@ -246,6 +250,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   const p = snap.player;
   const sys = snap.activeSystem;
   if (p.dockedStationId && (!tid || tid === p.dockedStationId)) return dockedSelection(snap, p.dockedStationId, confirmRecycle);
+  if (isPort(tid)) tid = portPlace(tid!).planetId; // from above it is the planet
   if (!tid) return null;
   const away = (at: { x: number; y: number }) => Math.round(Math.hypot(at.x - p.x, at.y - p.y) / 10) * 10;
   const distance = (at: { x: number; y: number }): Fact => ({ label: 'Distance', value: `${away(at)}` });
@@ -337,21 +342,29 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
     const world = snap.planetInfo?.[pl.id]?.world ?? pl.classification;
     const explore: Action = { id: 'explore-pl', label: 'Explore', enabled: true, place: op ? 'more' : 'main', intent: { kind: 'planet', id: pl.id } };
     const full = snap.cargoUsed >= snap.stats.cargoCapacity;
+    const [port, ...more] = portsOn(snap, pl.id).filter((s) => s.id !== p.dockedStationId);
+    const land = (s: SharedModularStructure, first: boolean): Action => ({
+      id: first ? 'land' : `land-${s.id}`, label: first ? 'Land' : `Land at ${s.name}`, enabled: true, place: first ? 'main' : 'more', follow: true, intent: command({ type: 'DOCK', targetId: s.id }),
+    });
+    // Landing is what most come for, so it takes the large button.
+    const aside = (a: Action): Action => (port && a.place === 'main' ? { ...a, place: 'side' } : port && a.place === 'side' ? { ...a, place: 'more' } : a);
     return {
       id: tid,
       kind: 'planet',
       type: op ? `Your ${op.tier}` : 'Planet',
       icon: op?.tier === 'colony' ? 'ui_colony' : 'ui_planet',
       title: pl.name,
-      line: op ? `Your ${op.tier} · ${world}` : `${world} · ${ores}`,
+      line: `${op ? `Your ${op.tier} · ${world}` : `${world} · ${ores}`}${port ? ' · Spaceport' : ''}`,
       facts: [
         { label: 'Richness', value: `${Math.round(pl.richness * 100)}%` },
         { label: 'Main ore', value: RESOURCES[pl.primaryResource].name },
         { label: 'Second ore', value: RESOURCES[pl.secondaryResource].name },
+        ...(port ? [{ label: 'Spaceport', value: `Level ${port.level ?? 1}${port.marketTaxPercent ? `, tax ${port.marketTaxPercent}%` : ''}` }] : []),
         distance(planetSpot(pl)),
       ],
-      warnings: [],
+      warnings: port ? noDock : [],
       actions: [
+        ...(port ? [land(port, true), ...more.map((s) => land(s, false))] : []),
         ...(op
           ? ([
               { id: 'manage-pl', label: 'Manage', enabled: true, place: 'main', intent: { kind: 'empire', tab: 'outposts', holding: op.id } },
@@ -359,7 +372,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
               explore,
               ...(op.refineryLevel > 0 ? [{ id: 'refuel-pl', label: 'Refuel here', enabled: true, place: 'more', intent: command({ type: 'REFUEL_AT_OUTPOST', outpostId: op.id }) }] : []),
             ] as Action[])
-          : ([explore, { id: 'deploy-pl', label: 'Build an outpost', sub: money(cost), enabled: !why, reason: why, place: 'more', intent: command({ type: 'DEPLOY_OUTPOST', planetId: pl.id }) }] as Action[])),
+          : ([explore, { id: 'deploy-pl', label: 'Build an outpost', sub: money(cost), enabled: !why, reason: why, place: 'more', intent: command({ type: 'DEPLOY_OUTPOST', planetId: pl.id }) }] as Action[])).map(aside),
         { id: 'orbit', label: 'Fly into orbit', enabled: true, place: 'more', follow: true, intent: command(orbitPlanet(snap, pl.id)) },
       ],
     };
@@ -615,6 +628,7 @@ export function activityText(snap: SimStateSnapshot): string {
     if (est.unitsToFillCargo <= 0) return 'Your hold is full';
     return est.depletesBeforeFull ? `Mining, runs out in ${formatEta(est.secondsToDeplete / snap.timeScale)}` : `Mining, hold full in ${formatEta(est.secondsToFull / snap.timeScale)}`;
   }
+  if (p.order.type === 'DOCK' && isPort(p.order.targetId)) return 'Flying down to land';
   const words: Record<string, string> = { IDLE: '', MOVE_TO: 'Flying there', ORBIT: 'In orbit', DOCK: 'Flying to dock', MINE: 'Flying to the asteroid', ATTACK: 'Attacking', SALVAGE: 'Salvaging', MANUAL: 'You are steering' };
   return words[p.order.type] ?? plain(p.order.type);
 }

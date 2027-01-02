@@ -352,9 +352,22 @@ const NO_STATIONS: SharedModularStructure[] = [];
 export const sharedStations = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'gameStations'>): SharedModularStructure[] =>
   snap.multiplayer?.sharedStructures ?? snap.gameStations ?? NO_STATIONS;
 
-/** Every station, each one once. */
+let spaced: { of: SharedModularStructure[]; list: SharedModularStructure[] } | null = null;
+/** The same list for as long as nothing changed, as the map plans its route again with a new one. */
+function stationsInSpace(all: SharedModularStructure[]): SharedModularStructure[] {
+  if (spaced?.of !== all) spaced = { of: all, list: all.some((s) => s.planetId) ? all.filter((s) => !s.planetId) : all };
+  return spaced.list;
+}
+
+/** The spaceports on a planet that the pilot may use, their own first. */
+export const portsOn = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'gameStations' | 'outposts'>, planetId: string): SharedModularStructure[] => {
+  const mine = (s: SharedModularStructure) => snap.outposts.some((o) => o.planetId === planetId && o.hex !== undefined && s.id === `port:${planetId}:${o.hex}`);
+  return sharedStations(snap).filter((s) => s.planetId === planetId).sort((a, b) => Number(mine(b)) - Number(mine(a)));
+};
+
+/** Every station in space, each one once. Spaceports stand on planets. */
 export const allStations = (snap: StationsSeen): (ModularStructure | SharedModularStructure)[] => {
-  const shared = sharedStations(snap);
+  const shared = stationsInSpace(sharedStations(snap));
   if (!shared.length) return snap.structures;
   return snap.multiplayer ? shared : [...snap.structures, ...shared];
 };
