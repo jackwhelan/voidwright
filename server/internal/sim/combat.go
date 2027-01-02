@@ -829,7 +829,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 	sys := &inst.State
 	fire := func(x, y, dps, rng float64, color string, owner *PlayerSession, wreck bool) {
 		idx := nearestDrone(sys, x, y, rng)
-		if idx < 0 {
+		if idx < 0 || dps <= 0 {
 			return
 		}
 		dr := &sys.Drones[idx]
@@ -857,7 +857,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			r, lvl := catalog.Rules.Outpost, float64(min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
 			// An NPC's turrets leave a wreck only if a pilot helped, so nobody can wait there to be fed.
 			fire(x, y,
-				lvl*r.TurretDpsPerDefenseLevel, r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", w.players[owner.ID], !isNPC(owner.ID))
+				lvl*r.TurretDpsPerDefenseLevel*w.standingLocked(op.SystemID, op.ID), r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", w.players[owner.ID], !isNPC(owner.ID))
 		})
 	}
 	for i := range w.sharedStructures {
@@ -868,8 +868,8 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 		if st.Shield < st.MaxShield {
 			st.Shield = math.Min(st.MaxShield, st.Shield+st.MaxShield*catalog.Rules.Structure.ShieldRegenShare*dt)
 		}
-		if st.TurretDPS > 0 {
-			fire(st.X, st.Y, st.TurretDPS, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID], true)
+		if dps := st.TurretDPS * w.standingLocked(st.SystemID, st.ID); dps > 0 {
+			fire(st.X, st.Y, dps, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID], true)
 		}
 	}
 }

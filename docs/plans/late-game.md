@@ -229,11 +229,13 @@ That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give mo
 
 Built on 31 December 2026, in one piece with the battles, as Jack chose. The rules are in `server/internal/sim/raids.go`, the numbers under `raid` in `encounters.json`, and the [wiki page](../wiki/raids.md) has them for players. The rest of this chapter is the plan. What differs from it:
 
-- **No coolant.** Turrets and pylons always count in full, because Jack chose that good defences keep a place safe for good.
+- **No coolant. Defences wane instead**, and the better they are, the longer they hold. Jack decided on 2 January 2027 that nothing should be safe for good: "i dont want settlements to be able to be left totally alone indefinitely". They hold for 3.5 days and half a day more for each point of the place, then lose 10% a day. Jack chose half of the first proposal. Maintenance parts restore them from anywhere, or a governor does it from the colony's own store, which makes it part of the same chore as [maintenance](maintenance.md).
+- **More bases draw more raids**, as Jack chose: the clock runs once as fast for every 3 places, without a highest number. While a player is away it stays at 4 days, and at most 3 raids.
+- **Turrets and shields can be shot down in the fight**, and stand again after it. Jack's rule is that whoever wins on paper also wins the fight, so at least half stay up at a place with enough points, and the points still decide.
 - **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
-- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest.
-- **Repair now** never costs more than 3,000 cr, and buys the parts that are missing. One button always works.
+- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, and that no raid reward has a limit of once a day: "if the user is playing enough they should get rewarded".
+- **Repair now** has a price for each size of place, from 250 cr for an outpost to 10,000 cr for a badly damaged city, and buys the parts that are missing. Jack asked for prices that grow with the place on 2 January 2027; before, no repair cost more than 3,000 cr.
 - **Damage slows a colony's mines and Labs only.** Food, people and wages are untouched. At a station it slows the owner's own workshop jobs.
 
 Still open: phone notifications of warnings (with the [others](app-stores.md#phone-notifications)), and raids on stations' markets or services, which stay out on purpose.
@@ -276,8 +278,8 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 - **A basic outpost** will fill its stores in 6 to 9 hours, at the production plan's new and slower rates, with ore worth about 2,500 cr. One raid takes at most about 650 cr of that, or 2 hours of digging. Three take about 1,500 cr, or 3 to 5 hours.
 - **A city** digs ore worth about 29,000 cr in a 10-hour day. With one day's ore in store, one raid takes at most about 7,000 cr of it and three about 17,000. The exchange buys 36,000 cr a day from a 2-hour pilot, so even this is under half a day's sales.
 - Goods moved to a warehouse are safe, so AI haulers are also a defence.
-- With several holdings the raids spread out, because the same one is not hit twice in a row. A large empire is not raided more often than a small one.
-- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough, as long as there is coolant for the 8 hours that your holdings work without you. The Empire screen warns if there is not.
+- With several holdings the raids spread out, because the same one is not hit twice in a row. While away, a large empire is not raided more often than a small one.
+- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. They do [wane with time](#raids-as-built), and Empire shows for how many days they hold.
 
 **No raid causes a shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
 
@@ -356,7 +358,7 @@ A Spire and a [Warden](#doctrines) do not add up: a system gets 6 points from th
 
 1. The warning names the holding, the time, the strength and your points. The system appears on your map.
 2. At the end of the warning, drones arrive in 2 waves (hazard 1 and 2) or 3 waves, in the same groups as [distress calls](../wiki/combat.md#distress-calls). Hazards 4 and 5 need new groups, led by two and three Sentinels.
-3. Every pilot within 60 LY is called when the drones arrive, and can help.
+3. Every pilot within 100 LY (60 until Jack asked for more on 2 January 2027) is called when the drones arrive, and can help.
 4. Your turrets really shoot. Each wave destroyed takes its share off the raid's strength.
 5. After 10 minutes, or when no pilot has been there for 1 minute, what is left of the strength is compared with your points.
 
@@ -370,12 +372,12 @@ So one good pilot can save a badly defended holding. If you die, the raid carrie
 | 4 | 1,400 cr, 70 Combat Data |
 | 5 | 1,800 cr, 90 Combat Data |
 
-A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later ones that day still give wrecks. Turrets alone earn nothing.
+A helper has done 100 damage. Each pilot is paid for **every raid** they help to destroy, and turrets alone earn their owner a quarter ([as built](#raids-as-built)).
 
 ### Repairs
 
 - A damaged holding repairs itself in 24 working hours, which is 2 to 3 days for most players.
-- **Repair now** costs 10% of what the holding has cost you in credits, plus 2 maintenance parts (4 after heavy damage). For a basic Frontier outpost that is 232 cr.
+- **Repair now** costs more the bigger the place is ([prices](../wiki/raids.md#repairs)), plus 2 maintenance parts (4 after heavy damage). The plan had been 10% of what the holding cost.
 - It works from anywhere, and takes parts from your hold or any of your warehouses.
 
 ### NPC colonies and other people
@@ -503,10 +505,10 @@ A phone notification for a raid warning would help, but only if the player turns
 
 | | Effect for each active player in a week |
 |---|---|
-| Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets about 2, some 200 cr a day. With help for others, the average must stay near **400 cr a day**, the production plan's figure. If it is higher, rewards are cut. |
+| Raid rewards | No limit, as Jack decided. Worked out for 2 hours of play a day: 2 to 4 raids a week on up to 12 places, 660 to 7,100 cr, and about 7 on 30 places. Pilots who also fight each other's raids earn more. |
 | Strongholds | On average at most 52,500 cr, if a pilot helps to beat all three as often as they return. It was 22,500 cr until 2 January 2027 |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
-| Repairs | A sink of 200 to 3,000 cr a raid, and a steady use for maintenance parts |
+| Repairs | A sink of 250 to 10,000 cr a raid, and a steady use for maintenance parts |
 | Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
 
 A 2-hour player sells for up to 252,000 cr a week at the normal limit. Since 2 January 2027 all three strongholds together can add up to 21% to that, for pilots who already have the largest costs. They added at most 9% before.
@@ -529,7 +531,7 @@ They now bring in 7% of all new credits instead of 4%. The target is under 5%. C
 | | Server | Solo |
 |---|---|---|
 | Raids | As above | The same. Raids that came while the game was closed are worked out when you open it. |
-| Help | Pilots within 60 LY | Nobody, so defence points count 25% more |
+| Help | Pilots within 100 LY | Nobody, so defence points count 25% more |
 | Strongholds | Shared by everyone | Your own, by the same rules |
 | Relay passes | Yes | Not shown, as nobody else uses your relays |
 | Doctrines | As above | Warden and Pathfinder are stronger |
@@ -548,7 +550,7 @@ The rules live in `server/internal/sim/`, with numbers in `server/internal/catal
 
 | What | Where |
 |---|---|
-| Raid clock, raids since the last login, raid under way, last target, day of the last payment | With the player |
+| Raid clock, raids since the last login, raid under way, last target | With the player |
 | Damage and working hours left | On the outpost, colony or station |
 | Doctrines | With the player, as finished projects with a flag |
 | Passes and friends | With the owner's player record |
@@ -616,9 +618,9 @@ The ship line follows the ship plan's own steps.
 
 | Risk | Answer |
 |---|---|
-| Raids feel like a chore | Good defences end them for good at that hazard. Watch how many warnings are ignored, and slow the clock if it is most. |
+| Raids feel like a chore | Good defences end them for 5 to 14 days at that hazard, and governors keep them up. Watch how many warnings are ignored, and slow the clock if it is most. |
 | Raids are too weak to matter | Raise strength before raising losses. The limits while offline stay. |
-| Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
+| Players bait raids for rewards | The owner's clock cannot be hurried, and there is one raid at a time |
 | Strongholds become a job for the strongest few | Rewards are once a week, and 4 pilots in tier III ships can beat the near one |
 | Nobody online to help | The near stronghold can be beaten alone in a cruiser |
 | The flagship takes much longer than 225 hours | Ore is the slowest part, then research data. Cut those first. The simulator measures each change. |

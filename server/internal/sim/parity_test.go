@@ -410,7 +410,24 @@ func TestRecordedResults(t *testing.T) {
 				v := w.raidsViewLocked(ps)
 				runs = append(runs, object{"fight": fight, "report": toJSON(v.Reports[0]), "holding": toJSON(v.Holdings[op.ID]), "storage": toJSON(op.Storage), "raided": toJSON(op.Raided)})
 			}
-			check(step.Name, object{"runs": runs, "credits": ps.Player.Credits})
+			// Its defences wane, and supplies restore them.
+			ps.Raids.Peace = 1e9
+			level := op.DefenseLevel
+			op.DefenseLevel = 3
+			worn := []object{}
+			for i := range 2 {
+				if i > 0 {
+					if err := w.Dispatch(ps.ID, json.RawMessage(`{"type":"RESTORE_DEFENCES"}`)); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					w.stepRaidClockLocked(ps, 15*daySec)
+				}
+				v := w.raidsViewLocked(ps)
+				worn = append(worn, object{"holding": toJSON(v.Holdings[op.ID]), "upkeep": toJSON(v.Upkeep), "credits": ps.Player.Credits})
+			}
+			op.DefenseLevel = level
+			check(step.Name, object{"runs": runs, "credits": ps.Player.Credits, "worn": worn})
 		case "check":
 			check(step.Name, parityState(w, ps))
 		default:

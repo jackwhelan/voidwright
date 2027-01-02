@@ -55,6 +55,7 @@ type want struct {
 	use  float64
 	most int
 	own  bool // never bought
+	low  int  // sent as soon as there is less than this, or than half the most
 }
 
 // deliverSuppliesLocked fills up a colony with what its people use in SupplyHours.
@@ -100,7 +101,7 @@ func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, wants
 	for _, n := range wants {
 		most := n.most
 		want := most - op.Storage[n.id] - ps.Warehouses[op.SystemID][n.id]
-		if n.use <= 0 || want*2 <= most {
+		if n.use <= 0 || want*2 <= most && most-want >= n.low {
 			continue
 		}
 		least := (most + 3) / 4

@@ -105,7 +105,7 @@ The app can warn you while the game is closed, online and in solo. Once you have
 | Switch | Tells you |
 |---|---|
 | **Colonies in trouble** | A day before a colony [starts to fall apart](colonies.md#condition-and-maintenance), 7 days before it is in disarray, 7 days and 1 day before you [lose it](colonies.md#losing-a-colony), and when it is lost |
-| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it |
+| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it, and 2 days before your defences [wear out](raids.md#defences-wear-out) too far |
 | **Finished work** | When your research, your workshops or a big ship are done, or its shipyard waits for parts. Online, if the server sends your notifications, also when your offer on the [exchange](trading.md) is complete, or another pilot finished your contract or haul job |
 | **Quiet at night** | On at first: nothing comes from 22:00 to 08:00. Messages wait until the morning, and you hear of a raid at night the evening before |
 

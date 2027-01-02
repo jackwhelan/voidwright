@@ -10,7 +10,7 @@ import {
 } from '../src/client-view/empire-ui';
 import { createInitialMpUiState, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml } from '../src/client-view/mp-ui';
 import { renderSettingsHtml } from '../src/client-view/settings-ui';
-import { raidText, raidToShow, renderDefenceHtml } from '../src/client-view/raids-ui';
+import { raidText, raidToShow, renderDefenceHtml, renderRaidsHtml } from '../src/client-view/raids-ui';
 import { closedTo, partsOf, partsStanding, strongholdText } from '../src/client-view/strongholds-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -26,7 +26,7 @@ describe('drone raids', () => {
   const op = { id: 'outpost-1', planetId: 'x-p0', planetName: '<b>Rock</b>', systemId: 'core-1', systemName: 'X', tier: 'outpost', primaryResource: 'ferrite', secondaryResource: 'silicate', richness: 1,
     extractorLevel: 1, refineryLevel: 0, defenseLevel: 1, population: 0, fuelStock: 0, fuelCapacity: 0, storage: {}, storageCapacity: 240, buildPercent: 100, morale: 0, boostPercent: 0, boostSec: 0 } as unknown as SimStateSnapshot['outposts'][0];
   const raid = { id: 'r', holdingId: 'outpost-1', name: 'Rock', placeId: 'x-p0', systemId: 'core-1', owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3,
-    oreAtRisk: 24, slower: 50, credits: 1000, paid: false, damageDone: 0, damageNeed: 100 };
+    oreAtRisk: 24, slower: 50, credits: 1000, damageDone: 0, damageNeed: 100 };
   const st = createInitialEmpireState();
   const view = (over: Partial<NonNullable<SimStateSnapshot['raids']>>, more: Partial<SimStateSnapshot> = {}): SimStateSnapshot => ({
     ...start, outposts: [op], raids: { raids: [], nextMin: 0, awayMin: 0, holdings: { 'outpost-1': { points: 3, need: 8 } }, reports: [], ...over }, ...more });
@@ -46,6 +46,17 @@ describe('drone raids', () => {
     expect(adds(['fortified_outposts'])).toContain('each level of its defences adds 4');
   });
 
+  it('says how long defences hold, and restores them with one button', () => {
+    const d = (over: object, upkeep?: NonNullable<SimStateSnapshot['raids']>['upkeep']) => renderDefenceHtml(view({ holdings: { 'outpost-1': { points: 9, need: 8, full: 9, safeDays: 18, ...over } }, upkeep }), 'outpost-1', 'outpost', String);
+    expect(d({})).toContain('9 of 8, safe for 18 days');
+    expect(d({})).not.toContain('data-emp-restore');
+    expect(d({ kept: true })).toContain('Your governor keeps its defences up');
+    const cost = { places: 2, credits: 216, parts: 3, boughtParts: 1 };
+    expect(d({ points: 7, safeDays: 0 }, cost)).toMatch(/7 of 8<\/span>\. Worn from 9.*Restore all defences \(216 cr and 2 parts of yours\)/s);
+    expect(d({ points: 7, safeDays: 0 }, cost)).not.toContain('keeps it safe');
+    expect(raidText({ ...raid, arrived: true, turrets: 3, down: 1 }, true, '')).toContain('1 of 3 turrets and shields are down until it is over.');
+  });
+
   it('shows the last raids, the next one, and one button to repair', () => {
     const report = { name: '<b>Rock</b>', systemId: 'core-1', systemName: 'X', holdingId: 'outpost-1', points: 3, need: 8, slower: 50, lost: { ferrite: 50 } };
     const damaged = { ...op, raided: { slower: 50, repairSec: 86400 } };
@@ -55,6 +66,7 @@ describe('drone raids', () => {
     expect(html).not.toContain('<b>Rock');
     expect(html).toContain('Lost 50 Ferrite Ore');
     expect(html).toContain('about 12 hours of play');
+    expect(renderRaidsHtml(view({ reports: [{ ...report, points: 8, slower: 0, lost: {}, paid: 250 }] }), (t) => t)).toContain('Nothing was lost, and you earned 250 cr.');
     expect(html).toContain('about 2 days');
     expect(html.split('data-emp-mend').length).toBe(2);
     expect(html).toContain('Repair now (500 cr and 3 parts of yours)');
