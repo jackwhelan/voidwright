@@ -403,7 +403,7 @@ A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later o
 | Question | Jack's choice |
 |---|---|
 | Who can beat the far one? | **Only with a capital ship there** |
-| The reward? | **Twice as much**, and **shared by damage** instead of the same for everyone |
+| The reward? | **Twice the goods, the same credits**, and **shared by damage** instead of the same for everyone. Jack first chose twice as much of everything, and took back the credits when they [were measured](#effect-on-the-economy) |
 | When is it whole again? | After **5 minutes** without a pilot, not 2 |
 | When does the next one appear? | After **3 days**, not 7, still somewhere else |
 
@@ -488,22 +488,23 @@ A phone notification for a raid warning would help, but only if the player turns
 | | Effect for each active player in a week |
 |---|---|
 | Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets about 2, some 200 cr a day. With help for others, the average must stay near **400 cr a day**, the production plan's figure. If it is higher, rewards are cut. |
-| Strongholds | On average at most 105,000 cr, if a pilot helps to beat all three as often as they return. It was 22,500 cr until 2 January 2027 |
+| Strongholds | On average at most 52,500 cr, if a pilot helps to beat all three as often as they return. It was 22,500 cr until 2 January 2027 |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
 | Repairs | A sink of 200 to 3,000 cr a raid, and a steady use for maintenance parts |
 | Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
 
-A 2-hour player sells for up to 252,000 cr a week at the normal limit. Since 2 January 2027 all three strongholds together can add up to 42% to that, for pilots who already have the largest costs. They added at most 9% before.
+A 2-hour player sells for up to 252,000 cr a week at the normal limit. Since 2 January 2027 all three strongholds together can add up to 21% to that, for pilots who already have the largest costs. They added at most 9% before.
 
-**Measured on 2 January 2027** with `simulate-economy`, 10 players for 90 days. For this test only, every scripted pilot with an Aegis won an average reward from the near and the middle stronghold each time they returned, for an hour and a half of play and no fuel. So this is close to the most it can do:
+**Measured on 2 January 2027** with `simulate-economy`, 10 players for 90 days. For this test only, every scripted pilot with an Aegis won an average reward from the near and the middle stronghold each time they returned, for an hour and a half of play and no fuel. Only the credits were counted: selling the goods of both would add about 6,000 cr to each 12,500, but they are worth more for research and modules. So this is close to the most the credits can do:
 
 | Strongholds | Runs | Growth a week over 28 days | Credits for each pilot at the end |
 |---|---|---|---|
 | None | 6 | 1.5 to 20.4%, 7.7% on average | 15,500 |
 | 12,500 cr every 7 days, as before | 3 | 2.3 to 8.2%, 5.2% on average | 14,500 |
-| 25,000 cr every 3 days, as now | 6 | 9.1 to 21.0%, **15.0% on average** | **29,200** |
+| 12,500 cr every 3 days, **as now** | 6 | -0.2 to 14.5%, **9.1% on average** | **18,200** |
+| 25,000 cr every 3 days, not built | 6 | 9.1 to 21.0%, 15.0% on average | 29,200 |
 
-They then bring in 13% of all new credits instead of 4%. The target is under 5%. Chance alone moves single runs by up to 14 points, but all six runs with the new rewards are above 9%. What would bring it down again, if real players show the same: a longer wait for the next one, or more of the reward in Hive cores and relics and less in credits.
+They now bring in 7% of all new credits instead of 4%. The target is under 5%. Chance alone moves single runs by up to 14 points, so the difference from no strongholds at all is too small to be sure of. If real players show too much growth, a longer wait for the next one is the next thing to try.
 
 **Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses at most about 650 cr of ore to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 

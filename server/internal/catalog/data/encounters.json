@@ -231,7 +231,7 @@
         "label": "Near", "look": "comb", "hazard": 3, "minLY": 150, "maxLY": 350,
         "pylonAt": [[0.44, 0.6], [0.44, -0.6], [-0.44, 0.6], [-0.44, -0.6]], "hangarAt": [[0.6, 0], [-0.6, 0]],
         "pilots": 4, "minDamage": 3000, "strength": 1,
-        "credits": 10000, "cores": 6, "relics": 2, "goods": { "data_combat": 240, "aetherite": 80 },
+        "credits": 5000, "cores": 6, "relics": 2, "goods": { "data_combat": 240, "aetherite": 80 },
         "extra": ["scout", "swarm", "swarm"],
         "phases": [
           { "everySec": 28, "launch": [["scout", "scout", "mender"], ["swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "scout", "warden"]] },
@@ -243,7 +243,7 @@
         "label": "Middle", "look": "husk", "hazard": 4, "minLY": 250, "maxLY": 550,
         "pylonAt": [[0.52, 0.72], [0.52, -0.72], [-0.52, 0.72], [-0.52, -0.72]], "hangarAt": [[0.73, -0.06], [-0.75, 0.03]],
         "pilots": 6, "minDamage": 4000, "strength": 1.5,
-        "credits": 15000, "cores": 8, "relics": 2, "goods": { "data_combat": 360, "aetherite": 120 },
+        "credits": 7500, "cores": 8, "relics": 2, "goods": { "data_combat": 360, "aetherite": 120 },
         "extra": ["scout", "marksman", "swarm", "swarm"],
         "phases": [
           { "everySec": 27, "launch": [["scout", "scout", "mender", "warden"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "marksman", "sentinel"]] },
@@ -255,7 +255,7 @@
         "label": "Far", "look": "crown", "hazard": 4, "minLY": 550, "maxLY": 950,
         "pylonAt": [[0.64, 0.64], [0.64, -0.64], [-0.64, 0.64], [-0.64, -0.64]], "hangarAt": [[0.78, 0], [-0.78, 0]],
         "pilots": 11, "minDamage": 5000, "strength": 2.2, "seal": 4000,
-        "credits": 20000, "cores": 12, "relics": 4, "goods": { "data_combat": 500, "aetherite": 160 },
+        "credits": 10000, "cores": 12, "relics": 4, "goods": { "data_combat": 500, "aetherite": 160 },
         "extra": ["scout", "marksman", "swarm", "swarm"],
         "phases": [
           { "everySec": 26, "launch": [["scout", "scout", "mender", "sentinel"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "warden", "marksman", "marksman"]] },

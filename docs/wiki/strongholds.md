@@ -62,13 +62,13 @@ More pilots bring more to share. Each pilot who did 20,000 damage or more adds o
 | | Near | Middle | Far |
 |---|---|---|---|
 | Damage you must do | 3,000 | 4,000 | 5,000 |
-| One reward: credits | 10,000 | 15,000 | 20,000 |
+| One reward: credits | 5,000 | 7,500 | 10,000 |
 | [Hive cores](ships.md#tier-iv-modules) | 6 | 8 | 12 |
 | Relics | 2 | 2 | 4 |
 | Combat Data | 240 | 360 | 500 |
 | Aetherite | 80 | 120 | 160 |
 
-For example, a Monolith that does half of the damage at the far one, with three friends who do 50,000 each, gets half of four rewards: 40,000 credits, 24 Hive cores and 8 relics. Each friend gets a sixth: 13,333 credits, 8 Hive cores and 2 or 3 relics. What can't be split evenly goes to those who are closest to one more.
+For example, a Monolith that does half of the damage at the far one, with three friends who do 50,000 each, gets half of four rewards: 20,000 credits, 24 Hive cores and 8 relics. Each friend gets a sixth: 6,667 credits, 8 Hive cores and 2 or 3 relics. What can't be split evenly goes to those who are closest to one more.
 
 Goods go to your warehouse at Cradle Prime. All these pilots, however much damage they did, have **no drone raids for 7 days**, also while they are away, and a raid already on its way to them turns back.
 

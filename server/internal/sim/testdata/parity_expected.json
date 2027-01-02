@@ -61,7 +61,7 @@
     ],
     "trip": 1
    },
-   "earned": 77555,
+   "earned": 60055,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -1965,7 +1965,7 @@
     ],
     "trip": 1
    },
-   "earned": 77880,
+   "earned": 60380,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -13859,7 +13859,7 @@
     ],
     "trip": 1
    },
-   "earned": 67630,
+   "earned": 50130,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -19292,7 +19292,7 @@
     ],
     "trip": 1
    },
-   "earned": 77880,
+   "earned": 60380,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -28762,7 +28762,7 @@
   },
   "a stronghold taken apart": {
    "beaten": true,
-   "credits": 165300,
+   "credits": 157800,
    "goods": {
     "aetherite": 160,
     "alloy": 65,
@@ -30155,7 +30155,7 @@
     ],
     "trip": 1
    },
-   "earned": 77880,
+   "earned": 60380,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -35950,7 +35950,7 @@
     ],
     "trip": 1
    },
-   "earned": 77280,
+   "earned": 59780,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -66313,7 +66313,7 @@
     ],
     "trip": 1
    },
-   "earned": 77280,
+   "earned": 59780,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -82608,7 +82608,7 @@
   },
   "the far stronghold, in a capital ship": {
    "beaten": true,
-   "credits": 185300,
+   "credits": 167800,
    "goods": {
     "aetherite": 320,
     "alloy": 65,
@@ -82929,7 +82929,7 @@
     ],
     "trip": 1
    },
-   "earned": 65355,
+   "earned": 47855,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
