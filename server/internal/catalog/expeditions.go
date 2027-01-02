@@ -170,6 +170,16 @@ type ExpeditionData struct {
 		WayPercent       int     `json:"wayPercent"`   // of these sites that are ways down
 		EntryPower       int     `json:"entryPower"`
 	} `json:"rules"`
+	Boat struct {
+		WorkSec     float64 `json:"workSec"`     // between two things that a crew by itself does
+		HoldPerSlot float64 `json:"holdPerSlot"` // m³ of a ship's hold for one more slot of equipment
+		MostSlots   int     `json:"mostSlots"`
+		Reserve     int     `json:"reserve"` // power they keep for ground that is worse than it looked
+		SiteWorth   float64 `json:"siteWorth"`
+		OreWorth    float64 `json:"oreWorth"`
+		HexWorth    float64 `json:"hexWorth"`
+		GoalWorth   float64 `json:"goalWorth"` // times as much for what their goal asks
+	} `json:"boat"`
 	Cave struct {
 		Width      int `json:"width"`
 		Height     int `json:"height"`
@@ -211,6 +221,9 @@ var (
 func validateExpeditions() error {
 	d := Expeditions
 	if err := requireNonZero(d.Rules); err != nil {
+		return err
+	}
+	if err := requireNonZero(d.Boat); err != nil {
 		return err
 	}
 	if err := requireNonZero(d.Cave); err != nil {
@@ -336,6 +349,14 @@ type CrewPack struct {
 	Crew  []int          `json:"crew"`
 	Items map[string]int `json:"items"`
 	Goal  string         `json:"goal"`
+	Boat  int            `json:"boat,omitempty"` // the ship from the hangar that takes them
+}
+
+// CrewBoat is a ship in the hangar that can take a crew down.
+type CrewBoat struct {
+	ShipID int     `json:"shipId"`
+	Slots  int     `json:"slots"` // for equipment
+	Speed  float64 `json:"speed"`
 }
 
 // CrewView is what the client shows of it.
@@ -348,6 +369,7 @@ type CrewView struct {
 	Gear       map[string]int   `json:"gear"`
 	Last       *CrewPack        `json:"last"`
 	Memorial   []string         `json:"memorial"`
+	Boats      []CrewBoat       `json:"boats,omitempty"` // on a ship that can send them
 }
 
 type CrewMemberView struct {

@@ -858,6 +858,7 @@ type PlayerState struct {
 	ClaimWaitSec     float64           `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown
 	JumpSpool        *JumpSpoolState   `json:"jumpSpool"`
 	JumpTransit      *JumpTransitState `json:"jumpTransit"`
+	Boat             *Boat             `json:"boat"` // in flight with a crew
 	EmergenceFlash   float64           `json:"emergenceFlash"`
 	HazardDamageRate float64           `json:"hazardDamageRate"`
 	AmbushSystemID   string            `json:"ambushSystemId"` // where the risk was built up
@@ -896,10 +897,19 @@ type Ship struct {
 	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
 	Place   *ShipPlace `json:"place,omitempty"`
 	Carries Hangar     `json:"carries,omitempty"`
+	Away    bool       `json:"away,omitempty"` // down on a planet with a crew, or on its way. Its place in the hangar is kept.
 	Crew    int        `json:"crew,omitempty"` // of a heavy ship, once hired
 	// A heavy ship that was beaten stays where it was, and nobody can fly it until it is repaired.
 	Crippled bool          `json:"crippled,omitempty"`
 	Helpers  []RelayHelper `json:"helpers,omitempty"` // who brought parts when it was built
+}
+
+// Boat is a small ship from a hangar while it flies a crew between a big ship and a planet.
+type Boat struct {
+	HullID HullID  `json:"hullId"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Angle  float64 `json:"angle"`
 }
 
 // Hangar lists the ships inside another by their IDs, the one that came in last at the end. Saves from when

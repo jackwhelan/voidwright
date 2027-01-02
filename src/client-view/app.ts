@@ -102,6 +102,7 @@ import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RelayRoad, rela
 import { flightMenuHtml, menuBadge, placeText, topStatsHtml } from './flight-ui';
 import { nearby, nearbyHtml, nearbyKey } from './nearby';
 import { type Action, activityText, inspectorHtml, localFleet, plain, roadSummary, routeSummary, type Selection, selectInSystem, selectStar, stillOffered, structureById, tapBarHtml } from './selection';
+import { BoatScreen, boatText } from './boat-ui';
 import { captainOf, isAboard } from './deck-ui';
 import { marketSub, sellEverything } from './market-ui';
 import { drawPage, drawTabs, newStationState, pageAbove, pageTitle, pageToShow, type StationActs, stationKey, type StationPage, type StationPlace, stationSub, type StationUi } from './station-ui';
@@ -187,6 +188,7 @@ export class VoidwrightApp {
   /** A notification about this game was tapped, so Empire opens with it. */
   private tapped: AlertGame | null = null;
   private planetScreen: PlanetScreen;
+  private boatScreen!: BoatScreen;
   private cityView: CityView;
   private combat: CombatControls;
   private digView: DigView;
@@ -321,6 +323,11 @@ export class VoidwrightApp {
 
     this.cityView = new CityView(this.renderer.art, (cmd) => this.dispatch(cmd), () => this.graphics.calm, () => this.openDeck());
     this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd), this.renderer.art, () => this.graphics.calm);
+    this.boatScreen = new BoatScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd), (id) => this.openPlanet(id), (id) => {
+      const systemId = id.slice(0, id.lastIndexOf('-p'));
+      const system = starById(this.transport.getSnapshot().knownStars, systemId)?.name ?? systemId;
+      return { planet: planetName(system, id), system };
+    });
     this.combat = new CombatControls(
       (cmd) => this.dispatch(cmd),
       (x, y) => {
@@ -393,6 +400,7 @@ export class VoidwrightApp {
   }
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
+    if (this.boatScreen?.asks(cmd)) return;
     if (NEW_COURSE.has(cmd.type)) this.pageOnDock = null;
     // A docked ship stays where it is until it is told to leave.
     const docked = this.transport.getSnapshot().player.dockedStationId;
@@ -1084,6 +1092,7 @@ export class VoidwrightApp {
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
     else if (this.isCrewAwayOpen()) this.closeCrewAway();
+    else if (this.boatScreen.isOpen) this.boatScreen.back();
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) {
       if (empireBack(this.transport.getSnapshot(), this.empireState)) this.renderEmpireModal(this.transport.getSnapshot(), true);
@@ -1287,7 +1296,8 @@ export class VoidwrightApp {
     });
     document.getElementById('btn-rover')?.addEventListener('click', () => {
       const e = this.transport.getSnapshot().expedition;
-      if (e?.waitHours) this.openCrewAway();
+      if (e?.ship) this.boatScreen.open();
+      else if (e?.waitHours) this.openCrewAway();
       else if (e) this.openPlanet(e.planetId);
     });
     document.getElementById('btn-close-crew')?.addEventListener('click', () => this.closeCrewAway());
@@ -1614,6 +1624,7 @@ export class VoidwrightApp {
         this.closeMpModal();
         this.closeLandmark();
         this.closeCrewAway();
+        this.boatScreen.close();
         this.closeMobileSheet();
         this.closeLegend();
         if (this.commsOpen) {
@@ -1655,7 +1666,7 @@ export class VoidwrightApp {
 
   /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
   private closePages(): boolean {
-    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen() || this.boatScreen.isOpen;
     this.people.close();
     this.sky.close();
     this.planetScreen.close();
@@ -1663,6 +1674,7 @@ export class VoidwrightApp {
     if (this.mpModalOpen) this.closeMpModal();
     this.closeLandmark();
     this.closeCrewAway();
+    this.boatScreen.close();
     if (this.commsOpen) this.toggleCommsDrawer();
     return open;
   }
@@ -2651,9 +2663,10 @@ export class VoidwrightApp {
     if (this.empireModalOpen) this.renderEmpireModal(snap, forceLists);
     if (this.commsOpen) this.renderCommsDrawer(snap, forceLists);
     this.planetScreen.update(snap);
+    this.boatScreen.update();
     const trip = snap.expedition;
     document.getElementById('btn-rover')?.classList.toggle('hidden', !trip || this.planetScreen.isOpen);
-    this.setText('btn-rover', trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
+    this.setText('btn-rover', trip?.ship ? boatText(trip) : trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
     if (!trip?.waitHours) this.closeCrewAway();
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
@@ -3462,6 +3475,7 @@ export class VoidwrightApp {
       },
       stale: () => (this.lastModalKey = ''),
       openPage: (page) => this.openStationPage(page),
+      openCrew: () => this.boatScreen.open(),
       openEmpire: (tab) => this.openEmpireModal(tab),
       make: (gear) => this.openWorkshopFor(gear),
       showOnMap: (id) => this.showOnMap(id),
