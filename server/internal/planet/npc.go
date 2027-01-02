@@ -39,6 +39,7 @@ func BuildNPCTown(op *catalog.OutpostState, s *Surface, hazard int, others []*ca
 		op.Hex, op.Buildings, op.Roads = &at.hex, nil, nil
 		if op.SiteGrowth = GroundGrowth(s, at.hex); layOut(op, s, hazard, others) {
 			Rebuild(op, s)
+			AddPort(op, s, others)
 			return true
 		}
 	}
@@ -166,6 +167,7 @@ func RaiseStage(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostS
 	}
 	op.Stage, op.Buildings = next.Stage, next.Buildings
 	rebuildProtected(op, s)
+	AddPort(op, s, others)
 }
 
 // rebuildProtected keeps the protection that one taken over from a player got without buildings.

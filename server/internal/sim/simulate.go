@@ -51,6 +51,8 @@ type SimulateOptions struct {
 	Monuments bool
 	// NoWards leaves the wards out of everyone's plans, to see what they change.
 	NoWards bool
+	// NoPorts has nobody build a spaceport.
+	NoPorts bool
 	// Run gives another set of dice and other hours of play in the same galaxy.
 	Run int
 	// Plan makes the pilots live by the prices in docs/plans/. Only SimulatePlans sets it, because the rules must match.
@@ -83,6 +85,7 @@ type SimDay struct {
 	FleetShips int   `json:"fleetShips"`
 	Colonies   int   `json:"colonies"`
 	Cities     int   `json:"cities"`
+	Ports      int   `json:"ports"`
 	Allowance  int   `json:"allowance"` // percent of normal
 	Research   int   `json:"research"`  // projects finished by everyone
 }
@@ -294,6 +297,9 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 			for _, op := range b.ps.Outposts {
 				if op.Tier == catalog.OutpostTierColony {
 					end.Colonies++
+					if op.Port != nil {
+						end.Ports++
+					}
 					if op.Stage == len(catalog.Town.Stages)-1 {
 						end.Cities++
 					}
@@ -1403,7 +1409,7 @@ func (r *SimulateResult) Print(out io.Writer) {
 		p("Relics left to find", fmt.Sprintf("%d of %d", r.RelicsLeft, r.RelicsAtStart))
 		p("Relics found", fmt.Sprint(r.RelicsFound))
 		p("projects per player", fmt.Sprintf("%.1f of %d", float64(end.Research)/float64(r.Options.Players), len(catalog.ResearchTree)))
-		p("AI ships / colonies", fmt.Sprintf("%d / %d, %d of them cities", end.FleetShips, end.Colonies, end.Cities))
+		p("AI ships / colonies", fmt.Sprintf("%d / %d, %d of them cities, %d with a Spaceport", end.FleetShips, end.Colonies, end.Cities, end.Ports))
 		for _, w := range r.Wealth {
 			p("Median "+w.Kind, commas(w.MedianCredits)+" cr", fmt.Sprintf("(%d)", w.Players))
 		}

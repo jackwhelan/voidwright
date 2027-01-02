@@ -42,7 +42,7 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 			next.Population = stageOf(&next).People * share
 			next.Buildings, next.Roads = slices.Clone(op.Buildings), slices.Clone(op.Roads)
 			if clear {
-				next.Buildings, next.Roads = nil, nil
+				next.Buildings, next.Roads, next.Port = nil, nil, nil
 				if op.Monument != nil { // beside the Hub, or nothing would join it
 					next.Monument = nil
 					for _, hex := range Neighbors(*op.Hex, s.Width, s.Height, true) {
@@ -55,6 +55,11 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 			}
 			if !layOut(&next, s, hazard, others) {
 				continue
+			}
+			if op.Port != nil && next.Port == nil { // it stood where it is cut off now
+				if hex := PortSpot(&next, s, others); hex >= 0 {
+					next.Port = &catalog.Port{Hex: hex, Level: 1, Access: op.Port.Access, Tax: op.Port.Tax}
+				}
 			}
 			*op = next
 			Rebuild(op, s)

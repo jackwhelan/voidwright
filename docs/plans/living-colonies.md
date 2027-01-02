@@ -43,7 +43,7 @@ Every building has 3 levels. Level 2 costs 1.6 times as many credits and twice t
 | **Park** | 600 cr, 4 glass | 0 | – | +2 / 3 / 4 morale, double beside water or a Habitat |
 | **Warehouse** | 700 cr, 8 plate | -1 | 40 / 90 / 160 | 400 / 900 / 1,600 m³ |
 | **Market Hall** | 1,200 cr, 6 glass, 4 plate | -1 / -2 / -3 | 40 / 90 / 160 | +10 / 18 / 25% wages. One to a colony. |
-| **Spaceport** (Town) | 3,000 cr, 12 plate, 4 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Pilots can dock and trade. One to a colony. |
+| **Spaceport** (Town) | [Built](spaceports.md#what-was-built), for 12,000 cr, 40 plate, 20 hull frames, 10 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Pilots can dock and trade. One to a colony. |
 | **Turret** | 1,200 cr, 6 plate, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | 14 / 28 / 42 damage a second to drones |
 | **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. Adding a ward cancels 1 or 2 more. |
 
@@ -259,7 +259,7 @@ What the ship building plan can rely on:
 
 ## Spaceports
 
-A Spaceport makes the colony a public place to dock, with fuel, repairs, a warehouse and market orders. It works like a station with a Market tile, so tax and access follow the same rules. Pilots can sell supplies straight into the colony's repeat orders.
+**Built.** [Spaceports](spaceports.md) have a plan of their own, which says what they do and what was built.
 
 ## On a phone
 

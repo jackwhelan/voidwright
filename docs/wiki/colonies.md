@@ -118,6 +118,7 @@ You can tell buildings apart on the ground without tapping them. Each keeps one 
 | **Park** | Trees and grass | A pond, then a fountain and more trees |
 | **Turret** | A gun on a red ring | A second barrel and a wall, then bastions |
 | **Storm Shield** | A violet pylon in a bubble | More rings |
+| **[Spaceport](#spaceport)** | Seven hexes with ships on pads: towers on gentle worlds, a harbour in the ground on harsh ones | More pads, and more ships coming and going |
 
 **The style follows the planet.** Garden, Ocean, Tidal Arid and Precursor Worlds have towers, trees and open parks. The six harsher worlds have domes and greenhouses. Most worlds add their own colours, such as snow on the roofs of a Cryo-Crust. On a Gas Dwarf the whole town floats.
 
@@ -172,6 +173,44 @@ What a full City needs of its 36 places:
 **Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a few sparks, and a City a wide web of streets. Parts of the web go dark when the colony [is not doing well](#seeing-how-a-colony-is-doing).
 
 **Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
+
+### Spaceport
+
+A Town or a City can build one **Spaceport**. Then ships land right in your city: yours, other pilots', and visitors from all over. You can trade and find [jobs](hauling.md) there without building a station.
+
+| Level | Price | Goods | Power | Jobs | While visitors come |
+|---|---|---|---|---|---|
+| 1 | 12,000 cr | 40 Ferrite Plate, 20 Hull Frames, 10 Circuitry | 3 | 40 | People come 25% faster, wages +10% |
+| 2 | 19,200 cr | 80 Ferrite Plate, 40 Hull Frames, 20 Circuitry | 4 | 90 | 50% faster, wages +18% |
+| 3 | 31,200 cr | 120 Ferrite Plate, 60 Hull Frames, 30 Circuitry | 5 | 160 | 75% faster, wages +25% |
+
+As with other buildings, the planet and your research change the price.
+
+1. Open the planet of your colony, tap **Spaceport**, then **Choose a place**.
+2. Places for its middle glow, and the nearest is already chosen. Tap another if you like, then press **Build it here**.
+
+**What it looks like** depends on the world. On Garden, Ocean, Tidal Arid and Precursor Worlds, ships dock at towers high above the streets. On the six harsher worlds they sink into a harbour dug into the ground. Each level adds to it.
+
+**Landing**
+
+- Tap the planet in space and press **Land**. Your ship comes down into the city and stands on a pad, beside those of other pilots who are there. Tap the city, or **Open Spaceport**, for the market, your ship and jobs. **Take off** brings you back to space beside the planet.
+- It works like a station with a [market](stations.md#parts): trading, fuel, repairs, fitting and your [warehouse](trading.md#warehouses). It has no shipyard and no workshop.
+- You are as safe there as at any station. Cruisers and capital ships stay in orbit, and you come down in a shuttle.
+- Landing also shows you the ground around the city, if you have never scanned the planet.
+
+**Visitors** come by themselves, as long as the colony has every [supply](#supplies) it needs and its [condition](#condition-and-maintenance) is at least 50. Otherwise they stay away, and so does what they bring.
+
+**Passengers** wait at every Spaceport. See [Passengers](hauling.md#passengers).
+
+**Moving goods:** land in your own city and open **Trade**, then **Your city's storage**. You can move anything between the city and your warehouse in that system, without carrying it in your hold.
+
+- **The ground:** it needs a hex you can build on and the six around it with nothing on them. Those six may be mountain or water. The middle can be up to two hexes outside your border, and it has to touch the rest of the city.
+- **It takes none of your building places.** It does need power, and its levels count for [Maintenance Parts](#condition-and-maintenance) and wages like those of a building.
+- **Who may land:** everyone, until you tap the Spaceport and choose **Friends** or **Only you**. Pilots who are already there can stay until they take off.
+- **Tax:** land there and open **Trade** to take up to 10% of what other pilots trade there. It works like the [tax of a station](stations.md#access-tolls-and-tax-multiplayer).
+- **It can't be moved.** Take it down and half of the credits and goods come back.
+- **[Raids](raids.md)** never close it.
+- **If you lose the colony,** the Spaceport stays with it and is open to everyone, without tax. It is yours again if you [win the colony back](#winning-a-colony-back).
 
 ### Grand projects
 
@@ -239,6 +278,7 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - You can settle on the same planet, at least 6 hexes away. Their land stays theirs.
 - Their turrets shoot at drones near the planet, so one in a dangerous system is a place to run to. What they destroy without your help leaves no wreck.
 - Nothing can attack or destroy them.
+- Towns and Cities nearly all have a [Spaceport](#spaceport) where anyone can land, trade and find [passengers](hauling.md#passengers), with no tax. A few have no room for one. One that grows into a Town builds its own.
 
 **They buy supplies.** Fly there with [supplies](#supplies) in your hold, open the planet, tap **Trade with** the colony's name and press **Trade** (or **Sell**) beside one. Choose how many with the slider. You need not land.
 
@@ -313,9 +353,9 @@ Below is a line for each part of the colony. Red can't wait, amber can. Tap a li
 | **Buildings**, **Storage** | How many there are, how full it is, and when the colony can grow into the next stage |
 | Your governor, or **Choose a governor** | When the next [council](#governors) is due, or what your people [ask you](#events) |
 
-**People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes and [supplies](#supplies). The planet, the ground nearby and morale change that. If homes are removed, those without one slowly leave.
+**People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes and [supplies](#supplies). The planet, the ground nearby, morale and visitors at a [Spaceport](#spaceport) change that. If homes are removed, those without one slowly leave.
 
-**Wages** bring about 4 cr an hour for each 100 people, less 1 cr for each level of its buildings. The planet and morale change them. They go straight to your wallet. A colony is worth having for its ore and data, not for its wages.
+**Wages** bring about 4 cr an hour for each 100 people, less 1 cr for each level of its buildings. The planet, morale and visitors at a [Spaceport](#spaceport) change them. They go straight to your wallet. A colony is worth having for its ore and data, not for its wages.
 
 **Market:** colonies raise ore prices in their system, more so as they grow.
 

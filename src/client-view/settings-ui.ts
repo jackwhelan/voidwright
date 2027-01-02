@@ -26,6 +26,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
   ['Colonies and planets', [
     ['colony', 'Found or grow a colony', 'Founds one in this system. Each further tap moves your colonies here up a stage, with people and supplies'],
     ['project', 'Finish a grand project', 'Builds one in your City here, or finishes the one you began. Each further tap shows the next kind'],
+    ['port', 'Build a Spaceport', 'In your Town or City here, at once. Each further tap raises its level. Then open the planet and tap Land'],
     ['monument', 'Raise a monument here', 'Free and at once. Each further tap shows the next kind'],
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
@@ -46,7 +47,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 ];
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
-  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station',
+  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station', port: 'ui_ship',
   monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan',
 };
 

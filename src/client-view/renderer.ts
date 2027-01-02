@@ -27,6 +27,7 @@ import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './stronghol
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
 import { mapSize } from '../sim-core/planets';
+import { isPort, portPlace } from '../sim-core/ports';
 import { planetCount } from '../sim-core/universe';
 import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
 
@@ -143,7 +144,10 @@ export function orbitPlanet(snap: SimStateSnapshot, id: string): { type: 'ORBIT'
 /** How many big ships are drawn beside one station. The rest are a number. */
 const MOORED_SHOWN = 3;
 
-/** Heavy ships without a pilot, with those that are moored drawn beside their station instead of on it. */
+const planetPos = (pl: PlanetBody) => ({ x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius });
+
+/** Heavy ships without a pilot, with those that are moored drawn beside their station instead of on it,
+ *  and those whose pilot landed in orbit of that planet. */
 export function vesselSpots(sys: SimStateSnapshot['activeSystem']): Vessel[] {
   const moored: Record<string, number> = {};
   return (sys.vessels ?? []).flatMap((v) => {
@@ -152,7 +156,10 @@ export function vesselSpots(sys: SimStateSnapshot['activeSystem']): Vessel[] {
     if (n > MOORED_SHOWN) return [];
     const at = Math.PI * (0.1 + 0.55 * n);
     const off = 95 + Math.max(0, sizeOf(v.hullId) - 3.4) * 22; // the longest ones would cover the station
-    return [{ ...v, x: v.x + Math.cos(at) * off, y: v.y + Math.sin(at) * off, angle: at + Math.PI / 2 }];
+    const pl = isPort(v.stationId) ? sys.planets.find((p) => p.id === portPlace(v.stationId!).planetId) : undefined;
+    const { x, y } = pl ? planetPos(pl) : v;
+    const away = off + (pl?.radius ?? 0);
+    return [{ ...v, x: x + Math.cos(at) * away, y: y + Math.sin(at) * away, angle: at + Math.PI / 2 }];
   });
 }
 
@@ -2669,17 +2676,13 @@ export class TacticalRenderer {
       vesselSpots(s).find((x) => x.id === id) ??
       captainOf(snap, id);
     if (base) return base;
+    const planet = isPort(id) ? portPlace(id).planetId : id;
     const mod =
-      sharedStations(snap).find((x) => x.id === id && x.systemId === s.star.id) ??
-      snap.structures.find((x) => x.id === id && x.systemId === s.star.id);
+      sharedStations(snap).find((x) => x.id === planet && x.systemId === s.star.id) ??
+      snap.structures.find((x) => x.id === planet && x.systemId === s.star.id);
     if (mod) return { x: mod.x, y: mod.y };
-    const pl = s.planets.find((x) => x.id === id);
-    if (pl) {
-      return {
-        x: Math.cos(pl.orbitAngle) * pl.orbitRadius,
-        y: Math.sin(pl.orbitAngle) * pl.orbitRadius,
-      };
-    }
+    const pl = s.planets.find((x) => x.id === planet);
+    if (pl) return planetPos(pl);
     const fl = snap.fleetShips.find(
       (x) => x.id === id && getAutomatedShipVisibleSystemId(x) === s.star.id && (x.x !== 0 || x.y !== 0),
     );

@@ -5,7 +5,7 @@ import { RULES } from '../sim-core/rules';
 import type { MarketOrder, MultiplayerCommand, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { bestPrice, offersFor, stationPrice } from './exchange-plan';
-import { amountChooserHtml, bindAmountEvents, each, getStationChoice, warehouseSize, type AmountState } from './goods-move';
+import { amountChooserHtml, bindAmountEvents, CITY_KEY, cityHere, each, getStationChoice, getTradeChoice, warehouseSize, type AmountState } from './goods-move';
 import { icon } from './icons';
 import { foldHtml, openRowHtml } from './open-row';
 
@@ -50,6 +50,19 @@ function ownOffersHtml(snap: SimStateSnapshot): string {
     .join('')}</div>`;
 }
 
+/** What the pilot's own city has stored, or could take from their warehouse. */
+function cityHtml(snap: SimStateSnapshot, move: AmountState): string {
+  const op = cityHere(snap);
+  if (!op) return '';
+  const goods = RESOURCE_LIST.map((r) => ({ r, has: Math.floor(op.storage[r.id] ?? 0), stored: snap.warehouses[snap.currentSystemId]?.[r.id] ?? 0 })).filter((g) => g.has + g.stored > 0);
+  const room = `${Math.ceil(goodsVolume(op.storage)).toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³`;
+  const rows = goods.map(({ r, has, stored }) => openRowHtml(
+    { icon: r.id, title: escapeHtml(r.name), sub: [`${has.toLocaleString()} in the city`, stored > 0 && `${stored.toLocaleString()} in your warehouse`].filter(Boolean).join(', '), attrs: `data-amount-open="${CITY_KEY}${r.id}"`, open: move.open === CITY_KEY + r.id },
+    () => amountChooserHtml(CITY_KEY + r.id, getTradeChoice(snap, CITY_KEY + r.id, true)!, move),
+  ));
+  return `<div data-testid="own-city">${foldHtml('own-city', 'Your city’s storage', rows.join('') || '<p class="vw-muted-note">The city has nothing stored, and neither has your warehouse here.</p>', { end: room, open: Boolean(move.open?.startsWith(CITY_KEY)) })}</div>`;
+}
+
 /** What others pay and ask, with the player's hold, warehouse and own offers. `extra` comes before the explanation. */
 export function renderMarketTabHtml(snap: SimStateSnapshot, move: AmountState, find = '', extra = ''): string {
   const rows = RESOURCE_LIST.map((r) => goodsRow(snap, r, move, find));
@@ -64,6 +77,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot, move: AmountState, f
 
   return `
     <input id="market-find" class="vw-input vw-find" type="search" autocomplete="off" placeholder="Find a good" aria-label="Find a good" value="${escapeHtml(find)}" />
+    ${cityHtml(snap, move)}
     ${ownOffersHtml(snap)}
     ${group('In your hold', rows.filter((r) => r.hold > 0))}
     ${group('Stored here', rows.filter((r) => r.hold === 0 && r.stored > 0), `<small>${space}</small>`)}
@@ -142,5 +156,5 @@ export function bindMarketTabEvents(
     if (quiet && state.find.trim()) quiet.open = true;
   });
   if (find && state.find) filter();
-  bindAmountEvents(container, move, (key) => getStationChoice(getSnap(), key as ResourceId, true), dispatch, rerender);
+  bindAmountEvents(container, move, (key) => getTradeChoice(getSnap(), key, true), dispatch, rerender);
 }

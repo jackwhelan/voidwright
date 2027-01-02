@@ -31,13 +31,20 @@ func BuildingAt(op *catalog.OutpostState, hex int) *catalog.Building {
 // Settle shows a colony's owner all the ground it may ever build on.
 func Settle(g *Ground, hex int) {
 	stages := catalog.Town.Stages
-	reach := stages[len(stages)-1].Border + catalog.Projects.Past + 1 // where a grand project may stand
+	reach := stages[len(stages)-1].Border + max(catalog.Projects.Past, catalog.Ports.Past) + 1 // where a grand project or a spaceport may stand
 	learn(g.Record, Within(hex, reach, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
+}
+
+// SeeTown shows a pilot who lands in a colony the land around it, but not what lies under it.
+func SeeTown(g *Ground, hex int) {
+	stages := catalog.Town.Stages
+	learn(g.Record, Within(hex, stages[len(stages)-1].Border+catalog.Ports.Past+3, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain)
 }
 
 // Occupied is whether something of a colony stands on a hex.
 func Occupied(op *catalog.OutpostState, hex, width int) bool {
-	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Monument != nil && op.Monument.Hex == hex || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1
+	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Monument != nil && op.Monument.Hex == hex || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1 ||
+		op.Port != nil && Distance(op.Port.Hex, hex, width, true) <= 1
 }
 
 // CheckSpot returns why nothing can stand on a hex, or "". Land between two colonies belongs to the
@@ -129,6 +136,9 @@ func connected(op *catalog.OutpostState, s *Surface) bool {
 	if op.Project != nil {
 		n += catalog.ProjectHexes
 	}
+	if op.Port != nil {
+		n += catalog.ProjectHexes
+	}
 	if op.Monument != nil {
 		n++
 	}
@@ -210,6 +220,10 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 				d.MineLevels[b.Level-1] * (1 + math.Min(d.MostBeside, float64(mines)*d.BesideMine)/100)
 		}
 		out.Morale += morale
+	}
+	if op.Port != nil {
+		add(catalog.Ports.Building, catalog.Building{Hex: op.Port.Hex, Kind: catalog.Ports.Building.ID, Level: op.Port.Level})
+		out.Levels += op.Port.Level
 	}
 	great := op.Project.Works()
 	out.Homes += great.Homes
@@ -323,6 +337,7 @@ func Wages(op *catalog.OutpostState, p *Profile) float64 {
 		costs += catalog.Governors.PayPerHour
 	}
 	_, more := Comfort(op)
+	more += catalog.At(catalog.Ports.Wages, Visitors(op))
 	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*more*MoraleMult(op)*MarginMult(op)*Care(op).Wages-costs)
 }
 
@@ -363,7 +378,7 @@ func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
 		return
 	}
 	most = math.Min(most, fed)
-	rate := math.Max(d.LeastGrowthPerHour, op.Population*d.GrowthPerHour) * float64(p.Effects.Growth) / 100 * float64(op.SiteGrowth) / 100 * MoraleMult(op)
+	rate := math.Max(d.LeastGrowthPerHour, op.Population*d.GrowthPerHour) * (1 + catalog.At(catalog.Ports.Growth, Visitors(op))) * float64(p.Effects.Growth) / 100 * float64(op.SiteGrowth) / 100 * MoraleMult(op)
 	op.Population = math.Min(most, op.Population+rate*dt/3600)
 }
 

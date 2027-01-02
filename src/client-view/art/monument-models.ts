@@ -15,7 +15,7 @@ float star(vec3 p, float r){ p=abs(p); float s=length(p)-r*.42; s=smin(s,(p.x+(p
 
 /** Follows the branches for buildings in map(). */
 export const MONUMENT_MAP = `
-#elif KIND>=17
+#elif MONUMENT
   // Steps for all of them to stand on, with the corners lit.
   { vec3 q=pol(p,8.,.3927); float o=q.x; ADD(max(o-.62,abs(p.z-.05)-.05),MARBLE); ADD(max(o-.52,abs(p.z-.12)-.05),MARBLE); ADD(max(o-.42,abs(p.z-.19)-.05),SLATE); ADD(max(abs(o-.60)-.012,abs(p.z-.102)-.010),ACC);
     vec3 c=pol(p,4.,.7854); ADD(cyl(c-vec3(.72,0,.12),.05,.12),MARBLE); ADD(length(c-vec3(.72,0,.29))-.055,ACC); }

@@ -71,7 +71,7 @@ func (w *World) hasPublicDockLocked(sysID string) bool {
 			return true
 		}
 	}
-	return false
+	return w.hasPortLocked(nil, sysID)
 }
 
 func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {

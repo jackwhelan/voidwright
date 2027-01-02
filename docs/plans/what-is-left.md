@@ -10,7 +10,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 |---|---|---|
 | 0 to 4, 4A, 4B, 4C, 5A, 9 | All of it | One salvage idea from 4A, and what lies at the rim from 4B |
 | **5. Production** | All but one step, which Claude [proposes to drop](#2-a-quicker-tier-iii) | Nothing else |
-| **6. Living colonies** | Most | Spaceports (designed in a plan of their own), [colonies that run themselves](#3-empires-that-run-themselves), [landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
+| **6. Living colonies** | Most | [Colonies that run themselves](#3-empires-that-run-themselves), [landmarks, creatures and ruins](#6-worlds-worth-the-trip) |
 | **7. Late game** | Raids, strongholds, all big ships | [Defence research and salvage](#4-defence-and-salvage), [doctrines](#5-doctrines), relay passes |
 | **8. Launch** | Moderation, alerts, accounts, notifications, a load test on a development machine | [Gaps to close](#1-before-strangers-join), then the stages in the [launch plan](launch.md#step-6-letting-people-in) |
 
@@ -29,7 +29,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 
 - **Nothing here needs a new world.** Every piece adds fields with a safe default, so all of them can reach a live server as updates.
 - **Why this order.** Piece 1 is what goes wrong first once people Jack doesn't know can join. Piece 2 is three numbers, measured below. Piece 3 is what somebody with many colonies meets next, and it makes the game easier, not harder. Pieces 5 to 8 give long-time players something new after launch.
-- **Spaceports** have their own plan, and fit anywhere before piece 5. Trade Magnate and the trade speciality build on them.
+- **[Spaceports](spaceports.md#what-was-built)** are built. Trade Magnate and the trade speciality build on them.
 
 ## 1. Before strangers join
 

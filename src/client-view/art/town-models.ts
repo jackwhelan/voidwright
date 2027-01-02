@@ -1,11 +1,14 @@
 import { MONUMENT_KINDS, MONUMENT_MAP, MONUMENT_SHAPES } from './monument-models';
+import { PORT_KIND, PORT_MAP, PORT_PAD } from './port-models';
 import { PROJECT_KINDS, PROJECT_MAP, PROJECT_SHAPES } from './project-models';
 
 /**
  * Buildings as 3D models. Each is traced once into a picture, in one of two styles: towers for gentle worlds and domes for harsh ones.
  * The ground is seen from straight above and height goes up the screen, so a model fills its hex exactly.
  */
-export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS, ...MONUMENT_KINDS];
+export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS, ...MONUMENT_KINDS, PORT_KIND];
+/** Those that cover seven hexes. */
+export const LARGE_KINDS = [...PROJECT_KINDS, PORT_KIND];
 const MODELS = `
 precision highp float;
 uniform vec2 uRes; uniform float uNight, uSeed, uMode;
@@ -15,8 +18,11 @@ uniform vec4 uTint, uCap; // the colour a world lends its buildings, and what li
 #define L2 (uLevel>1.5)
 #define L3 (uLevel>2.5)
 const float K = 0.78; // how far a unit of height moves up the screen
-#define GREAT (KIND>=12&&KIND<17)
-#define SPACE (KIND>=17&&uLevel>1.5) // a monument that floats
+#define PORT (KIND==22)
+#define HARBOUR (PORT&&GENTLE==0)
+#define MONUMENT (KIND>=17&&KIND<22)
+#define GREAT (KIND>=12&&KIND<17||PORT)
+#define SPACE (MONUMENT&&uLevel>1.5) // a monument that floats
 #if GREAT
 #define TOP 2.75
 #define WS .42
@@ -67,13 +73,15 @@ float domeS(vec3 p, float r){ return max(length(p)-r,-p.z); }
 #define GOLD 26.
 #define MARBLE 27.
 #define SLATE 28.
+#define GLASSC 29.5
+#define WARM2 20.2
 void tree(vec3 p, float s){ if(length(p-vec3(0,0,s))>s*2.4+R.x) return; ADD(cyl(p-vec3(0,0,s*.4),s*.16,s*.5),SOIL); ADD(length(p-vec3(0,0,s*1.25))-s*.78+.018*sin(p.x*60.)*sin(p.y*55.)*sin(p.z*50.),LEAF); }
 void house(vec3 p, vec3 b){ ADD(rbox(p-vec3(0,0,b.z),b,.012),TOWER); ADD(box(p-vec3(0,0,b.z*2.),vec3(b.x*.86,b.y*.86,.018)),ROOF); }
 void hdome(vec3 p, float r){ ADD(cyl(p-vec3(0,0,.05),r*1.04,.07),STEEL); ADD(domeS(p-vec3(0,0,.1),r),DOME); }
 
 #if GREAT
 ${PROJECT_SHAPES}
-#elif KIND>=17
+#elif MONUMENT
 ${MONUMENT_SHAPES}
 #endif
 vec2 map(vec3 p){
@@ -91,10 +99,12 @@ vec2 map(vec3 p){
 #elif KIND==15
   { float deep=L3?.95:L2?.55:.2; for(int i=0;i<5;i++){ float f=float(i); pad=max(pad,-cyl(p,.50-f*.065,deep*(.25+f*.1875))); }
   ADD(pad, length(p.xy)<.53&&p.z<.022?PIT:PAD); ADD(cyl(p-vec3(0,0,-deep*.97),.27,.02),MAGMA); ADD(max(abs(length(p.xy)-.52)-.012,abs(p.z-.05)-.03),13.5); }
+#elif PORT
+${PORT_PAD}
 #elif GREAT
   ADD(pad,PAD);
 #else
-#if KIND>=17
+#if MONUMENT
   if(SPACE){ // a disc with a keel below it and lights round its rim
     vec3 q=pol(p,12.,0.); ADD(cyl(p-vec3(0,0,-.05),.84,.05),STEEL); ADD(torus(p-vec3(0,0,-.05),.85,.028),GOLD); ADD(length(q-vec3(.86,0,-.05))-.034,ACC);
     ADD(max(cone(p,vec3(0,0,-.12),vec3(0,0,-.52),.50,.10),p.z+.05)*.8,DARK); ADD(torus(p-vec3(0,0,-.34),.30,.025),ACC); ADD(length(p-vec3(0,0,-.66))-.075,ACC);
@@ -213,7 +223,8 @@ house(p-vec3(L3?-.12:0.,-.38,.02),vec3(L2?.42:.26,.14,L2?.13:.08)); ADD(box(p-ve
   ADD(cyl(p-vec3(-.04,.02,.12),.12,.13),STEEL); ADD(domeS(p-vec3(-.04,.02,.25),.12),STEEL); ADD(cap(p,vec3(.05,-.05,.08),vec3(.2,-.12,.02),.035),ORANGE);
   ADD(cap(p,vec3(.12,.12,0),vec3(.12,.12,.4),.013),DARK); ADD(length(p-vec3(.12,.12,.42))-.035,WARM);
   #endif
-${PROJECT_MAP}${MONUMENT_MAP}#endif
+${PROJECT_MAP}${MONUMENT_MAP}#elif PORT
+${PORT_MAP}#endif
   return R;
 }
 vec3 normal(vec3 p){ vec2 e=vec2(.003,-.003); return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }
@@ -248,6 +259,8 @@ vec3 accent(){
   return vec3(.30,.85,1.);
 #elif KIND==20
   return vec3(.75,.50,1.);
+#elif PORT
+  return vec3(1.,.34,.55);
 #elif KIND==21
   return vec3(.35,.75,1.);
 #else
@@ -305,9 +318,12 @@ void paint(vec3 p, vec3 n, float m, out vec3 a, out vec3 e, out float gloss){
   else if(m<25.5){ float k=noise(p.xy*11.); a=vec3(.9,.25,.05); e=mix(vec3(1.,.22,.03),vec3(1.,.78,.28),k)*1.25; }
   else if(m<26.5){ float s=abs(fract(atan(p.y,p.x)*16./6.2832)-.5); a=vec3(1.,.74,.26)*(.86+.2*g); if(s>.45) a*=.6; gloss=.9; e=vec3(.22,.13,.03); }
   else if(m<27.5){ a=mix(wall,vec3(.92,.92,.90),.45)*(.92+.12*g); gloss=.3; }
+  else if(m>29.){ float u=atan(p.y,p.x)*16./6.2832; a=vec3(.16,.30,.38); gloss=1.; e=vec3(1.,.80,.46)*.85; if(abs(fract(u)-.5)>.42){ a=wall; e=vec3(0.);} }
   else { a=vec3(.20,.27,.38)*(.85+.3*g); gloss=.45; if(fract(p.z*46.)>.8) a*=.75; }
 #if KIND==15
   if(m>14.5&&m<15.5) e+=vec3(1.,.34,.07)*smoothstep(-.12,-.85,p.z)*.95; // lit from below
+#elif PORT
+  if(m>14.5&&m<15.5) e+=vec3(1.,.62,.30)*smoothstep(-.3,-.95,p.z)*.95;
 #elif KIND==16
   if(m>2.5&&m<3.5) a=vec3(.17,.16,.24)*(.9+.3*g);
 #endif
@@ -326,7 +342,7 @@ void main(){
   vec2 uv=(gl_FragCoord.xy/uRes*2.-1.)*1.6; uv.y+=.4;
   vec3 rd=normalize(vec3(0.,K,-1.)); vec3 ro=vec3(uv.x,uv.y-K*TOP,TOP);
   // The front faces of a plot reach below the ground, so stop there.
-  float t=0.; vec2 h; bool hit=false; float tg=TOP/-rd.z; bool deep=KIND==3&&length(uv-vec2(-.12,-.05))<.6||KIND==15&&length(uv)<.52; float far=SPACE?(TOP+.8)/-rd.z:deep?(TOP+(KIND==15?1.:.65))/-rd.z:tg;
+  float t=0.; vec2 h; bool hit=false; float tg=TOP/-rd.z; bool deep=KIND==3&&length(uv-vec2(-.12,-.05))<.6||KIND==15&&length(uv)<.52||HARBOUR&&length(uv)<.80; float far=SPACE?(TOP+.8)/-rd.z:deep?(TOP+(KIND==15||HARBOUR?1.:.65))/-rd.z:tg;
   for(int i=0;i<(KIND>=12?220:150);i++){ h=map(ro+rd*t); if(h.x<.0018){ hit=true; break; } t+=h.x*.86; if(t>far) break; }
   vec4 o=vec4(0.);
   vec3 day=vec3(1.06,1.0,.92)*1.18*(1.-uNight)+vec3(.24,.28,.44)*uNight*.7;

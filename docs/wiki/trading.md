@@ -111,7 +111,7 @@ So take the dearer ores back to the Core. Ferrite, Silicate and Carbon fetch mor
 
 ## Warehouses
 
-You have a private warehouse in every system with a market. Each holds **2,000 m³** (3,000 with Brokerage). A [Space Elevator](colonies.md#grand-projects) in a City of yours adds 10,000 m³ there.
+You have a private warehouse in every system with a market, also one at a [Spaceport](colonies.md#spaceport). Each holds **2,000 m³** (3,000 with Brokerage). A [Space Elevator](colonies.md#grand-projects) in a City of yours adds 10,000 m³ there.
 
 - **Store** moves goods in from your hold, and **Load** takes them out.
 - Goods stay where they are. To move them, carry them, use an [AI hauler](fleet.md), or [pay a pilot](hauling.md#pay-someone-to-move-your-goods-multiplayer).

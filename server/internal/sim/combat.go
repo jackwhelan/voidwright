@@ -868,6 +868,9 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		policy = catalog.InsurancePolicies[catalog.InsuranceNone]
 	}
 	inCore := lostIn.Security == catalog.SecurityCore
+	if !inCore {
+		w.losePassengersLocked(ps)
+	}
 
 	if !inCore && len(p.Cargo) > 0 {
 		inst := w.ensureSystem(lostIn.ID)

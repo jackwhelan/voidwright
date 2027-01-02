@@ -2,8 +2,11 @@ import type { SurfaceRuin, SurfaceSettlement } from '../../sim-core/expedition';
 import { TOWN } from '../../sim-core/buildings';
 import { hexNeighbors } from '../../sim-core/planets';
 import { type Art, type BuildingLook, idNumber, TOWN_REACH, TOWN_RISE, type TownStyle } from './art';
-import { drawBuilding, drawProject, drawRoad } from './buildings';
+import { drawBuilding, drawPort, drawProject, drawRoad } from './buildings';
+import { PORT_KIND, portPads } from './port-models';
 import { PROJECT_SCALE } from './project-models';
+import type { ObjectKind } from './shaders';
+import { portHexes } from '../../sim-core/ports';
 import { projectHexes } from '../../sim-core/projects';
 import { type Camera, darkness, type EachHex, hexagon } from './ground';
 
@@ -49,6 +52,22 @@ export const TOWN_LOOKS: Record<string, Look> = {
   'Gas Dwarf': { gentle: false, tint: ['#b6a6d4', 0.34], cap: NONE, cleared: '#1b1428', street: '#3a3a4a', marks: '#ffe08a', lamps: '#ffc46b', floats: true },
 };
 
+/** A ship on a landing pad, or on its way there. */
+export interface LandedShip {
+  kind: ObjectKind;
+  color: string;
+  look?: string;
+  name?: string;
+  /** How far above its pad it is: 0 when it stands, 1 when it is lost from sight. */
+  rise?: number;
+}
+
+/** How much a unit of height moves a thing up the screen. The models have the same. */
+const LEAN = 0.78;
+/** What ships of the game come by, and how long in seconds one takes to come, stay and go. */
+const VISITORS: ObjectKind[] = ['freighter', 'vesper', 'meridian', 'freighter', 'kestrel'];
+const VISIT = { every: 70, land: 5, stay: 38 };
+
 export interface TownsView {
   planetId: string;
   world: string;
@@ -58,6 +77,10 @@ export interface TownsView {
   ruins?: readonly SurfaceRuin[];
   /** Whether night falls, as it does on drawn ground. */
   nights: boolean;
+  /** Pilots' ships at the spaceport of the colony with this Hub. They take the first pads. */
+  landed?: { hub: number; ships: readonly LandedShip[] };
+  /** Hubs of colonies that visitors keep away from, besides those that look run-down. */
+  quiet?: readonly number[];
 }
 
 interface Plot extends BuildingLook {
@@ -116,6 +139,9 @@ export class Towns {
   private plots = new Map<number, Plot>();
   private roads = new Map<number, { ruin: boolean; dark: boolean }>();
   private lanes: Lane[] = [];
+  private ports: { x: number; y: number; hub: number; level: number; open: boolean }[] = [];
+  private portHubs = new Map<number, { hub: number; open: boolean }>();
+  private gentle = true;
   private cables: { x: number; y: number; night: number }[] = [];
   private steam: { x: number; y: number; phase: number; night: number }[] = [];
 
@@ -144,13 +170,64 @@ export class Towns {
     this.shown = v;
     ctx.drawImage(this.layer, 0, 0, w, h);
     if (this.art.works && this.art.quality !== 'low' && cam.size >= SMALLEST) this.move(ctx, cam.size, now, calm);
+    if (cam.size >= SMALLEST) for (const p of this.ports) this.ships(ctx, v, p, cam.size, dpr, now, calm);
+  }
+
+  /** The ships at a spaceport: those of pilots, and on the other pads those of the game, which come and go. */
+  private ships(ctx: Ctx, v: TownsView, port: { x: number; y: number; hub: number; level: number; open: boolean }, size: number, dpr: number, now: number, calm: boolean): void {
+    const unit = size * PROJECT_SCALE;
+    const pilots = v.landed?.hub === port.hub ? v.landed.ships : [];
+    const open = port.open && !v.quiet?.includes(port.hub);
+    portPads(this.gentle, port.level).map((pad, i) => ({ pad, i })).sort((a, b) => b.pad.y - a.pad.y).forEach(({ pad, i }) => {
+      let ship: LandedShip | null = pilots[i] ?? null;
+      if (!ship && open) {
+        const luck = idNumber(v.planetId, port.hub * 7 + i);
+        const turns = now / 1000 / VISIT.every + luck;
+        const at = (turns % 1) * VISIT.every;
+        const left = at - VISIT.land - VISIT.stay;
+        const rise = calm ? 0 : at < VISIT.land ? 1 - at / VISIT.land : Math.max(0, left / VISIT.land);
+        const which = Math.floor(idNumber(v.planetId, Math.floor(turns) * 31 + i) * VISITORS.length);
+        if (left < VISIT.land) ship = { kind: VISITORS[which], color: '#cfd8e0', rise: rise * rise };
+      }
+      if (ship) this.ship(ctx, ship, port.x + pad.x * unit, port.y - (pad.y + pad.z * LEAN) * unit, pad.r * unit, pad.x < 0 ? 1 : -1, unit, dpr);
+    });
+  }
+
+  private ship(ctx: Ctx, s: LandedShip, x: number, y: number, r: number, side: number, unit: number, dpr: number): void {
+    const rise = s.rise ?? 0;
+    const heading = -Math.PI / 2 + side * 0.55;
+    const [sx, sy] = [x - side * rise * unit * 0.9, y - rise * unit * 1.9];
+    ctx.globalAlpha = 0.42 * (1 - rise);
+    const shade = r * (1.05 + rise * 0.6);
+    ctx.drawImage(this.softDisc('#05070c'), x + rise * unit * 0.3 - shade, y - shade * 0.9, shade * 2, shade * 2);
+    ctx.globalAlpha = Math.min(1, (1 - rise) * 4);
+    const big = r * (1 + rise * 1.3);
+    if (!this.art.drawObject(ctx, s.kind, sx, sy, big, heading, s.color, dpr, 0, 0, s.look ?? '')) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(heading);
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      for (const [px, py] of [[0.8, 0], [-0.6, 0.5], [-0.35, 0], [-0.6, -0.5]]) ctx.lineTo(px * big, py * big);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Where the pads of a colony's spaceport are on screen, as it was last drawn. */
+  padsOnScreen(hub: number, size: number): { x: number; y: number; r: number }[] {
+    const port = this.ports.find((p) => p.hub === hub);
+    const unit = size * PROJECT_SCALE;
+    return port ? portPads(this.gentle, port.level).map((p) => ({ x: port.x + p.x * unit, y: port.y - (p.y + p.z * LEAN) * unit, r: p.r * unit })) : [];
   }
 
   /** Works out what stands on each hex. Ruins go under whatever was built since. */
   private lay(v: TownsView): void {
     this.plots.clear();
     this.roads.clear();
-    const put = (hub: number, stage: number, buildings: SurfaceSettlement['buildings'], roads: readonly number[] | undefined, look: number, ruin: boolean, project?: SurfaceSettlement['project'], monument?: SurfaceSettlement['monument']) => {
+    this.portHubs.clear();
+    const put = (hub: number, stage: number, buildings: SurfaceSettlement['buildings'], roads: readonly number[] | undefined, look: number, ruin: boolean, { project, monument, port }: Pick<SurfaceSettlement, 'project' | 'monument' | 'port'>) => {
       const dark = darkPlots(hub, buildings ?? [], ruin ? 3 : look, v.width);
       const add = (hex: number, kind: string, level: number) => {
         if (ruin && (this.plots.has(hex) || this.roads.has(hex))) return;
@@ -168,13 +245,21 @@ export class Towns {
           for (const hex of all) this.plots.set(hex, { ...plot, kind: hex === project.hex ? project.kind : GROUND, large: hex === project.hex });
         }
       }
+      if (port) {
+        const all = portHexes(port.hex, v.width, v.height);
+        if (!ruin || !all.some((hex) => this.plots.has(hex) || this.roads.has(hex))) {
+          const plot = { level: port.level, seed: 1, worn: ruin || look >= 3, ruin };
+          for (const hex of all) this.plots.set(hex, { ...plot, kind: hex === port.hex ? PORT_KIND : GROUND, large: hex === port.hex });
+          if (!ruin) this.portHubs.set(port.hex, { hub, open: look < 2 });
+        }
+      }
       for (const hex of roads ?? []) if (!ruin || (!this.plots.has(hex) && !this.roads.has(hex))) this.roads.set(hex, { ruin, dark: ruin || look >= 3 });
     };
-    for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false, s.project, s.monument);
-    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true, r.project, r.monument);
+    for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false, s);
+    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true, r);
     // How busy the streets of each colony are, by the plots beside them.
     this.busy.clear();
-    for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
+    for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : []), ...(s.port ? portHexes(s.port.hex, v.width, v.height) : [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
   }
 
   private readonly busy = new Map<number, number>();
@@ -194,6 +279,7 @@ export class Towns {
     this.lanes = [];
     this.steam = [];
     this.cables = [];
+    this.ports = [];
     const placed: Placed[] = [];
     const roads: { hex: number; x: number; y: number; ruin: boolean; dark: boolean }[] = [];
     each((hex, x, y) => {
@@ -204,6 +290,11 @@ export class Towns {
     });
     const flat = !this.art.works || size < SMALLEST;
     const look = TOWN_LOOKS[v.world] ?? TOWN_LOOKS['Rocky Barren'];
+    this.gentle = look.gentle;
+    for (const p of placed) {
+      const of = p.plot.large && this.portHubs.get(p.hex);
+      if (of) this.ports.push({ x: p.x, y: p.y, level: p.plot.level, ...of });
+    }
     const leads = (r: { hex: number; x: number; y: number; ruin: boolean }) =>
       hexNeighbors(r.hex, v.width, v.height).filter((n) => (this.plots.get(n) ?? this.roads.get(n))?.ruin === r.ruin).map((n) => {
         const [from, to] = [Math.floor(r.hex / v.width), Math.floor(n / v.width)];
@@ -282,7 +373,8 @@ export class Towns {
   /** The plain drawing, for small hexes, for devices without a graphics chip, and until a picture is ready. */
   private stand(ctx: Ctx, { x, y, plot }: Placed, size: number, dark: number): void {
     ctx.globalAlpha = plot.ruin ? 0.45 : plot.worn ? 0.6 : 1;
-    if (plot.large) drawProject(ctx, plot.kind, plot.level, x, y, size, plot.worn ? 0 : dark);
+    if (plot.kind === PORT_KIND) drawPort(ctx, this.gentle, plot.level, x, y, size, plot.worn ? 0 : dark);
+    else if (plot.large) drawProject(ctx, plot.kind, plot.level, x, y, size, plot.worn ? 0 : dark);
     else if (plot.kind !== GROUND) drawBuilding(ctx, plot.kind, plot.kind === 'hub' ? 1 : plot.level, x, y, size, plot.worn ? 0 : dark);
     ctx.globalAlpha = 1;
   }
