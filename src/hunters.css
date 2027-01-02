@@ -1,0 +1,24 @@
+/* The named hunters of the Hive. See src/client-view/hunters-ui.ts. */
+#hunters-modal { z-index: 120; }
+.vw-hunter-pic { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, #2a1a26, #0d121b 75%); box-shadow: inset 0 0 0 1px rgba(255, 138, 92, 0.28); }
+.vw-hunter-pic .vw-ico { width: 74px; height: 74px; }
+.vw-hunter-pic.is-unknown { font-size: 30px; font-weight: 650; color: #6f5664; }
+.vw-hunt-row { align-items: center; }
+.vw-hunt-row .vw-row-text small { margin-top: 2px; }
+.vw-hunt-row.is-gone .vw-hunter-pic { filter: grayscale(1) brightness(0.6); }
+.vw-hunt-traces { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
+.vw-hunt-traces i { width: 9px; height: 9px; border: 1.5px solid #ff8a5c; border-radius: 50%; opacity: 0.55; }
+.vw-hunt-traces i.is-on { background: #ff8a5c; opacity: 1; }
+.vw-hunt-what, .vw-hunt-next { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+.vw-hunt-scar { margin: 0 0 8px; font-size: 14px; color: var(--text-secondary); }
+.vw-hunt-traits { margin: 0 0 12px; padding: 0; list-style: none; }
+.vw-hunt-traits li { display: flex; gap: 12px; padding: 7px 0; font-size: 14px; line-height: 1.4; }
+.vw-hunt-traits li strong { display: block; font-size: 15px; }
+.vw-hunt-traits li.is-unknown { align-items: center; color: var(--text-secondary); }
+.vw-open-body [data-hunt-map] { width: 100%; min-height: 46px; margin-bottom: 10px; font-size: 15px; }
+.vw-trophies { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.vw-trophies li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; text-align: center; background: #121c28; border: 1px solid var(--border-hairline); border-radius: 14px; }
+.vw-trophies .vw-hunter-pic { width: 104px; height: 104px; margin-bottom: 6px; }
+.vw-trophies .vw-hunter-pic .vw-ico { width: 100px; height: 100px; }
+.vw-trophies strong { font-size: 15px; }
+.vw-trophies small { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }

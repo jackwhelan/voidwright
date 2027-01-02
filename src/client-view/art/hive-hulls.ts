@@ -4,6 +4,8 @@
  * Nose along +x, and none reaches further than 1.5 units from its middle.
  */
 
+import { HUNTER_KINDS, HUNTERS, scarShape, type HunterKind, type HunterLook } from './hunter-hulls';
+
 /** Also for the pictures of strongholds, which scripts/strongholds draws. */
 export const HELPERS = `
 // A body is (distance, bone, light inside, skin), and its parts grow into each other.
@@ -167,7 +169,15 @@ L(length(p-vec3(.48,-.44,.22))-.140,.05)L(length(p-vec3(.66,-.30,.16))-.090,.05)
   },
 } satisfies Record<string, Body>;
 
-export type HiveKind = keyof typeof HIVE;
+export type HiveKind = keyof typeof HIVE | HunterKind;
+
+/** A hunter is a common creature with more to it. */
+function bodyOf(kind: HiveKind): Body {
+  if (kind in HIVE) return HIVE[kind as keyof typeof HIVE];
+  const [, look, scar] = kind.split('_') as [string, HunterLook, string?];
+  const { like, more, light, scar: at } = HUNTERS[look];
+  return { ...HIVE[like], shape: HIVE[like].shape + more + (scar ? scarShape(at) : ''), scale: 1.9, light };
+}
 
 export const SURFACE = `
 float ve(vec3 p){return 1.-abs(2.*n3(p+.5*n3(p*2.1))-1.);}
@@ -195,11 +205,11 @@ c+=b*HOT*core*ao*3.*(1.-glow)+pow(1.-nv,3.)*vec3(.24,.06,.13)*ao*(.3+.7*max(dot(
 gl_FragColor=vec4(tone(c+e),1.)*mix(1.,.90,skin);}
 `;
 
-export const isHive = (kind: string): kind is HiveKind => kind in HIVE;
+export const isHive = (kind: string): kind is HiveKind => kind in HIVE || HUNTER_KINDS.includes(kind as HunterKind);
 
 /** The shape and surface of a creature of the Hive, to follow the object shader's helpers. */
 export function hiveSource(kind: HiveKind): string {
-  const body: Body = HIVE[kind];
+  const body = bodyOf(kind);
   const [hot, red] = body.light ?? ['1.,.30,.05', '1.,.08,.05'];
   return `#define HOT vec3(${hot})
 #define RED vec3(${red})

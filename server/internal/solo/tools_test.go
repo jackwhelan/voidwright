@@ -116,6 +116,18 @@ func TestTestTools(t *testing.T) {
 	}
 	use(sim.ToolRepair)
 
+	// A named hunter, and a trace of another.
+	use(sim.ToolNamed)
+	use(sim.ToolTrace)
+	hunted, traced := false, false
+	for _, h := range snapshot().Hunt.Hunters {
+		hunted = hunted || h.Fights
+		traced = traced || h.Traces > 0 && !h.Fights
+	}
+	if !hunted || !traced {
+		t.Errorf("hunters after the tools: %+v", snapshot().Hunt)
+	}
+
 	// Left alone for longer still, it is lost.
 	command(g, fmt.Sprintf(`{"type":"REPAIR_COLONY","outpostId":%q}`, op.ID))
 	use(sim.ToolAway)

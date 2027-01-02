@@ -520,7 +520,7 @@ func (w *World) bringHunterForTestLocked(ps *PlayerSession) (string, *CmdError) 
 	w.learnsLocked(ps, h).Traces = catalog.Hunters.Traces
 	w.saveHuntersLocked()
 	w.comeForLocked(h, ps, 0)
-	return fmt.Sprintf("%s is here, a hunter for hazard %d. A %s or better suits it. What hurts it is under Hunters in the menu. Use this tool again after it runs, and once more after it dies.",
+	return fmt.Sprintf("%s is here, a hunter for hazard %d. A %s or better suits it. What hurts it is under Hive hunters in the menu. Use this tool again after it runs, and once more after it dies.",
 		h.Name, h.def().Hazard, h.def().Ship), nil
 }
 
@@ -536,5 +536,5 @@ func (w *World) traceForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		return "", &CmdError{Code: "FORBIDDEN", Message: "You know all there is to know of every hunter."}
 	}
 	w.giveTraceLocked(ps, at)
-	return "You have a new trace. Look under Hunters in the menu.", nil
+	return "You have a new trace. Look under Hive hunters in the menu.", nil
 }
