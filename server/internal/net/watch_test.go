@@ -187,11 +187,16 @@ func TestReportMessages(t *testing.T) {
 	open = append(open, report(store.ReportChat, "c", 0))
 	step(time.Minute) // too soon after the last
 	step(5*time.Minute, "2 chat messages, 1 station name.")
-	step(19 * time.Hour)
+	open = append(open, report(store.ReportChat, "d", 0))
+	open[len(open)-1].Reason = store.ReasonDanger
+	step(time.Second, "danger to someone: 1 chat message.")
+	step(12*time.Hour, "danger to someone: 1 chat message.")
+	open = open[:len(open)-1]
+	step(35 * time.Hour)
 	open = open[2:] // the first was dealt with
-	step(time.Hour, "Waiting for over 20 hours: 1 chat message, 1 station name.")
+	step(time.Hour, "Waiting for over 48 hours: 1 chat message, 1 station name. Players are promised an answer within 72.")
 	step(time.Hour)
-	step(23*time.Hour, "Waiting for over 20 hours")
+	step(23*time.Hour, "Waiting for over 48 hours")
 	open = nil
 	step(48 * time.Hour)
 }

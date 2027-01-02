@@ -32,7 +32,7 @@ const (
 )
 
 var (
-	reportReasons     = []string{"abuse", "spam", "other"}
+	reportReasons     = []string{"abuse", "spam", "other", store.ReasonDanger}
 	ErrInvalidMute    = fmt.Errorf("hours must be between 1 and %d", MaxMuteHours)
 	ErrReportNotFound = errors.New("no report has that ID: run reports to see them")
 	ErrCallsignTaken  = errors.New("callsign unavailable")
@@ -62,7 +62,7 @@ func (w *World) reportChatLocked(ctx context.Context, ps *PlayerSession, raw jso
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid report."}
 	}
 	i := slices.IndexFunc(w.chat, func(m catalog.ChatMessage) bool {
-		return m.ID == c.MessageID && (m.Channel == "global" || m.SystemID == ps.CurrentSystemID)
+		return m.ID == c.MessageID && (m.Channel == "global" || m.SystemID == ps.CurrentSystemID) && !w.hiddenLocked(m.ID)
 	})
 	if i < 0 {
 		return &CmdError{Code: "NOT_FOUND", Message: "That message is gone."}
@@ -129,8 +129,20 @@ func (w *World) fileReportLocked(ctx context.Context, ps *PlayerSession, r store
 		w.saved("report", w.store.SaveReport(ctx, r))
 	}
 	slog.Info("a player reported something: see reports", "kind", r.Kind, "id", r.ID)
-	w.openReports[reportKey{r.Kind, r.TargetID}] = appendNew(w.openReports[reportKey{r.Kind, r.TargetID}], ps.ID)
-	w.pushEvent(ps, "success", "Report sent. Chat will tell you what came of it.")
+	w.noteReportLocked(r)
+	hidden := r.Kind == store.ReportChat && w.hiddenLocked(r.TargetID)
+	if author := w.players[r.ReportedID]; hidden && author != nil {
+		w.noticeLocked(author, "warn", fmt.Sprintf("Your chat message %q is hidden until we look at it, because of a report. The game did this by itself.", r.Text))
+	}
+	said := "Report sent. "
+	if hidden {
+		said += "The message is hidden until we look at it. "
+	}
+	said += "Chat will tell you what came of it."
+	if r.Reason == store.ReasonDanger {
+		said += " If someone is in danger now, call 112 or your local emergency number."
+	}
+	w.pushEvent(ps, "success", said)
 	return nil
 }
 
@@ -295,6 +307,66 @@ func (w *World) OpenReports(ctx context.Context) ([]store.Report, error) {
 // reportKey is what a report is about.
 type reportKey struct{ kind, targetID string }
 
+// openReport holds the reports about one thing that the operator has not dealt with.
+type openReport struct {
+	reporters []string // who waits for an answer
+	danger    []string // those of them who say that it cannot wait
+	authorID  string
+	atMs      int64 // when the newest was made
+}
+
+const (
+	hideReporters  = 3 // pilots who must report a message before it hides, unless it is about danger
+	pauseMessages  = 3 // hidden messages of one pilot before they cannot write
+	pauseReporters = 2 // pilots who must have reported those, so that nobody can silence another alone
+	// PromiseHours is how soon players are told that reports are looked at. See rules.html.
+	PromiseHours = 72
+)
+
+func (w *World) noteReportLocked(r store.Report) {
+	k := reportKey{r.Kind, r.TargetID}
+	o := w.openReports[k]
+	if o == nil {
+		o = &openReport{authorID: r.ReportedID}
+		w.openReports[k] = o
+	}
+	o.reporters, o.atMs = appendNew(o.reporters, r.ReporterID), max(o.atMs, r.CreatedAtMs)
+	if r.Reason == store.ReasonDanger {
+		o.danger = appendNew(o.danger, r.ReporterID)
+	}
+}
+
+// countingLocked leaves out guests, as anyone can make many.
+func (w *World) countingLocked(ids []string) (n int) {
+	for _, id := range ids {
+		if ps := w.players[id]; ps != nil && !ps.Guest {
+			n++
+		}
+	}
+	return n
+}
+
+// hiddenLocked reports whether a chat message is kept from everyone until the operator looks at it.
+func (w *World) hiddenLocked(id string) bool {
+	o := w.openReports[reportKey{store.ReportChat, id}]
+	return o != nil && !w.cleared[id] && (w.countingLocked(o.danger) > 0 || w.countingLocked(o.reporters) >= hideReporters)
+}
+
+// pausedLocked reports whether so much of what a pilot wrote is hidden that they cannot write more.
+// It ends when the operator looks, and at the latest when they have promised to.
+func (w *World) pausedLocked(ps *PlayerSession, now int64) bool {
+	messages, reporters := 0, []string{}
+	for k, o := range w.openReports {
+		if k.kind == store.ReportChat && o.authorID == ps.ID && now-o.atMs < PromiseHours*3_600_000 && w.hiddenLocked(k.targetID) {
+			messages++
+			for _, id := range o.reporters {
+				reporters = appendNew(reporters, id)
+			}
+		}
+	}
+	return messages >= pauseMessages && w.countingLocked(reporters) >= pauseReporters
+}
+
 func appendNew(ids []string, id string) []string {
 	if slices.Contains(ids, id) {
 		return ids
@@ -302,12 +374,15 @@ func appendNew(ids []string, id string) []string {
 	return append(ids, id)
 }
 
-// loadOpenReports finds out who waits for an answer.
+// loadOpenReports finds out who waits for an answer, and what the operator has looked at.
 func (w *World) loadOpenReports(ctx context.Context) error {
-	open, err := w.OpenReports(ctx)
-	for _, r := range open {
-		k := reportKey{r.Kind, r.TargetID}
-		w.openReports[k] = appendNew(w.openReports[k], r.ReporterID)
+	all, err := w.savedReports(ctx)
+	for _, r := range all {
+		if r.ClosedAtMs == 0 {
+			w.noteReportLocked(r)
+		} else if r.Kind == store.ReportChat {
+			w.cleared[r.TargetID] = true
+		}
 	}
 	return err
 }
@@ -354,7 +429,11 @@ func why(reason string) (string, error) {
 func (w *World) closeReportsLocked(kind, targetID, outcome string) {
 	k := reportKey{kind, targetID}
 	what := map[string]string{store.ReportChat: "chat message", store.ReportStation: "station's name", store.ReportContract: "contract's title", store.ReportPilot: "callsign"}[kind]
-	for _, id := range w.openReports[k] {
+	var waiting []string
+	if o := w.openReports[k]; o != nil {
+		waiting = o.reporters
+	}
+	for _, id := range waiting {
 		if ps := w.players[id]; ps != nil {
 			w.noticeLocked(ps, "info", "You reported a "+what+". "+outcome)
 		}
@@ -377,7 +456,15 @@ func (w *World) CloseReport(ctx context.Context, id string) (string, error) {
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	w.closeReportsLocked(all[i].Kind, all[i].TargetID, outcomeStays)
+	r := all[i]
+	hidden := r.Kind == store.ReportChat && w.hiddenLocked(r.TargetID)
+	w.closeReportsLocked(r.Kind, r.TargetID, outcomeStays)
+	if r.Kind == store.ReportChat {
+		w.cleared[r.TargetID] = true
+	}
+	if author := w.players[r.ReportedID]; hidden && author != nil {
+		w.noticeLocked(author, "info", fmt.Sprintf("We looked at your chat message %q. Everyone can read it again.", r.Text))
+	}
 	return "Closed the reports about what " + all[i].ReportedCallsign + " wrote", nil
 }
 
@@ -819,8 +906,9 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	w.renameYardHelperLocked(id, "", store.FormerPilot)
 	w.releaseHoldingsLocked(id)
 	w.forgetFormerLocked(id)
-	for k, who := range w.openReports {
-		w.openReports[k] = slices.DeleteFunc(who, func(reporter string) bool { return reporter == id })
+	for _, o := range w.openReports {
+		isGone := func(reporter string) bool { return reporter == id }
+		o.reporters, o.danger = slices.DeleteFunc(o.reporters, isGone), slices.DeleteFunc(o.danger, isGone)
 	}
 	w.replaceCallsignLocked(ctx, ps, callsign, store.FormerPilot)
 	helped := false

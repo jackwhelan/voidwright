@@ -53,7 +53,7 @@
 
 #### Chat
 - `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted, while chat is closed, or when the word filter objects (bad words, links, phone numbers, email addresses, accounts on other apps).
-- `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam` or `other`. Only for a message the player can still read. A second report of the same message is ignored. 5 in a row, then one a minute.
+- `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam`, `other` or `danger` (someone in danger, or harm to a child). Only for a message the player can still read. A second report of the same message is ignored, unless it makes the first one `danger`. One `danger` report or three others, not counting guests, take the message out of `multiplayer.chat` for everyone until the operator looks. With three such messages, reported by two pilots, its writer gets `FORBIDDEN` for `SEND_CHAT`, for 72 hours at most. 5 in a row, then one a minute.
 - `REPORT { kind, id, reason }`: the same for the name of a `station`, `contract` or `pilot`. Another name of the same thing can be reported again. Reports of both sorts share the limit.
 - `ACCEPT_RULES { version }`: the player is 13 or older and accepts the rules of conduct. `version` must be `conductVersion` from `rules.json`. `rulesAccepted` does the same at sign-up.
 - `DISMISS_NOTICES { throughMs }`: the player has read the messages from the operator up to that time. `snapshot.multiplayer.notices` lists the unread ones, at most 10, as `{ atMs, text }`, oldest first: why something of theirs was removed or renamed, a mute, and what came of their reports.

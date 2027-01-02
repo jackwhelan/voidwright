@@ -73,8 +73,16 @@ If it refuses something harmless, write it another way. A refused message goes b
 Press **⋯** beside someone's message to:
 
 - **Ask to be friends**, see [Friends](#friends).
-- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told who reported them. **Chat** tells you later whether it was taken away.
+- **Report** it as abuse, spam, danger or harm to a child, or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 72 hours, at danger first. The other pilot is not told who reported them. **Chat** tells you later whether it was taken away.
 - **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade. If you were friends, that ends.
+
+**If someone is in danger now**, call 112 or your local emergency number. Don't wait for the game.
+
+Some messages hide by themselves until the operator has looked:
+
+- One pilot reports danger or harm to a child, or three pilots report the message for anything else. Reports from guests don't count for this.
+- The writer is told. If nothing was wrong, the message comes back, and reports can't hide it again.
+- A pilot with three hidden messages, reported by at least two others, can't write in chat until the operator looks, for 72 hours at most.
 
 The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
 

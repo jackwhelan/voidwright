@@ -177,7 +177,8 @@ func (s *Server) StartWatch(ctx context.Context, send func(string), disk func() 
 const (
 	reportPause    = 5 * time.Minute // between two messages about new reports
 	reportLook     = time.Minute
-	reportReminder = 20 * time.Hour // players are promised an answer within 24
+	reportReminder = (sim.PromiseHours - 24) * time.Hour // while there is a day left
+	dangerReminder = 12 * time.Hour
 )
 
 // reportWatch tells the operator about reports. The messages say how many there are, and nothing
@@ -186,12 +187,32 @@ type reportWatch struct {
 	newest   int64 // when the newest report that the operator knows of was made
 	toldAt   time.Time
 	reminded map[string]time.Time // text reported -> when the operator was last reminded
+	urgent   map[string]time.Time // the same, for danger
 }
 
 func (w *reportWatch) check(now time.Time, open []store.Report) (messages []string) {
-	first := map[string]store.Report{} // of each text
+	danger, urgent, tell := map[string]store.Report{}, map[string]time.Time{}, false
+	for _, r := range open {
+		if r.Reason == store.ReasonDanger {
+			danger[r.MessageID] = r
+			urgent[r.MessageID] = w.urgent[r.MessageID]
+			tell = tell || now.Sub(w.urgent[r.MessageID]) >= dangerReminder
+		}
+	}
+	if tell {
+		messages = append(messages, "🚨 Players reported danger to someone: "+countReports(danger)+". Look as soon as you can: run voidwright-server reports")
+		for about := range urgent {
+			urgent[about] = now
+		}
+	}
+	w.urgent = urgent
+
+	first := map[string]store.Report{} // of each other text
 	newest := w.newest
 	for _, r := range open {
+		if _, ok := danger[r.MessageID]; ok {
+			continue
+		}
 		if f, ok := first[r.MessageID]; !ok || r.CreatedAtMs < f.CreatedAtMs {
 			first[r.MessageID] = r
 		}
@@ -209,7 +230,7 @@ func (w *reportWatch) check(now time.Time, open []store.Report) (messages []stri
 		}
 	}
 	if due {
-		messages = append(messages, "⏰ Waiting for over 20 hours: "+countReports(late)+". Players are promised an answer within 24.")
+		messages = append(messages, fmt.Sprintf("⏰ Waiting for over %d hours: %s. Players are promised an answer within %d.", int(reportReminder.Hours()), countReports(late), sim.PromiseHours))
 		w.reminded = map[string]time.Time{}
 		for about := range late {
 			w.reminded[about] = now

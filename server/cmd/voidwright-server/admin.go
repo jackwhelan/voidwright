@@ -257,6 +257,13 @@ func tellServer(url, secret string, body any, out io.Writer) error {
 
 // listReports prints each reported text once, newest first, with everyone who reported it and what
 // can be done about it.
+func btoi(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
 func listReports(baseURL, secret string, all bool, out io.Writer) error {
 	var res struct {
 		Reports []store.Report `json:"reports"`
@@ -279,6 +286,10 @@ func listReports(baseURL, secret string, all bool, out io.Writer) error {
 		fmt.Fprintln(out, map[bool]string{false: "No open reports.", true: "No reports in the last 30 days."}[all])
 		return nil
 	}
+	isDanger := func(r store.Report) bool { return r.Reason == store.ReasonDanger && r.ClosedAtMs == 0 }
+	slices.SortStableFunc(order, func(a, b string) int { // what cannot wait comes first
+		return btoi(slices.ContainsFunc(by[b], isDanger)) - btoi(slices.ContainsFunc(by[a], isDanger))
+	})
 	for _, id := range order {
 		m := by[id][0]
 		what, fix := "message in "+m.Channel+" chat", "remove-chat "+m.TargetID

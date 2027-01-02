@@ -242,8 +242,9 @@ type World struct {
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 	balance          balanceState
-	chatClosed       bool                   // by the operator, for everyone
-	openReports      map[reportKey][]string // who waits for an answer
+	chatClosed       bool // by the operator, for everyone
+	openReports      map[reportKey]*openReport
+	cleared          map[string]bool // messages the operator left as they are, which reports hide no more
 	textRule         func(text string, use TextUse) string
 	push             bool                      // there is a push service
 	phoneTries       []PhoneMessage            // that pilots asked for
@@ -265,7 +266,8 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		starIndex:        uni.Index,
 		clusters:         uni.Clusters,
 		systems:          make(map[string]*SystemInstance),
-		openReports:      map[reportKey][]string{},
+		openReports:      map[reportKey]*openReport{},
+		cleared:          map[string]bool{},
 		players:          make(map[string]*PlayerSession),
 		settlers:         make(map[string][]*PlayerSession),
 		markets:          make(map[string]map[catalog.ResourceID]float64),
