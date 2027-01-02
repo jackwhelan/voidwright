@@ -434,7 +434,7 @@ func (w *World) workOnHaulLocked(ctx context.Context, ps *PlayerSession, what st
 		}
 		// Nobody is to blame if they are still where they came aboard, or if there is nowhere to take them.
 		port := w.portLocked(h.job.ToStationID)
-		if isPort(landedAt(&ps.Player)) && ps.CurrentSystemID == h.from || port == nil || port.AccessMode == catalog.AccessPrivate && port.OwnerID != ps.ID {
+		if isPort(landedAt(&ps.Player)) && ps.CurrentSystemID == h.from || port == nil || !w.mayUseLocked(port, ps.ID) {
 			h.job.Loaded = 0
 		}
 		w.finishJobLocked(ps, h.job, false)

@@ -23,7 +23,7 @@ func (w *World) berthLocked(pilotID, sysID, stationID string) bool {
 	}
 	return slices.ContainsFunc(w.ensureSystem(sysID).State.Stations, func(s catalog.StationEntity) bool { return s.ID == stationID }) ||
 		slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool {
-			return s.ID == stationID && (s.AccessMode != catalog.AccessPrivate || s.OwnerID == pilotID)
+			return s.ID == stationID && w.mayUseLocked(&s, pilotID)
 		})
 }
 

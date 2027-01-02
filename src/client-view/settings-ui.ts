@@ -9,7 +9,7 @@ import { calloutHtml, rowHtml } from './ui-kit';
 
 /** What deleting an account does, in the same words in the game and on the web page. */
 export const DELETION_FACTS = `
-  <p class="vw-muted-note">This erases your login, pilot, ship, credits, goods, outposts, small colonies, AI ships, research and chat messages from the server at once. Nobody can bring them back.</p>
+  <p class="vw-muted-note">This erases your login, pilot, ship, credits, goods, outposts, small colonies, AI ships, research, friends and chat messages from the server at once. Nobody can bring them back.</p>
   <p class="vw-muted-note">Your orders and contracts are cancelled. Stations you built, and colonies with more than 100 people, stay in the galaxy, with a new name. The Free Settlers, run by the game, look after them.</p>`;
 
 const TEST_TOOLS: [string, [TestTool, string, string][]][] = [

@@ -5,7 +5,7 @@ import { priceSale } from '../sim-core/exchange';
 import { starById } from '../sim-core/galaxy';
 import { ownMonuments } from '../sim-core/monuments';
 import { FLEET_SHIP_DEFS, getOutpostDeployCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { getInsuranceWarning, scanRangeHere, sharedStations } from '../sim-core/queries';
+import { getInsuranceWarning, mayUse, scanRangeHere, sharedStations } from '../sim-core/queries';
 import { exchangeBuys, RULES } from '../sim-core/rules';
 import { isHeavy } from '../sim-core/ships';
 import type { AsteroidNode, DroneEntity, HullId, OutpostState, ResearchId, ResourceId, SimStateSnapshot, SlotType, StarSystemDef } from '../sim-core/types';
@@ -163,7 +163,7 @@ interface Place {
 /** A station with a market in this system. */
 function marketHere(s: SimStateSnapshot): Place | null {
   const shared = sharedStations(s);
-  return s.activeSystem.stations[0] ?? [...s.structures, ...shared.filter((x) => x.accessMode === 'PUBLIC')].find((x) => x.systemId === s.currentSystemId && x.hasMarket) ?? null;
+  return s.activeSystem.stations[0] ?? [...s.structures, ...shared.filter((x) => mayUse(s, x))].find((x) => x.systemId === s.currentSystemId && x.hasMarket) ?? null;
 }
 const atMarket = (s: SimStateSnapshot): boolean => {
   const id = s.player.dockedStationId;

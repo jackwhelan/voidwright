@@ -206,7 +206,7 @@ As with other buildings, the planet and your research change the price.
 
 - **The ground:** it needs a hex you can build on and the six around it with nothing on them. Those six may be mountain or water. The middle can be up to two hexes outside your border, and it has to touch the rest of the city.
 - **It takes none of your building places.** It does need power, and its levels count for [Maintenance Parts](#condition-and-maintenance) and wages like those of a building.
-- **Who may land:** everyone, until you tap the Spaceport and choose **Only you**. Pilots who are already there can stay until they take off.
+- **Who may land:** everyone, until you tap the Spaceport and choose **Friends** or **Only you**. Pilots who are already there can stay until they take off.
 - **Tax:** land there and open **Trade** to take up to 10% of what other pilots trade there. It works like the [tax of a station](stations.md#access-tolls-and-tax-multiplayer).
 - **It can't be moved.** Take it down and half of the credits and goods come back.
 - **[Raids](raids.md)** never close it.

@@ -58,7 +58,7 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 			}
 			if op.Port != nil && next.Port == nil { // it stood where it is cut off now
 				if hex := PortSpot(&next, s, others); hex >= 0 {
-					next.Port = &catalog.Port{Hex: hex, Level: 1, Private: op.Port.Private, Tax: op.Port.Tax}
+					next.Port = &catalog.Port{Hex: hex, Level: 1, Access: op.Port.Access, Tax: op.Port.Tax}
 				}
 			}
 			*op = next

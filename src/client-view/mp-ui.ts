@@ -8,12 +8,14 @@ import { type AccountUiState, newAccountUiState } from './account-ui';
 import type { ChatMessage, ContractItem, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { newGuestHtml, plainNameNote, whyNoWriting } from './forms';
+import { askFriendButton, type FriendsUiState } from './friends-ui';
 import { jobGroup, jobRow } from './haul-ui';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS, RULES_LINK } from './native';
 import { foldHtml } from './open-row';
 import { meterHtml } from './ui-kit';
 
-export interface MpUiState {
+export interface MpUiState extends FriendsUiState {
+  commsTab: 'chat' | 'friends';
   serverUrl: string;
   callsign: string;
   authMode: 'guest' | 'register' | 'login';
@@ -48,6 +50,9 @@ export function createInitialMpUiState(): MpUiState {
     authMode: 'guest',
     statusMsg: '',
     chatChannel: 'global',
+    commsTab: 'chat',
+    openFriend: null,
+    dropFriend: null,
     resetArmed: false,
     chatMenuId: null,
     nameMenuId: null,
@@ -256,6 +261,7 @@ export function nameMenuActions(mp: MultiplayerSnapshotExt | undefined, kind: Na
     `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-report-name="${k}" data-id="${escapeHtml(target)}">${NAME_LABELS[k]}</button>`;
   const blocked = mp.blocked?.some((b) => b.playerId === ownerId);
   return `<div class="vw-btn-row vw-chat-actions vw-name-actions">
+      ${blocked ? '' : askFriendButton(mp, ownerId, owner)}
       ${kind === 'pilot' ? '' : report(kind, id)}
       ${report('pilot', ownerId)}
       ${blocked ? '' : `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-chat-block="${escapeHtml(ownerId)}">Block ${escapeHtml(owner)}</button>`}
@@ -263,12 +269,13 @@ export function nameMenuActions(mp: MultiplayerSnapshotExt | undefined, kind: Na
 }
 
 export function bindNameMenus(root: HTMLElement, st: Pick<MpUiState, 'nameMenuId'>, dispatch: (cmd: MultiplayerCommand) => void, redraw: () => void): void {
-  root.querySelectorAll<HTMLButtonElement>('[data-name-menu], [data-report-name], .vw-name-actions [data-chat-block]').forEach((b) =>
+  root.querySelectorAll<HTMLButtonElement>('[data-name-menu], [data-report-name], .vw-name-actions :is([data-chat-block], [data-ask-friend])').forEach((b) =>
     b.addEventListener('click', () => {
-      const { nameMenu, reportName, id, chatBlock } = b.dataset;
+      const { nameMenu, reportName, id, chatBlock, askFriend } = b.dataset;
       st.nameMenuId = nameMenu && nameMenu !== st.nameMenuId ? nameMenu : null;
       if (reportName) dispatch({ type: 'REPORT', kind: reportName as NameKind, id: id!, reason: 'abuse' });
       if (chatBlock) dispatch({ type: 'BLOCK_PLAYER', playerId: chatBlock, on: true });
+      if (askFriend) dispatch({ type: 'ASK_FRIEND', callsign: askFriend });
       redraw();
     }),
   );
@@ -280,7 +287,7 @@ const REPORT_REASONS: [ReportReason, string][] = [
   ['other', 'Report other'],
 ];
 
-function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: boolean, open: boolean): string {
+function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: boolean, open: boolean, befriend: string): string {
   const id = escapeHtml(m.id);
   const name = escapeHtml(m.fromCallsign);
   return `<div class="vw-chat-line">
@@ -289,6 +296,7 @@ function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: b
     ${
       open
         ? `<div class="vw-btn-row vw-chat-actions">
+      ${befriend}
       ${REPORT_REASONS.map(([reason, label]) => `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-chat-report="${id}" data-reason="${reason}">${label}</button>`).join('')}
       ${canReportCallsign ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-chat-report-pilot="${escapeHtml(m.fromPlayerId)}">Report callsign</button>` : ''}
       <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-chat-block="${escapeHtml(m.fromPlayerId)}">Block ${name}</button>
@@ -316,7 +324,7 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 
     .slice(-18)
     .map((m) => {
       const canModerate = Boolean(blocked) && m.fromPlayerId !== snap.multiplayer?.playerId;
-      return chatLineHtml(m, canModerate, canReportName(snap.multiplayer, m.fromPlayerId), canModerate && st.chatMenuId === m.id);
+      return chatLineHtml(m, canModerate, canReportName(snap.multiplayer, m.fromPlayerId), canModerate && st.chatMenuId === m.id, askFriendButton(mp, m.fromPlayerId, m.fromCallsign));
     })
     .join('');
   const blockedHtml = blocked?.length
@@ -401,6 +409,10 @@ export function bindChatModeration(
   onClick('.vw-chat-log [data-chat-block]', (b) => {
     st.chatMenuId = null;
     dispatch({ type: 'BLOCK_PLAYER', playerId: b.dataset.chatBlock!, on: true });
+  });
+  onClick('.vw-chat-log [data-ask-friend]', (b) => {
+    st.chatMenuId = null;
+    dispatch({ type: 'ASK_FRIEND', callsign: b.dataset.askFriend! });
   });
   onClick('[data-chat-unblock]', (b) => dispatch({ type: 'BLOCK_PLAYER', playerId: b.dataset.chatUnblock!, on: false }));
   onClick('#btn-chat-blocked', () => (st.showBlocked = !st.showBlocked));

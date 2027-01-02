@@ -31,10 +31,10 @@ var Ports = mustLoad[PortData]("ports.json")
 
 // Port is a colony's spaceport. It takes as much ground as a grand project.
 type Port struct {
-	Hex     int     `json:"hex"` // its middle
-	Level   int     `json:"level"`
-	Private bool    `json:"private,omitempty"` // only its owner may land
-	Tax     float64 `json:"tax,omitempty"`     // percent of sales between players there
+	Hex    int        `json:"hex"` // its middle
+	Level  int        `json:"level"`
+	Access AccessMode `json:"access,omitempty"` // who may land, everyone if empty
+	Tax    float64    `json:"tax,omitempty"`    // percent of sales between players there
 }
 
 // PortView is what anyone can see of one.

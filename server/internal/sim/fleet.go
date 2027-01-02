@@ -169,7 +169,7 @@ func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
 	}
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
-		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
+		if st.HasJumpRelay && w.mayUseLocked(st, playerID) {
 			relay(st.SystemID, relayReach(st))
 		}
 	}

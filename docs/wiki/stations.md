@@ -64,8 +64,8 @@ A relay in the system also lets you found [colonies](colonies.md) outside the Co
 
 **Everyone** may use a new station, for free. Open yours in **Empire → Stations** to:
 
-- Choose **Only you** under who may dock. Others can no longer dock there or use its relay.
-- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount and press **Set**.
+- Choose **Friends** or **Only you** under who may dock. Everyone else can no longer dock there or use its relay. [Friends](multiplayer.md#friends) are pilots you both agreed on.
+- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount and press **Set**. Friends pay nothing.
 
 If the station has a market, dock there and open **Trade**, **The tax of your station**, to set a **tax** of up to 10%. Pilots who accept offers while docked there pay it. You receive it even while offline. Pilots who [make things](crafting.md) at that station pay the same share of the item's value.
 

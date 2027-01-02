@@ -18,7 +18,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 
 | # | Piece | Needs | Size | Before strangers? |
 |---|---|---|---|---|
-| **1** | [Before strangers join](#1-before-strangers-join): the safety gaps, and a friends list | – | Medium | **Yes** |
+| **1** | [Before strangers join](#1-before-strangers-join): the safety gaps, and a friends list | – | Medium | **Yes.** Built |
 | **2** | [A quicker tier III](#2-a-quicker-tier-iii) | – | Small | Yes, it changes the first 30 hours |
 | **3** | [Empires that run themselves](#3-empires-that-run-themselves) | – | Large | Better before |
 | **4** | [Defence and salvage](#4-defence-and-salvage) | – | Small | Either |
@@ -33,7 +33,7 @@ What Jack decided is marked as such. Everything else is a proposal, and numbers 
 
 ## 1. Before strangers join
 
-Jack chose this piece first. The safety gaps are built, and the friends list comes next.
+Jack chose this piece first. **Built** on 2 January 2027: the safety gaps and the friends list.
 
 ### Safety gaps
 
@@ -54,6 +54,8 @@ Jack chose this piece first. The safety gaps are built, and the friends list com
 
 ### One friends list
 
+**Built** on 2 January 2027, as planned here. Chosen on the way: friends never pay your toll, with nothing to set. A refused request can't be sent again for 30 days, and the pilot who asked is not told. Saves hold only the IDs of friends, so no name is left of somebody who is renamed or deleted. Jobs for everyone still need a station that is open to everyone.
+
 Three things already ask "who may?": a private station, the docks of a capital ship, and a relay with a toll. Passes, lanes and the Warden would add three more lists. **One list answers all of them.**
 
 - **Ask by callsign**, and the other accepts. Up to 50. The request carries no text, and there are **no private messages**, which keeps the game clear of new rules on [strangers writing to children](launch.md#laws-to-check).
@@ -66,7 +68,7 @@ Three things already ask "who may?": a private station, the docks of a capital s
 
 **This replaces [relay passes](late-game.md#relay-passes).** Selling weekly passes needs a research project, prices, expiry and refunds, for something few pilots would buy. Free passage for friends is what people will ask for.
 
-Saved with the pilot: `friends`, `friendRequests`, `hideWhere`. `AccessMode` gains `FRIENDS`. Commands: `ASK_FRIEND`, `ANSWER_FRIEND`, `DROP_FRIEND`.
+Saved with the pilot: `friends`, `friendRequests`, `hideWhere`. `AccessMode` gains `FRIENDS`. Commands: `ASK_FRIEND`, `ANSWER_FRIEND`, `DROP_FRIEND`, `HIDE_WHERE`.
 
 **Tests:** every way to pass on credits or goods, tried by a new guest. A friend, a stranger and a blocked pilot each try every station, dock and toll. Delete one of two friends and look for their name. An app from before still plays.
 

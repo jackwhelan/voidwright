@@ -98,6 +98,10 @@ type PlayerSession struct {
 	chatFreeAt        float64             // simTime by which their messages so far are paid for
 	reportFreeAt      float64             // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
+	Friends           []string    // IDs of pilots who have this one in theirs too
+	FriendAsks        []friendAsk // from others
+	HideWhere         bool        // from friends
+	askFreeAt         float64
 	GaveNew           int64 // what they sent others on their first day, in credits
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
@@ -478,6 +482,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
 				w.loadRaidsLocked(ps, saved.Raids)
+				ps.Friends, ps.FriendAsks, ps.HideWhere = saved.Friends, saved.FriendAsks, saved.HideWhere
 				ps.Blocked, ps.MutedUntilMs, ps.GaveNew = saved.Blocked, saved.MutedUntilMs, saved.GaveNew
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
 				ps.Notices = saved.Notices
@@ -543,6 +548,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	for _, ps := range w.players {
 		w.showRecordLocked(ps)
 	}
+	w.mendFriendsLocked()
 	w.upgradeOrdersLocked(ctx)
 	if err := w.loadOffersTakenLocked(ctx); err != nil {
 		return err
@@ -589,6 +595,9 @@ type persistedPlayerState struct {
 	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
+	Friends           []string                              `json:"friends,omitempty"`
+	FriendAsks        []friendAsk                           `json:"friendRequests,omitempty"`
+	HideWhere         bool                                  `json:"hideWhere,omitempty"`
 	GaveNew           int64                                 `json:"gaveNew,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
@@ -864,6 +873,9 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
+		Friends:           ps.Friends,
+		FriendAsks:        ps.FriendAsks,
+		HideWhere:         ps.HideWhere,
 		GaveNew:           ps.GaveNew,
 		MutedUntilMs:      ps.MutedUntilMs,
 		BannedUntilMs:     ps.BannedUntilMs,
@@ -1156,7 +1168,7 @@ func (w *World) relayEndsLocked(playerID string) map[string]float64 {
 	ends := make(map[string]float64)
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
-		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
+		if st.HasJumpRelay && w.mayUseLocked(st, playerID) {
 			ends[st.SystemID] = math.Max(ends[st.SystemID], relayReach(st))
 		}
 	}
@@ -1763,9 +1775,9 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		for i := range w.sharedStructures {
 			st := &w.sharedStructures[i]
 			if st.ID == p.Order.TargetID && st.SystemID == inst.State.Star.ID {
-				if st.AccessMode == catalog.AccessPrivate && st.OwnerID != ps.ID {
+				if !w.mayUseLocked(st, ps.ID) {
 					p.Order = catalog.ShipOrder{Type: "IDLE"}
-					w.pushEvent(ps, "warn", "Docking denied: private station.")
+					w.pushEvent(ps, "warn", "Its owner has not opened this station to you.")
 					return
 				}
 				if math.Hypot(st.X-p.X, st.Y-p.Y) <= catalog.Rules.Structure.DockRadius && !held {

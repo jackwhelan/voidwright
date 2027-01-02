@@ -321,7 +321,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
         distance(own),
         { label: 'Offers', value: has },
         { label: 'Docks within', value: `${STRUCTURE_DOCK_RADIUS}` },
-        ...(shared ? [{ label: 'Open to', value: `${shared.accessMode === 'PUBLIC' ? 'Everyone' : 'Its owner'}${shared.tollCredits > 0 ? `, toll ${shared.tollCredits} cr` : ''}` }] : []),
+        ...(shared ? [{ label: 'Open to', value: `${{ PUBLIC: 'Everyone', FRIENDS: isMine ? 'Your friends' : 'Friends of its owner', PRIVATE: 'Its owner' }[shared.accessMode]}${shared.tollCredits > 0 && shared.accessMode === 'PUBLIC' ? `, toll ${shared.tollCredits} cr` : ''}` }] : []),
       ],
       warnings: noDock,
       actions: [

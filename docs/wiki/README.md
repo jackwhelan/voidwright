@@ -31,7 +31,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Building stations and jump relays | [Stations](stations.md) |
 | AI miners, haulers and escorts | [AI fleet](fleet.md) |
 | All 48 projects, and how to get data | [Research](research.md) |
-| Accounts and deleting them, chat, reporting and blocking, contracts and sharing | [Multiplayer](multiplayer.md) |
+| Accounts and deleting them, chat, friends, reporting and blocking, contracts and sharing | [Multiplayer](multiplayer.md) |
 | Playing offline, and the phone app | [Solo play and the app](solo-and-app.md) |
 | Every choice at a site or at a camp or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |
 

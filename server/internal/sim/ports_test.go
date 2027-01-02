@@ -112,7 +112,7 @@ func TestSpaceport(t *testing.T) {
 	// Its owner can close it. Who is there may stay, and nobody else can come.
 	do(t, w, "p", `{"type":"SET_MARKET_TAX","structureId":"`+id+`","percent":3}`)
 	do(t, w, "p", `{"type":"SET_RELAY_ACCESS","structureId":"`+id+`","accessMode":"PRIVATE","tollCredits":0}`)
-	if w.marketTaxLocked(friend, 100) != 3 || !op.Port.Private || landedAt(p) != id {
+	if w.marketTaxLocked(friend, 100) != 3 || op.Port.Access != catalog.AccessPrivate || landedAt(p) != id {
 		t.Errorf("port %+v", op.Port)
 	}
 	do(t, w, "q", `{"type":"UNDOCK"}`)
@@ -125,6 +125,15 @@ func TestSpaceport(t *testing.T) {
 		t.Error("a stranger may land at a closed port")
 	}
 
+	// Or open it to friends.
+	do(t, w, "p", `{"type":"SET_RELAY_ACCESS","structureId":"`+id+`","accessMode":"FRIENDS","tollCredits":0}`)
+	if w.hasPortLocked(friend, op.SystemID) {
+		t.Error("a stranger has a port that is for friends")
+	}
+	ps.Friends, friend.Friends = []string{friend.ID}, []string{ps.ID}
+	landAt(t, w, "q", id)
+	do(t, w, "q", `{"type":"UNDOCK"}`)
+
 	// Its owner moves goods both ways, then raises it and takes it down.
 	landAt(t, w, "p", id)
 	op.Storage = map[catalog.ResourceID]int{ferrite: 30}
@@ -133,7 +142,7 @@ func TestSpaceport(t *testing.T) {
 	if op.Storage[ferrite] != 15 || ps.Warehouses[op.SystemID][ferrite] != 15 {
 		t.Errorf("%v in the city, %v in the warehouse", op.Storage, ps.Warehouses[op.SystemID])
 	}
-	if err := send(w, "p", `{"type":"UPGRADE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, op.Port.Hex); err != nil || op.Port.Level != 2 || !op.Port.Private || op.Port.Tax != 3 {
+	if err := send(w, "p", `{"type":"UPGRADE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, op.Port.Hex); err != nil || op.Port.Level != 2 || op.Port.Access != catalog.AccessPrivate || op.Port.Tax != 3 {
 		t.Fatalf("%v: %+v", err, op.Port)
 	}
 	if err := send(w, "p", `{"type":"REMOVE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, op.Port.Hex); err != nil || op.Port != nil {
@@ -285,7 +294,7 @@ func TestNPCTownsHaveSpaceports(t *testing.T) {
 
 func TestPortStaysAfterARevolt(t *testing.T) {
 	w, ps, friend, op, id := portCity(t)
-	op.Port = &catalog.Port{Hex: op.Port.Hex, Level: 1, Private: true, Tax: 5}
+	op.Port = &catalog.Port{Hex: op.Port.Hex, Level: 1, Access: catalog.AccessPrivate, Tax: 5}
 	landAt(t, w, "p", id)
 	hex := op.Port.Hex
 	l := w.releaseAsLocked(ps, 0, "p", false, 0.5)

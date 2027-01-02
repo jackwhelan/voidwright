@@ -159,6 +159,7 @@ type AccessMode string
 
 const (
 	AccessPublic  AccessMode = "PUBLIC"
+	AccessFriends AccessMode = "FRIENDS"
 	AccessPrivate AccessMode = "PRIVATE"
 )
 
@@ -761,6 +762,7 @@ type PlayerState struct {
 	Unpaid           bool               `json:"unpaid"`    // the crew of a heavy ship is waiting for its wages
 	// Who may dock with a ship that takes guests: everyone, or those invited, by player ID.
 	OpenDocks        bool              `json:"openDocks"`
+	FriendsDock      bool              `json:"friendsDock"`
 	Invited          []string          `json:"invited"`
 	Sites            []Site            `json:"sites"`      // ships being built
 	Spin             float64           `json:"-"`          // radians a second a heavy ship turns now
@@ -1458,6 +1460,14 @@ type ChatMessage struct {
 	TS           int64  `json:"ts"`
 }
 
+// Friend is how a pilot sees a friend, or somebody who asks to be one.
+type Friend struct {
+	PlayerID string `json:"playerId"`
+	Callsign string `json:"callsign"`
+	Online   bool   `json:"online,omitempty"`
+	SystemID string `json:"systemId,omitempty"` // of a friend who is online and does not hide
+}
+
 // BlockedPilot is someone whose chat a player does not want to see.
 type BlockedPilot struct {
 	PlayerID string `json:"playerId"`
@@ -1476,7 +1486,10 @@ type MultiplayerSnapshotExt struct {
 	Contracts         []ContractItem             `json:"contracts"`
 	BPCs              []BlueprintCopy            `json:"bpcs"`
 	Chat              []ChatMessage              `json:"chat"`
-	Blocked           []BlockedPilot             `json:"blocked"`    // the client leaves out what they say
+	Blocked           []BlockedPilot             `json:"blocked"` // the client leaves out what they say
+	Friends           []Friend                   `json:"friends"`
+	FriendAsks        []Friend                   `json:"friendAsks"` // who waits for an answer
+	HideWhere         bool                       `json:"hideWhere,omitempty"`
 	Guest             bool                       `json:"guest"`      // who can write and name nothing
 	MustAccept        bool                       `json:"mustAccept"` // the rules of conduct, before they write or name anything
 	MustRename        bool                       `json:"mustRename"`

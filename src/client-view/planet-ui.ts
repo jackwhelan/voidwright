@@ -49,7 +49,7 @@ import { ownCargo } from '../sim-core/hauls';
 import { PORT, PORTS, portHexes, portId, portSpots, visitors } from '../sim-core/ports';
 import { portsOn } from '../sim-core/queries';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
-import type { MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { AccessMode, MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, pooledCount } from './empire-ui';
 import { bindColonyEvents, colonyKey, colonyPageHtml, colonyRowsHtml, colonyTopHtml, portDoes, visitorsText, foldHtml, jobText, newColonyState, openHolding, supplyChoice } from './colony-ui';
 import { planetStep } from './planet-next';
@@ -523,7 +523,7 @@ export class PlanetScreen {
         }
         break;
       case 'access':
-        if (op?.hex !== undefined) this.dispatch({ type: 'SET_RELAY_ACCESS', structureId: portId(id, op.hex), accessMode: a as 'PUBLIC' | 'PRIVATE', tollCredits: 0 });
+        if (op?.hex !== undefined) this.dispatch({ type: 'SET_RELAY_ACCESS', structureId: portId(id, op.hex), accessMode: a as AccessMode, tollCredits: 0 });
         break;
       case 'give-all':
         this.dispatch({ type: 'GIVE_TO_PROJECT', planetId: id, hex: Number(a) });
@@ -976,12 +976,12 @@ export class PlanetScreen {
     const spare = op.works!.powerMade - op.works!.powerUsed;
     const lack = up ? (spare + PORT.power[level] - PORT.power[level - 1] < 0 ? 'Not enough power for the next level. Build a Generator.' : lacks(snap, op, up.credits, up.goods)) : '';
     const shared = snap.multiplayer && portsOn(snap, op.planetId).find((s) => s.id === portId(op.planetId, op.hex!));
-    const mode = (m: 'PUBLIC' | 'PRIVATE', label: string) => `<button type="button" class="vw-choice ${shared && shared.accessMode === m ? 'active' : ''}" data-pl="access:${m}" aria-pressed="${Boolean(shared) && shared!.accessMode === m}"><span><strong>${label}</strong></span></button>`;
+    const mode = (m: AccessMode, label: string) => `<button type="button" class="vw-choice ${shared && shared.accessMode === m ? 'active' : ''}" data-pl="access:${m}" aria-pressed="${Boolean(shared) && shared!.accessMode === m}"><span><strong>${label}</strong></span></button>`;
     const sure = this.confirmRemove === op.port.hex;
     return `${top(`${mono(`${visitorsText(op)}.`, visitors(op) ? 'text-success' : 'text-amber')}${mono(portDoes(level))}`)}
       ${up ? `<h3 class="vw-sub-head">Level ${level + 1}</h3><p class="co-note">${portDoes(level + 1)} More ships can stand there at once.</p>${lack ? `<p class="co-note text-amber">${escapeHtml(lack)}</p>` : ''}
         <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="upgrade" ${lack ? 'disabled' : ''}>Upgrade, ${price(up.credits, up.goods)}</button>` : '<p class="co-note">It has the highest level.</p>'}
-      ${shared ? `<h3 class="vw-sub-head">Who may land here?</h3><div class="vw-choices is-two">${mode('PUBLIC', 'Everyone')}${mode('PRIVATE', 'Only you')}</div><p class="co-note">You set its market tax on the Trade page while you are landed.</p>` : ''}
+      ${shared ? `<h3 class="vw-sub-head">Who may land here?</h3><div class="vw-choices is-three">${mode('PUBLIC', 'Everyone')}${snap.multiplayer?.friends ? mode('FRIENDS', 'Friends') : ''}${mode('PRIVATE', 'Only you')}</div><p class="co-note">You set its market tax on the Trade page while you are landed.</p>` : ''}
       <div class="vw-btn-row">${btn('remove', sure ? 'Really take it down?' : `Take it down, +${getRefund(PORT, level, op.buildPercent, costMult).toLocaleString()} cr`, sure ? 'danger' : 'ghost')}</div>`;
   }
 

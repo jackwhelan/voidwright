@@ -91,7 +91,7 @@ export function shipSheetHtml(snap: SimStateSnapshot, parts: ShipSheetParts): st
     </details>
     <div class="vw-rows">
       ${hull.hangar && !p.jumpTransit ? rowHtml({ icon: 'ui_shipyard', title: 'Deck', sub: hull.makes ? 'The workshop and hangar on board' : 'Its hangar and guests', attrs: 'id="sh-deck"' }) : ''}
-      ${rowHtml({ icon: 'ui_chat', title: 'Chat', sub: parts.solo ? 'Only when you play online' : 'Talk to other pilots', attrs: 'id="sh-open-comms"' })}
+      ${rowHtml({ icon: 'ui_chat', title: 'Chat and friends', sub: parts.solo ? 'Only when you play online' : 'Talk to other pilots', attrs: 'id="sh-open-comms"' })}
       ${rowHtml({ icon: 'ui_settings', title: 'Settings', sub: parts.solo ? 'Sound, graphics, playing online, test tools' : 'Sound, graphics, your account', attrs: 'id="sh-open-mp"' })}
       ${parts.solo ? rowHtml({ icon: 'ui_lock', title: snap.paused ? 'Resume the game' : 'Pause the game', sub: snap.paused ? 'Everything stands still' : 'Everything stands still until you resume', attrs: 'id="sh-pause"' }) : ''}
     </div>`;

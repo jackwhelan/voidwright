@@ -72,10 +72,7 @@ func (w *World) portStationLocked(owner *PlayerSession, op *catalog.OutpostState
 	if isNPC(owner.ID) {
 		name = w.npcColonyNameLocked(op)
 	}
-	st := &catalog.SharedModularStructure{OwnerID: owner.ID, OwnerCallsign: owner.Callsign, AccessMode: catalog.AccessPublic}
-	if op.Port.Private {
-		st.AccessMode = catalog.AccessPrivate
-	}
+	st := &catalog.SharedModularStructure{OwnerID: owner.ID, OwnerCallsign: owner.Callsign, AccessMode: cmp.Or(op.Port.Access, catalog.AccessPublic)}
 	st.ID, st.Name, st.SystemID, st.PlanetID, st.Level = portID(op), name+" Spaceport", op.SystemID, op.PlanetID, op.Port.Level
 	st.HasMarket, st.MarketTaxPercent = true, op.Port.Tax
 	st.Grid, st.Storage = map[string]catalog.GridTileType{}, map[catalog.ResourceID]int{}
@@ -87,10 +84,17 @@ func (w *World) portsInLocked(ps *PlayerSession, sysID string, fn func(st *catal
 	if _, ok := w.stars[sysID]; !ok {
 		return
 	}
+	pilot := "" // a stranger
+	if ps != nil {
+		pilot = ps.ID
+	}
 	for _, pl := range w.ensureSystem(sysID).State.Planets {
 		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
-			if op.Port != nil && (!op.Port.Private || owner == ps) {
-				fn(w.portStationLocked(owner, op))
+			if op.Port == nil {
+				return
+			}
+			if st := w.portStationLocked(owner, op); w.mayUseLocked(st, pilot) {
+				fn(st)
 			}
 		})
 	}
@@ -131,7 +135,7 @@ func (w *World) planetNowLocked(sysID, planetID string) (x, y, r float64, ok boo
 func (w *World) landLocked(ps *PlayerSession, held bool, dt float64, stats catalog.ComputedShipStats) {
 	p := &ps.Player
 	st := w.portLocked(p.Order.TargetID)
-	if st == nil || st.SystemID != ps.CurrentSystemID || st.AccessMode == catalog.AccessPrivate && st.OwnerID != ps.ID {
+	if st == nil || st.SystemID != ps.CurrentSystemID || !w.mayUseLocked(st, ps.ID) {
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
 		w.pushEvent(ps, "warn", "You can't land there.")
 		return
@@ -283,7 +287,7 @@ func (w *World) portsNearLocked(ps *PlayerSession, sysID string) (out []portNear
 	here := w.stars[sysID]
 	known := map[string][]portNear{}
 	for _, st := range w.knownPortsLocked() {
-		if st.AccessMode == catalog.AccessPublic || st.OwnerID == ps.ID {
+		if w.mayUseLocked(st, ps.ID) {
 			known[st.SystemID] = append(known[st.SystemID], portNear{st.SystemID, st.Name, st.ID})
 		}
 	}

@@ -105,7 +105,7 @@ func (w *World) welcomeLocked(ps, captain *PlayerSession) *CmdError {
 		return &CmdError{Code: "TOO_FAR", Message: "That ship is not here."}
 	case isHeavy(&ps.Player):
 		return &CmdError{Code: "FORBIDDEN", Message: "Your ship is too big to dock with another."}
-	case captain.blocks(ps.ID), !captain.Player.OpenDocks && !slices.Contains(captain.Player.Invited, ps.ID):
+	case captain.blocks(ps.ID), !captain.Player.OpenDocks && !(captain.Player.FriendsDock && captain.isFriend(ps.ID)) && !slices.Contains(captain.Player.Invited, ps.ID):
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("%s has not invited you aboard.", captain.Callsign)}
 	case w.guestsLocked(captain) >= h.Docks:
 		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("The %s has no free dock.", h.Name)}
@@ -303,6 +303,7 @@ func (w *World) dispatchAboardLocked(ps *PlayerSession, head string, raw json.Ra
 	}
 	var c struct {
 		Open     bool   `json:"open"`
+		Friends  bool   `json:"friends"`
 		Invite   bool   `json:"invite"`
 		PlayerID string `json:"playerId"`
 	}
@@ -312,7 +313,7 @@ func (w *World) dispatchAboardLocked(ps *PlayerSession, head string, raw json.Ra
 	p := &ps.Player
 	switch head {
 	case "OPEN_DOCKS":
-		p.OpenDocks = c.Open
+		p.OpenDocks, p.FriendsDock = c.Open, c.Friends && !c.Open
 	case "SEND_OFF":
 		return true, w.sendOffLocked(ps, c.PlayerID)
 	case "INVITE_ABOARD":

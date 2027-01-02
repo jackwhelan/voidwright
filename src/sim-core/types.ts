@@ -875,6 +875,8 @@ export interface PlayerState {
   /** The crew of a heavy ship is waiting for its wages, and works less. */
   unpaid?: boolean;
   openDocks?: boolean;
+  /** Friends may dock, if not everyone may. */
+  friendsDock?: boolean;
   /** Big ships being built. */
   sites?: ShipSite[];
   /** Player IDs of those who may dock with this pilot's ship. */
@@ -1004,7 +1006,7 @@ export interface ProjectState {
 export interface PortState {
   hex: number; // its middle
   level: number;
-  private?: boolean;
+  access?: AccessMode; // everyone, if left out
   tax?: number;
 }
 
@@ -1356,7 +1358,7 @@ export interface RemotePeerState {
 export interface SharedModularStructure extends ModularStructure {
   ownerId: string;
   ownerCallsign: string;
-  accessMode: 'PUBLIC' | 'PRIVATE';
+  accessMode: AccessMode;
   tollCredits: number;
 }
 
@@ -1490,6 +1492,18 @@ export interface ChatMessage {
   ts: number;
 }
 
+/** Who may dock at a station and use its relay, besides its owner. */
+export type AccessMode = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+
+/** A friend, or somebody who asks to be one. */
+export interface Friend {
+  playerId: string;
+  callsign: string;
+  online?: boolean;
+  /** Where a friend is who is online and doesn't hide it. */
+  systemId?: string;
+}
+
 /** Someone whose chat this player does not want to see. */
 export interface BlockedPilot {
   playerId: string;
@@ -1513,6 +1527,12 @@ export interface MultiplayerSnapshotExt {
   chat: ChatMessage[];
   /** Missing on a server older than blocking and reporting. */
   blocked?: BlockedPilot[];
+  /** Missing on a server older than friends, like the next one. */
+  friends?: Friend[];
+  /** Who waits for an answer. */
+  friendAsks?: Friend[];
+  /** Looks offline to friends. */
+  hideWhere?: boolean;
   /** Has no password, so can only read what others write. Missing on an older server, like the next three. */
   guest?: boolean;
   /** Has to accept the rules before writing or naming anything. */
@@ -1735,8 +1755,8 @@ export type SimCommand =
   | { type: 'CREW_SHIP'; shipId: number; colony?: boolean }
   | { type: 'REPAIR_SHIP'; shipId: number }
   | { type: 'TOW_SHIP'; shipId: number }
-  /** Whether anyone may dock with your ship, or only those invited. */
-  | { type: 'OPEN_DOCKS'; open: boolean }
+  /** Whether anyone may dock with your ship, or friends, or only those invited. */
+  | { type: 'OPEN_DOCKS'; open: boolean; friends: boolean }
   | { type: 'INVITE_ABOARD'; playerId: string; invite: boolean }
   | { type: 'SEND_OFF'; playerId: string }
   /** Fills your tank from that of the ship you are aboard. */
@@ -1837,6 +1857,10 @@ export type MultiplayerCommand =
   | { type: 'ACCEPT_RULES'; version: number }
   | { type: 'DISMISS_NOTICES'; throughMs: number }
   | { type: 'BLOCK_PLAYER'; playerId: string; on: boolean }
+  | { type: 'ASK_FRIEND'; callsign: string }
+  | { type: 'ANSWER_FRIEND'; playerId: string; yes: boolean }
+  | { type: 'DROP_FRIEND'; playerId: string }
+  | { type: 'HIDE_WHERE'; on: boolean }
   /** What to send to this phone while the pilot is away. With nothing turned on, the server forgets it. */
   | { type: 'SET_PHONE'; token: string; colony: boolean; raid: boolean; done: boolean; quiet: boolean; zone: string; hour12: boolean }
   /** Send a message to the pilot's phones now. */
@@ -1861,4 +1885,4 @@ export type MultiplayerCommand =
   | { type: 'CANCEL_CONTRACT'; contractId: string }
   | { type: 'MINT_BPC'; name: string; grid: Record<string, GridTileType>; runs?: number }
   | { type: 'BUILD_FROM_BPC'; bpcId: string; name?: string }
-  | { type: 'SET_RELAY_ACCESS'; structureId: string; accessMode: 'PUBLIC' | 'PRIVATE'; tollCredits: number };
+  | { type: 'SET_RELAY_ACCESS'; structureId: string; accessMode: AccessMode; tollCredits: number };
