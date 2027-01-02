@@ -201,7 +201,7 @@ Capacitor has [a plugin](https://capacitorjs.com/docs/apis/push-notifications) f
 
 ## Versions
 
-Store updates arrive late: reviews take days and some players never update. **Points 1 and 2 are built.** The server accepts every app for now, and `oldestClient` in `server/internal/net/server.go` changes that.
+Store updates arrive late: reviews take days and some players never update. **Points 1 and 2 are built.** The server accepts only apps from 2 January 2027 on, as Jack chose while nobody else plays yet. `oldestClient` in `server/internal/net/server.go` changes that, and point 3 holds from the first store version on.
 
 1. The app sends its version when it connects. The server knows the oldest version it still supports.
 2. An app that is too old shows **Update needed**, with a link to its store. Solo play still works.

@@ -66,7 +66,7 @@ func TestDeleteAccount(t *testing.T) {
 		t.Fatalf("%d players after refused deletions", w.PlayerCount())
 	}
 
-	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?token="
+	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?p=2&token="
 	conn, _, err := websocket.DefaultDialer.Dial(wsURL+aceToken, nil)
 	if err != nil {
 		t.Fatal(err)

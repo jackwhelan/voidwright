@@ -803,8 +803,8 @@ const CLOSE_BANNED = 4003;
 const CLOSE_FULL = 4004;
 const CLOSE_UPDATE = 4005;
 
-/** The commands and messages this game knows. A server refuses versions that would no longer work; see clientVersion in server/internal/net/server.go. */
-const CLIENT_VERSION = 1;
+/** The commands and messages this game knows. A server refuses versions that would no longer work; see ClientVersion in server/internal/net/server.go. */
+const CLIENT_VERSION = 2;
 /** The server sends 20 updates a second, so this much silence means the connection is dead. */
 const SILENCE_MS = 6000;
 

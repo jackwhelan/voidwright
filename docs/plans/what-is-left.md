@@ -45,7 +45,7 @@ Jack chose this piece first. **Built** on 2 January 2027: the safety gaps and th
 | **Port 8080** | The Compose file opens it to every network, so players can get round Caddy | Only the machine itself can reach it |
 | **Database password** | A published default is used if none is set | The server refuses to start with it, except in development |
 | **Too many players** | No limit | `MAX_PLAYERS`, 140 until the rented server gives a [better number](load-tests.md). Whoever was online in the last 5 minutes still gets back in. |
-| **Old apps** | An app that is too old for the server is not told so. It only says when a newer one exists. | The server says which version it needs, and the app shows "Update the game" with a button. It accepts every app until a change needs more |
+| **Old apps** | An app that is too old for the server is not told so. It only says when a newer one exists. | The server says which version it needs, and the app shows "Update the game" with a button. It accepts only apps from 2 January 2027 on, as Jack chose |
 | **Land near Cradle** | The first hundred pilots could fill it | [Half the land on Core and Frontier planets is kept](expansion.md#room-for-everyone) for pilots without a colony |
 | **Going back after a bad update** | By hand | `voidwright-update` keeps the previous version and returns to it if `/healthz` fails for 2 minutes |
 | **Slow phones** | Nobody can tell how fast the game runs | A line in the settings with frames a second, the quality in use and the phone's model, and a button to copy it |

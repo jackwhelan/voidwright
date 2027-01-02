@@ -20,7 +20,7 @@ func TestBannedPilotIsShutOut(t *testing.T) {
 	_, tok := post("/api/auth/register", `{"callsign":"Rude","password":"secret-1"}`, "")
 	dial := func() *websocket.Conn {
 		t.Helper()
-		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+tok, nil)
+		c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?p=2&token="+tok, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -53,7 +53,7 @@ func TestHTTPAndWebSocketGateway(t *testing.T) {
 	srv.StartTickLoop(ctx)
 
 	// Connect WS
-	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?token=" + authBody.Token
+	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?p=2&token=" + authBody.Token
 	conn, _, err := websocket.DefaultDialer.Dial(wsURL, nil)
 	if err != nil {
 		t.Fatalf("ws dial: %v", err)
@@ -113,7 +113,7 @@ func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
 			Token string `json:"token"`
 		}
 		_ = json.NewDecoder(resp.Body).Decode(&body)
-		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+body.Token, nil)
+		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?p=2&token="+body.Token, nil)
 		if err != nil {
 			t.Fatalf("ws dial: %v", err)
 		}
@@ -164,7 +164,7 @@ func TestTwoDevicesOnTwoPlanets(t *testing.T) {
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
 	dial := func() *websocket.Conn {
-		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+token, nil)
+		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?p=2&token="+token, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -291,7 +291,7 @@ func TestAppsCanSignInAndCompress(t *testing.T) {
 		t.Fatalf("login after upgrade: %v", in)
 	}
 
-	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?token="
+	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?p=2&token="
 	dialer := websocket.Dialer{EnableCompression: true}
 	for query, want := range map[string]bool{"": false, "&z=1": true} {
 		conn, resp, err := dialer.Dial(wsURL+in["token"]+query, nil)
