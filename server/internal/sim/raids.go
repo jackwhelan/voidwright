@@ -31,8 +31,6 @@ type raidState struct {
 	Warned  map[string]bool      `json:"warned,omitempty"`  // systems whose owner knows that they are about to be unsafe
 	Peace   float64              `json:"peace,omitempty"`   // seconds without raids, from helping to beat a stronghold
 	PaidDay int64                `json:"paidDay,omitempty"` // the day after the one they were last paid on
-	SafeDay int64                `json:"safeDay,omitempty"` // the same for the share their defences earned
-	SafeHaz int                  `json:"safeHaz,omitempty"` // hazard of the raid that earned it
 	Now     *raid                `json:"now,omitempty"`
 	Reports []catalog.RaidReport `json:"reports,omitempty"` // newest first
 
@@ -704,8 +702,7 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 		w.pushEvent(ps, "success", "The raid on "+h.name+" was beaten.")
 	case loss == nil:
 		what := fmt.Sprintf("The defences of %s drove off a raid. Nothing was lost", h.name)
-		if points >= raidNeed(ps, r.Hazard, 1) && !w.raidPaidLocked(ps) && !w.safePaidLocked(ps) {
-			ps.Raids.SafeDay, ps.Raids.SafeHaz = w.raidDay()+1, r.Hazard
+		if points >= raidNeed(ps, r.Hazard, 1) {
 			credits, goods := safeReward(r.Hazard)
 			rep.Paid = credits
 			w.rewardLocked(ps, credits, goods, what)
@@ -750,12 +747,11 @@ func (w *World) payRaiderLocked(ps *PlayerSession, r *raid) {
 		w.pushEvent(ps, "info", "You were already paid for a raid today. Wrecks are still yours to salvage.")
 		return
 	}
-	ps.Raids.PaidDay = w.raidDay() + 1
-	credits, goods := w.raidRewardLocked(ps, r)
-	w.rewardLocked(ps, credits, goods, "You helped to save "+r.Name)
+	ps.Raids.PaidDay = w.boardDay() + 1
+	w.rewardLocked(ps, r.level().Credits, r.level().Goods, "You helped to save "+r.Name)
 }
 
-// safeReward is what an owner earns when their defences stop a raid without any help.
+// safeReward is what an owner earns each time their defences stop a raid without any help.
 func safeReward(hazard int) (int64, map[catalog.ResourceID]int) {
 	level := &catalog.Encounters.Raid.Levels[hazard-1]
 	share, goods := catalog.Encounters.Raid.SafeShare, map[catalog.ResourceID]int{}
@@ -765,26 +761,7 @@ func safeReward(hazard int) (int64, map[catalog.ResourceID]int) {
 	return int64(float64(level.Credits) * share), goods
 }
 
-// raidRewardLocked is what a pilot earns today for destroying a raid: all of it, less what their own defences earned.
-func (w *World) raidRewardLocked(ps *PlayerSession, r *raid) (int64, map[catalog.ResourceID]int) {
-	credits, goods := r.level().Credits, maps.Clone(r.level().Goods)
-	if w.safePaidLocked(ps) {
-		had, hadGoods := safeReward(max(1, min(ps.Raids.SafeHaz, r.Hazard)))
-		credits -= had
-		for rid, n := range hadGoods {
-			goods[rid] -= n
-		}
-	}
-	return credits, goods
-}
-
-// raidDay is the day that counts for rewards. While a solo game catches up, it is the one being caught up on.
-func (w *World) raidDay() int64 {
-	return (w.now().UnixMilli() - int64(w.behindSec*1000)) / (int64(catalog.Encounters.Board.Hours) * 3_600_000)
-}
-
-func (w *World) raidPaidLocked(ps *PlayerSession) bool { return ps.Raids.PaidDay == w.raidDay()+1 }
-func (w *World) safePaidLocked(ps *PlayerSession) bool { return ps.Raids.SafeDay == w.raidDay()+1 }
+func (w *World) raidPaidLocked(ps *PlayerSession) bool { return ps.Raids.PaidDay == w.boardDay()+1 }
 
 // turretsOf counts what drones can shoot down at a place.
 func turretsOf(h *holding) (n int) {
@@ -1080,10 +1057,9 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		if !mine && !r.Arrived && loss == nil {
 			continue
 		}
-		credits, _ := w.raidRewardLocked(ps, r)
 		one := catalog.Raid{ID: r.ID, HoldingID: r.HoldingID, Name: h.name, PlaceID: r.PlaceID, SystemID: r.SystemID, Owner: owner.Callsign, Mine: mine, Hazard: r.Hazard,
 			Need: r.strength(owner), Points: p[r.SystemID], Free: r.Free, Arrived: r.Arrived, SecLeft: math.Ceil(r.SecLeft), Wave: r.Wave, Waves: len(r.level().Waves),
-			Turrets: turretsOf(h), Down: r.Down, Credits: credits, Paid: w.raidPaidLocked(ps), DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
+			Turrets: turretsOf(h), Down: r.Down, Credits: r.level().Credits, Paid: w.raidPaidLocked(ps), DamageDone: math.Floor(r.Damage[ps.ID]), DamageNeed: rules.MinDamage}
 		if !r.Arrived && r.SecLeft > 120 {
 			one.SecLeft = about(r.SecLeft, 60)
 		}

@@ -234,7 +234,7 @@ Built on 31 December 2026, in one piece with the battles, as Jack chose. The rul
 - **Turrets and shields can be shot down in the fight**, and stand again after it. Jack's rule is that whoever wins on paper also wins the fight, so at least half stay up at a place with enough points, and the points still decide.
 - **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
-- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, under the same limit of once a day.
+- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, for every such raid and apart from the limit of once a day.
 - **Repair now** has a price for each size of place, from 250 cr for an outpost to 10,000 cr for a badly damaged city, and buys the parts that are missing. Jack asked for prices that grow with the place on 2 January 2027; before, no repair cost more than 3,000 cr.
 - **Damage slows a colony's mines and Labs only.** Food, people and wages are untouched. At a station it slows the owner's own workshop jobs.
 

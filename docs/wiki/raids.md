@@ -104,7 +104,7 @@ If all waves are destroyed, everyone who did at least 100 damage is paid, once a
 | 4 | 1,400 | 70 |
 | 5 | 1,800 | 90 |
 
-**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. It counts once a day too. If you beat a whole raid later that day, you get the rest of its reward.
+**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. You earn it for every raid they stop, however many there are in a day, and it takes nothing off what you earn for beating a whole raid yourself.
 
 The data goes to your warehouse at Cradle Prime. [Bounties](combat.md#daily-bounties) count the drones too.
 

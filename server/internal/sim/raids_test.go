@@ -602,19 +602,22 @@ func TestDefencesEarnAShare(t *testing.T) {
 		}
 		return ps.Player.Credits - had
 	}
-	tomorrow := func() { ps.Raids.PaidDay, ps.Raids.SafeDay = 0, 0 }
+	tomorrow := func() { ps.Raids.PaidDay = 0 }
 	data := func() int { return ps.Warehouses[catalog.CoreHomeSystemID]["data_combat"] }
 
 	if got := raid(3, 0, 0); got != 250 || data() != 12 {
 		t.Errorf("safe: %d cr and %d data", got, data())
 	}
-	if got := raid(3, 0, 0); got != 0 {
+	if got := raid(3, 0, 0); got != 250 || data() != 24 {
 		t.Errorf("safe again on the same day: %d cr", got)
 	}
-	if got := raid(3, 3, 200); got != 750 || data() != 50 {
+	if got := raid(3, 3, 200); got != 1000 || data() != 74 {
 		t.Errorf("a full win after it: %d cr and %d data", got, data())
 	}
-	if got := raid(3, 0, 0); got != 0 {
+	if got := raid(3, 3, 200); got != 0 {
+		t.Errorf("a second full win: %d cr", got)
+	}
+	if got := raid(3, 0, 0); got != 250 {
 		t.Errorf("safe after a full win: %d cr", got)
 	}
 	tomorrow()
@@ -636,16 +639,10 @@ func TestDefencesEarnAShare(t *testing.T) {
 	if got := raid(3, 0, 0); got != 250 {
 		t.Errorf("safe while away: %d cr", got)
 	}
-	tomorrow()
-	raid(3, 0, 0)
-	setHazard(w, op.SystemID, 5)
-	if got := raid(0, 3, 200); got != 1550 {
-		t.Errorf("a full win after a share of a weaker raid: %d cr", got)
-	}
 }
 
-// Raids of a long absence come days apart, also when a solo game plays them all at once.
-func TestSoloEarnsASharePerDay(t *testing.T) {
+// A solo game plays all raids of a long absence at once.
+func TestSoloEarnsAShareOfEachRaid(t *testing.T) {
 	w, ps, op := raided(t)
 	setHazard(w, op.SystemID, 1)
 	op.DefenseLevel = 3
@@ -658,9 +655,6 @@ func TestSoloEarnsASharePerDay(t *testing.T) {
 		if r.Paid != 75 {
 			t.Errorf("raid %d paid %d cr", i, r.Paid)
 		}
-	}
-	if w.behindSec != 0 {
-		t.Error("still catching up")
 	}
 }
 
