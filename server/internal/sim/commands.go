@@ -287,7 +287,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 	if w.store != nil && w.store.Stuck() {
 		return &CmdError{Code: "NOT_SAVING", Message: "The server can't save right now, so the game is paused. It goes on by itself."}
 	}
-	if head.Type != "AIM" && head.Type != "MANUAL_THRUST" {
+	if head.Type != "AIM" && head.Type != "MANUAL_THRUST" && head.Type != "AIM_LASER" {
 		ps.commands++
 	}
 	if head.Type != "VIEW_PLANET" {
@@ -316,6 +316,9 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 
 	if head.Type == "AIM" {
 		return aimLocked(ps, raw)
+	}
+	if head.Type == "AIM_LASER" {
+		return aimLaserLocked(ps, raw)
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
@@ -378,12 +381,17 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		var c struct {
 			TargetID string   `json:"targetId"`
 			Radius   *float64 `json:"radius"`
+			Way      string   `json:"way"`
+			Manual   bool     `json:"manual"`
 		}
 		if json.Unmarshal(raw, &c) != nil || c.TargetID == "" || len(c.TargetID) > maxTargetID {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Missing targetId."}
 		}
 		if head.Type == "MINE" && isHeavy(&ps.Player) {
 			return &CmdError{Code: "FORBIDDEN", Message: "A ship this big carries no mining lasers. Mine in a smaller one."}
+		}
+		if c.Way != "" && (head.Type != "MINE" || c.Way != catalog.DigCrack && c.Way != catalog.DigBreak) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown way to mine."}
 		}
 		if head.Type != "ATTACK" {
 			ps.Player.Helm = nil
@@ -399,7 +407,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if ps.Player.Order.TargetID != tid {
 			ps.Player.SalvageSec = 0
 		}
-		ps.Player.Order = catalog.ShipOrder{Type: head.Type, TargetID: tid, Radius: c.Radius}
+		ps.Player.Order = catalog.ShipOrder{Type: head.Type, TargetID: tid, Radius: c.Radius, Way: c.Way, Manual: c.Manual}
 	case "UNDOCK":
 		if landedAt(&ps.Player) != "" {
 			w.takeOffLocked(ps)
@@ -411,6 +419,8 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if err := brace(&ps.Player); err != nil {
 			return err
 		}
+	case "CRACK_CORE":
+		return w.crackCoreLocked(ps, inst, stats, raw)
 	case "STOP":
 		ps.Player.Helm = nil
 		ps.Player.JumpSpool = nil

@@ -18,7 +18,7 @@ interface Vec {
 }
 
 /** One thumbstick. It appears under the thumb and reports a direction of length 0 to 1. */
-class Stick {
+export class Stick {
   value: Vec = { x: 0, y: 0 };
   private pointerId: number | null = null;
   private origin: Vec = { x: 0, y: 0 };

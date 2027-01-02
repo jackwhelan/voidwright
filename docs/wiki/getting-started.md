@@ -9,7 +9,7 @@ In the [main menu](solo-and-app.md#the-main-menu), pick a callsign and press **P
 You begin in **Cradle Prime**, in the safe Core, next to a station called **Cradle Exchange**.
 
 1. Tap an asteroid, or pick one from **Nearby**.
-2. Press **Mine**. Your ship flies over and starts by itself.
+2. Press **Mine**. Your ship flies over and starts by itself. To fill your hold faster, [aim the laser yourself](mining.md#aim-the-laser-yourself).
 3. Wait for the hold to fill. The starter ship holds 60 m³, which takes about a minute and a half.
 
 **Deuterium Ice** pays the most of the three Core ores, then Silicate, then Ferrite. Deuterium also turns into fuel: press **+18 Fuel** in your cargo list.

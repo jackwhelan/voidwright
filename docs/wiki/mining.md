@@ -66,6 +66,24 @@ Your speed is that of your [mining lasers](ships.md#slots) × your hull's bonus 
 | Kestrel, laser III | 3.6 |
 | Kestrel, two of laser III | 4.86 |
 
+### Aim the laser yourself
+
+**Mine** needs nothing more from you. If you would rather do something, two other buttons beside it fill your hold faster, more than twice as fast if you do well. Your laser, hull and research count as always.
+
+**Aim and crack.** Your ship lies still and the view goes close.
+
+- Bright spots run along the asteroid. Hold a finger or the mouse button on one and follow it: the laser cuts 2.3 times as fast there.
+- The ring around your ship is the heat. Let go before it is full, or the laser stops for 2.6 seconds. It cools in about 2 seconds.
+- After a while the core opens and a ring closes on it. Tap when the two meet, or press Space. A good tap gives all the ore in the core, and a bad one a third. What you miss stays in the asteroid.
+
+**Break and chase.** You fly, and the ship aims.
+
+- Steer with your left thumb or W A S D. Burn the bright spots on the side that faces you, and the asteroid breaks into pieces.
+- Break the pieces again, and fly near the ore that drifts out to scoop it up. Ore that you miss goes back into the asteroid after 15 seconds.
+- **Aim myself** gives you the laser too: your right thumb or the mouse points it.
+
+**Stop mining** ends either of them. If drones come, press **Combat**. Ships that are too big to mine cannot do this.
+
 **Do not stay too long.** Outside the Core, mining and salvaging slowly raise the risk of an [ambush](combat.md#ambushes). Work in another system to reset it.
 
 **Asteroids grow back**, except the one you are mining and [very rare ore](#very-rare-ore), which has its own times. Dear ore takes its time, so visit more than one system:
@@ -98,6 +116,7 @@ The list beside the map (**Nearby** on a phone with the map open) shows the near
 
 - **Clues in the sky.** Voidglass is twice as common inside [nebulae](travel.md#nebulae), and Chronite within 100 LY of a [black hole](travel.md#black-holes).
 - **Getting it out is slow and dangerous.** Your laser works at a tenth of its speed, and the risk of an [ambush](combat.md#ambushes) rises five times as fast. Expect drones before you are done.
+- **Aiming the laser yourself** helps here as well, and with **Aim and crack** the core holds twice as much.
 - **Only pilots can mine it**, by hand. AI miners, outposts and colonies cannot.
 - **Everyone on a server shares the same veins.** Whoever comes first gets it. Readings only show veins that have something left.
 - Stations buy it at a quarter of its price, within your usual limit. Other pilots may pay much more.

@@ -1,6 +1,6 @@
 # Plan: people, hunters and events
 
-[Back to overview](README.md). Written on 2 January 2027. **Nothing on this page is built.**
+[Back to overview](README.md). Written on 2 January 2027. **[Active mining](#active-mining) is built, and nothing else on this page.**
 
 Jack chose these from a list of 15 ideas on 2 January 2027: active mining, named Hive hunters, comets and supernovas that mean something, story characters, crew with lives of their own, captains for AI ships, wings, companies, and galaxy events. Jack chose the ideas, and on cards the same day: characters come first after active mining, they get five short stories with one choice each, and companies get a shared store and treasury. How the rest works, every number and the rest of the order are proposals. It adds to [what is left](what-is-left.md), and the order below puts both together.
 
@@ -30,7 +30,7 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 | # | Piece | Needs | Size |
 |---|---|---|---|
 | 4 | Defence and salvage (4) | – | Small, built |
-| 5 | [Active mining](#active-mining) | – | Medium, being built |
+| 5 | [Active mining](#active-mining) | – | Medium, built |
 | 6 | [Story characters](#story-characters) | – | Medium |
 | 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium |
 | 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium |
@@ -49,14 +49,21 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 
 ## Active mining
 
-A try-out with two ways was made for Jack on 2 January 2027: following glowing veins with a laser that heats up, or breaking a rock and collecting what drifts away. Jack wants both, so that players have a choice:
+Built, in two ways. Jack tried both on 2 January 2027 and wanted to keep both, so that players have a choice. [The wiki](../wiki/mining.md#aim-the-laser-yourself) says how they play. The rules are in `digging.go`, and the numbers under `digging` in `rules.json`.
 
-- **Pressing Mine works as today**, at the same speed.
-- Mining with skill is at most about twice as fast, all gains together. AI miners and planets don't change.
-- The speed is decided by the server. The client sends where the laser points, never what it earned.
-- Ambush risk rises with time as now, so a skilled miner gets more for the same risk.
-- Very rare ore gains most: its core is the hard part.
-- Run `simulate-economy 10 90` four times with pilots who mine 1.6 times as fast. What they sell above their [allowance](economy.md) earns less, so growth should hardly move. If it rises by more than one percentage point a week, lower the gain, not the price of ore.
+- **Pressing Mine works as before**, at the same speed. AI miners and planets did not change either.
+- **Everything is measured in seconds of plain mining.** A core holds what the ship's laser would cut in 9.2 seconds, so better lasers, hulls and research count the same in all three ways.
+- The server decides the speed. The client sends where the laser points and how big the ring was, never what it earned.
+- Ambush risk rises with time as before, so a skilled miner gets more for the same risk.
+- Very rare ore gains most: its core holds twice as much.
+
+Seconds to fill the starter ship, 60 m³, played by a script that hardly makes mistakes:
+
+| Plain Mine | Aim and crack | The same, without touching it | Break and chase |
+|---|---|---|---|
+| 92 | 40 | 88 | 38 |
+
+**Credits.** `simulate-economy 10 90` ran four times as before and four times with pilots who mine 1.6 times as fast. Credits grew by 9.8% and 8.2% a week, with single runs between -0.4% and 13%. So no extra growth shows, as what pilots sell above their [allowance](economy.md) earns less.
 
 ## Story characters
 
