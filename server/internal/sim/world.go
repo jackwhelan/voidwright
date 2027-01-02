@@ -48,6 +48,7 @@ type PlayerSession struct {
 	ExchangeAllowance float64                               // credits the exchange will still pay this player
 	NPCTrade          npcTrade
 	Haul              haulState
+	Story             storyState
 	offers            haulOffers     // as last worked out
 	boughtFrom        map[string]int // of what an NPC colony sold them, by colony and supply, to not count when it goes back
 	UpkeepAccum       float64        // seconds since AI ships were last paid for
@@ -523,6 +524,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
 				ps.NPCTrade, ps.boughtFrom, ps.Haul = saved.NPCTrade, saved.BoughtFrom, saved.Haul
+				ps.Story = saved.Story
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 				ps.LossWaitSec = saved.LossWaitSec
@@ -580,6 +582,7 @@ type persistedPlayerState struct {
 	NPCTrade          npcTrade                              `json:"npcTrade,omitzero"`
 	BoughtFrom        map[string]int                        `json:"boughtFrom,omitempty"`
 	Haul              haulState                             `json:"haul"`
+	Story             storyState                            `json:"story,omitzero"`
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
@@ -859,6 +862,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		NPCTrade:          ps.NPCTrade,
 		BoughtFrom:        ps.stillBought(),
 		Haul:              ps.Haul,
+		Story:             ps.Story,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
 		HoldingsAccum:     ps.HoldingsAccum,
@@ -1585,6 +1589,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepCareLocked(ps, dt)
 	w.stepRaidClockLocked(ps, dt)
 	w.stepCrewLocked(ps)
+	w.stepStoriesLocked(ps)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlansLocked(ps, dt)

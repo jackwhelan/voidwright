@@ -23,7 +23,8 @@ function differences(at: string, got: unknown, want: unknown): string[] {
     const [g, w] = [byId(got) as Tree, byId(want) as Tree];
     return [...new Set([...Object.keys(g), ...Object.keys(w)])].flatMap((k) => differences(`${at}.${k}`, g[k], w[k]));
   }
-  return got === want ? [] : [`${at}: ${JSON.stringify(got)}, want ${JSON.stringify(want)}`];
+  // The server sends null for what there is none of any more, and leaves it out of a whole snapshot.
+  return (got ?? null) === (want ?? null) ? [] : [`${at}: ${JSON.stringify(got)}, want ${JSON.stringify(want)}`];
 }
 
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));

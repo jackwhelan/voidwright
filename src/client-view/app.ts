@@ -87,6 +87,7 @@ import { starRowsHtml } from './star-list';
 import { shipSheetHtml, shipSheetTitle } from './ship-sheet';
 import { bindMapLegend } from './map-legend';
 import { hazardText } from './banner-text';
+import { People, peopleWrite, setPeopleWrite, unreadCount } from './people-ui';
 import { Mood, Music, musicSays, musicSettingHtml } from './music';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -266,6 +267,7 @@ export class VoidwrightApp {
   private routesPlanned = 0;
   private route: { key: string; inputs: unknown[]; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', inputs: [], legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
+  private people = new People((cmd) => this.dispatch(cmd), () => this.clearForPeople());
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
   /** The page to open once docked. */
   private pageOnDock: { id: string; page: StationPage; part?: string } | null = null;
@@ -1070,6 +1072,7 @@ export class VoidwrightApp {
       return true;
     }
     if (this.flightMenuOpen) this.toggleFlightMenu(false);
+    else if (this.people.isOpen) this.people.back();
     else if (this.guide.isOpen) this.guide.close();
     else if (this.combat.active) this.combat.leave();
     else if (this.dig.active && !this.mpModalOpen && !this.empireModalOpen) this.dig.stop();
@@ -1259,6 +1262,7 @@ export class VoidwrightApp {
       if (row?.dataset.menu === 'speed') return toggleSpeed();
       this.toggleFlightMenu(false);
       if (row?.dataset.menu === 'pause') document.getElementById('btn-pause')?.click();
+      if (row?.dataset.menu === 'people') this.people.open();
       if (row?.dataset.menu === 'chat') this.toggleCommsDrawer();
       if (row?.dataset.menu === 'settings') this.openMpModal();
     });
@@ -1647,7 +1651,8 @@ export class VoidwrightApp {
 
   /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
   private closePages(): boolean {
-    const open = this.planetScreen.isOpen || this.guide.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    this.people.close();
     this.planetScreen.close();
     this.guide.close();
     if (this.mpModalOpen) this.closeMpModal();
@@ -2098,7 +2103,7 @@ export class VoidwrightApp {
   }
 
   private renderFlightMenu(snap: SimStateSnapshot): void {
-    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused };
+    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap) };
     this.setText('menu-badge', menuBadge(state));
     if (!this.flightMenuOpen) return;
     const html = flightMenuHtml(state);
@@ -2634,7 +2639,9 @@ export class VoidwrightApp {
     const busy = this.combat.active || p.jumpSpool || transit || this.mobileSheet || this.empireModalOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen;
     // The empty game behind the menu is not the pilot's, and would pass for a new one.
     const playing = !this.start.open && !(this.transport instanceof MenuTransport);
-    this.guide.update(snap, playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen(), forceLists);
+    const flying = playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen();
+    this.guide.update(snap, flying, forceLists);
+    this.people.update(snap, flying && !this.people.isOpen && this.combatSecondsLeft() === 0);
   }
 
   /** The page with the goals lies over the flight screen alone. */
@@ -2642,6 +2649,14 @@ export class VoidwrightApp {
     this.combat.leave();
     this.closeMobileSheet();
     this.closeEmpireModal();
+  }
+
+  /** Messages lie over the flight screen or a station, and never beside a fight. */
+  private clearForPeople(): void {
+    this.combat.leave();
+    this.closeMobileSheet();
+    this.toggleFlightMenu(false);
+    if (this.commsOpen) this.toggleCommsDrawer();
   }
 
   /** Does what a button of the guide says. */
@@ -2762,6 +2777,7 @@ export class VoidwrightApp {
         onlineCount: mp?.onlineCount ?? 1,
         muted: this.audio.isMuted(),
         music: musicSettingHtml(this.music, this.audio.isMuted()),
+        people: peopleWrite(),
         canInstall: Boolean(this.deferredInstallPrompt),
         native: isNativeApp,
         session: loadSession(),
@@ -2820,6 +2836,7 @@ export class VoidwrightApp {
     onSubmit('#rename-form', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
+    body.querySelector<HTMLInputElement>('#people-write')?.addEventListener('change', (e) => setPeopleWrite((e.target as HTMLInputElement).checked));
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
       this.audio.toggleMute();
       this.renderMpModal(true);

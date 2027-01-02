@@ -1,6 +1,6 @@
 # Plan: people, hunters and events
 
-[Back to overview](README.md). Written on 2 January 2027. **[Active mining](#active-mining) is built, and nothing else on this page.**
+[Back to overview](README.md). Written on 2 January 2027. **[Active mining](#active-mining) and [story characters](#story-characters) are built, and nothing else on this page.**
 
 Jack chose these from a list of 15 ideas on 2 January 2027: active mining, named Hive hunters, comets and supernovas that mean something, story characters, crew with lives of their own, captains for AI ships, wings, companies, and galaxy events. Jack chose the ideas, and on cards the same day: characters come first after active mining, they get five short stories with one choice each, and companies get a shared store and treasury. How the rest works, every number and the rest of the order are proposals. It adds to [what is left](what-is-left.md), and the order below puts both together.
 
@@ -31,7 +31,7 @@ Pieces 1 to 3 of [what is left](what-is-left.md) are built, and so is piece 4. T
 |---|---|---|---|
 | 4 | Defence and salvage (4) | – | Small, built |
 | 5 | [Active mining](#active-mining) | – | Medium, built |
-| 6 | [Story characters](#story-characters) | – | Medium |
+| 6 | [Story characters](#story-characters) | – | Medium, built |
 | 7 | [The calendar, and a comet](#comets-and-supernovas) | 6, so that somebody tells you of it | Medium |
 | 8 | [Supernova](#a-supernova), then [other events](#other-events) | 7 | Medium |
 | 9 | [Named hunters](#named-hive-hunters) | 6 | Medium |
@@ -90,7 +90,9 @@ Five people with a face and a way of speaking. Each belongs to one part of the g
 - **They don't replace the Next step card.** That one says what to do, they say why anybody cares. Never both at once.
 - **Old pilots** get the first chapter of each story at once and the rest at most one a day, so 25 cards never arrive together.
 - **Settings:** "Messages from people", on or off.
-- Portraits are drawn in code like those of crew and governors, with more detail. Jack picks their looks from pictures first.
+- Portraits are pictures that Jack makes, in a painted or an anime style. Jack did not like faces drawn in code.
+
+**As built** on 2 January 2027 ([for players](../wiki/people.md)), this differs from the plan: new messages show as a face on the flight screen as well as a dot on **Jobs**, at most three wait unread at a time, and a next chapter that a pilot has already earned comes 20 hours after the answer. Until the pictures are in `src/people/`, each person is a letter on a coloured tile. The texts are in `people.json`, the rules in `sim/people.go`.
 
 **Tests:** every chapter can be reached by a scripted pilot who only plays. None waits for something that can no longer happen. Both answers lead to an ending. Texts fit a 360 px phone without scrolling.
 

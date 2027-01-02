@@ -255,6 +255,35 @@ func TestRaidTool(t *testing.T) {
 	}
 }
 
+func TestStoryTool(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stories := func() (now map[string]catalog.StoryView) {
+		_ = g.world.WithSnapshot(pilotID, true, func(s *catalog.SimStateSnapshot) { now = maps.Clone(s.Stories) })
+		return now
+	}
+	for range catalog.People.People {
+		command(g, `{"type":"TEST_TOOL","tool":"story"}`)
+	}
+	for _, p := range catalog.People.People {
+		if !stories()[p.ID].Unread {
+			t.Error(p.ID, "has not written")
+		}
+	}
+	g.TakeMessages()
+	command(g, `{"type":"TEST_TOOL","tool":"story"}`)
+	if !strings.Contains(strings.Join(g.TakeMessages(), ""), "cmd_error") {
+		t.Error("a sixth message while all five wait")
+	}
+	command(g, `{"type":"ANSWER_STORY","person":"rook","chapter":0,"answer":1}`)
+	command(g, `{"type":"TEST_TOOL","tool":"story"}`)
+	if s := stories()["rook"]; len(s.Answers) != 1 || !s.Waiting {
+		t.Errorf("%+v", s)
+	}
+}
+
 // A server passes every command to Dispatch, which must not know this one.
 func TestServerHasNoTestTools(t *testing.T) {
 	g, err := Open(42077, nil)

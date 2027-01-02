@@ -1804,6 +1804,8 @@ export interface SimStateSnapshot {
   board: BountyBoard;
   /** Missing on a server older than haul jobs. */
   hauls?: HaulView;
+  /** How far the pilot is with each person who writes. Missing on a server older than them. */
+  stories?: Record<string, StoryView>;
   /** The very rare veins the player knows of. Older servers do not send them. */
   readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
@@ -1952,10 +1954,21 @@ export type SimCommand =
   | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string; take?: Partial<Record<ResourceId, number>> }
   | { type: 'SET_TIME_SCALE'; scale: number }
   | { type: 'TOGGLE_PAUSE' }
+  | { type: 'READ_STORY'; person: string; chapter: number }
+  | { type: 'ANSWER_STORY'; person: string; chapter: number; answer: number }
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+/** How far a pilot is with one of the people in people.json. */
+export interface StoryView {
+  /** One for each chapter that is over. */
+  answers: number[];
+  /** The next one has come. */
+  waiting?: boolean;
+  unread?: boolean;
+}
+
+export type TestTool = 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -418,6 +418,7 @@ func (w *World) beatNestLocked(n *hiveNest) {
 	var by []helper
 	for id, dealt := range n.damage {
 		if ps := w.players[id]; ps != nil && dealt >= n.DamageNeed {
+			ps.did("nests")
 			w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("The Hive carrier is destroyed! You earn %d Hive core%s", level.Cores, plural(level.Cores)))
 			by = append(by, helper{ps.Callsign, dealt})
 		}
