@@ -315,3 +315,82 @@ func TestCrashNeverGivesMinedOreBack(t *testing.T) {
 		_ = db.Close()
 	}
 }
+
+// refusingStore takes everything but orders and contracts, until nobody needs it any more.
+type refusingStore struct {
+	store.Store
+	gone *atomic.Bool
+}
+
+func (s refusingStore) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	if s.gone.Load() {
+		return nil
+	}
+	return s.Store.Atomically(ctx, func(tx store.Store) error { return fn(refusingStore{tx, s.gone}) })
+}
+
+func (s refusingStore) SaveMarketOrder(context.Context, catalog.MarketOrder, string) error {
+	return errors.New("refused")
+}
+
+func (s refusingStore) SaveContract(context.Context, catalog.ContractItem) error {
+	return errors.New("refused")
+}
+
+// When the database refuses an order or a contract, a restart goes back to before it: nobody has paid for nothing.
+func TestRefusedTradeIsSavedWholeOrNotAtAll(t *testing.T) {
+	for _, what := range []string{"order", "contract"} {
+		open := storetest.New(t)
+		db := open()
+		w, err := NewWorld(42077, 20, db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []string{"issuer", "worker"} {
+			js, _ := w.RegisterNewPlayer(id, id)
+			if err := db.CreatePlayer(t.Context(), store.PlayerRecord{ID: id, Callsign: id, CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+				t.Fatal(err)
+			}
+			w.players[id].Player.Credits = 1000
+			setCargo(w, id, 50)
+			dockAt(w, id, catalog.CoreHomeSystemID, cradleDock)
+		}
+		var cmd func(string) string
+		if what == "contract" {
+			cmd = post(t, w, `"kind":"haul","targetSystemId":"core-0","resourceId":"ferrite","quantity":10,"collateralCredits":100`)
+		}
+		if err := w.FlushAll(); err != nil {
+			t.Fatal(err)
+		}
+		wantCredits, wantGoods := wealth(t, w, db)
+		refusing := refusingStore{db, &atomic.Bool{}}
+		w.store = store.NewQueue(refusing)
+		if what == "contract" {
+			do(t, w, "worker", cmd("COMPLETE_CONTRACT"))
+		} else {
+			do(t, w, "issuer", order("buy", 20, 10, ""))
+		}
+		for id := range w.players { // later saves must not bring in one side of it
+			w.SetPlayerOnline(id, true)
+			w.SetPlayerOnline(id, false)
+		}
+		for start := time.Now(); !w.SaveState().Refused; time.Sleep(5 * time.Millisecond) {
+			if time.Since(start) > 20*time.Second {
+				t.Fatal("never held")
+			}
+		}
+		refusing.gone.Store(true)
+		w.store.Wait()
+		_ = db.Close()
+
+		db = open()
+		w2, err := NewWorld(42077, 20, db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c, g := wealth(t, w2, db); c != wantCredits || g != wantGoods {
+			t.Errorf("%s: %d cr and %d ferrite after a restart, want %d and %d", what, c, g, wantCredits, wantGoods)
+		}
+		_ = db.Close()
+	}
+}
