@@ -2,6 +2,8 @@
 
 [Back to overview](README.md). Written on 2 January 2027, after reading every plan against the code. **Pieces 1 to 4 are built, and nothing else on this page.** It decides between the older plans where they disagree with what the game has become, and where it differs from them, this page is right.
 
+**From piece 4 on, [people, hunters and events](people-and-events.md#the-order) has the newer order.** Jack chose more ideas on the same day, and they go between the pieces here. Public works become one of its events.
+
 What Jack decided is marked as such. Everything else is a proposal, and numbers are starting points. The choices Jack may want to change are in a report with the letter Q. On the same day Jack chose what to build first (piece 1, then 2, then 3, then 4 after a bug hunt), one governor for several colonies, and that there will be an ending.
 
 ## Where the phases stand
