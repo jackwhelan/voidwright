@@ -1,5 +1,5 @@
 import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCES } from '../sim-core/catalog';
-import { DRONE_TYPES, DRONES, isHeld, wardenOver } from '../sim-core/drones';
+import { classOf, DRONE_TYPES, DRONES, isHeld, wardenOver } from '../sim-core/drones';
 import { coverOf } from './strongholds-ui';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { sellEverything } from './exchange-plan';
@@ -69,6 +69,8 @@ export interface Fact {
   tone?: 'good' | 'warn' | 'bad';
 }
 
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
 export type SelectionKind = 'asteroid' | 'station' | 'docked' | 'planet' | 'drone' | 'derelict' | 'ship' | 'wreck' | 'fleet' | 'star';
 
 export interface Selection {
@@ -83,6 +85,8 @@ export interface Selection {
   tone?: 'good' | 'warn' | 'bad';
   facts: Fact[];
   note?: string;
+  /** What a phone says above the further buttons. A computer has the facts. */
+  about?: string;
   warnings: string[];
   actions: Action[];
   /** Another pilot's station, whose name can be reported. */
@@ -385,23 +389,28 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   if (dr) {
     const def = DRONE_TYPES[dr.variant];
     const cover = dr.covered ? coverOf(dr) : null;
+    const cls = classOf(dr.variant);
+    const parts = [...(def.parts ?? [])].sort((a, b) => b.weight - a.weight).map((p) => RESOURCES[p.id].name.replace(/ Crate$/, '')).join(', ');
     return {
       id: tid,
       kind: 'drone',
       type: def.label,
       icon: 'ui_shield',
       title: dr.name,
-      line: `Shield ${Math.ceil(dr.shield)} · hull ${Math.ceil(dr.hull)}`,
+      line: `${cls ? `${cls.name} · shield` : 'Shield'} ${Math.ceil(dr.shield)} · hull ${Math.ceil(dr.hull)}`,
       tone: 'bad',
       facts: [
+        ...(cls ? [{ label: 'Class', value: cls.name }] : []),
         { label: 'Shield', value: `${Math.ceil(dr.shield)} / ${Math.round(dr.maxShield)}` },
         { label: 'Hull', value: `${Math.ceil(dr.hull)} / ${Math.round(dr.maxHull)}` },
         { label: 'Damage', value: [def.dps ? `${def.dps} a second` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ') },
         { label: 'Armour', value: def.armour ? `${Math.round(def.armour * 100)}%` : 'None' },
         { label: 'Cover', value: cover ?? (wardenOver(sys.drones, dr) ? 'By a Warden' : 'None') },
+        ...(cls ? [{ label: 'Its wreck', value: dr.launched ? 'Worth nothing' : `${percent(cls.chance)} chance of a part: ${parts}` }] : []),
         distance(dr),
       ],
       note: def.tip,
+      about: cls ? `${def.tip} ${dr.launched ? 'Its wreck is worth nothing.' : `${cls.name} class: ${percent(cls.chance)} chance of a part in its wreck (${parts}).`}` : def.tip,
       warnings: [],
       actions: [{ id: 'attack', label: 'Attack', enabled: !cover, reason: cover ? `Covered ${cover.toLowerCase()}. Destroy those first.` : undefined, place: 'main', danger: true, intent: { kind: 'engage', id: tid } }, orbit(130)],
     };
@@ -426,15 +435,15 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   if (wr) {
     const loot = Object.entries(wr.cargo).filter(([, n]) => (n ?? 0) > 0).map(([r, n]) => `${n} ${RESOURCES[r as ResourceId].name}`).join(', ') || (wr.search ? 'Empty, but not searched yet' : 'Empty');
     const mine = wr.origin === 'player' && (!snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck`);
-    const { dataSec, partSec, partChance } = DRONES.salvage;
-    const more = [wr.more ? `${dataSec} s: ${wr.more} more Combat Data` : '', `${partSec} s: a ${Math.round(partChance * 100)}% chance of a part`].filter(Boolean);
+    const { dataSec, partSec } = DRONES.salvage;
+    const more = [wr.more ? `${dataSec} s: ${wr.more} more Combat Data` : '', wr.chance ? `${partSec} s: ${percent(wr.chance)} chance of a part` : `${partSec} s: perhaps a part`].filter(Boolean);
     return {
       id: tid,
       kind: 'wreck',
       type: wr.origin !== 'player' ? 'Wreck' : mine ? 'Your wreck' : "Another pilot's wreck",
       icon: 'ui_hold',
       title: wr.name,
-      line: loot,
+      line: wr.search && wr.chance ? `${loot}. Stay ${partSec} s: ${percent(wr.chance)} chance of a part` : loot,
       facts: [{ label: 'Inside', value: loot }, ...(wr.search ? [{ label: 'If you stay', value: more.join(', ') }] : []), distance(wr)],
       note: wr.search ? 'You get the goods at once. Stay beside it until the ring is full to find more. Being hit, or flying off, starts the ring again.' : undefined,
       warnings: [],
@@ -606,7 +615,7 @@ export function tapBarHtml(sel: Selection, opts: { more: boolean; extra?: string
       ${front.map((a) => button(a, 'tap', look(a))).join('')}
       ${rest.length ? `<button id="tap-more" class="vw-btn vw-btn-ghost vw-tap-more" type="button" aria-label="More" aria-expanded="${opts.more}">${icon('ui_more')}</button>` : ''}
     </div>
-    ${rest.length ? `<div class="vw-tap-rest ${opts.more ? '' : 'hidden'}">${rest.map((a) => `<div>${button(a, 'tap', look(a))}${reason(a)}</div>`).join('')}</div>` : ''}`;
+    ${rest.length ? `<div class="vw-tap-rest ${opts.more ? '' : 'hidden'}">${sel.about ? `<small class="vw-tap-about">${escapeHtml(sel.about)}</small>` : ''}${rest.map((a) => `<div>${button(a, 'tap', look(a))}${reason(a)}</div>`).join('')}</div>` : ''}`;
 }
 
 /** The panel on a computer: every fact and every action in sight. */

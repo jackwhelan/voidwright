@@ -603,6 +603,8 @@ export interface WreckEntity {
   search?: boolean;
   /** Combat Data for whoever stays beside it. */
   more?: number;
+  /** That there is a part in it. */
+  chance?: number;
 }
 
 export interface ProjectileEntity {

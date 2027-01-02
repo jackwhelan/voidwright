@@ -177,6 +177,7 @@ The Hive has a few hunters with a name of their own. There are **five in the gal
 4. **Second fight**, in its lair: no more running. It says something new about you, in the way the Hive does: by what it sends ahead.
 5. **The end.** Everyone who did 20% of the damage in either fight gets 1 Hive core, 2 at hazard 4 and 5, Combat Data, and its **trophy** in their hangar, such as the broken horn, with the date and the ship.
 
+- **Its wreck:** hunters are the top [class](../wiki/combat.md#wrecks) of Hive ships, above Capital. Add `hunter` to `classes` in `drones.json`, with a part for certain and a list of parts of its own.
 - **For one pilot** in a ship that suits the hazard, in 3 to 5 minutes. A second pilot makes it half as strong again.
 - **They don't hunt beginners:** a hunter comes to you only after you fought it or took its second trace, never in the Core, and you can always flee.
 - **They gain nothing from beating you.** There are no ranks among them, none is born from your defeat, and none grows stronger because it won.

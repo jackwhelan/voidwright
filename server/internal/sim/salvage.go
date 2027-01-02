@@ -16,15 +16,43 @@ import (
 
 const salvageSalt int32 = 31259
 
-// partInWreckLocked settles what is hidden in a new wreck, or "" for most of them.
-func (w *World) partInWreckLocked(star catalog.StarSystemDef, id string) catalog.ResourceID {
-	rules := catalog.Drones.Salvage
-	rng := prng.NewSeededRng(prng.HashCoords(star.Seed^prng.HashString(id), int32(w.simTime), 0, salvageSalt))
-	if !rng.Chance(rules.PartChance) {
+// hiddenPart settles what is hidden in the wreck of one ship, or "" for most of them.
+func (w *World) hiddenPart(star catalog.StarSystemDef, dr *catalog.DroneEntity) catalog.ResourceID {
+	def := catalog.DroneTypes[dr.Variant]
+	rng := prng.NewSeededRng(prng.HashCoords(star.Seed^prng.HashString(dr.ID), int32(w.simTime), 0, salvageSalt))
+	if !rng.Chance(catalog.DroneClasses[def.Class].Chance) {
 		return ""
 	}
-	parts := rules.Parts[min(max(star.HazardLevel, 1), len(rules.Parts))-1]
-	return parts[rng.Int(0, len(parts)-1)]
+	sum := 0
+	for _, p := range def.Parts {
+		sum += p.Weight
+	}
+	n := rng.Int(1, sum)
+	for _, p := range def.Parts {
+		if n -= p.Weight; n <= 0 {
+			return p.ID
+		}
+	}
+	return ""
+}
+
+// betterPart is the dearer of two parts. Each ship in a wreck has its own chance, but only the best part is found.
+func betterPart(a, b catalog.ResourceID) catalog.ResourceID {
+	if catalog.Resources[b].BasePrice > catalog.Resources[a].BasePrice {
+		return b
+	}
+	return a
+}
+
+// hidePartLocked adds what may be found of a destroyed ship to its wreck. One that was searched is worth it again.
+func (w *World) hidePartLocked(star catalog.StarSystemDef, wr *catalog.WreckEntity, dr *catalog.DroneEntity) {
+	def := catalog.DroneTypes[dr.Variant]
+	if !wr.Search {
+		wr.Search, wr.CreatedAt = true, w.simTime
+	}
+	wr.Chance = 1 - (1-wr.Chance)*(1-catalog.DroneClasses[def.Class].Chance)
+	wr.Part = betterPart(wr.Part, w.hiddenPart(star, dr))
+	wr.More += int(math.Ceil(float64(def.Data) * catalog.Drones.Salvage.DataShare))
 }
 
 // wrecksSeen is what players are told of wrecks, which is not what is hidden in them.
@@ -66,7 +94,7 @@ func (w *World) searchWreckLocked(ps *PlayerSession, inst *SystemInstance, stats
 		} else {
 			w.pushEvent(ps, "info", "You have searched the whole wreck. There was no part in it.")
 		}
-		wr.Search, wr.Part, found = false, "", true
+		wr.Search, wr.Part, wr.Chance, found = false, "", 0, true
 	}
 	if !began && !found {
 		return
@@ -114,18 +142,17 @@ func (w *World) fadeWrecksLocked(inst *SystemInstance) {
 	})
 }
 
-// saveCargoLocked sends a share of the cargo of a ship that is lost to the pilot's warehouse at Cradle. What they
-// carry for others, relics, Hive cores, very rare ore and crates are never part of it.
+// saveCargoLocked sends a share of the cargo of a ship that is lost to the pilot's warehouse at Cradle, but never
+// relics or Hive cores. What they carry for a job is saved too: they still owe all of it, as if they had sold it.
 func (w *World) saveCargoLocked(ps *PlayerSession) {
 	share := ps.bonus("cargoSaved")
 	if share == 0 {
 		return
 	}
-	p, others, units := &ps.Player, w.haulGoodsLocked(ps), 0
+	p, units := &ps.Player, 0
 	for _, rid := range slices.Sorted(maps.Keys(p.Cargo)) {
-		res := catalog.Resources[rid]
-		n := (p.Cargo[rid] - others[rid]) * share / 100
-		if n <= 0 || rid == catalog.ResourceRelic || rid == catalog.ResourceHiveCore || res.Hidden || res.Unpacks != "" {
+		n := p.Cargo[rid] * share / 100
+		if n <= 0 || rid == catalog.ResourceRelic || rid == catalog.ResourceHiveCore {
 			continue
 		}
 		takeGoods(p.Cargo, rid, n)

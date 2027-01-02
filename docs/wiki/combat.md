@@ -248,17 +248,30 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 |---|---|
 | A moment | The goods |
 | 8 seconds | Half the Combat Data again |
-| 20 seconds | A 30% chance of a [part](crafting.md#components) |
+| 20 seconds | Perhaps a part |
 
-| Hazard | Part |
-|---|---|
-| 1 | A Hull Frame or a Circuitry |
-| 2 and 3 | A Power Unit |
-| 4 and 5 | A Grav Coil |
+How likely a part is, and which one, depends on the **class** of the Hive ship. Each has parts of its own, the likeliest first. The ones in bold are finished [modules](ships.md#modules) in a crate.
+
+| Class | Chance | Ship | What may be in it |
+|---|---|---|---|
+| **Swarm** | 3% | Swarm drone | Circuitry |
+| **Light** | 12% | Patrol drone | Hull Frame, Circuitry, **Side Thrusters I** |
+| | | Mender | Circuitry, **Shield Booster I** |
+| | | Minelayer | Hull Frame, **Cargo Rack I** |
+| | | Marksman | Circuitry, Power Unit, **Focused Lance II** |
+| **Heavy** | 30% | Warden | Heavy Frame, Power Unit, **Shield Booster II** |
+| | | Snare | Power Unit, Reactor Cell, **Fusion Thrusters II** |
+| **Elite** | 45% | Sentinel | Power Unit, Reactor Cell, Grav Coil, **Rail-Pulse Turret II** |
+| **Capital** | 100% | Hive carrier | Grav Coil, Reactor Cell, **Bulwark Armour III**, **Particle Lance III** |
+
+Select a Hive ship to see its class. On a phone, press **…** to see what its wreck may hide. Select a wreck to see the chance that there is a part in it.
+
+- **Ships that share a wreck** each add their chance, but there is **one part in it at most**, the dearest. A Warden and a Sentinel together make 62%.
 
 - **Being hit or flying off ends the search.** You keep what you have, and can start the ring again.
 - Your [ambush risk](#ambushes) rises while you search.
-- Whether there is a part was settled when the drone died, so searching twice does not help. Drones that share a wreck share one chance.
+- Whether there is a part was settled when the ship died, so searching twice does not help. If another ship falls beside a wreck you have searched, you can search it again.
+- What a carrier or a stronghold launches leaves no wreck.
 - Anyone may search a wreck. Whoever gets to a mark first has what is there.
 - An empty wreck that nobody searches is gone after 5 minutes.
 - Wrecks of ships have nothing hidden in them. There the button says **Take the cargo**.
@@ -283,7 +296,7 @@ A [cruiser](cruisers.md#losing-one) or a [capital ship](capital-ships.md#losing-
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 
-With **[Shielded Holds](research.md#shipwright)**, a quarter of each good in your hold goes to your warehouse at Cradle Prime instead of the wreck. Relics, Hive cores, very rare ore, crates and goods you carry for a [haul job](hauling.md) are never saved.
+With **[Shielded Holds](research.md#shipwright)**, a quarter of each good in your hold goes to your warehouse at Cradle Prime instead of the wreck. Relics and Hive cores are never saved. Goods you carry for a [haul job](hauling.md) are, but you still owe all of them.
 
 Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back and look under **Nearby** to find it.
 

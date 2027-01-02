@@ -17,6 +17,7 @@ const ShotMine WeaponType = "mine"
 
 type DroneDef struct {
 	Variant      string    `json:"variant"`
+	Class        string    `json:"class"` // parts of a stronghold have none
 	Name         string    `json:"name"`
 	Label        string    `json:"label"`
 	Tip          string    `json:"tip"`
@@ -71,6 +72,11 @@ type DroneDef struct {
 		Min int        `json:"min"`
 		Max int        `json:"max"`
 	} `json:"loot"`
+	// What may be hidden in its wreck. Its class says how often there is anything.
+	Parts []struct {
+		ID     ResourceID `json:"id"`
+		Weight int        `json:"weight"`
+	} `json:"parts"`
 }
 
 // DroneGroup is a set of drones that guard one place together.
@@ -80,18 +86,24 @@ type DroneGroup struct {
 	Drones []string `json:"drones"`
 }
 
+// DroneClass says how likely there is a part in the wreck of a Hive ship.
+type DroneClass struct {
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	Chance float64 `json:"chance"`
+}
+
 type salvageRules struct {
-	DataSec    float64        `json:"dataSec"`    // beside a wreck, until its second lot of Combat Data
-	DataShare  float64        `json:"dataShare"`  // of what it had, for that
-	PartSec    float64        `json:"partSec"`    // until the wreck is searched
-	PartChance float64        `json:"partChance"` // that there is a part in it
-	Parts      [][]ResourceID `json:"parts"`      // which it may be, by hazard from 1
-	FadeSec    float64        `json:"fadeSec"`    // an empty wreck that nobody searched goes after this
+	DataSec   float64 `json:"dataSec"`   // beside a wreck, until its second lot of Combat Data
+	DataShare float64 `json:"dataShare"` // of what it had, for that
+	PartSec   float64 `json:"partSec"`   // until the wreck is searched
+	FadeSec   float64 `json:"fadeSec"`   // an empty wreck that nobody searched goes after this
 }
 
 type droneData struct {
 	Salvage         salvageRules `json:"salvage"`
 	WreckMergeRange float64      `json:"wreckMergeRange"` // a new wreck this close to another joins it
+	Classes         []DroneClass `json:"classes"`         // from the weakest
 	CoverDistance   float64      `json:"coverDistance"`   // how far behind a Warden supporters stay
 	Types           []DroneDef   `json:"types"`
 	Groups          []DroneGroup `json:"groups"`
@@ -106,6 +118,8 @@ const (
 var (
 	Drones     = mustLoad[droneData]("drones.json")
 	DroneTypes = index(Drones.Types, func(d DroneDef) string { return d.Variant })
+
+	DroneClasses = index(Drones.Classes, func(c DroneClass) string { return c.ID })
 )
 
 // GuardGroups are the groups found at a hazard level.
@@ -124,23 +138,26 @@ func validateDrones() error {
 		return fmt.Errorf("drones need a wreck merge range and a cover distance")
 	}
 	s := Drones.Salvage
-	if s.DataSec <= 0 || s.PartSec <= s.DataSec || s.DataShare <= 0 || s.PartChance <= 0 || s.PartChance > 1 || s.FadeSec <= 0 || len(s.Parts) != 5 {
+	if s.DataSec <= 0 || s.PartSec <= s.DataSec || s.DataShare <= 0 || s.FadeSec <= 0 {
 		return fmt.Errorf("the rules of salvage are incomplete")
 	}
-	for i, parts := range s.Parts {
-		if len(parts) == 0 {
-			return fmt.Errorf("wrecks at hazard %d have no parts", i+1)
-		}
-		for _, id := range parts {
-			if _, ok := Resources[id]; !ok {
-				return fmt.Errorf("wrecks at hazard %d have unknown part %q", i+1, id)
-			}
+	for i, c := range Drones.Classes {
+		if c.Name == "" || c.Chance <= 0 || c.Chance > 1 || i > 0 && c.Chance < Drones.Classes[i-1].Chance {
+			return fmt.Errorf("drone class %q needs at least the chance of a part that the one below it has", c.ID)
 		}
 	}
 	for id, d := range DroneTypes {
 		if d.Name == "" || d.Label == "" || d.Tip == "" || d.Hull <= 0 || d.Radius <= 0 || (d.Speed > 0) == d.Fixed || d.AggroRange <= 0 ||
 			d.Standoff <= 0 || d.WeaponRange <= 0 || !d.Fixed && (d.Data <= 0 || len(d.Loot) == 0) {
 			return fmt.Errorf("drone %q is incomplete", id)
+		}
+		if DroneClasses[d.Class].ID != d.Class || (d.Class == "") != d.Fixed || d.Fixed != (len(d.Parts) == 0) {
+			return fmt.Errorf("drone %q needs a class and parts, unless it is fixed", id)
+		}
+		for _, p := range d.Parts {
+			if _, ok := Resources[p.ID]; !ok || p.Weight <= 0 {
+				return fmt.Errorf("drone %q has bad part %q", id, p.ID)
+			}
 		}
 		if d.Armour < 0 || d.Armour >= 1 || (d.DPS > 0) != (d.FireInterval > 0) || (d.DPS > 0) != (d.ShotSpeed > 0) || (d.DPS <= 0 && d.Beam == nil) {
 			return fmt.Errorf("drone %q needs armour below 1 and a way to attack", id)

@@ -508,13 +508,13 @@ type DroneEntity struct {
 	HitDelay        float64            `json:"-"` // shields do not recharge until it runs out
 	AlertLeft       float64            `json:"-"` // hunts AlertedBy from further away until it runs out
 	AlertedBy       string             `json:"-"`
-	Hunting         bool               `json:"-"`                 // has a player to hunt
-	HitBy           map[string]float64 `json:"-"`                 // damage done by each pilot
-	Visitor         bool               `json:"-"`                 // came for an encounter, and leaves instead of returning
-	LeaveIn         float64            `json:"-"`                 // for visitors with nobody to hunt
-	CallID          string             `json:"-"`                 // belongs to this distress call or nest, and stays until it ends
-	Covered         bool               `json:"covered,omitempty"` // nothing harms it, as other parts of its stronghold still stand
-	Launched        bool               `json:"-"`                 // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
+	Hunting         bool               `json:"-"`                  // has a player to hunt
+	HitBy           map[string]float64 `json:"-"`                  // damage done by each pilot
+	Visitor         bool               `json:"-"`                  // came for an encounter, and leaves instead of returning
+	LeaveIn         float64            `json:"-"`                  // for visitors with nobody to hunt
+	CallID          string             `json:"-"`                  // belongs to this distress call or nest, and stays until it ends
+	Covered         bool               `json:"covered,omitempty"`  // nothing harms it, as other parts of its stronghold still stand
+	Launched        bool               `json:"launched,omitempty"` // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
@@ -546,8 +546,9 @@ type WreckEntity struct {
 	CreatedAt float64            `json:"createdAt"`
 	// Only for whoever stays beside it. Nobody has searched it to the end yet.
 	Search bool       `json:"search,omitempty"`
-	More   int        `json:"more,omitempty"` // Combat Data
-	Part   ResourceID `json:"part,omitempty"` // settled when the drone died, and never sent to players
+	More   int        `json:"more,omitempty"`   // Combat Data
+	Chance float64    `json:"chance,omitempty"` // that there is a part in it, from the classes of the ships
+	Part   ResourceID `json:"part,omitempty"`   // settled when the drone died, and never sent to players
 }
 
 type ProjectileEntity struct {

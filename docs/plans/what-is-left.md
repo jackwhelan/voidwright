@@ -202,12 +202,14 @@ So it brings no more growth than before, and growth stays above the 5% target, w
 
 **Built** on 2 January 2027. It needs no new world, but the server and the app must be updated together. The rules are in `server/internal/sim/salvage.go` and `raids.go`, the numbers in `drones.json`, `encounters.json` and `research.json`. What was settled while building, or differs from the plan below:
 
-- **One chance of a part for each wreck**, not for each drone. Drones destroyed close together share a wreck, and the first one settles it.
+- **Hive ships have classes**, as Jack asked for on the same day: Swarm, Light, Heavy, Elite and Capital, with a part in 3, 12, 30, 45 and 100% of their wrecks. Each ship has parts of its own. This replaced a flat 30% by hazard. The numbers are `classes` and `parts` in `drones.json`, and the wiki has [the table](../wiki/combat.md#wrecks).
+- **One part at most for each wreck.** Ships destroyed close together share one. Each has its own chance, and the dearest part counts.
 - **Being hit or flying off starts the ring again.** The wreck keeps what was not taken. An empty wreck that nobody searches fades after 5 minutes, and is not saved.
-- **A ward goes in and out for free**, in the colony's own system. It also comes back when the shield is removed or the colony is let go.
+- **A ward goes in and out for free**, in the colony's own system. It also comes back when the shield is removed. Letting the colony go loses it, as Jack chose.
 - **Siege Shielding lowers the points needed**, to 3, 4, 6, 10 and 14. The waves that pilots fight stay the same.
-- **Shielded Holds** also work for a crippled cruiser or capital ship, and never save goods carried for haul jobs.
-- **What salvage is worth:** the chance of a part comes to about 60 cr a wreck at hazard 1, 155 at 2 and 3 and 375 at 4 and 5, for 20 seconds of work. This is worked out from base values. The simulated pilots don't search wrecks, so its effect on growth is not measured.
+- **Shielded Holds** also work for a crippled cruiser or capital ship. They leave out only relics and Hive cores, as Jack chose. Goods carried for a haul job are saved too, and the pilot still owes all of them.
+- **What salvage is worth**, in base value: a group of Hive ships hides parts for about 45 cr at hazard 1, 410 at 2, 490 at 3, 630 at 4 and 780 at 5, if all fall in one place. That is 3% of what it carries at hazard 1, and 12 to 15% further out. A carrier hides about 2,600 cr. `TestWorthOfHiddenParts` prints these numbers.
+- **No more growth that can be told from chance:** the simulated pilots search wrecks since then. With 10 pilots over 90 days, credits grew 1.7, 6.8, 7.8 and 3.7% a week over the last 28 days, and 4.6, 1.0, 9.4 and 9.9% without parts. They fight only when they need data or relics, so somebody who does nothing but fight gains more.
 
 The rest of this chapter is the plan.
 
@@ -238,7 +240,7 @@ The old plan put three buttons on a wreck: grab, strip or study. That is a menu 
 |---|---|
 | At once | The goods, as now |
 | 8 seconds | Half the Combat Data again |
-| 20 seconds | A 30% chance of a part: a hull frame or circuitry at hazard 1, a power unit at 2 and 3, a grav coil at 4 and 5 |
+| 20 seconds | A chance of a part. The plan had 30% by hazard, now [the class of the ship](../wiki/combat.md#wrecks) decides |
 
 - A ring fills around the wreck with two marks on it. Leaving, or being hit, ends it. Nothing is lost.
 - Risk of an ambush rises while you work, as it does now. That is the price.
@@ -247,7 +249,7 @@ The old plan put three buttons on a wreck: grab, strip or study. That is a menu 
 
 ### Shielded Holds
 
-Shipwright 3, as planned: a quarter of your cargo survives the loss of your ship and goes to your warehouse at Cradle. Never relics, Hive cores, very rare ore or crates.
+Shipwright 3, as planned: a quarter of your cargo survives the loss of your ship and goes to your warehouse at Cradle. Never relics or Hive cores.
 
 ## 5. Doctrines
 

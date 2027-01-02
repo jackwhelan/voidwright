@@ -17,7 +17,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
     ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
     ['repair', 'Repair and refuel', 'Works anywhere'],
-    ['wreck', 'Leave a drone wreck here', 'With a part hidden in it. Press Salvage, and stay until the ring is full. Undock first'],
+    ['wreck', 'Leave a Hive wreck here', 'With a part hidden in it, from a stronger ship each time you tap. Press Salvage, and stay until the ring is full. Undock first'],
     ['loseship', 'Destroy my ship', 'To see what you keep. You lose what you fly, so board a small ship first, and undock outside the Core'],
     ['cruiser', 'Fly the Rampart', 'The first cruiser, with heavy parts, where you are now. Tap Helm to steer it'],
     ['caravan', 'Fly the Caravan', 'The flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],

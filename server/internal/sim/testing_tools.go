@@ -43,7 +43,7 @@ const (
 
 	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
 
-	ToolWreck    = "wreck"    // leaves a drone wreck with a part in it beside the ship
+	ToolWreck    = "wreck"    // leaves the wreck of a Hive ship with a part in it beside the pilot's, a stronger one each time
 	ToolLoseShip = "loseship" // destroys the pilot's ship
 	ToolFortify  = "fortify"  // raises the Storm Shield of the pilot's colony here to its highest level, and gives one of each ward
 
@@ -531,16 +531,24 @@ func (w *World) projectForTestLocked(ps *PlayerSession) (string, *CmdError) {
 	return "The " + def.Name + " on " + op.PlanetName + " is finished. Use this tool again for the next one.", nil
 }
 
-// wreckForTestLocked leaves the wreck of a few drones beside the pilot's ship. There is always a part in it.
+// wreckForTestLocked leaves the wreck of a Hive ship beside the pilot's, a stronger one each time. There is always a part in it.
 func (w *World) wreckForTestLocked(ps *PlayerSession) string {
-	p, star, rules := &ps.Player, w.stars[ps.CurrentSystemID], catalog.Drones.Salvage
-	inst := w.ensureSystem(star.ID)
-	id := w.genID("wreck")
-	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{ID: id, Name: "Drone Wreckage", Origin: "drone", X: p.X + 200, Y: p.Y, CreatedAt: w.simTime,
-		Cargo: map[catalog.ResourceID]int{catalog.ResourceDataCombat: 12, catalog.ResourceFerrite: 5}, Search: true, More: 6,
-		Part: rules.Parts[min(max(star.HazardLevel, 1), len(rules.Parts))-1][0]})
+	p, inst := &ps.Player, w.ensureSystem(ps.CurrentSystemID)
+	all := slices.DeleteFunc(slices.Clone(catalog.Drones.Types), func(d catalog.DroneDef) bool { return d.Fixed })
+	chance := func(d catalog.DroneDef) float64 { return catalog.DroneClasses[d.Class].Chance }
+	slices.SortStableFunc(all, func(a, b catalog.DroneDef) int { return cmp.Compare(chance(a), chance(b)) })
+	def, round := all[ps.triedWrecks%len(all)], ps.triedWrecks/len(all)
+	ps.triedWrecks++
+	id, angle := w.genID("wreck"), float64(ps.triedWrecks)*0.8 // beside the last one, not on it
+	wr := catalog.WreckEntity{ID: id, Name: def.Name + " Wreck", Origin: "drone", X: p.X + 200*math.Cos(angle), Y: p.Y + 200*math.Sin(angle), CreatedAt: w.simTime, Search: true,
+		Cargo: map[catalog.ResourceID]int{catalog.ResourceDataCombat: def.Data}, More: (def.Data + 1) / 2, Chance: 1, Part: def.Parts[round%len(def.Parts)].ID}
+	for _, l := range def.Loot {
+		wr.Cargo[l.ID] += l.Min
+	}
+	inst.State.Wrecks = append(inst.State.Wrecks, wr)
 	p.SelectedTargetID = &id
-	return "A drone wreck drifts beside you, with a part in it. Press Salvage, and stay until the ring is full."
+	return fmt.Sprintf("The wreck of a %s drifts beside you, class %s, with a part in it. Press Salvage, and stay until the ring is full. Use this tool again for the next ship.",
+		def.Label, catalog.DroneClasses[def.Class].Name)
 }
 
 // fortifyForTestLocked makes the pilot's colony here ready for a ward, and gives them one of each.
