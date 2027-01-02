@@ -144,7 +144,8 @@ const (
 	ResearchFieldRepairs       ResearchID = "field_repairs"
 	ResearchSurveyProbes       ResearchID = "survey_probes"
 	ResearchAnomalyMapping     ResearchID = "anomaly_mapping"
-	ResearchDeepWards          ResearchID = "deep_wards"
+	ResearchVoidglassWards     ResearchID = "voidglass_wards"
+	ResearchNeutroniumWards    ResearchID = "neutronium_wards"
 )
 
 type AutomatedShipRole string
@@ -515,6 +516,8 @@ type DroneEntity struct {
 	LeaveIn         float64            `json:"-"`                 // for visitors with nobody to hunt
 	CallID          string             `json:"-"`                 // belongs to this distress call or nest, and stays until it ends
 	Covered         bool               `json:"covered,omitempty"` // nothing harms it, as other parts of its stronghold still stand
+	Hunter          *HunterMark        `json:"hunter,omitempty"`  // it is a named hunter, or the double of one
+	Sealed          bool               `json:"sealed,omitempty"`  // only the guns of a capital ship harm it, until its shield breaks
 	Launched        bool               `json:"-"`                 // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
@@ -858,6 +861,7 @@ type PlayerState struct {
 	ClaimWaitSec     float64           `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown
 	JumpSpool        *JumpSpoolState   `json:"jumpSpool"`
 	JumpTransit      *JumpTransitState `json:"jumpTransit"`
+	Boat             *Boat             `json:"boat"` // in flight with a crew
 	EmergenceFlash   float64           `json:"emergenceFlash"`
 	HazardDamageRate float64           `json:"hazardDamageRate"`
 	AmbushSystemID   string            `json:"ambushSystemId"` // where the risk was built up
@@ -896,10 +900,19 @@ type Ship struct {
 	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
 	Place   *ShipPlace `json:"place,omitempty"`
 	Carries Hangar     `json:"carries,omitempty"`
+	Away    bool       `json:"away,omitempty"` // down on a planet with a crew, or on its way. Its place in the hangar is kept.
 	Crew    int        `json:"crew,omitempty"` // of a heavy ship, once hired
 	// A heavy ship that was beaten stays where it was, and nobody can fly it until it is repaired.
 	Crippled bool          `json:"crippled,omitempty"`
 	Helpers  []RelayHelper `json:"helpers,omitempty"` // who brought parts when it was built
+}
+
+// Boat is a small ship from a hangar while it flies a crew between a big ship and a planet.
+type Boat struct {
+	HullID HullID  `json:"hullId"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Angle  float64 `json:"angle"`
 }
 
 // Hangar lists the ships inside another by their IDs, the one that came in last at the end. Saves from when
@@ -942,6 +955,15 @@ type ShipPlace struct {
 	Angle     float64            `json:"angle"`
 	Fuel      float64            `json:"fuel"`
 	Cargo     map[ResourceID]int `json:"cargo"`
+	Fight     *ShipFight         `json:"fight,omitempty"`
+}
+
+// ShipFight is what goes on with a heavy ship that its pilot left in the middle of a fight, until drones lose sight of it.
+type ShipFight struct {
+	Left        float64 `json:"left"` // seconds, if no drone sees it
+	Shield      float64 `json:"shield"`
+	MaxHull     float64 `json:"maxHull"`
+	DefenceWait float64 `json:"-"` // until its small guns can shoot another mine
 }
 
 // Vessel is a heavy ship without its pilot, as everyone in the system sees it.
@@ -958,6 +980,7 @@ type Vessel struct {
 	Mounts    []string `json:"mounts"`
 	Bays      []string `json:"bays"`
 	Crippled  bool     `json:"crippled,omitempty"`
+	Hull      float64  `json:"hull,omitempty"` // share of its hull that is left, while it is under attack
 	// Only of a ship being built.
 	SiteID  int                `json:"siteId,omitempty"`
 	Stage   int                `json:"stage,omitempty"`
@@ -1121,13 +1144,15 @@ type Stronghold struct {
 	X          float64         `json:"x"`
 	Y          float64         `json:"y"`
 	State      StrongholdState `json:"state"`
-	SecLeft    float64         `json:"secLeft"` // until the fight, or until a quiet one can be attacked
-	Phase      int             `json:"phase"`   // 1 pylons, 2 hangars, 3 the heart
-	Left       int             `json:"left"`    // parts left to destroy in this phase
-	Hull       float64         `json:"hull"`    // of all parts together, a share from 0 to 1
-	Helpers    int             `json:"helpers"` // pilots who have earned a share
-	DamageDone float64         `json:"damageDone"`
+	SecLeft    float64         `json:"secLeft"`    // until the fight, or until a quiet one can be attacked
+	Phase      int             `json:"phase"`      // 1 pylons, 2 hangars, 3 the heart
+	Left       int             `json:"left"`       // parts left to destroy in this phase
+	Hull       float64         `json:"hull"`       // of all parts together, a share from 0 to 1
+	Helpers    int             `json:"helpers"`    // pilots who have earned a share
+	DamageDone float64         `json:"damageDone"` // and repaired, for friends who fight and came aboard
 	DamageNeed float64         `json:"damageNeed"`
+	Alone      bool            `json:"alone"` // more drones come, as one pilot fights without company
+	Share      float64         `json:"share"` // of the reward that would be the pilot's now, from 0 to 1
 }
 
 // BountyProgress is a job on the game's board as one player sees it.
@@ -1258,7 +1283,7 @@ type OutpostState struct {
 	Project               *Project               `json:"project,omitempty"` // the grand project of a city
 	Monument              *Monument              `json:"monument,omitempty"`
 	Port                  *Port                  `json:"port,omitempty"` // replaced as a whole, never changed
-	LiftSec               float64                `json:"-"`              // since a Space Elevator last took goods up
+	WorkSec               float64                `json:"-"`              // since a Space Elevator last took goods up, or an Orbital Berth finished a part
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	FoodAccum             float64                `json:"foodAccum,omitempty"`
@@ -1281,6 +1306,7 @@ type OutpostState struct {
 	SiteGrowth            int                    `json:"siteGrowth"`        // percent, from the ground around it
 	Founded               int                    `json:"founded,omitempty"` // when it became a colony, among those of its owner
 	Morale                float64                `json:"morale"`            // 0..100
+	Settled               int                    `json:"settled,omitempty"` // how many from their owner\'s crew live there
 	BoostPercent          int                    `json:"boostPercent"`      // a temporary change in output
 	BoostSec              float64                `json:"boostSec"`
 	EventCount            int                    `json:"eventCount"`
@@ -1592,6 +1618,9 @@ type BlueprintCopy struct {
 	MaxRuns         int                     `json:"maxRuns"`
 }
 
+// ChannelWing is for those who fly in a wing with the writer. Its messages are in Wing, never in the chat of a system.
+const ChannelWing = "wing"
+
 type ChatMessage struct {
 	ID           string `json:"id"`
 	Channel      string `json:"channel"`
@@ -1632,13 +1661,73 @@ type MultiplayerSnapshotExt struct {
 	Friends           []Friend                   `json:"friends"`
 	FriendAsks        []Friend                   `json:"friendAsks"` // who waits for an answer
 	HideWhere         bool                       `json:"hideWhere,omitempty"`
-	Guest             bool                       `json:"guest"`      // who can write and name nothing
-	MustAccept        bool                       `json:"mustAccept"` // the rules of conduct, before they write or name anything
+	Wing              *Wing                      `json:"wing,omitempty"`
+	WingPast          []ChatMessage              `json:"wingPast,omitempty"` // from wings that the pilot is no longer in, to report
+	WingAsks          []WingAsk                  `json:"wingAsks"`           // that wait for an answer
+	Guest             bool                       `json:"guest"`              // who can write and name nothing
+	MustAccept        bool                       `json:"mustAccept"`         // the rules of conduct, before they write or name anything
 	MustRename        bool                       `json:"mustRename"`
 	ChatClosed        bool                       `json:"chatClosed"`
 	Notices           []Notice                   `json:"notices"`
 	Push              bool                       `json:"push,omitempty"`        // the server can send messages to phones
 	GiftsFromMs       int64                      `json:"giftsFromMs,omitempty"` // until when a new guest can give nothing away
+}
+
+// Wing is a few pilots who fly together for an evening, as its members see it.
+type Wing struct {
+	ID       string        `json:"id"`
+	LeaderID string        `json:"leaderId"`
+	Members  []WingMember  `json:"members"` // the longest in it first
+	Course   string        `json:"course,omitempty"`
+	Calls    []WingCall    `json:"calls"`
+	Chat     []ChatMessage `json:"chat"`
+}
+
+type WingMember struct {
+	PlayerID  string  `json:"playerId"`
+	Callsign  string  `json:"callsign"`
+	Online    bool    `json:"online"`
+	SystemID  string  `json:"systemId"`
+	HullID    HullID  `json:"hullId"`
+	Hull      float64 `json:"hull"`             // from 0 to 1
+	Shield    float64 `json:"shield"`           // the same
+	JumpingTo string  `json:"jumpTo,omitempty"` // a system ID
+	Docked    bool    `json:"docked,omitempty"`
+	Fighting  bool    `json:"fighting,omitempty"`
+	Follows   bool    `json:"follows,omitempty"`
+	Waits     string  `json:"waits,omitempty"` // why a follower is still here: see the WingWaits
+}
+
+// The reasons why a pilot who follows does not jump yet.
+const (
+	WingWaitsDocked = "docked"
+	WingWaitsFight  = "fight"
+	WingWaitsGround = "ground" // for their crew or rover
+)
+
+// The calls that need no typing.
+const (
+	WingCallHelp   = "help"
+	WingCallTarget = "target" // "This one"
+	WingCallWait   = "wait"
+	WingCallDock   = "dock"
+	WingCallGo     = "go"
+	WingCallThanks = "thanks"
+)
+
+type WingCall struct {
+	N        int    `json:"n"`
+	PlayerID string `json:"playerId"`
+	Call     string `json:"call"`
+	SystemID string `json:"systemId"`
+	TargetID string `json:"targetId,omitempty"`
+}
+
+// WingAsk is somebody who asks a pilot to fly along.
+type WingAsk struct {
+	PlayerID string   `json:"playerId"`
+	Callsign string   `json:"callsign"`
+	With     []string `json:"with"` // who else is in the wing
 }
 
 // Notice is a message from the operator that a player has not read yet, such as why something of
@@ -1719,6 +1808,7 @@ type SimStateSnapshot struct {
 	Distress    []DistressCall        `json:"distress"` // calls the player can hear
 	Nests       []HiveNest            `json:"nests"`
 	Strongholds []Stronghold          `json:"strongholds"`
+	Hunt        HuntView              `json:"hunt"`
 	Raids       RaidsView             `json:"raids"`
 	Ahead       []AheadNote           `json:"ahead"`
 	Board       BountyBoard           `json:"board"`
@@ -1727,6 +1817,10 @@ type SimStateSnapshot struct {
 	Orders       []MarketOrder             `json:"orders"`
 	TradeHistory map[ResourceID][]TradeDay `json:"tradeHistory"`
 	Hauls        HaulView                  `json:"hauls"`
+	Captains     []Captain                 `json:"captains"`       // of their AI ships, and those who wait for one
+	FleetUpkeep  float64                   `json:"fleetUpkeep"`    // credits an hour for all AI ships
+	Letters      []Letter                  `json:"letters"`        // from crew and captains, oldest first
+	CrewSettled  []Settler                 `json:"crewSettled"`    // who live in their colonies
 	Stories      map[string]StoryView      `json:"stories"`        // by person, in people.json
 	Sky          SkyView                   `json:"sky"`            // comets and supernovas, and what they left
 	Landmark     *LandmarkView             `json:"landmark"`       // of the current system

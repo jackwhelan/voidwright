@@ -20,6 +20,9 @@
       "goods": {"heavy_frame": 90, "power_unit": 50, "alloy": 130}, "mines": 1, "digs": 0.1},
     {"id": "aegis_spire", "name": "Aegis Spire", "text": "A tower that holds a shield over everything you own here.",
       "effect": "Cancels 3 hazard levels for each of your colonies and outposts in this system, and shoots at drones far around the planet.",
-      "goods": {"power_unit": 90, "circuitry": 170, "alloy": 145}, "hazard": 3, "damage": 84, "range": 900}
+      "goods": {"power_unit": 90, "circuitry": 170, "alloy": 145}, "hazard": 3, "damage": 84, "range": 900},
+    {"id": "orbital_berth", "name": "Orbital Berth", "text": "Stocks for a hull as long as the city, and a ring that lifts it to the sky.",
+      "effect": "Your cruisers and capital ships in this system take half the time to build. Its halls make their Keel Sections, Main Reactors and Armour Belts out of goods in your warehouse here, and the city's people are their crew.",
+      "goods": {"heavy_frame": 100, "circuitry": 117, "power_unit": 45}, "yard": 0.6666666666666666, "parts": ["keel_section", "main_reactor", "armour_belt"]}
   ]
 }

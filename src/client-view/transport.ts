@@ -402,6 +402,7 @@ export class RemoteWsTransport implements SimTransport {
   private playerDisplay: { systemId: string; x: number; y: number; angle: number } | null = null;
   private droneDisplay = new Map<string, MotionState>();
   private fleetDisplay = new Map<string, MotionState>();
+  private boatDisplay: MotionState | null = null;
   private sinceSnapshotSec = 0;
   private seq = 1;
   private clientSeq = 1;
@@ -478,7 +479,9 @@ export class RemoteWsTransport implements SimTransport {
     const aliveDrones = new Set<string>();
     for (const d of snap.activeSystem.drones) {
       aliveDrones.add(d.id);
-      if (!this.droneDisplay.has(d.id)) {
+      const shown = this.droneDisplay.get(d.id);
+      // Some hunters vanish and appear elsewhere, and would slide there.
+      if (!shown || Math.hypot(d.x - shown.x, d.y - shown.y) > SNAP_DISTANCE) {
         this.droneDisplay.set(d.id, { x: d.x, y: d.y, angle: d.angle });
       }
     }
@@ -497,6 +500,9 @@ export class RemoteWsTransport implements SimTransport {
         this.fleetDisplay.set(sh.id, { x: sh.x, y: sh.y, angle: sh.angle });
       }
     }
+    const { boat } = snap.player;
+    if (!boat) this.boatDisplay = null;
+    else this.boatDisplay ??= { x: boat.x, y: boat.y, angle: boat.angle };
     for (const key of Array.from(this.fleetDisplay.keys())) {
       if (!aliveFleet.has(key)) this.fleetDisplay.delete(key);
     }
@@ -625,6 +631,7 @@ export class RemoteWsTransport implements SimTransport {
       x: pd ? pd.x : lp.x,
       y: pd ? pd.y : lp.y,
       angle: pd ? pd.angle : lp.angle,
+      boat: lp.boat && this.boatDisplay ? { ...lp.boat, x: this.boatDisplay.x, y: this.boatDisplay.y, angle: this.boatDisplay.angle } : lp.boat,
       emergenceFlash: Math.max(0, lp.emergenceFlash - extrapT * 1.6),
       jumpSpool: lp.jumpSpool
         ? { ...lp.jumpSpool, remaining: Math.max(0, lp.jumpSpool.remaining - extrapT) }
@@ -771,6 +778,9 @@ export class RemoteWsTransport implements SimTransport {
         stepMotionEstimate(fd, { x: sh.x, y: sh.y, vx: 0, vy: 0, angle: sh.angle }, this.sinceSnapshotSec, dt, 12, 14);
       }
     }
+
+    const { boat } = latest.player;
+    if (boat && this.boatDisplay) stepMotionEstimate(this.boatDisplay, { ...boat, vx: 0, vy: 0 }, this.sinceSnapshotSec, dt, 12, 14);
 
     const peerAlpha = 1 - Math.exp(-14 * Math.max(0, dt));
     interpolatePeers(this.peerDisplay, this.peerTargets, peerAlpha, dt, this.sinceSnapshotSec);

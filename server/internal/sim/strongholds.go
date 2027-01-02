@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strings"
@@ -33,6 +34,8 @@ type stronghold struct {
 	returnAt int64 // ms, while State is StrongholdReturning
 	heard    map[string]bool
 	damage   map[string]float64 // by pilot
+	mended   map[string]float64 // by captain, on friends who fight
+	soaked   map[string]float64 // by pilot, damage they took here
 	empty    float64            // seconds without pilots
 	launchIn float64
 	launches int
@@ -145,7 +148,9 @@ func (w *World) placeStrongholdLocked(level int, number int32, sysID string) *st
 // rest makes a stronghold whole, and refuses pilots for a while.
 func (h *stronghold) rest(sec float64) {
 	h.State, h.SecLeft, h.Phase, h.Left, h.Hull = catalog.StrongholdQuiet, sec, 0, 0, 1
-	h.heard, h.damage, h.empty, h.launchIn, h.launches, h.pilots = map[string]bool{}, map[string]float64{}, 0, 0, 0, h.level().Pilots
+	h.Alone = false
+	h.heard, h.damage, h.mended, h.soaked = map[string]bool{}, map[string]float64{}, map[string]float64{}, map[string]float64{}
+	h.empty, h.launchIn, h.launches, h.pilots = 0, 0, 0, h.level().Pilots
 }
 
 func (w *World) strongholdInLocked(sysID string) *stronghold {
@@ -176,21 +181,95 @@ func (w *World) strongholdsKnownLocked(ps *PlayerSession) []catalog.Stronghold {
 		}
 		view := h.Stronghold
 		view.Clues, view.SecLeft, view.Hull = d.Clues, math.Ceil(view.SecLeft), math.Ceil(view.Hull*100)/100
-		view.Helpers, view.DamageDone = h.helpers(), math.Floor(h.damage[ps.ID])
+		view.Helpers, view.DamageDone = len(h.helperIDs()), math.Floor(h.work(ps.ID))
+		if shares, _ := h.shares(); shares[ps.ID] > 0 {
+			view.Share = math.Round(shares[ps.ID]*100) / 100
+		}
 		out = append(out, view)
 	}
 	return out
 }
 
-// helpers are the pilots who have earned a share.
-func (h *stronghold) helpers() int {
-	c := 0
-	for _, dealt := range h.damage {
-		if dealt >= h.DamageNeed {
-			c++
+// work is what a pilot did for the fight: damage done and taken, and what their ship repaired on friends who fight and came aboard.
+func (h *stronghold) work(id string) float64 { return h.damage[id] + h.mended[id] + h.soaked[id] }
+
+// helperIDs are the pilots who have earned a share, in a fixed order.
+func (h *stronghold) helperIDs() []string {
+	all := maps.Clone(h.damage)
+	maps.Copy(all, h.mended)
+	maps.Copy(all, h.soaked)
+	ids := slices.Collect(maps.Keys(all))
+	ids = slices.DeleteFunc(ids, func(id string) bool { return h.work(id) < h.DamageNeed })
+	slices.Sort(ids)
+	return ids
+}
+
+// aloneLocked says whether one pilot fights without the company that the far stronghold is meant for on a shared server. Any
+// damage makes another pilot company, and who did their part stays it for the rest of the fight, so that a lost ship does not
+// make it harder for a group. A flagship needs nobody, and neither does any capital ship in solo. Escorts are no company: this is
+// there to bring players together.
+func (w *World) aloneLocked(h *stronghold, pilots []*PlayerSession) bool {
+	if w.solo || h.level().AloneShare == 0 || len(pilots) > 1 && h.launches < 2 { // friends need a moment to hit something
+		return false
+	}
+	here := map[string]bool{}
+	for _, ps := range pilots {
+		if strengthOf(ps) >= catalog.Encounters.Stronghold.AloneBelow {
+			return false
+		}
+		here[ps.ID] = true
+	}
+	company := 0
+	for id, dealt := range h.damage {
+		if dealt > 0 && (here[id] || h.work(id) >= h.DamageNeed) {
+			company++
 		}
 	}
-	return c
+	return company < 2
+}
+
+// mendedLocked remembers what a captain's ship repaired on a guest who takes part in a fight here.
+func (w *World) mendedLocked(captain, guest *PlayerSession, amount float64) {
+	if h := w.strongholdInLocked(guest.CurrentSystemID); h != nil && h.State == catalog.StrongholdFight && h.damage[guest.ID] > 0 && amount > 0 {
+		h.mended[captain.ID] += amount
+	}
+}
+
+// shares is the part of the reward that each helper has earned, and how many rewards they share. Some of it is the same for
+// all, for those who support, and the rest goes by damage. A pilot who does little adds little to what is shared, so that
+// bringing a second account along gains next to nothing. Damage taken earns the fixed part, and adds nothing to what is shared.
+func (h *stronghold) shares() (shares map[string]float64, rewards float64) {
+	d, ids, total := &catalog.Encounters.Stronghold, h.helperIDs(), 0.0
+	for _, id := range ids {
+		total += h.damage[id]
+		rewards += math.Min(1, (h.damage[id]+h.mended[id])/d.FullDamage)
+	}
+	fixed := d.FixedShare
+	if total == 0 {
+		fixed, total = 1, 1 // nobody hurt it
+	}
+	shares = map[string]float64{}
+	for _, id := range ids {
+		shares[id] = fixed/float64(len(ids)) + (1-fixed)*h.damage[id]/total
+	}
+	return shares, math.Max(1, rewards)
+}
+
+// divide splits whole units by shares that add up to 1. What is left over goes to those who miss the most, the earlier first.
+func divide(units int, shares []float64) []int {
+	out, left, order := make([]int, len(shares)), units, make([]int, len(shares))
+	miss := make([]float64, len(shares))
+	for i, s := range shares {
+		want := float64(units) * s
+		out[i], order[i] = int(want+1e-9), i
+		miss[i] = want - float64(out[i])
+		left -= out[i]
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(miss[b], miss[a]) })
+	for i := range left {
+		out[order[i%len(order)]]++
+	}
+	return out
 }
 
 func (w *World) findStrongholdLocked(ps *PlayerSession, h *stronghold) {
@@ -333,11 +412,23 @@ func (w *World) openStrongholdLocked(h *stronghold) {
 		dr.X, dr.Y, dr.Launched, dr.Covered = h.X+at[i][0]*d.Size, h.Y+at[i][1]*d.Size, true, dr.Variant != catalog.DronePylon
 		dr.Name = catalog.DroneTypes[dr.Variant].Name
 		dr.Hull, dr.MaxHull, dr.Shield, dr.MaxShield = dr.Hull*level.Strength, dr.MaxHull*level.Strength, dr.Shield*level.Strength, dr.MaxShield*level.Strength
+		if level.Seal > 0 && dr.Variant == catalog.DronePylon {
+			dr.Shield, dr.MaxShield, dr.Sealed = level.Seal, level.Seal, true
+		}
 		if beam := catalog.DroneTypes[dr.Variant].Beam; beam != nil { // one after another
 			dr.BeamCooldown = 4 + beam.CooldownSec*float64(i%len(level.PylonAt))/float64(len(level.PylonAt))
 		}
 	}
-	w.tellLocked(w.pilotsAtLocked(h.SystemID), "danger", "The stronghold wakes! Destroy its pylons: they cover everything else.")
+	pilots, said := w.pilotsAtLocked(h.SystemID), "Destroy its pylons: they cover everything else."
+	if level.Seal > 0 {
+		said = "Only the guns of a capital ship break the shields of its pylons. Then everyone can destroy them."
+		if !slices.ContainsFunc(pilots, flyingCapital) {
+			said = "No capital ship is here, and only its guns break the shields of the pylons. Bring a Monolith, Haven or Leviathan."
+		} else if !w.solo && len(pilots) == 1 && strengthOf(pilots[0]) < d.AloneBelow {
+			said += " More drones come while only one pilot fights, so call a friend."
+		}
+	}
+	w.tellLocked(pilots, "danger", "The stronghold wakes! "+said)
 }
 
 // stepStrongholdLocked runs the fight in a system with pilots.
@@ -375,10 +466,8 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 	}
 	// Its heart is stronger for every pilot who takes a real part, and more so for a big ship.
 	strength := 0.0
-	for id, dealt := range h.damage {
-		if dealt >= h.DamageNeed {
-			strength += strengthOf(w.players[id])
-		}
+	for _, id := range h.helperIDs() {
+		strength += strengthOf(w.players[id])
 	}
 	if s := math.Min(strength, d.MaxPilots); s > h.pilots {
 		more := catalog.DroneTypes[catalog.DroneHeart].Hull * level.Strength * d.Growth * (s - h.pilots)
@@ -387,6 +476,7 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 		heart.MaxHull += more
 		hull += more
 	}
+	h.Alone = w.aloneLocked(h, pilots)
 	full = heart.MaxHull + level.Strength*(float64(len(level.PylonAt))*catalog.DroneTypes[catalog.DronePylon].Hull+float64(len(level.HangarAt))*catalog.DroneTypes[catalog.DroneHangar].Hull)
 	h.Hull = hull / full
 	for left[hivePhases[h.Phase-1]] == 0 {
@@ -418,6 +508,9 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 	// Fewer come, and fewer stay around it, for fewer pilots than it is built for. The worst of each group are last, and
 	// stay away first. Here a big ship counts as one: many small drones are what it is worst at.
 	few := clamp(float64(len(pilots))/level.Pilots, d.FewShare, 1)
+	if h.Alone {
+		few = max(few, level.AloneShare)
+	}
 	group = group[:int(math.Ceil(float64(len(group))*few))]
 	room := int(math.Ceil(float64(d.MaxLaunched)*few)) - launched
 	if room <= 0 {
@@ -442,8 +535,8 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 	}
 }
 
-// beatStrongholdLocked pays everyone who helped, keeps raids away from them for a while, and sends the stronghold
-// to its next place.
+// beatStrongholdLocked shares the reward among everyone who helped, mostly by damage, keeps raids away from them for a while,
+// and sends the stronghold to its next place.
 func (w *World) beatStrongholdLocked(h *stronghold) {
 	d, level, ctx := &catalog.Encounters.Stronghold, h.level(), context.Background()
 	w.removeCrewLocked(h)
@@ -452,14 +545,28 @@ func (w *World) beatStrongholdLocked(h *stronghold) {
 		goods[id] = units
 	}
 	var by []*PlayerSession
-	for id, dealt := range h.damage {
-		if ps := w.players[id]; ps != nil && dealt >= h.DamageNeed {
-			by = append(by, ps)
-		}
+	// Whoever no longer exists takes no share with them.
+	gone := func(id string, _ float64) bool { return w.players[id] == nil }
+	maps.DeleteFunc(h.damage, gone)
+	maps.DeleteFunc(h.mended, gone)
+	maps.DeleteFunc(h.soaked, gone)
+	for _, id := range h.helperIDs() {
+		by = append(by, w.players[id])
 	}
 	slices.SortFunc(by, func(a, b *PlayerSession) int {
 		return cmp.Or(cmp.Compare(h.damage[b.ID], h.damage[a.ID]), cmp.Compare(a.Callsign, b.Callsign))
 	})
+	byID, rewards := h.shares()
+	shares := make([]float64, len(by))
+	for i, ps := range by {
+		shares[i] = byID[ps.ID]
+	}
+	split := map[catalog.ResourceID][]int{}
+	if len(by) > 0 {
+		for id, units := range goods {
+			split[id] = divide(int(math.Round(float64(units)*rewards)), shares)
+		}
+	}
 	h.State = catalog.StrongholdReturning
 	h.returnAt = w.now().Add(time.Duration(d.ReturnHours * float64(time.Hour))).UnixMilli()
 	names := make([]string, 0, 3)
@@ -473,8 +580,16 @@ func (w *World) beatStrongholdLocked(h *stronghold) {
 		}
 		ps.Raids.Peace = math.Max(ps.Raids.Peace, d.PeaceHours*3600)
 		ps.did("nests")
-		w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("%s is destroyed! You earn %d Hive cores and %d relic%s, and no drones raid you for %.0f days",
-			h.Name, level.Cores, level.Relics, plural(level.Relics), d.PeaceHours/24))
+		mine := map[catalog.ResourceID]int{}
+		for id, units := range split {
+			mine[id] = units[i]
+		}
+		cores, relics, part := mine[catalog.ResourceHiveCore], mine[catalog.ResourceRelic], ""
+		if len(by) > 1 {
+			part = fmt.Sprintf("Your part is %.0f%% of the reward. ", shares[i]*100)
+		}
+		w.rewardLocked(ps, int64(math.Round(float64(level.Credits)*rewards*shares[i])), mine, fmt.Sprintf("%s is destroyed! %sYou earn %d Hive core%s and %d relic%s, and no drones raid you for %.0f days",
+			h.Name, part, cores, plural(cores), relics, plural(relics), d.PeaceHours/24))
 		for _, other := range w.strongholds { // each leads to the next
 			if other.Level == h.Level+1 && other.State != catalog.StrongholdReturning {
 				w.findStrongholdLocked(ps, other)

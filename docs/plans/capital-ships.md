@@ -107,7 +107,7 @@ Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, bat
 
 - A scanner stays an ordinary part, and so does a ward, which takes one bay.
 - Extra parts of a kind give less, [as on small ships](shipyard.md#rules).
-- Class 5 and 6 hulls add 1 to the hazard rating, like the Meridian, so with a Neutronium ward they are safe everywhere. The Meridian stays the only **small** ship that is. Classes 3 and 4 add nothing and stop at hazard 4.
+- Class 5 and 6 hulls add 1 to the hazard rating, like the Meridian, so with a Neutronium ward they are safe everywhere. So is every other ship with that ward, since 2 January 2027. What the Meridian and these classes keep is hazard 4 with the first ward.
 
 **Why 55 LY.** With a jump range of 40 LY only 209 systems can be reached without relays, and with 53 LY 17,381. A big ship that is stuck near home is no fun, and its owner can already cross the galaxy in a Meridian, so this opens nothing early.
 
@@ -138,7 +138,7 @@ Three also need a project from another branch, as the late game plan asks. All t
 
 | Project | Also needs | Why |
 |---|---|---|
-| Cruiser Keels | Deep Wards | A cruiser is meant for hazard 4 |
+| Cruiser Keels | Voidglass Wards | A cruiser is meant for hazard 4 |
 | Capital Keels | Siege Shielding | A capital ship is meant for strongholds |
 | The Leviathan | Precursor Slipstream Matrix | Its drive has to move the largest hull there is |
 
@@ -182,7 +182,7 @@ Small ships stay as they are: board any you own at any shipyard. **A class 4+ sh
 
 - **It moors instead of docking.** Close to any station, a **Moor** button lays it alongside, and a shuttle does the rest. Moored counts as docked: safe, with the station's market, fuel and workshop. NPC stations allow it too.
 - Repairs work wherever they work today. Fitting heavy parts needs a Dry Dock or a Great Slip.
-- **Leaving it.** Board another ship from its hangar, or at a station while moored. An empty ship away from a station goes dark: drones ignore it, nothing harms it, and it does nothing. It can wait for months.
+- **Leaving it.** Board another ship from its hangar, or at a station while moored. An empty ship away from a station goes dark: drones ignore it, nothing harms it, and it does nothing. It can wait for months. One left in the middle of a fight stays in that fight, without shield recharge and with only its point defence, until it is crippled or no drone has seen it for 15 seconds.
 - In a crowded system each client draws at most 3 moored big ships at a station, and a number for the rest.
 
 ## Travelling
@@ -206,15 +206,14 @@ Class 3 flies like today's ships. From class 4 the ship no longer turns to where
 
 | Control | Phone | Computer |
 |---|---|---|
-| Heading and speed | Left thumbstick. Letting go keeps the course. | `W` `A` `S` `D` |
-| Stop | A **Stop** button by the stick | `X` |
+| Heading and speed | Left thumbstick. Letting go stops the ship (Jack's choice, 2027-01-02). | `W` `A` `S` `D` |
 | Aim the batteries | Right thumbstick, or tap a target to follow it | Mouse, or click |
 | Fire | Push the stick, or the **Fire** button while following | Left button |
 | **Brace** | Button | `1` |
-| **Launch** | Button | `2` |
+| **Launch** | Button, where Stop was | The same button |
 
 - **Batteries turn slowly**, 40 degrees a second. A faint line shows where they point now, and a bright one where they are going. They fire only once lined up, all together or, by a switch, one after another.
-- **Brace:** for 6 seconds the ship takes half damage and cannot fire. Then it needs 30 seconds. That is the answer to a big warning beam, which this ship cannot dodge.
+- **Brace:** for 6 seconds the ship takes half damage and its pilot cannot fire. What shoots by itself goes on: point defence, and the batteries at the slow rate of return fire. Then it needs 30 seconds. That is the answer to a big warning beam, which this ship cannot dodge.
 - **Point defence** fires by itself at drones and missiles within 220 of the hull: 30 damage a second for class 4, 60 for class 5, 100 for class 6. This does not break the rule that idle ships only fire back, because it is far too weak to win a fight of its class.
 - **Screen.** The combat view already zooms out to 0.5. There a Leviathan is 170 pixels long, under half the width of a phone held upright. At the closest normal zoom it would not fit, so the camera's nearest zoom depends on the length of the ship.
 - Buttons sit above the thumbsticks, at least 44 pixels wide. Brace and Launch are the only new ones. Hangar, fuel and crew are on a **Bridge** tab.
@@ -488,11 +487,11 @@ Not built: the scripted captain of the simulator does not use the game's own Dry
 | Hangar Decks | Repairs ships in any hangar, 5% of the hull every 10 seconds | Hangars themselves, which came with Cruiser Keels |
 | Changing parts on a Haven | Small ships in its hangar, and guests their own, from spares and other ships. No buying | All ordinary parts |
 | Waking aboard | In the same system and outside the Core: at the helm of your own Haven, or aboard a friend's that lets you dock | Anywhere |
-| Full hangar | The ship that was inside longest makes room at the shipyard | Refused |
+| Full hangar | The game asks which ship makes room at the shipyard, as Jack chose on 2 January 2027. First built: the one that was inside longest | |
 | A crippled ship | You leave in the ship that came in last, and the others stay inside | All are launched |
 | Repairs | Never take Neutronium | 15% of everything |
 | Hive notices | With step 10 | Class 5 and 6 |
-| Expeditions from hangar ships | Not built | 3 landers on a Haven |
+| Expeditions from hangar ships | [Built later](#crews-in-small-ships), as Jack asked on 2 January 2027 | 3 landers on a Haven |
 
 **Measured** by a scripted pilot who never misses a turn, with Siege Batteries:
 
@@ -509,9 +508,28 @@ Not built: the scripted captain of the simulator does not use the game's own Dry
 | Middle | 7.6 min | | 2 Ramparts 5.3 min with Siege Batteries |
 | Far | 11.0 min | 9.3 min | 3 Ramparts 4.9 min with Siege Batteries |
 
-Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
+Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. Since 2 January 2027 [more drones come for one pilot on a shared server](late-game.md#hive-strongholds). `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
 
 Not tried: a real phone, and two Havens with 30 pilots in one system.
+
+### Crews in small ships
+
+Built after Jack's yes on 2 January 2027: "You send a crew down while you stay aboard the Haven." A crew could already land from any ship, a Haven too, but the pilot had to steer every step. So these crews **work by themselves**, and nothing they do holds the big ship up. The rules are in `sim/boats.go`, what the crew does on the ground in `planet/alone.go`, the numbers under `boat` in `expeditions.json`, and the screens in `boat-ui.ts`.
+
+Chosen by Claude, with the other ways in report P, P18 to P27:
+
+| Point | Built |
+|---|---|
+| Who steers | They do, one careful action every 8 seconds while the pilot plays. The pilot can take over and hand back |
+| How many | One expedition at a time, as before |
+| From where | Ships that are a `home`, with the small ship in their hangar |
+| The ship | Keeps its place in the hangar, and is `away`. Nothing shoots at it |
+| Its hold and speed | 1 more equipment slot for each 40 m³, at most 4, and a shorter flight |
+| The big ship jumps | They go on, wait for 7 days, then follow for free with everything |
+| A fight | They wait near the planet until it is over |
+| The big ship is beaten | They go on, and return to the hangar of the wreck. If theirs was the only ship, they fetch the pilot |
+
+**Measured** over 21 trips that nobody steered: 20 reached their goal, nobody was hurt, they took 39 to 65 actions, or 5 to 9 minutes, and brought home goods worth about 2,840 cr on average.
 
 ## Step 10 in detail
 

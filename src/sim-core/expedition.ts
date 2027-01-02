@@ -8,6 +8,7 @@ import {
   type VaultState,
 } from './planets';
 import type { CaveView, CrewMember } from './crew';
+import { STAY_MORALE } from './lives';
 import type { Building, OutpostState, ProjectState, ResourceId } from './types';
 
 export const KNOW_TERRAIN = 2;
@@ -41,6 +42,11 @@ export interface Expedition {
   flown?: boolean;
   under?: CaveView | null;
   waitHours?: number; // while the ship is away
+  // Only for a crew that a small ship took down.
+  ship?: number;
+  flying?: 'down' | 'up';
+  alone?: boolean; // they work by themselves
+  homeward?: boolean;
 }
 
 // ---- What the player's screen is told. Hidden ground is left out, not just covered up.
@@ -163,7 +169,7 @@ export const moraleMult = (op: OutpostState) =>
   op.tier === 'colony' ? PLANET_RULES.colony.outputAtZero + op.morale * PLANET_RULES.colony.outputPerMorale : 1;
 
 /** Where morale settles by itself. */
-export const restingMorale = (op: OutpostState) => PLANET_RULES.colony.moraleFloor + (op.works?.morale ?? 0) + (op.variety ?? 0) + (regionOf(op)?.morale ?? 0) + moraleFromNeeds(op);
+export const restingMorale = (op: OutpostState) => PLANET_RULES.colony.moraleFloor + (op.works?.morale ?? 0) + (op.variety ?? 0) + (regionOf(op)?.morale ?? 0) + moraleFromNeeds(op) + STAY_MORALE * (op.settled ?? 0);
 
 /** How much morale people lose each hour: less where life is comfortable. */
 export function moraleLoss(p: Pick<PlanetProfile, 'habitability'>): number {

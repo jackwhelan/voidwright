@@ -27,6 +27,7 @@ const (
 	ToolHunter     = "hunter"     // brings the Hive carrier that hunts capital ships
 	ToolSnare      = "snare"      // brings an ambush that keeps the pilot from jumping
 	ToolRepair     = "repair"     // hull, shields and fuel
+	ToolWing       = "wing"       // brings two pilots who only pretend, for a wing, and then changes who leads
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
@@ -39,6 +40,9 @@ const (
 	ToolShift      = "shift"      // the same for eight hours
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
 	ToolStory      = "story"      // brings the next message from one of the people who write
+	ToolWord       = "word"       // a captain asks something; with no AI ship, the pilot gets one first
+	ToolOldHands   = "oldhands"   // the crew are friends with 20 trips and a wish each, and every captain is a veteran
+	ToolWish       = "wish"       // the next wish of somebody in the crew comes true
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
 
 	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
@@ -54,6 +58,9 @@ const (
 	ToolSkyPart = "skypart" // does the pilot's part of it
 
 	ToolStronghold = "stronghold" // shows where the nearest Hive stronghold is, then the next
+
+	ToolNamed = "named" // brings a named hunter, the same one again after it has fled
+	ToolTrace = "trace" // gives the pilot the next trace of one
 
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
@@ -118,6 +125,8 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		}
 		w.ambushLocked(ps, w.ensureSystem(ps.CurrentSystemID), 1)
 		said = "A Snare and its friends are here. Try to jump."
+	case ToolWing:
+		said = w.partyForTestLocked(ps)
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."
@@ -162,6 +171,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		said = "Eight hours have passed."
 	case ToolDay:
 		w.ageSkyLocked(dayMs)
+		w.ageHuntersLocked(dayMs)
 		w.ageLostLocked(1)
 		w.ageHaulsLocked(ps, 1)
 		ageCrewLocked(ps, 24*3600)
@@ -170,6 +180,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		said = "It is as if you had been away for a day."
 	case ToolAway:
 		w.ageSkyLocked(30 * dayMs)
+		w.ageHuntersLocked(30 * dayMs)
 		w.ageLostLocked(30)
 		w.ageHaulsLocked(ps, 30)
 		ageCrewLocked(ps, 30*24*3600)
@@ -180,6 +191,19 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolStory:
 		var err *CmdError
 		if said, err = w.storyForTestLocked(ps); err != nil {
+			return err
+		}
+	case ToolWord, ToolOldHands, ToolWish:
+		var err *CmdError
+		switch tool {
+		case ToolWord:
+			said, err = w.wordForTestLocked(ps)
+		case ToolOldHands:
+			said = w.oldHandsForTestLocked(ps)
+		default:
+			said, err = w.wishForTestLocked(ps)
+		}
+		if err != nil {
 			return err
 		}
 	case ToolWreck:
@@ -217,6 +241,16 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		}
 	case ToolStronghold:
 		said = w.strongholdForTestLocked(ps)
+	case ToolNamed, ToolTrace:
+		var err *CmdError
+		if tool == ToolNamed {
+			said, err = w.bringHunterForTestLocked(ps)
+		} else {
+			said, err = w.traceForTestLocked(ps)
+		}
+		if err != nil {
+			return err
+		}
 	case ToolRaid:
 		var err *CmdError
 		if said, err = w.raidForTestLocked(ps); err != nil {
@@ -295,7 +329,7 @@ func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *C
 	own = p.Flown()
 	for _, s := range p.Ships {
 		if len(own.Carries) < catalog.Hulls[chassis].Hangar && !catalog.Hulls[s.Chassis].Heavy && carrierOf(p, s.ID) == nil {
-			enterHangar(p, own, s.ID)
+			enterHangar(p, own, s.ID, 0)
 		}
 	}
 	w.restoreShipLocked(ps)
@@ -364,13 +398,9 @@ func (w *World) markVeinsLocked(ps *PlayerSession) string {
 			nearest[s.vein.ResourceID] = s
 		}
 	}
-	mapped := hasResearch(ps, catalog.ResearchAnomalyMapping)
 	for _, rid := range catalog.ResourceOrder {
 		if s := nearest[rid]; s != nil {
-			w.noteDeepLocked(ps, here, s, mapped)
-			if mapped {
-				ps.Charted[s.star.ID] = true
-			}
+			w.noteDeepLocked(ps, here, s)
 		}
 	}
 	return "The nearest vein of each very rare ore is on your map."

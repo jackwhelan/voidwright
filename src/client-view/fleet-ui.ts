@@ -5,10 +5,13 @@ import { HULLS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { getStorageUsed, hasSystemMarket, isResourceMineableInSystem } from '../sim-core/empire';
 import { FLEET_RESEARCH, FLEET_SHIP_DEFS, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { formatEta, mayUse, sharedStations } from '../sim-core/queries';
+import { canCommand, type Captain, captainOf, hoursToNext, saysOf, stageName, strengthOf } from '../sim-core/lives';
 import { RULES } from '../sim-core/rules';
 import type { AutomatedShip, AutomatedShipRole, ResearchId, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { type EmpireTab, type EmpireUiState, escapeHtml } from './empire-ui';
 import { FLEET_ICONS, icon } from './icons';
+import { faceSvg, firstName } from './crew-ui';
+import { spokenSafe } from './people-ui';
 import { calloutHtml, lockedHtml, meterHtml, pageHeadHtml, rowHtml } from './ui-kit';
 
 const ROLES: AutomatedShipRole[] = ['miner', 'hauler', 'escort'];
@@ -219,6 +222,39 @@ function wingMost(snap: SimStateSnapshot): number {
   return Math.min(Math.max(0, ...known), HULLS[snap.player.hullId].wing);
 }
 
+/** What all AI ships cost an hour. Their captains can make it less. */
+export const fleetUpkeep = (snap: SimStateSnapshot): number => snap.fleetUpkeep ?? snap.fleetShips.length * RULES.fleet.upkeepPerShipHour;
+
+/** A button that brings a captain back to the crew they came from, or why not. */
+const backHtml = (snap: SimStateSnapshot, c: Captain) => {
+  if (!c.crew) return '';
+  const full = (snap.crew?.members.length ?? 0) >= (snap.crew?.roster ?? 0);
+  return full ? '<small>There is no room for them in the crew now.</small>' : `<button type="button" class="vw-btn vw-btn-ghost" data-captain-back="${c.crew.id}">Back to the crew</button>`;
+};
+
+/** Who runs an AI ship: what they are good at, what they say, and who of the crew could take over. */
+function captainHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): string {
+  const c = captainOf(snap, s.id);
+  if (!c) return '';
+  const good = strengthOf(c, s.role);
+  const { manner, line } = saysOf(c);
+  const next = hoursToNext(c);
+  const able = (snap.crew?.members ?? []).filter((m) => canCommand(m) && !m.out);
+  const choosing = st.captainFor === s.id;
+  const crew = choosing
+    ? `<p>Who takes over? They leave the crew, and ${escapeHtml(firstName(c))} waits for the next ship.</p><div class="vw-btn-row">${able.map((m) => `<button type="button" class="vw-btn vw-btn-accent" data-captain-crew="${m.id}" data-captain-ship="${escapeHtml(s.id)}">${escapeHtml(m.name)}</button>`).join('')}<button type="button" class="vw-btn vw-btn-ghost" data-captain-for="">Cancel</button></div>`
+    : `<div class="vw-btn-row">${backHtml(snap, c)}${able.length ? `<button type="button" class="vw-btn vw-btn-ghost" data-captain-for="${escapeHtml(s.id)}">Put one of your crew in command</button>` : ''}</div>`;
+  return `<div class="vw-life" data-testid="captain">${faceSvg({ face: c.face, role: c.crew?.role ?? '' }, 52)}<div>
+      <strong>${escapeHtml(c.name)}</strong><small>${stageName(c)} captain${next === null ? '' : `, ${Math.ceil(next)} h of work to the next step`}. ${manner}</small>
+      ${good ? `<p class="vw-life-good"><b>${good.name}.</b> ${good.text}.</p>` : ''}
+      <q>${spokenSafe(line)}</q>
+      ${c.note ? `<small>${spokenSafe(c.note)}</small>` : ''}${c.lateSec ? `<small class="text-amber">Late. Back at work in ${formatEta(c.lateSec)}.</small>` : ''}
+    </div></div>${crew}`;
+}
+
+const waitingHtml = (snap: SimStateSnapshot, c: Captain): string =>
+  `<div class="vw-life">${faceSvg({ face: c.face, role: c.crew?.role ?? '' }, 44)}<div><strong>${escapeHtml(c.name)}</strong><small>${stageName(c)} captain</small><q>${spokenSafe(saysOf(c).line)}</q>${backHtml(snap, c)}</div></div>`;
+
 function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): string {
   const name = (id: string) => escapeHtml(starById(snap.knownStars, id)?.name ?? id);
   const id = escapeHtml(s.id);
@@ -237,7 +273,7 @@ function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): 
     ...(s.state === 'recalled' ? [['Home in', formatEta((1 - s.cycleProgress) * s.cycleDuration)]] : []),
     ...(s.state === 'joining' ? [['With you in', formatEta((1 - s.cycleProgress) * s.cycleDuration)]] : []),
     ...(s.state === 'wing' || s.damage ? [['Hull', `${Math.ceil(100 * (1 - (s.damage ?? 0)))}%`]] : []),
-    ...(s.role === 'escort' ? [] : [['Aboard', `${Math.round(aboard)} of ${s.cargoCapacity} m³`], ['Moved so far', `${s.totalUnitsMoved.toLocaleString()} units`]]),
+    ...(s.role === 'escort' ? [] : [['Aboard', `${Math.round(aboard)} of ${Math.round(s.cargoCapacity)} m³`], ['Moved so far', `${s.totalUnitsMoved.toLocaleString()} units`]]),
     ...(reserve ? [['Ore left there', `${Math.round((100 * reserve.left) / reserve.max)}%`]] : []),
   ];
   const wing = snap.fleetShips.filter((o) => o.state === 'wing' || o.state === 'joining').length;
@@ -252,6 +288,7 @@ function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): 
     </div>
     ${s.state === 'parked' ? (home ? '' : `<p>Go to ${name(s.homeSystemId)} to scrap it.</p>`) : s.state === 'recalled' ? '' : '<p>To scrap a ship and get half its price back, call it home first.</p>'}${callable && full ? `<p>${wing} ${wing === 1 ? 'escort flies' : 'escorts fly'} with you, which is the most for this ship${most < HULLS[snap.player.hullId].wing ? ' until you research more' : ''}.</p>` : along ? '<p>It follows you through every jump, attacks what you attack, and defends you. It guards no system meanwhile. Drones can destroy it, and then it is gone for good. It repairs itself after a fight.</p>' : ''}`;
   return `${row}<div class="vw-row-body">
+      ${captainHtml(snap, st, s)}
       <div class="vw-kv-grid">${facts.map(([k, v]) => `<div><div class="vw-kv-label">${k}</div>${v}</div>`).join('')}</div>
       ${s.state === 'parked' || s.state === 'wing' ? '' : meterHtml(s.cycleProgress, 1, 'warn')}
       ${st.scrapShipId === s.id && s.state === 'parked' && home ? renderScrapHtml(snap, s) : st.jobShipId === s.id ? renderFleetCommissionCardHtml(snap, st, { job: s }) : buttons}
@@ -261,7 +298,8 @@ function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): 
 /** AI ships: what each is doing, and buying another. */
 export function renderFleetHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
   const ships = snap.fleetShips;
-  const upkeep = ships.length * RULES.fleet.upkeepPerShipHour;
+  const upkeep = Math.round(fleetUpkeep(snap));
+  const waiting = (snap.captains ?? []).filter((c) => !c.shipId);
   const locked = ROLES.every((r) => !snap.unlockedResearch.includes(FLEET_RESEARCH[r]));
   const buying = st.open === 'buy-ship' || (ships.length === 0 && !locked);
   return `${pageHeadHtml('AI ships', ships.length ? `${ships.length} of ${snap.fleetLimit}, for ${upkeep.toLocaleString()} cr an hour` : 'They work for you, also while you are away', 'data-emp-back')}
@@ -271,10 +309,24 @@ export function renderFleetHtml(snap: SimStateSnapshot, st: EmpireUiState): stri
       ${ships.length && !locked ? rowHtml({ icon: 'ui_fleet', title: 'Buy another AI ship', sub: `From ${cr(Math.min(...ROLES.map((r) => FLEET_SHIP_DEFS[r].costCredits)))}`, attrs: 'data-emp-open="buy-ship"', open: buying }) : ''}
       ${buying ? renderFleetCommissionCardHtml(snap, st) : ''}
       ${locked ? lockedHtml('Buying AI ships', `after ${escapeHtml(RESEARCH_TREE[FLEET_RESEARCH.miner].name)}`) : ''}
-    </div>`;
+    </div>
+    ${waiting.length ? `<h3>Captains without a ship</h3><p class="vw-muted-note">The next ship you buy is theirs.</p><div class="vw-lives">${waiting.map((c) => waitingHtml(snap, c)).join('')}</div>` : ''}`;
 }
 
 export function bindFleetEvents(container: HTMLElement, snap: SimStateSnapshot, st: EmpireUiState, dispatch: (cmd: SimCommand) => void, rerender: () => void): void {
+  const command = (crewId: number, shipId: string) => {
+    st.captainFor = null;
+    dispatch({ type: 'CREW_CAPTAIN', crewId, shipId });
+    rerender();
+  };
+  container.querySelectorAll<HTMLButtonElement>('[data-captain-for]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      st.captainFor = btn.dataset.captainFor || null;
+      rerender();
+    }),
+  );
+  container.querySelectorAll<HTMLButtonElement>('[data-captain-back]').forEach((btn) => btn.addEventListener('click', () => command(Number(btn.dataset.captainBack), '')));
+  container.querySelectorAll<HTMLButtonElement>('[data-captain-crew]').forEach((btn) => btn.addEventListener('click', () => command(Number(btn.dataset.captainCrew), btn.dataset.captainShip!)));
   bindFleetCommissionEvents(container, snap, st, dispatch, rerender);
   container.querySelectorAll<HTMLButtonElement>('[data-emp-recall]').forEach((btn) =>
     btn.addEventListener('click', () => {

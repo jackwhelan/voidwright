@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -54,9 +55,6 @@ func (w *World) projectCommandLocked(ps *PlayerSession, command string, raw json
 	def, known := catalog.ProjectsByID[c.Kind]
 	if !known || c.Hex == nil {
 		return bad
-	}
-	if slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.Project != nil && o.Project.Kind == c.Kind }) {
-		return &CmdError{Code: "FORBIDDEN", Message: "You have a " + def.Name + " already."}
 	}
 	if why := planet.CheckProject(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op), *c.Hex); why != "" {
 		return &CmdError{Code: "FORBIDDEN", Message: why}
@@ -235,15 +233,15 @@ func (w *World) showProjectGroundLocked(ps *PlayerSession, planetID string) {
 	}
 }
 
-// schooling is how much faster a pilot's research is for their University.
+// schooling is how much faster a pilot's research is for all their Universities.
 func schooling(ps *PlayerSession) (more float64) {
 	for i := range ps.Outposts {
-		more = max(more, ps.Outposts[i].Project.Works().Research)
+		more += ps.Outposts[i].Project.Works().Research
 	}
 	return more
 }
 
-// projectCover is how many hazard levels an Aegis Spire cancels, by system.
+// projectCover is how many hazard levels Aegis Spires cancel, by system.
 func projectCover(ps *PlayerSession) map[string]int {
 	var out map[string]int
 	for i := range ps.Outposts {
@@ -251,7 +249,7 @@ func projectCover(ps *PlayerSession) map[string]int {
 			if out == nil {
 				out = map[string]int{}
 			}
-			out[ps.Outposts[i].SystemID] = n
+			out[ps.Outposts[i].SystemID] += n
 		}
 	}
 	return out
@@ -274,10 +272,10 @@ func (w *World) liftGoodsLocked(ps *PlayerSession, op *catalog.OutpostState, dt 
 	if op.Project.Works().Warehouse == 0 {
 		return
 	}
-	if op.LiftSec += dt; op.LiftSec < liftEverySec {
+	if op.WorkSec += dt; op.WorkSec < liftEverySec {
 		return
 	}
-	op.LiftSec = 0
+	op.WorkSec = 0
 	if !w.hasSystemMarket(ps, op.SystemID) {
 		return // there is no warehouse to send them to
 	}
@@ -288,6 +286,73 @@ func (w *World) liftGoodsLocked(ps *PlayerSession, op *catalog.OutpostState, dt 
 		if n := ps.fillWarehouse(op.SystemID, rid, max(0, op.Storage[rid]-planet.Reserve(op, rid))); n > 0 {
 			takeGoods(op.Storage, rid, n)
 			w.recordLedger(context.Background(), "salvage", moveEntries("world:salvage", "player:"+ps.ID, string(rid), int64(n)))
+		}
+	}
+}
+
+// berthPart is the next part that an Orbital Berth can make for its owner's ships in the system, and the ship it is for.
+// It needs the research for the part, and all that goes into it in the warehouse there.
+func berthPart(ps *PlayerSession, op *catalog.OutpostState) (*catalog.Site, catalog.RecipeDef) {
+	parts := op.Project.Works().Parts
+	if len(parts) == 0 {
+		return nil, catalog.RecipeDef{}
+	}
+	store := ps.Warehouses[op.SystemID]
+	for i := range ps.Player.Sites {
+		s := &ps.Player.Sites[i]
+		if s.SystemID != op.SystemID || catalog.Hulls[s.Chassis].Yard == nil {
+			continue
+		}
+		missing := siteMissing(s)
+		for _, rid := range parts {
+			r := catalog.Recipes[rid]
+			if missing[rid] == 0 || r.Requires != "" && !hasResearch(ps, r.Requires) {
+				continue
+			}
+			enough := true
+			for id, n := range r.Needs {
+				enough = enough && store[id] >= n
+			}
+			if enough {
+				return s, r
+			}
+		}
+	}
+	return nil, catalog.RecipeDef{}
+}
+
+// stepBerthsLocked lets the halls of Orbital Berths work, as fast as a station would.
+func (w *World) stepBerthsLocked(ps *PlayerSession, dt float64) {
+	for i := range ps.Outposts {
+		op := &ps.Outposts[i]
+		if len(op.Project.Works().Parts) == 0 {
+			continue
+		}
+		op.WorkSec += dt
+		for {
+			s, r := berthPart(ps, op)
+			if s == nil {
+				op.WorkSec = 0
+				break
+			}
+			if op.WorkSec < r.Seconds {
+				break
+			}
+			op.WorkSec -= r.Seconds
+			// The part belongs to the yard from the start, like any that is brought there.
+			entries := moveEntries("npc:workshop", yardAccount, string(r.Makes), 1)
+			for _, id := range catalog.ResourceOrder {
+				if n := r.Needs[id]; n > 0 {
+					ps.takeFromWarehouse(op.SystemID, id, n)
+					entries = append(entries, moveEntries("player:"+ps.ID, "npc:workshop", string(id), int64(n))...)
+				}
+			}
+			w.recordLedger(context.Background(), yardReason, entries)
+			s.Given = maps.Clone(s.Given)
+			if s.Given == nil {
+				s.Given = map[catalog.ResourceID]int{}
+			}
+			s.Given[r.Makes]++
 		}
 	}
 }

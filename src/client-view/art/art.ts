@@ -1,7 +1,6 @@
 import { isHive } from './hive-hulls';
 import { isShip, lookNumbers } from './ship-hulls';
 import { LARGE_KINDS, TOWN_KINDS } from './town-models';
-import { PROJECT_KINDS } from './project-models';
 import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource, type ShaderName } from './shaders';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -108,7 +107,7 @@ const TOWN_REST_MS = 24;
 const HIVE_WORK = 2;
 
 /** The light of finished grand projects and of monuments from orbit, and how far a Space Elevator reaches, in radii of its planet. */
-const PROJECT_LIGHTS: Record<string, string> = { space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff6a2a', aegis_spire: '#a86bff', beacon: '#ffdc73', colossus: '#8cebff', halo: '#4dd9ff', obelisk: '#bf80ff', flagship: '#59bfff' };
+const PROJECT_LIGHTS: Record<string, string> = { space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff6a2a', aegis_spire: '#a86bff', beacon: '#ffdc73', colossus: '#8cebff', halo: '#4dd9ff', obelisk: '#bf80ff', flagship: '#59bfff', orbital_berth: '#ffa13d' };
 const CABLE = 2.3;
 
 const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
@@ -414,7 +413,7 @@ export class Art {
         ctx.drawImage(this.glow(color), px - wide, py - wide, wide * 2, wide * 2);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = Math.min(1, at.z * 6);
-        const great = PROJECT_KINDS.includes(town.project!);
+        const great = LARGE_KINDS.includes(town.project!);
         const half = r * (great ? 0.52 : 0.36);
         const m = ctx.getTransform();
         const model = this.building({ kind: town.project!, level: great ? 3 : 1, seed: 1, worn: false }, style, false, half * 2 * Math.hypot(m.a, m.b)).canvas;
@@ -513,14 +512,14 @@ export class Art {
     ctx.translate(x, y + Math.sin(time * 0.6 + x) * half * 0.02);
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.34 + 0.06 * Math.sin(time * 1.3 + y);
-    ctx.drawImage(this.glow(light), -half * 1.15, -half * 1.35, half * 2.3, half * 2.3);
+    ctx.drawImage(this.glow(light), -half * 1.15, -half * 1.15, half * 2.3, half * 2.3);
     if (kind === 'beacon') {
-      // Two beams that sweep round. The lamp is well above the middle of the picture.
+      // Two beams that sweep round.
       for (const side of [0, Math.PI]) {
         const turn = time * 0.5 + side;
         const [tx, ty] = [Math.cos(turn) * half * 2.4, Math.sin(turn) * half * 1.3];
         const [nx, ny] = [-Math.sin(turn) * half * 0.3, Math.cos(turn) * half * 0.18];
-        const top = -half * 0.82;
+        const top = 0;
         const beam = ctx.createLinearGradient(0, top, tx, top + ty);
         beam.addColorStop(0, `${light}b0`);
         beam.addColorStop(1, `${light}00`);
@@ -535,7 +534,7 @@ export class Art {
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.drawImage(canvas, -half, -half * (1 + TOWN_RISE / TOWN_REACH), half * 2, half * 2);
+    ctx.drawImage(canvas, -half, -half, half * 2, half * 2);
     ctx.restore();
     return true;
   }

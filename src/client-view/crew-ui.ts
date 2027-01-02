@@ -12,6 +12,8 @@ import {
   crewOdds,
   crewRisk,
   fit,
+  friendsAlong,
+  habitsOf,
   mostOf,
   packCost,
   packSlots,
@@ -21,6 +23,7 @@ import {
   type CrewPack,
   type CrewView,
 } from '../sim-core/crew';
+import { FRIEND_ODDS } from '../sim-core/lives';
 import type { Expedition, SurfaceView } from '../sim-core/expedition';
 import { ownCargo } from '../sim-core/hauls';
 import { hexNeighbors, PLANET_RULES, SITES, TERRAIN_BY_CHAR } from '../sim-core/planets';
@@ -80,10 +83,10 @@ export function faceSvg(m: Pick<CrewMember, 'face' | 'role' | 'hurt'>, size = 44
     ${m.hurt ? '<path d="M14 15l19-3v5l-19 3z" fill="#f3f5f7"/><path d="M25 12v6" stroke="#e05a4f" stroke-width="2"/>' : ''}</svg>`;
 }
 
-const roleName = (role: string) => CREW_ROLES[role]?.name ?? role;
-const stars = (skill: number) => '★'.repeat(skill) + '☆'.repeat(Math.max(0, 3 - skill));
-const rest = (min: number) => (min >= 48 * 60 ? `${Math.ceil(min / 1440)} days` : min >= 90 ? `${Math.ceil(min / 60)} h` : `${min} min`);
-const firstName = (m: CrewMember) => m.name.split(' ')[0];
+export const roleName = (role: string) => CREW_ROLES[role]?.name ?? role;
+export const stars = (skill: number) => '★'.repeat(skill) + '☆'.repeat(Math.max(0, 3 - skill));
+export const rest = (min: number) => (min >= 48 * 60 ? `${Math.ceil(min / 1440)} days` : min >= 90 ? `${Math.ceil(min / 60)} h` : `${min} min`);
+export const firstName = (m: Pick<CrewMember, 'name'>) => m.name.split(' ')[0];
 const goodsText = (goods: Partial<Record<ResourceId, number>> | undefined) =>
   (Object.entries(goods ?? {}) as [ResourceId, number][]).filter(([, n]) => n > 0).map(([id, n]) => `${n} ${RESOURCES[id].name}`).join(', ');
 const goalText = (g: (typeof CREW_GOALS)[number]) => g.text.replace('{n}', String(g.need));
@@ -115,7 +118,7 @@ export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView,
       btn(`hire:${m.id}`, `Hire (${CREW.hireCredits} cr)`, 'accent', !room || credits < CREW.hireCredits)}</div>`).join('');
   const hire = `<div class="vw-mono-dim">${view.members.length} of ${view.roster} places taken. Somebody new looks for work every day.</div>${offers || '<div class="vw-mono-dim">Nobody else today.</div>'}`;
   const about = view.members.map((m) =>
-    `<div class="vw-build-row"><div class="vw-person-line">${faceSvg({ ...m, hurt: m.restMin > 0 && m.hurt }, 36)}<div><strong>${escapeHtml(m.name)}</strong> <span class="vw-mono-dim">${roleName(m.role)} ${stars(m.skill)}, ${m.trips === 1 ? '1 trip' : `${m.trips} trips`}</span><div class="vw-mono-dim">${escapeHtml(CREW_ROLES[m.role]?.text ?? '')}</div><div class="vw-mono-dim">${escapeHtml(`${CREW_HABITS[m.habit]?.name}: ${CREW_HABITS[m.habit]?.text}`)}</div></div></div>${
+    `<div class="vw-build-row"><div class="vw-person-line">${faceSvg({ ...m, hurt: m.restMin > 0 && m.hurt }, 36)}<div><strong>${escapeHtml(m.name)}</strong> <span class="vw-mono-dim">${roleName(m.role)} ${stars(m.skill)}, ${m.trips === 1 ? '1 trip' : `${m.trips} trips`}</span><div class="vw-mono-dim">${escapeHtml(CREW_ROLES[m.role]?.text ?? '')}</div><div class="vw-mono-dim">${habitsOf(m).map((h) => `${h.name}: ${h.text}`).map(escapeHtml).join('<br>')}</div></div></div>${
       m.out ? '' : btn(`letgo:${m.id}`, letGo === m.id ? 'Really?' : 'Let go', letGo === m.id ? 'danger' : 'ghost')}</div>`).join('');
   const items = CREW_ITEMS.map((i) => {
     const n = d.items[i.id] ?? 0;
@@ -127,7 +130,7 @@ export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView,
   const packed = CREW_ITEMS.filter((i) => d.items[i.id]).map((i) => `${d.items[i.id]! > 1 ? `${d.items[i.id]} × ` : ''}${i.name.toLowerCase()}`).join(', ');
   const last = view.last && view.last.crew.some((id) => view.members.some((m) => m.id === id && !m.restMin && !m.out));
   return `<div class="vw-card" data-testid="crew-pack"><div class="vw-card-head"><div class="vw-card-title">Send a crew</div>${btn('unpack', 'Back')}</div>
-      ${view.members.length ? `<div class="vw-people">${people}</div><div class="vw-mono-dim">Up to ${CREW.size} go. They rest ${CREW.restHours} h after a trip.</div>` : `<p class="vw-muted-note">You have no crew yet. Hire somebody, and they can go at once.</p>${hire}`}
+      ${view.members.length ? `<div class="vw-people">${people}</div><div class="vw-mono-dim">Up to ${CREW.size} go. They rest ${CREW.restHours} h after a trip.</div>${friendsAlong(view.members.filter((m) => d.crew.includes(m.id)).map((m) => ({ ...m, hurt: false }))) ? `<div class="vw-mono-dim text-success">Friends go together: +${FRIEND_ODDS}% on every choice.</div>` : ''}` : `<p class="vw-muted-note">You have no crew yet. Hire somebody, and they can go at once.</p>${hire}`}
     </div>
     ${view.members.length ? `<div class="vw-card"><div class="vw-card-title">What for?</div>
       <div class="vw-btn-row">${CREW_GOALS.map((g) => btn(`goal:${g.id}`, g.name, g.id === d.goal ? 'accent' : 'ghost', g.id === 'under' && v.noWays)).join('')}</div>
@@ -140,7 +143,7 @@ export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView,
       <div class="vw-mono-dim">${cost.credits ? `${cost.credits.toLocaleString()} cr for what you lack${cost.lacking.length ? `, with ${cost.lacking.map(([id, n]) => `${n} ${RESOURCES[id].name}`).join(' and ')} at twice their value` : ''}.` : 'You have all of it.'} Unused equipment comes home.</div>
     </div>
     <details class="vw-card" data-keep="hire"><summary class="vw-card-title">Hire (${view.candidates.length} today)</summary>${hire}</details>
-    <details class="vw-card" data-keep="about"><summary class="vw-card-title">Your crew</summary>${about}${view.memorial?.length ? `<div class="vw-mono-dim">Remembered: ${view.memorial.map(escapeHtml).join('; ')}.</div>` : ''}</details>
+    <details class="vw-card" data-keep="about"><summary class="vw-card-title">Your crew</summary><div class="vw-mono-dim">Their stories and wishes are under Empire, Crew.</div>${about}${view.memorial?.length ? `<div class="vw-mono-dim">Remembered: ${view.memorial.map(escapeHtml).join('; ')}.</div>` : ''}</details>
     <div class="vw-pack-go"><button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-pl="crewland" ${why ? 'disabled' : ''}>${cost.credits ? `Land here, ${cost.credits.toLocaleString()} cr` : 'Land here'}</button>${why ? `<span class="vw-mono-dim text-amber">${why}</span>` : ''}</div>` : ''}${news}`;
 }
 
@@ -164,6 +167,20 @@ const itemBtn = (e: Expedition, id: string, label: string, kind = 'ghost') => {
 export const homeButton = (ask: boolean): string =>
   ask ? `<p class="co-note text-danger">The power runs out on the way, and what the rover carries is lost.</p>${big('home', 'Drive back anyway', 'danger')}` : big('home', 'Drive back');
 
+/** A crew with a ship of its own that works by itself, seen from above. */
+export function aloneHtml(e: Expedition): string {
+  const goal = CREW_GOALS.find((g) => g.id === e.goal);
+  const carried = goodsText(e.haul);
+  const safe = goodsText(e.stored);
+  return `<div class="vw-card co-trip" data-testid="crew-alone"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>
+    <p class="co-note">${e.homeward ? 'They go back to their ship.' : 'They work by themselves, and do only what is safe.'}</p>
+    ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
+    <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${(100 * e.power) / e.maxPower}%"></div></div>
+    <p class="co-note">Power ${e.power} of ${e.maxPower}.${goal ? ` ${escapeHtml(goal.name)}: ${e.done ?? 0} of ${goal.need}.` : ''}</p>
+    ${big('alone:off', 'Steer them myself', 'ghost')}${e.homeward ? '' : big('end', 'Call them back', 'ghost')}
+    ${carried ? `<p class="co-note">Carrying ${carried}.</p>` : ''}${safe ? `<p class="co-note text-success">Stored: ${safe}.</p>` : ''}</div>`;
+}
+
 /** How a trip stands, with what can be done now. */
 export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: boolean, confirm: boolean, askHome = false): string {
   const volume = (Object.entries(e.haul) as [ResourceId, number][]).reduce((sum, [id, n]) => sum + n * RESOURCES[id].volumePerUnit, 0);
@@ -183,6 +200,7 @@ export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: b
     fit(e, 'pilot') && !e.flown && !atLander && btn('lander', 'Bring the lander here', 'ghost', ground?.rough !== 'L'),
   ].filter(Boolean).join('');
   const main = driving ? big('stop', 'Stop') : e.site ? '' : atLander ? big('end', 'Bring the crew aboard')
+    : e.ship ? `${homeButton(askHome)}${big('alone:on', 'Let them work by themselves', 'ghost')}`
     : `${homeButton(askHome)}${big('recall', confirm ? (carried && !atCamp ? 'Lose what they carry?' : 'Really lift off?') : `Emergency lift-off, ${PLANET_RULES.rover.repairFee} cr`, confirm ? 'danger' : 'ghost')}`;
   const done = goal && (e.done ?? 0) >= goal.need;
   return `<div class="vw-card co-trip" data-testid="crew-trip"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>

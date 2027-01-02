@@ -125,7 +125,7 @@ export function nearbyKey(snap: SimStateSnapshot): string {
     snap.outposts.length,
     sys.planets.map((pl) => portsOn(snap, pl.id).length),
     localFleet(snap).map((f) => f.id),
-    sys.vessels?.map((v) => `${v.id}${v.stationId}${v.crippled}`),
+    sys.vessels?.map((v) => `${v.id}${v.stationId}${v.crippled}${v.hull}`),
     snap.multiplayer?.peers.filter((r) => docksOf(r.hullId) > 0).map((r) => r.playerId),
   ].join(':');
 }

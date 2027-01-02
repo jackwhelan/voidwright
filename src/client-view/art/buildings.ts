@@ -114,7 +114,7 @@ export function drawProject(ctx: Ctx, kind: string, level: number, x: number, y:
 export const COLORS: Record<string, string> = {
   hub: '#8ff0b7', habitat: '#d9e3ea', generator: '#ffd84d', mine: '#d08a4c', warehouse: '#9fb0bf', lab: '#7cc7ff',
   clinic: '#ff9aa2', park: '#7fcf7a', farm: '#b7d26a', turret: '#e05a4f', storm_shield: '#b79bff',
-  space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff9a4c', aegis_spire: '#a86bff',
+  space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff9a4c', aegis_spire: '#a86bff', orbital_berth: '#ffa13d',
   beacon: '#ffdc73', colossus: '#ffc857', halo: '#5ad8ff', obelisk: '#bf80ff', flagship: '#e9eef2',
 };
 

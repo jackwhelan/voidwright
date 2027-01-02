@@ -99,11 +99,11 @@ func TestMinesAndBeamsFindTheBow(t *testing.T) {
 	line, _ := longShip(t, ps)
 	p, m := &ps.Player, mineRules
 	mine := catalog.ProjectileEntity{ID: "m", Kind: catalog.ShotMine, X: p.X + line + m.Radius - 2, Y: p.Y, Life: 1, Damage: m.Damage}
-	if !w.stepMineLocked(inst, mine) {
+	if !w.stepMineLocked(inst, mine, nil) {
 		t.Error("a mine by the bow did nothing")
 	}
 	mine.X += 4
-	if w.stepMineLocked(inst, mine) {
+	if w.stepMineLocked(inst, mine, nil) {
 		t.Error("a mine out of reach went off")
 	}
 	dr := catalog.DroneEntity{Variant: "sentinel", X: p.X + line, Y: p.Y + 200, Beam: &catalog.DroneBeam{Angle: -math.Pi / 2, SecLeft: 0.01}}

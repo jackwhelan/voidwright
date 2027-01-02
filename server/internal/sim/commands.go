@@ -223,7 +223,8 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps), Ahead: w.aheadLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Hunt: w.huntViewLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Captains: ps.captainsView(), FleetUpkeep: fleetUpkeep(ps), Letters: ps.lettersView(), CrewSettled: append([]catalog.Settler{}, ps.Lives.Settled...),
 		Stories: ps.storiesView(), Sky: w.skyViewLocked(ps), Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps), HostHull: w.hostHullLocked(ps), GuestsAboard: w.guestsAboardLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -231,6 +232,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			Guest: ps.Guest, MustAccept: !ps.acceptedRules(), MustRename: ps.MustRename, ChatClosed: w.chatClosed, Push: w.push,
 			Notices: append([]catalog.Notice{}, ps.Notices...), GiftsFromMs: giftsFrom,
 			Friends: w.friendsViewLocked(ps), FriendAsks: w.friendAsksViewLocked(ps), HideWhere: !ps.ShowWhere,
+			Wing: w.partyViewLocked(ps), WingAsks: w.partyAsksViewLocked(ps), WingPast: w.pastMessagesLocked(ps),
 		},
 	}
 }
@@ -315,6 +317,18 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 	}
 
 	if handled, err := w.storyCommandLocked(ps, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
+		return err
+	}
+
+	if head.Type == "READ_HUNTERS" {
+		if !ps.HuntSeen && ps.hearsOfHunters() {
+			ps.HuntSeen = true
+			w.savePlayerLocked(context.Background(), ps)
+		}
+		return nil
+	}
+	if handled, err := w.livesCommandLocked(ps, head.Type, raw); handled {
 		w.savePlayerLocked(context.Background(), ps)
 		return err
 	}
@@ -969,6 +983,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.reportRelicSignalsLocked(ps, cur, rangeLY)
 	w.scanForNestsLocked(ps, cur, rangeLY)
 	w.scanForStrongholdsLocked(ps, cur, rangeLY)
+	w.scanForHuntersLocked(ps)
 	w.deepPingLocked(ps, cur, rangeLY)
 }
 
@@ -978,6 +993,9 @@ func (w *World) surveyLocked(ps *PlayerSession, star catalog.StarSystemDef) bool
 		return false
 	}
 	ps.Charted[star.ID] = true
+	if ps.pretend { // who finds nothing that anybody hears of
+		return true
+	}
 	ps.StatsTracker.SystemsCharted++
 	w.landmarkNewsLocked(ps, star.ID)
 	if star.Security == catalog.SecurityCore {
@@ -1817,7 +1835,8 @@ func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstanc
 		{Account: "player:" + ps.ID, Asset: "credits", Debit: def.CostCredits},
 		{Account: "npc:shipyard", Asset: "credits", Credit: def.CostCredits},
 	})
-	w.pushEvent(ps, "success", fmt.Sprintf("Commissioned %s #%d.", def.Name, idNum))
+	w.manShipsLocked(ps)
+	w.pushEvent(ps, "success", fmt.Sprintf("Commissioned %s #%d. Its captain is %s.", def.Name, idNum, ps.captainOf(fmt.Sprintf("ship-%d", idNum)).Name))
 	return nil
 }
 
@@ -1893,6 +1912,7 @@ func (w *World) decommissionFleetShipLocked(ps *PlayerSession, stats catalog.Com
 		}
 		refund := int64(math.Round(float64(catalog.FleetShipDefs[ship.Role].CostCredits) * catalog.Rules.Fleet.DecommissionRefundShare))
 		ps.FleetShips = append(ps.FleetShips[:i], ps.FleetShips[i+1:]...)
+		w.manShipsLocked(ps)
 		ps.Player.Credits += refund
 		w.recordLedger(context.Background(), "decommission_fleet", []store.LedgerEntry{
 			{Account: "npc:shipyard", Asset: "credits", Debit: refund},

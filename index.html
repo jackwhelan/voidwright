@@ -108,6 +108,9 @@
             <div class="vw-bar-track"><div id="jump-progress-fill" class="vw-bar-fill fill-teal"></div></div>
           </div>
 
+          <!-- Somebody asks to fly together -->
+          <div id="wing-ask" class="vw-encounter-bar vw-wing-ask hidden" role="status"></div>
+
           <!-- Ambush risk and distress calls -->
           <div id="encounter-bar" class="vw-encounter-bar hidden" role="status">
             <span id="encounter-text"></span>
@@ -115,6 +118,9 @@
             <button id="btn-encounter-hide" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" aria-label="Hide this">✕</button>
           </div>
         </div>
+
+        <!-- Who flies with the pilot -->
+        <section id="wing-strip" class="vw-wing-strip hidden" aria-label="Your wing"></section>
 
         <!-- How the jump goes -->
         <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Your jump">
@@ -137,6 +143,7 @@
         <!-- The face of whoever wrote, while it is unread -->
         <button id="btn-people" class="vw-people-btn hidden" type="button"></button>
         <button id="btn-sky" class="vw-people-btn hidden" type="button"></button>
+        <button id="btn-hunters" class="vw-people-btn hidden" type="button"></button>
 
         <!-- Mobile Floating Action Buttons (Ping above Re-center) -->
         <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Scan for new star systems">
@@ -159,8 +166,8 @@
         <div id="combat-layer" class="vw-combat-layer hidden">
           <div id="stick-steer" class="vw-stick vw-stick-steer"><span></span><small>Steer</small></div>
           <div id="stick-aim" class="vw-stick vw-stick-aim"><span></span><small>Aim and fire</small></div>
-          <button id="btn-helm-stop" class="vw-btn vw-helm-btn vw-helm-stop" type="button" title="Stop the ship [X]">Stop</button>
-          <button id="btn-brace" class="vw-btn vw-btn-amber vw-helm-btn vw-helm-brace" type="button" title="Take half damage for a few seconds, without firing [1]">Brace</button>
+          <button id="btn-helm-launch" class="vw-btn vw-helm-btn vw-helm-launch hidden" type="button" title="Leave in a ship from the hangar">Launch</button>
+          <button id="btn-brace" class="vw-btn vw-btn-amber vw-helm-btn vw-helm-brace" type="button" title="Take half damage for a few seconds. Only guns that shoot by themselves fire [1]">Brace</button>
           <button id="btn-fire" class="vw-btn vw-btn-danger vw-helm-btn vw-helm-fire" type="button" title="Hold to fire at the drone your guns follow">Fire</button>
         </div>
         <!-- Mining by hand -->
@@ -306,6 +313,17 @@
           </div>
         </div>
 
+        <!-- A crew that a small ship takes down, and which ship leaves a full hangar -->
+        <div id="boat-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="boat-title">
+          <div class="vw-modal vw-modal-narrow">
+            <div class="vw-modal-header">
+              <h2 id="boat-title" class="vw-modal-title">Send a crew</h2>
+              <button id="btn-close-boat" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-modal-body" id="boat-body"></div>
+          </div>
+        </div>
+
         <!-- All chapters of the guide -->
         <div id="goals-modal" data-testid="goals-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goals-title">
           <div class="vw-modal vw-modal-narrow">
@@ -382,6 +400,17 @@
               <button id="btn-close-sky" class="vw-btn vw-btn-ghost" type="button">Close</button>
             </div>
             <div class="vw-modal-body" id="sky-body"></div>
+          </div>
+        </div>
+
+        <!-- The named hunters of the Hive -->
+        <div id="hunters-modal" data-testid="hunters-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hunters-title">
+          <div class="vw-modal vw-modal-narrow">
+            <div class="vw-modal-header">
+              <h2 id="hunters-title" class="vw-modal-title">Hive hunters</h2>
+              <button id="btn-close-hunters" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-modal-body" id="hunters-body"></div>
           </div>
         </div>
 

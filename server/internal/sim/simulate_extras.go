@@ -208,7 +208,7 @@ func (s *simulation) raiseMonument(b *simPlayer) bool {
 		}
 		for i := range catalog.Monuments.Monuments {
 			def := catalog.Monuments.Monuments[(len(b.ps.Monuments)+i)%len(catalog.Monuments.Monuments)]
-			if s.canMake(b, def.Goods) {
+			if def.Space && s.canMake(b, def.Goods) { // these pilots build them in space
 				b.statue = def.ID
 				break
 			}

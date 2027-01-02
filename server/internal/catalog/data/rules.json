@@ -232,12 +232,21 @@
     "moveDays": 30,
     "pingShare": 0.5,
     "circleShare": 0.35,
-    "minCircleLY": 3,
-    "atLeast": [
-      { "ore": "voidglass", "systems": 4, "hazard": 3, "withinLY": 2000 },
-      { "ore": "chronite", "systems": 3, "hazard": 4, "withinLY": 700 },
-      { "ore": "neutronium", "systems": 2, "hazard": 4, "withinLY": 700 }
-    ]
+    "mappedCircles": 0.5,
+    "minCircleLY": 3
+  },
+  "wing": {
+    "most": 6,
+    "awaySec": 900,
+    "leadAwaySec": 60,
+    "askSec": 180,
+    "askAgainSec": 600,
+    "followSec": 3,
+    "followToll": 500,
+    "leastShare": 0.2,
+    "callSec": 12,
+    "targetSec": 60,
+    "pastChatSec": 1800
   },
   "insurance": {
     "payShare": 0.6,

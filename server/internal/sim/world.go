@@ -49,6 +49,7 @@ type PlayerSession struct {
 	NPCTrade          npcTrade
 	Haul              haulState
 	Story             storyState
+	Lives             livesState     // of their crew and captains
 	offers            haulOffers     // as last worked out
 	boughtFrom        map[string]int // of what an NPC colony sold them, by colony and supply, to not count when it goes back
 	UpkeepAccum       float64        // seconds since AI ships were last paid for
@@ -64,6 +65,7 @@ type PlayerSession struct {
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Monuments         []catalog.SpaceMonument
 	Expedition        *catalog.Expedition
+	workWait          float64 // seconds since a crew by itself last did something
 	Crew              catalog.CrewState
 	offer             crewOffer
 	CombatLeft        float64                           // seconds until the player counts as out of combat
@@ -78,10 +80,14 @@ type PlayerSession struct {
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
 	HiveClues         map[string]int      // by stronghold ID
+	Hunts             map[string]*hunt    // by hunter ID
+	Trophies          []catalog.Trophy
+	HuntSeen          bool // they have opened the page about hunters
 	Raids             raidState
 	savedParts        map[partKey]uint64         // hash of each row as last saved
 	touchedGround     map[string]bool            // planets whose record may have changed since
 	triedAwaySec      float64                    // how long ToolAway pretends the pilot has been away, until they do something
+	triedHunters      int                        // how many hunters ToolNamed has brought
 	triedWrecks       int                        // how many wrecks ToolWreck has left
 	mined             map[catalog.ResourceID]int // that the ledger has yet to hear of
 	minedIn           string                     // whose belt goes into the next save with them
@@ -106,8 +112,16 @@ type PlayerSession struct {
 	FriendAsks        []friendAsk // from others
 	ShowWhere         bool        // to friends, who otherwise see them as offline
 	askFreeAt         float64
-	MutedUntilMs      int64 // until when an operator keeps them out of chat
-	BannedUntilMs     int64 // the same for the whole game, or foreverMs
+	party             *party // the wing of pilots they fly with
+	partyAsks         []partyAsk
+	pastWings         []pastWing // the latest last
+	partyAskFreeAt    float64
+	callFreeAt        float64
+	pretendFor        float64 // seconds that one of them has been where the others are
+	pretend           bool    // one of the pilots that ToolWing makes, who are never saved
+	led               bool    // while a jump after the leader is worked out, which may go where they have no chart of
+	MutedUntilMs      int64   // until when an operator keeps them out of chat
+	BannedUntilMs     int64   // the same for the whole game, or foreverMs
 	BanReason         string
 	Notices           []catalog.Notice // from the operator, until they have read them
 	MustRename        bool             // an operator took their callsign, and they may choose another
@@ -221,8 +235,11 @@ type World struct {
 	nextProjID       int64
 	nextVisitID      int64
 	calls            []*distressCall
+	parties          []*party
+	partiesDue       float64 // simTime
 	nests            []*hiveNest
 	strongholds      []*stronghold
+	named            []*namedHunter
 	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
 	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
@@ -241,6 +258,7 @@ type World struct {
 	deepPrepared     int64                  // the turn whose places have been worked out ahead of time
 	openedVaults     map[string]bool        // planet ID, or hallKey for its hall -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
+	veterans         bool                   // captains are veterans from the start, to measure what they change
 	simulated        bool                   // by the economy simulator: only the ledger is kept
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
@@ -330,6 +348,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		return nil, err
 	}
 	if err := w.loadStrongholdsLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadNamedHuntersLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	return w, nil
@@ -491,6 +512,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
+				ps.Hunts, ps.Trophies, ps.HuntSeen = saved.Hunts, saved.Trophies, saved.HuntSeen
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Friends, ps.FriendAsks, ps.ShowWhere = saved.Friends, saved.FriendAsks, saved.ShowWhere
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
@@ -509,6 +531,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				} else { // from before research took time
 					ps.UnlockedResearch = upgradeResearch(ps.UnlockedResearch)
 				}
+				ps.UnlockedResearch, ps.ResearchQueue = splitWards(ps.UnlockedResearch, ps.ResearchQueue)
 				ps.StatsTracker = saved.StatsTracker
 				if saved.MilestonesFlags != nil {
 					ps.MilestonesFlags = saved.MilestonesFlags
@@ -532,7 +555,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
 				ps.NPCTrade, ps.boughtFrom, ps.Haul = saved.NPCTrade, saved.BoughtFrom, saved.Haul
-				ps.Story = saved.Story
+				ps.Story, ps.Lives = saved.Story, saved.Lives
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 				ps.LossWaitSec = saved.LossWaitSec
@@ -558,6 +581,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.catchUpTimersLocked(w.players[id], ms)
 	}
 	for _, ps := range w.players {
+		w.landStatuesLocked(ps)
 		w.showRecordLocked(ps)
 	}
 	w.mendFriendsLocked()
@@ -591,6 +615,7 @@ type persistedPlayerState struct {
 	BoughtFrom        map[string]int                        `json:"boughtFrom,omitempty"`
 	Haul              haulState                             `json:"haul"`
 	Story             storyState                            `json:"story,omitzero"`
+	Lives             livesState                            `json:"lives,omitzero"`
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
@@ -606,6 +631,9 @@ type persistedPlayerState struct {
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
 	HiveClues         map[string]int                        `json:"hiveClues,omitempty"`
+	Hunts             map[string]*hunt                      `json:"hunts,omitempty"`
+	Trophies          []catalog.Trophy                      `json:"trophies,omitempty"`
+	HuntSeen          bool                                  `json:"huntSeen,omitempty"`
 	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
@@ -870,6 +898,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		NPCTrade:          ps.NPCTrade,
 		BoughtFrom:        ps.stillBought(),
 		Haul:              ps.Haul,
+		Lives:             ps.Lives,
 		Story:             ps.Story,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
@@ -885,6 +914,9 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
 		HiveClues:         ps.HiveClues,
+		Hunts:             ps.Hunts,
+		Trophies:          ps.Trophies,
+		HuntSeen:          ps.HuntSeen,
 		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
@@ -912,7 +944,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 
 func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 	ps.Dirty = false
-	if w.store == nil || w.simulated {
+	if w.store == nil || w.simulated || ps.pretend {
 		return
 	}
 	stateJS, transitJS, err := w.marshalPlayerState(ps)
@@ -1307,6 +1339,7 @@ func (w *World) Step(dt float64) {
 		}
 		w.payCrewLocked(ps, dt)
 		w.mendHangarLocked(ps, dt)
+		w.stepBoatLocked(ps, dt)
 		w.stepNoticeLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if p := &ps.Player; p.Dig != nil && (p.Order.Type != "MINE" || p.Order.Way == "" || p.DockedStationID != nil || p.JumpTransit != nil) {
@@ -1372,6 +1405,20 @@ func (w *World) Step(dt float64) {
 	if w.fleetsSeen == nil || w.simTime >= w.fleetsDue {
 		w.fleetsSeen, w.fleetsDue = w.fleetsSeenLocked(activeSystems), w.simTime+0.25
 	}
+	left := w.leftInFightsLocked()
+	for sysID, ships := range left {
+		if w.stars[sysID].ID == "" {
+			continue // from another map
+		}
+		inst := w.ensureSystem(sysID)
+		sdt := dt * inst.TimeScale
+		if !activeSystems[sysID] { // its pilot got away, but the drones are still at it
+			w.stepSystemDefensesLocked(inst, sdt)
+			w.stepDronesLocked(inst, sdt)
+			stepVisitors(inst, sdt)
+		}
+		w.stepLeftLocked(inst, ships, sdt)
+	}
 	for sysID := range activeSystems {
 		inst := w.ensureSystem(sysID)
 		sdt := dt * inst.TimeScale
@@ -1384,10 +1431,13 @@ func (w *World) Step(dt float64) {
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
 		w.stepStrongholdLocked(inst, sdt)
+		w.stepNamedHuntersLocked(inst, sdt)
 		w.stepRaidFightLocked(inst, sdt)
 		w.stepCometHiveLocked(inst, sdt)
 		w.stepSwellingLocked(inst, sdt)
 	}
+
+	w.stepPartiesLocked()
 
 	// 1 Hz Tier-2 Macro loop
 	if w.macroAccum >= 1.0 {
@@ -1399,6 +1449,7 @@ func (w *World) Step(dt float64) {
 		w.placeCallsLocked(mdt)
 		w.stepNestsElsewhereLocked(mdt)
 		w.stepStrongholdsElsewhereLocked(mdt)
+		w.stepHuntersElsewhereLocked(mdt)
 		w.stepTownsLocked(2)
 		w.stepSkyLocked()
 	}
@@ -1603,6 +1654,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepRaidClockLocked(ps, dt)
 	w.stepCrewLocked(ps)
 	w.stepStoriesLocked(ps)
+	w.stepLivesLocked(ps)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlansLocked(ps, dt)
@@ -1741,7 +1793,7 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		p.Angle = p.Aim.Angle
 	}
 	w.stepWeaponLocked(ps, inst, stats, dt)
-	w.stepPointDefenceLocked(ps, inst, dt)
+	w.pointDefenceLocked(inst, p, ps.ID, &ps.defenceWait, dt)
 	w.stepAmbushLocked(ps, inst, dt)
 
 	p.X += p.VX * dt

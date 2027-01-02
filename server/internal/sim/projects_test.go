@@ -2,6 +2,7 @@ package sim
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 
@@ -212,6 +213,70 @@ func TestWhatGrandProjectsDo(t *testing.T) {
 	op.Storage["ferrite"] = 10
 	if w.liftGoodsLocked(ps, op, liftEverySec); op.Storage["ferrite"] != 10 {
 		t.Error("lifted into a full warehouse")
+	}
+}
+
+// Any City can have any project, and the same one in several adds up.
+func TestSameProjectInTwoCities(t *testing.T) {
+	w, ps, _, hex := city(t)
+	ps.Outposts = append(ps.Outposts, catalog.OutpostState{ID: "second", SystemID: ps.Outposts[0].SystemID, PlanetID: "elsewhere", Project: &catalog.Project{Kind: "university", Done: true}})
+	op, two := &ps.Outposts[0], &ps.Outposts[1]
+	if begin(t, w, op, "university", hex); op.Project == nil {
+		t.Fatal("a second university was not begun")
+	}
+	op.Project.Done = true
+	if got := schooling(ps); got != 0.5 {
+		t.Errorf("two universities make research %v faster", got)
+	}
+	spire := &catalog.Project{Kind: "aegis_spire", Done: true}
+	op.Project, two.Project = spire, spire
+	if got := projectCover(ps)[op.SystemID]; got != 6 {
+		t.Errorf("two spires cancel %d levels", got)
+	}
+}
+
+// An Orbital Berth speeds up ships in its system, makes their heavy parts from the warehouse, and gives them their crew.
+func TestOrbitalBerth(t *testing.T) {
+	w, ps, op, hex := city(t)
+	site := catalog.Site{ID: 1, Chassis: "rampart", SystemID: op.SystemID, Given: map[catalog.ResourceID]int{"alloy": 160, "main_reactor": 3}, SecLeft: 1e5}
+	ps.Player.Sites = []catalog.Site{site}
+	if got := siteSpeed(ps, &site); math.Abs(got-4.0/3) > 1e-9 {
+		t.Fatalf("a City builds %v times as fast", got)
+	}
+	finish(t, w, op, "orbital_berth", hex)
+	if got := siteSpeed(ps, &site); math.Abs(got-2) > 1e-9 {
+		t.Fatalf("a Berth builds %v times as fast", got)
+	}
+	ps.UnlockedResearch = nil
+	needs, made := catalog.Recipes["keel_section"].Needs, func() int { return ps.Player.Sites[0].Given["keel_section"] }
+	for id, n := range needs {
+		ps.addToWarehouse(op.SystemID, id, n*5/2)
+	}
+	if w.stepSitesLocked(ps, 2400); made() != 0 {
+		t.Error("made without the research")
+	}
+	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.Recipes["keel_section"].Requires)
+	if w.stepSitesLocked(ps, 1100); made() != 0 {
+		t.Error("made too soon")
+	}
+	if w.stepSitesLocked(ps, 100); made() != 1 {
+		t.Errorf("made %d in 20 minutes", made())
+	}
+	if w.stepSitesLocked(ps, 86400); made() != 2 || ps.Warehouses[op.SystemID]["heavy_frame"] != needs["heavy_frame"]/2 {
+		t.Errorf("made %d of 2, and left %v", made(), ps.Warehouses[op.SystemID])
+	}
+
+	// With all its parts it is built in half the time, and launched with a crew.
+	full := catalog.Hulls["rampart"].Yard
+	ps.Player.Sites[0] = catalog.Site{ID: 1, Chassis: "rampart", SystemID: op.SystemID, Given: full.Goods, SecLeft: full.Seconds * yardStages[0]}
+	people := op.Population
+	if w.stepSitesLocked(ps, full.Seconds/2-10); len(ps.Player.Sites) != 1 {
+		t.Fatal("built too soon")
+	}
+	w.stepSitesLocked(ps, 20)
+	ship := ps.Player.ShipOf("rampart")
+	if ship == nil || ship.Crew != catalog.Hulls["rampart"].Crew || people-op.Population != float64(ship.Crew) {
+		t.Errorf("launched %+v, and %v people left the city", ship, people-op.Population)
 	}
 }
 

@@ -814,8 +814,8 @@
       "name": "Neutronium Ward",
       "cost": 97000,
       "builtOnly": true,
-      "hazardRating": 2,
-      "description": "Raises the hazard rating by 2. Only the best ward on a ship counts."
+      "hazardRating": 3,
+      "description": "Raises the hazard rating by 3. Only the best ward on a ship counts."
     },
     {
       "id": "drive_t4",

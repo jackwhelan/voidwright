@@ -8,6 +8,7 @@ type MonumentDef struct {
 	Name  string             `json:"name"`
 	Text  string             `json:"text"`
 	Goods map[ResourceID]int `json:"goods"`
+	Space bool               `json:"space"` // it can float in space. The others only stand in colonies.
 }
 
 type MonumentData struct {

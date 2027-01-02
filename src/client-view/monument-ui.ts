@@ -69,15 +69,16 @@ export function monumentsHtml(snap: SimStateSnapshot, st: EmpireUiState): string
     if (!open) return row;
     const why = [
       !ready && 'You don\'t have everything for it yet.',
-      full && `${MONUMENT_RULES.spots} monuments float here already, so there is no more room in space.`,
+      full && d.space && `${MONUMENT_RULES.spots} monuments float here already, so there is no more room in space.`,
+      !d.space && !colonies.length && 'It stands on the ground, so you need a colony in this system.',
       colonies.some((o) => busy(o.planetId)) && 'Bring your rover or crew home before you build in the colony it is at.',
     ].filter(Boolean);
-    return `${row}<div class="vw-row-body vw-monument">${modelPicture(d.id, 2)}<div><p>${escapeHtml(d.text)}</p>
+    return `${row}<div class="vw-row-body vw-monument">${modelPicture(d.id, d.space ? 2 : 1)}<div><p>${escapeHtml(d.text)}</p>
         <ul class="vw-price">${priceLine(monumentPrice, MONUMENT_RULES.credits, snap.player.credits)}${goods.map(([id, n]) => priceLine(`${n.toLocaleString()} ${escapeHtml(RESOURCES[id].name)}`, n, pooledCount(snap, id, true))).join('')}</ul></div>
         <div class="vw-monument-go">${why.map((w) => `<p class="text-amber">${w}</p>`).join('')}
-        <div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-primary" data-monument-space="${d.id}" ${ready && !full ? '' : 'disabled'}>Build in space</button>
+        <div class="vw-btn-row">${d.space ? `<button type="button" class="vw-btn vw-btn-primary" data-monument-space="${d.id}" ${ready && !full ? '' : 'disabled'}>Build in space</button>` : ''}
         ${colonies.map((o) => `<button type="button" class="vw-btn vw-btn-accent" data-monument-colony="${d.id}" data-planet="${escapeHtml(o.planetId)}" ${ready && !busy(o.planetId) ? '' : 'disabled'}>Build on ${escapeHtml(o.planetName)}</button>`).join('')}</div></div></div>`;
   }).join('');
   return `${head}<div class="vw-rows" data-testid="monument-card"><h3>Build one in ${escapeHtml(star.name)}</h3>
-    <p class="vw-muted-note">One in each system, in space or in your colony, for ${monumentPrice} and goods. The goods can lie in your hold, warehouse, colonies and stations here, so you can bring them in several trips.</p>${rows}${others}</div>`;
+    <p class="vw-muted-note">One in each system, for ${monumentPrice} and goods. The goods can lie in your hold, warehouse, colonies and stations here, so you can bring them in several trips. The Great Beacon and the Halo Ring can also float in space.</p>${rows}${others}</div>`;
 }

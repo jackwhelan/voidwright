@@ -25,6 +25,9 @@ const (
 var mineRules = catalog.DroneTypes["minelayer"].Mines
 
 func droneHitRadius(dr *catalog.DroneEntity) float64 {
+	if dr.Hunter != nil {
+		return catalog.Hunters.Radius
+	}
 	return catalog.DroneTypes[dr.Variant].Radius
 }
 
@@ -104,7 +107,7 @@ func hullDistance(p *catalog.PlayerState, ax, ay, bx, by float64) float64 {
 // damageDrone hurts one of a system's drones. The multipliers are the weapon's against shields
 // and hull, and pierce is the share of armour it ignores. A Warden's cover keeps out part of it.
 func damageDrone(drones []catalog.DroneEntity, dr *catalog.DroneEntity, amt, shieldMult, hullMult, pierce float64) {
-	if dr.Covered {
+	if dr.Covered || dr.Sealed {
 		return
 	}
 	dr.HitDelay = catalog.Rules.Combat.HitDelaySec
@@ -117,6 +120,25 @@ func damageDrone(drones []catalog.DroneEntity, dr *catalog.DroneEntity, amt, shi
 		amt -= a / shieldMult
 	}
 	dr.Hull -= amt * hullMult * (1 - catalog.DroneTypes[dr.Variant].Armour*(1-pierce))
+	if m := dr.Hunter; m != nil && m.Double {
+		dr.Hull = 0 // only an image
+	} else if m != nil && !m.Scar { // it runs before this kills it
+		dr.Hull = math.Max(dr.Hull, dr.MaxHull*catalog.Hunters.FleeAt)
+	}
+}
+
+// closedTo says whether a pilot's shots can't harm a part of a stronghold now, so that their guns look for something else.
+func closedTo(ps *PlayerSession, dr *catalog.DroneEntity) bool {
+	return dr.Covered || dr.Sealed && !flyingCapital(ps)
+}
+
+// flyingCapital says whether a pilot is in a ship that only a Great Slip builds.
+func flyingCapital(ps *PlayerSession) bool {
+	if ps == nil {
+		return false
+	}
+	yard := catalog.Hulls[ps.Player.HullID].Yard
+	return yard != nil && yard.At == catalog.TileSlip
 }
 
 // wardenOver is a Warden whose shield still holds and covers a drone. It never covers a Warden.
@@ -145,13 +167,13 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 		}
 	}
 	p.Missiles = math.Min(stats.Magazine, p.Missiles+dt/r.Missile.ReloadSec)
-	byHand := p.Aim != nil && p.Aim.Firing
+	byHand := p.Aim != nil && p.Aim.Firing && p.Brace == 0
 	ready, ang := true, 0.0
 	if p.Aim != nil {
 		ang = p.Aim.Angle
 	}
 	if isHeavy(p) {
-		ready = w.turnGunsLocked(ps, inst, stats, dt) && p.Brace == 0
+		ready = w.turnGunsLocked(ps, inst, stats, dt)
 		ang = p.GunAngle
 	}
 	burning := byHand && ready && !p.Overheated
@@ -225,7 +247,7 @@ func (w *World) returnTargetLocked(ps *PlayerSession, inst *SystemInstance, reac
 	for i := range inst.State.Drones {
 		dr := &inst.State.Drones[i]
 		d := math.Hypot(dr.X-p.X, dr.Y-p.Y)
-		if d > reach || dr.Covered {
+		if d > reach || closedTo(ps, dr) || dr.Hunter != nil && dr.Hunter.Veil {
 			continue
 		}
 		if p.Order.Type == "ATTACK" && p.Order.TargetID == dr.ID {
@@ -240,11 +262,19 @@ func (w *World) returnTargetLocked(ps *PlayerSession, inst *SystemInstance, reac
 
 // sightOf is how far a drone notices a player: further once that player has shot it.
 func (w *World) sightOf(dr *catalog.DroneEntity, ps *PlayerSession) float64 {
+	if dr.Hunter != nil && !w.mindsLocked(dr, ps) {
+		return -1
+	}
+	return w.sightIn(dr, ps, ps.CurrentSystemID)
+}
+
+// sightIn is how far it notices a ship of theirs in a system they may have left.
+func (w *World) sightIn(dr *catalog.DroneEntity, ps *PlayerSession, sysID string) float64 {
 	sight := dr.AggroRange * ps.effect("droneSight")
 	if dr.AlertLeft > 0 && dr.AlertedBy == ps.ID {
 		sight *= catalog.Rules.Combat.AlertSight
 	}
-	if w.inNebulaLocked(ps.CurrentSystemID) {
+	if w.inNebulaLocked(sysID) {
 		sight *= catalog.Landmarks.Nebula.SightMult
 	}
 	return sight
@@ -309,9 +339,18 @@ func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, g catalog.G
 // hitDroneLocked is damage from a player's weapon, which draws the attention of the whole group.
 func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weapon catalog.WeaponType, amt, shieldMult, hullMult float64) {
 	dr := &inst.State.Drones[idx]
-	before := dr.Hull + dr.Shield
-	damageDrone(inst.State.Drones, dr, amt, shieldMult, hullMult, catalog.Rules.Combat.Pierce[weapon])
-	w.recordHitLocked(dr, owner, before-math.Max(0, dr.Hull)-dr.Shield)
+	before, weak, sealed := dr.Hull+dr.Shield, 1.0, dr.Sealed
+	if dr.Hunter != nil && !dr.Hunter.Double {
+		weak = w.weakSpotLocked(dr, owner, weapon)
+	}
+	dr.Sealed = sealed && !flyingCapital(w.players[owner])
+	damageDrone(inst.State.Drones, dr, amt*weak, shieldMult, hullMult, catalog.Rules.Combat.Pierce[weapon])
+	dr.Sealed = sealed && dr.Shield > 0
+	dealt := before - math.Max(0, dr.Hull) - dr.Shield
+	w.recordHitLocked(dr, owner, dealt)
+	if dr.Hunter != nil {
+		w.hitHunterLocked(dr, owner, dealt, weak)
+	}
 	for i := range inst.State.Drones {
 		if o := &inst.State.Drones[i]; o.AnchorX == dr.AnchorX && o.AnchorY == dr.AnchorY {
 			o.AlertLeft, o.AlertedBy = math.Max(o.AlertLeft, catalog.Rules.Combat.AlertSec), owner
@@ -322,7 +361,9 @@ func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weap
 	}
 	killer := w.players[owner]
 	if killer != nil {
-		if dr.Launched {
+		if dr.Hunter != nil && dr.Hunter.Double {
+			w.pushEvent(killer, "info", "That was only an image of "+dr.Name+".")
+		} else if dr.Launched {
 			w.pushEvent(killer, "success", dr.Name+" neutralized!")
 		} else {
 			w.pushEvent(killer, "success", dr.Name+" neutralized! Salvageable wreck drifting nearby.")
@@ -332,12 +373,12 @@ func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weap
 }
 
 // steerMissile turns a missile towards the nearest drone ahead of it.
-func steerMissile(pr *catalog.ProjectileEntity, drones []catalog.DroneEntity, dt float64) {
+func steerMissile(pr *catalog.ProjectileEntity, owner *PlayerSession, drones []catalog.DroneEntity, dt float64) {
 	r := catalog.Rules.Combat.Missile
 	best, want := r.SeekRange, math.NaN()
 	for i := range drones {
 		dx, dy := drones[i].X-pr.X, drones[i].Y-pr.Y
-		if d := math.Hypot(dx, dy); d <= best && !drones[i].Covered && dx*pr.VX+dy*pr.VY > 0 {
+		if d := math.Hypot(dx, dy); d <= best && !closedTo(owner, &drones[i]) && (drones[i].Hunter == nil || !drones[i].Hunter.Veil) && dx*pr.VX+dy*pr.VY > 0 {
 			best, want = d, math.Atan2(dy, dx)
 		}
 	}
@@ -377,6 +418,10 @@ func (w *World) stepDroneBeamLocked(sys *catalog.ActiveSystemState, dr *catalog.
 		return false
 	}
 	r, before := catalog.DroneTypes[dr.Variant].Beam, dr.Beam.SecLeft
+	damage := r.Damage
+	if dr.Hunter != nil {
+		damage *= dr.Hunter.Harm
+	}
 	dr.Beam.SecLeft -= dt
 	if target != nil && dr.Beam.SecLeft >= r.LockSec {
 		dr.Beam.Angle = leadAngle(dr, target, dr.Beam.SecLeft)
@@ -387,9 +432,14 @@ func (w *World) stepDroneBeamLocked(sys *catalog.ActiveSystemState, dr *catalog.
 		for _, ps := range w.players {
 			if combatTarget(ps, sys.Star.ID) {
 				if hullDistance(&ps.Player, dr.X, dr.Y, ex, ey) <= r.Width/2 {
-					w.hitPlayerLocked(ps, r.Damage)
+					w.hitPlayerLocked(ps, damage)
 				}
-				w.hitWingLocked(ps, dr.X, dr.Y, ex, ey, r.Width/2, r.Damage, true)
+				w.hitWingLocked(ps, dr.X, dr.Y, ex, ey, r.Width/2, damage, true)
+			}
+		}
+		for _, l := range w.leftInFightsLocked()[sys.Star.ID] {
+			if s := l.ship(); s != nil && hullDistance(bodyOf(s), dr.X, dr.Y, ex, ey) <= r.Width/2 {
+				w.hitLeftLocked(l, damage)
 			}
 		}
 	}
@@ -406,19 +456,26 @@ func leadAngle(dr *catalog.DroneEntity, target *catalog.PlayerState, sec float64
 
 // hitPlayerLocked is damage from a drone, which also holds back shield recharge.
 func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
+	if damage <= 0 { // from the image of a hunter
+		return
+	}
 	ps.CombatLeft = combatTimeoutSec
 	ps.Player.HitDelay = catalog.Rules.Combat.HitDelaySec
 	w.stopSearchLocked(ps)
 	if ps.Player.Brace > 0 {
 		damage *= catalog.Rules.Combat.Heavy.BraceShare
 	}
-	w.damagePlayerLocked(ps, damage*w.nestHarmLocked(ps)*ps.effect("damageTaken"), "Rogue Drone fire")
+	damage *= w.nestHarmLocked(ps) * ps.effect("damageTaken")
+	if h := w.strongholdInLocked(ps.CurrentSystemID); h != nil && h.State == catalog.StrongholdFight {
+		h.soaked[ps.ID] += math.Min(damage, ps.Player.Shield+ps.Player.Hull)
+	}
+	w.damagePlayerLocked(ps, damage, "Rogue Drone fire")
 }
 
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
 	best, bestDist := -1, maxRange
 	for i := range sys.Drones {
-		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist && !sys.Drones[i].Covered {
+		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist && !sys.Drones[i].Covered && !sys.Drones[i].Sealed {
 			best, bestDist = i, d
 		}
 	}
@@ -482,6 +539,11 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 		killer.StatsTracker.DronesDestroyed++
 		killer.Dirty = true
 		w.creditDroneKillLocked(killer.ID, inst.State.Star.ID)
+		for _, mate := range w.matesLocked(killer) {
+			if dr.HitBy[mate.ID] > 0 {
+				w.creditDroneKillLocked(mate.ID, inst.State.Star.ID)
+			}
+		}
 	}
 }
 
@@ -515,12 +577,16 @@ func combatTarget(ps *PlayerSession, sysID string) bool {
 
 func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 	sys := &inst.State
+	left := w.leftInFightsLocked()[sys.Star.ID]
 	for i := range sys.Drones {
 		dr := &sys.Drones[i]
 		if dr.Covered {
 			continue // a closed part of a stronghold holds its fire
 		}
 		def := catalog.DroneTypes[dr.Variant]
+		if dr.Hunter != nil && dr.Hunter.Reach > 0 {
+			def.Standoff *= dr.Hunter.Reach
+		}
 		dr.FireCooldown = math.Max(0, dr.FireCooldown-dt)
 		dr.HitDelay = math.Max(0, dr.HitDelay-dt)
 		dr.AlertLeft = math.Max(0, dr.AlertLeft-dt)
@@ -541,13 +607,27 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 				target, targetPS, dist = &ps.Player, ps, d
 			}
 		}
+		for _, l := range left {
+			s := l.ship()
+			if s == nil {
+				continue
+			}
+			body := bodyOf(s)
+			hx, hy := nearestOnHull(body, dr.X, dr.Y)
+			if d := math.Hypot(hx-dr.X, hy-dr.Y); d <= w.sightIn(dr, l.ps, sys.Star.ID) {
+				s.Place.Fight.Left = combatTimeoutSec
+				if d <= dist {
+					target, targetPS, dist = body, nil, d
+				}
+			}
+		}
 		dr.Hunting = target != nil
-		if target != nil {
+		if targetPS != nil {
 			targetPS.CombatLeft = combatTimeoutSec
 		}
 		// It always moves against the pilot, so that escorts can't lead it away, but it may aim at one of them.
 		aim, far := target, dist
-		if target != nil {
+		if targetPS != nil {
 			reach := dr.WeaponRange
 			if def.Beam != nil {
 				reach = def.Beam.Length * 0.9
@@ -555,6 +635,9 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			if escort := drawnTo(targetPS, dr, reach); escort != nil {
 				aim, far = escort, math.Hypot(escort.X-dr.X, escort.Y-dr.Y)
 			}
+		}
+		if dr.Hunter != nil && w.moveHunterLocked(sys, dr, target, dt) {
+			continue
 		}
 		if w.stepDroneBeamLocked(sys, dr, aim, dt) {
 			k := math.Min(1, 3.8*dt)
@@ -575,10 +658,14 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 				dr.MineCooldown = math.Max(0, dr.MineCooldown-dt)
 				if dr.MineCooldown == 0 {
 					dr.MineCooldown = m.EverySec
+					damage := m.Damage
+					if dr.Hunter != nil {
+						damage *= dr.Hunter.Harm
+					}
 					w.nextProjID++
 					sys.Projectiles = append(sys.Projectiles, catalog.ProjectileEntity{
 						ID: fmt.Sprintf("proj-%d", w.nextProjID), Kind: catalog.ShotMine,
-						X: dr.X, Y: dr.Y, Life: m.LifeSec, Color: "#e05a4f", Damage: m.Damage,
+						X: dr.X, Y: dr.Y, Life: m.LifeSec, Color: "#e05a4f", Damage: damage,
 					})
 				}
 			}
@@ -590,14 +677,21 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 				droneShotSpeed := def.ShotSpeed
 				dr.FireCooldown = def.FireInterval
 				ang := interceptAngle(dr.X, dr.Y, aim.X, aim.Y, aim.VX, aim.VY, droneShotSpeed)
-				w.nextProjID++
-				sys.Projectiles = append(sys.Projectiles, catalog.ProjectileEntity{
-					ID: fmt.Sprintf("proj-%d", w.nextProjID),
-					X:  dr.X + math.Cos(ang)*14, Y: dr.Y + math.Sin(ang)*14,
-					VX: math.Cos(ang) * droneShotSpeed, VY: math.Sin(ang) * droneShotSpeed,
-					Life: (dr.WeaponRange / droneShotSpeed) * 1.25, Color: "#e05a4f",
-					Damage: dr.DPS * dr.FireCooldown,
-				})
+				shots, each := 1, dr.DPS*dr.FireCooldown
+				if dr.Hunter != nil && dr.Hunter.Fan > 0 {
+					shots, each = 3, each*dr.Hunter.Fan
+				}
+				for i := range shots {
+					ang := ang + (float64(i)-float64(shots-1)/2)*hunterFanAngle
+					w.nextProjID++
+					sys.Projectiles = append(sys.Projectiles, catalog.ProjectileEntity{
+						ID: fmt.Sprintf("proj-%d", w.nextProjID),
+						X:  dr.X + math.Cos(ang)*14, Y: dr.Y + math.Sin(ang)*14,
+						VX: math.Cos(ang) * droneShotSpeed, VY: math.Sin(ang) * droneShotSpeed,
+						Life: (dr.WeaponRange / droneShotSpeed) * 1.25, Color: "#e05a4f",
+						Damage: each,
+					})
+				}
 			}
 		} else {
 			dx, dy := dr.AnchorX-dr.X, dr.AnchorY-dr.Y
@@ -719,6 +813,10 @@ func huntVelocity(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *
 	}
 	// Weave from side to side, so that shots have to be aimed.
 	strafe := dr.Speed * catalog.Rules.Combat.DroneStrafeShare
+	if dr.Hunter != nil && dr.Hunter.Dance > 0 {
+		strafe *= dr.Hunter.Dance
+		now *= dr.Hunter.Dance
+	}
 	if math.Sin(now*1.3+dr.AnchorX+float64(dr.Slot)*2) < 0 {
 		strafe = -strafe
 	}
@@ -726,10 +824,14 @@ func huntVelocity(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *
 }
 
 func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
+	if len(inst.State.Projectiles) == 0 {
+		return
+	}
+	left := w.leftInFightsLocked()[inst.State.Star.ID]
 	rem := inst.State.Projectiles[:0]
 	for _, pr := range inst.State.Projectiles {
 		if pr.Kind == catalog.WeaponMissiles {
-			steerMissile(&pr, inst.State.Drones, dt)
+			steerMissile(&pr, w.players[pr.OwnerID], inst.State.Drones, dt)
 		}
 		ox, oy := pr.X, pr.Y
 		pr.X += pr.VX * dt
@@ -765,7 +867,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 				w.shootCometLocked(pr.OwnerID, pr.Damage)
 			}
 		} else if pr.Kind == catalog.ShotMine {
-			hit = w.stepMineLocked(inst, pr)
+			hit = w.stepMineLocked(inst, pr, left)
 		} else {
 			for _, ps := range w.players {
 				if !combatTarget(ps, inst.State.Star.ID) {
@@ -781,6 +883,12 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 					break
 				}
 			}
+			for _, l := range left {
+				if s := l.ship(); !hit && s != nil && hullDistance(bodyOf(s), ox, oy, pr.X, pr.Y) <= catalog.Hulls[s.Chassis].HitRadius {
+					hit = true
+					w.hitLeftLocked(l, pr.Damage)
+				}
+			}
 		}
 		if !hit {
 			rem = append(rem, pr)
@@ -789,8 +897,8 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 	inst.State.Projectiles = rem
 }
 
-// stepMineLocked sets off a mine that has armed, if a player is near, and reports whether it did.
-func (w *World) stepMineLocked(inst *SystemInstance, pr catalog.ProjectileEntity) bool {
+// stepMineLocked sets off a mine that has armed, if a player or a ship left in a fight is near, and reports whether it did.
+func (w *World) stepMineLocked(inst *SystemInstance, pr catalog.ProjectileEntity, left []leftShip) bool {
 	m, hit := mineRules, false
 	if pr.Life > m.LifeSec-m.ArmSec {
 		return false
@@ -799,6 +907,12 @@ func (w *World) stepMineLocked(inst *SystemInstance, pr catalog.ProjectileEntity
 		if combatTarget(ps, inst.State.Star.ID) && hullDistance(&ps.Player, pr.X, pr.Y, pr.X, pr.Y) <= m.Radius {
 			hit = true
 			w.hitPlayerLocked(ps, pr.Damage)
+		}
+	}
+	for _, l := range left {
+		if s := l.ship(); s != nil && hullDistance(bodyOf(s), pr.X, pr.Y, pr.X, pr.Y) <= m.Radius {
+			hit = true
+			w.hitLeftLocked(l, pr.Damage)
 		}
 	}
 	return hit
@@ -884,20 +998,8 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		w.losePassengersLocked(ps)
 	}
 
-	if !inCore && len(p.Cargo) > 0 {
-		w.saveCargoLocked(ps)
-	}
-	if !inCore && len(p.Cargo) > 0 {
-		inst := w.ensureSystem(lostIn.ID)
-		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
-			ID: w.genID("wreck-player"), Name: playerWreckName(ps.Callsign),
-			Origin: "player", X: p.X, Y: p.Y, Cargo: p.Cargo, CreatedAt: w.simTime,
-		})
-		var lost []store.LedgerEntry
-		for _, rid := range slices.Sorted(maps.Keys(p.Cargo)) {
-			lost = append(lost, moveEntries("player:"+ps.ID, "world:salvage", string(rid), int64(p.Cargo[rid]))...)
-		}
-		w.recordLedger(ctx, "ship_lost", lost)
+	if !inCore {
+		w.spillCargoLocked(ps, lostIn.ID, p.X, p.Y, p.Cargo)
 		p.Cargo = make(map[catalog.ResourceID]int)
 	}
 
@@ -968,6 +1070,24 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	// Persist both sides together so a restart cannot duplicate or lose the cargo.
 	w.saveSystemDeltaLocked(ctx, lostIn.ID)
 	w.savePlayerLocked(ctx, ps)
+}
+
+// spillCargoLocked leaves the cargo of a lost ship where it was as a wreck, less what Shielded Holds save. The wreck keeps the map.
+func (w *World) spillCargoLocked(ps *PlayerSession, sysID string, x, y float64, cargo map[catalog.ResourceID]int) {
+	w.saveCargoLocked(ps, cargo)
+	if len(cargo) == 0 {
+		return
+	}
+	inst := w.ensureSystem(sysID)
+	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
+		ID: w.genID("wreck-player"), Name: playerWreckName(ps.Callsign),
+		Origin: "player", X: x, Y: y, Cargo: cargo, CreatedAt: w.simTime,
+	})
+	var lost []store.LedgerEntry
+	for _, rid := range slices.Sorted(maps.Keys(cargo)) {
+		lost = append(lost, moveEntries("player:"+ps.ID, "world:salvage", string(rid), int64(cargo[rid]))...)
+	}
+	w.recordLedger(context.Background(), "ship_lost", lost)
 }
 
 // wakeAtHomeLocked puts a pilot who lost a fight back at Cradle.

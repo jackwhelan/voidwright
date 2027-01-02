@@ -229,7 +229,7 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 		add(catalog.Ports.Building, catalog.Building{Hex: op.Port.Hex, Kind: catalog.Ports.Building.ID, Level: op.Port.Level})
 		out.Levels += op.Port.Level
 	}
-	out.Hazard += catalog.Modules[op.Ward].HazardRating
+	out.Hazard = min(catalog.WorstHazard, out.Hazard+catalog.Modules[op.Ward].HazardRating)
 	great := op.Project.Works()
 	out.Homes += great.Homes
 	if great.Labs > 0 {

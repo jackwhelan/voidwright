@@ -40,7 +40,7 @@ export function refitsAboard(snap: SimStateSnapshot): Ship[] {
 
 const others = (snap: SimStateSnapshot) => (snap.multiplayer?.peers ?? []).filter((p) => p.playerId !== snap.multiplayer!.playerId);
 
-export const deckKey = (snap: SimStateSnapshot): unknown => [snap.player.openDocks, snap.player.friendsDock, snap.player.invited, snap.player.order.type, others(snap).map((p) => [p.playerId, p.dockedStationId]), snap.guestsAboard, hangarShips(snap.player).map((s) => [s.id, s.damage])];
+export const deckKey = (snap: SimStateSnapshot): unknown => [snap.player.openDocks, snap.player.friendsDock, snap.player.invited, snap.player.order.type, others(snap).map((p) => [p.playerId, p.dockedStationId]), snap.guestsAboard, hangarShips(snap.player).map((s) => [s.id, s.damage, s.away]), snap.expedition?.ship];
 
 export function renderDeckHtml(snap: SimStateSnapshot): string {
   const p = snap.player;
@@ -58,12 +58,13 @@ export function renderDeckHtml(snap: SimStateSnapshot): string {
   const hangar = `
     <div class="vw-section-label">Hangar${room > 1 ? ` (${inside.length} of ${room})` : ''}</div>
     ${inside
-      .map((s) => `<div class="vw-list-row" data-testid="hangar-ship"><div>${escapeHtml(HULLS[s.chassis]?.name ?? 'Ship')}<div class="vw-mono-dim">${s.damage ? `Hull ${Math.round((1 - s.damage) * 100)}%${mends ? ', being repaired' : ''}` : 'Ready to fly'}</div></div>
-        <div class="vw-btn-row">${home ? `<button type="button" class="vw-btn vw-btn-ghost" data-deck="parts" data-ship="${s.id}">Parts</button>` : ''}<button type="button" class="vw-btn vw-btn-accent" data-deck="launch" data-ship="${s.id}">Launch</button></div></div>`)
+      .map((s) => `<div class="vw-list-row" data-testid="hangar-ship"><div>${escapeHtml(HULLS[s.chassis]?.name ?? 'Ship')}<div class="vw-mono-dim">${s.away ? 'Out with your crew' : s.damage ? `Hull ${Math.round((1 - s.damage) * 100)}%${mends ? ', being repaired' : ''}` : 'Ready to fly'}</div></div>
+        ${s.away ? '' : `<div class="vw-btn-row">${home ? `<button type="button" class="vw-btn vw-btn-ghost" data-deck="parts" data-ship="${s.id}">Parts</button>` : ''}<button type="button" class="vw-btn vw-btn-accent" data-deck="launch" data-ship="${s.id}">Launch</button></div>`}</div>`)
       .join('')}
+    ${home && (inside.length || snap.expedition?.ship) ? `<button type="button" class="vw-btn vw-btn-accent" data-deck="crew">${snap.expedition?.ship ? 'See how your crew is doing' : 'Send a crew down to a planet'}</button>` : ''}
     <p class="vw-muted-note">${
       inside.length
-        ? `Launch ${inside.length > 1 ? 'one' : 'it'}, and the ${escapeHtml(name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again.`
+        ? `Launch ${inside.length > 1 ? 'one' : 'it'}, and the ${escapeHtml(name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again. In a fight you can get away like this, but the ${escapeHtml(name)} stays in it and can be crippled.`
         : 'Empty. Dock at a shipyard, open <strong>Ship</strong>, then <strong>Change or buy a ship</strong>, tap a small ship and put it in the hangar. One you fly here in comes aboard by itself.'
     }</p>`;
   if (!snap.multiplayer || !docksOf(p.hullId)) return `<div class="vw-card">${hangar}</div>`;
@@ -98,11 +99,12 @@ export function deckStatus(snap: SimStateSnapshot): string {
   return `${(snap.guestsAboard ?? []).length} of ${docksOf(p.hullId)} guests. ${inside}`;
 }
 
-export function bindDeckEvents(root: HTMLElement, dispatch: (cmd: SimCommand) => void, changeParts: (shipId: number) => void): void {
+export function bindDeckEvents(root: HTMLElement, dispatch: (cmd: SimCommand) => void, changeParts: (shipId: number) => void, openCrew: () => void): void {
   root.querySelectorAll<HTMLElement>('[data-deck]').forEach((el) => {
     const { deck, ship, pilot, on, who } = el.dataset;
     if (deck === 'dock') el.addEventListener('click', () => dispatch({ type: 'OPEN_DOCKS', open: who === 'open', friends: who === 'friends' }));
     if (deck === 'fuel') el.addEventListener('click', () => dispatch({ type: 'FUEL_ABOARD' }));
+    if (deck === 'crew') el.addEventListener('click', openCrew);
     if (deck === 'parts') el.addEventListener('click', () => changeParts(Number(ship)));
     if (deck === 'launch') el.addEventListener('click', () => dispatch({ type: 'BOARD_SHIP', shipId: Number(ship), bringParts: false }));
     if (deck === 'off') el.addEventListener('click', () => dispatch({ type: 'SEND_OFF', playerId: pilot! }));

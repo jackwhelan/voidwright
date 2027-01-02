@@ -40,6 +40,16 @@
     "wayPercent": 25,
     "entryPower": 3
   },
+  "boat": {
+    "workSec": 8,
+    "holdPerSlot": 40,
+    "mostSlots": 4,
+    "reserve": 4,
+    "siteWorth": 10,
+    "oreWorth": 8,
+    "hexWorth": 0.8,
+    "goalWorth": 2
+  },
   "cave": {
     "width": 13,
     "height": 9,

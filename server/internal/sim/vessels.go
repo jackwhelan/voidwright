@@ -11,7 +11,8 @@ import (
 )
 
 // Heavy ships are somewhere. When a pilot changes ships, a heavy one waits where it was left, with its fuel and
-// hold, and is boarded there. Nothing harms it. Ordinary ships have no place.
+// hold, and is boarded there. Nothing harms it, unless it
+// was left in the middle of a fight (left.go). Ordinary ships have no place.
 
 // boardReach is how near a pilot must fly to a heavy ship that waits in open space.
 const boardReach = 150
@@ -42,11 +43,35 @@ func leaveHangar(p *catalog.PlayerState, id int) {
 	}
 }
 
-// enterHangar puts a ship in another. If there is no room, the one that has been there longest makes some.
-func enterHangar(p *catalog.PlayerState, into *catalog.Ship, id int) {
+// roomInHangar refuses unless there is room in a hangar for one more ship, or the one named in out can make some. That
+// is a ship inside, or the one that wants in, which then stays at the shipyard.
+func roomInHangar(p *catalog.PlayerState, into *catalog.Ship, id, out int) *CmdError {
+	if len(into.Carries) < catalog.Hulls[into.Chassis].Hangar || slices.Contains(into.Carries, id) || out == id {
+		return nil
+	}
+	if !slices.Contains(into.Carries, out) {
+		return &CmdError{Code: "HANGAR_FULL", Message: fmt.Sprintf("The hangar of your %s is full. Choose which ship to take out.", catalog.Hulls[into.Chassis].Name)}
+	}
+	return awayErr(p.ShipByID(out))
+}
+
+// enterHangar puts a ship in another, and takes out the one that makes room. It stays out if there is none.
+func enterHangar(p *catalog.PlayerState, into *catalog.Ship, id, out int) {
 	leaveHangar(p, id)
-	in := append(slices.Clone(into.Carries), id)
-	into.Carries = in[max(0, len(in)-catalog.Hulls[into.Chassis].Hangar):]
+	if most := catalog.Hulls[into.Chassis].Hangar; len(into.Carries) >= most && out != id {
+		leaveHangar(p, out)
+	}
+	if len(into.Carries) < catalog.Hulls[into.Chassis].Hangar {
+		into.Carries = append(slices.Clone(into.Carries), id)
+	}
+}
+
+// awayErr refuses what can't be done with a ship that is out with a crew.
+func awayErr(s *catalog.Ship) *CmdError {
+	if s == nil || !s.Away {
+		return nil
+	}
+	return &CmdError{Code: "CONFLICT", Message: fmt.Sprintf("Your %s is out with your crew. Call them back first.", catalog.Hulls[s.Chassis].Name)}
 }
 
 // reachLocked refuses unless the pilot is where a ship waits. An ordinary ship can be reached from anywhere.
@@ -75,8 +100,8 @@ func (w *World) reachLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 	return nil
 }
 
-// stowShipLocked puts an ordinary ship in the hangar of the one the pilot flies. If it is full, the one that has been there longest makes room.
-func (w *World) stowShipLocked(ps *PlayerSession, id int) *CmdError {
+// stowShipLocked puts an ordinary ship in the hangar of the one the pilot flies. If it is full, the one named in out makes room.
+func (w *World) stowShipLocked(ps *PlayerSession, id, out int) *CmdError {
 	p := &ps.Player
 	into, s := p.Flown(), p.ShipByID(id)
 	switch {
@@ -90,7 +115,13 @@ func (w *World) stowShipLocked(ps *PlayerSession, id int) *CmdError {
 	if err := w.reachLocked(ps, s); err != nil {
 		return err
 	}
-	enterHangar(p, into, id)
+	if out == id {
+		out = 0
+	}
+	if err := roomInHangar(p, into, id, out); err != nil {
+		return err
+	}
+	enterHangar(p, into, id, out)
 	return nil
 }
 
@@ -137,6 +168,9 @@ func (w *World) vesselsLocked(sysID string) []catalog.Vessel {
 				}
 				if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
 					v.StationID = at.StationID
+				}
+				if at.Fight != nil {
+					v.Hull = math.Ceil(100*(1-s.Damage)) / 100
 				}
 				w.vessels[at.SystemID] = append(w.vessels[at.SystemID], v)
 			}

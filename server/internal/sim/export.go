@@ -81,6 +81,16 @@ func (w *World) deedsLocked(id string) []Deed {
 			}
 		}
 	}
+	for _, h := range w.named {
+		for _, f := range h.ScarBy {
+			if f.ID == id {
+				deeds = append(deeds, Deed{What: "scarred the Hive hunter " + h.Name, Where: h.SystemID})
+			}
+		}
+		if h.fight != nil && h.fight.damage[id] > 0 {
+			deeds = append(deeds, Deed{What: "fights the Hive hunter " + h.Name, Where: h.fight.sysID, Units: int(h.fight.damage[id])})
+		}
+	}
 	for _, l := range w.sky.Chronicle {
 		for _, f := range l.Who {
 			if f.ID == id {

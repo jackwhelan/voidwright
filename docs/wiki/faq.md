@@ -6,7 +6,7 @@
 The system's hazard is higher than your ship's rating. Leave, then fit a better shield or a [ward](ships.md#wards). See [Hazards](travel.md#hazards).
 
 **Why can't I jump there?**
-The system is uncharted (press **Scan** closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp.
+The system is uncharted (press **Scan** closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp, unless it [came in a ship of its own](capital-ships.md#sending-a-crew-down).
 
 **I'm out of fuel. What now?**
 Mine Deuterium Ice and press **+18 Fuel**. Every zone has some, and [lone traders](travel.md#lone-traders) sell fuel. If your hold is full, press **Dump** beside something you can spare to make room.
@@ -21,7 +21,7 @@ You worked in one system for too long. See [Ambushes](combat.md#ambushes).
 The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 
 **How do I get tier IV modules?**
-With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules). Very rarely, the [wreck](combat.md#wrecks) of a Hive carrier hides one.
+With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules). [Hive hunters](hunters.md) give cores too, and very rarely their [wreck](combat.md#wrecks) hides a finished module.
 
 **How do I earn credits without mining or fighting?**
 [Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.

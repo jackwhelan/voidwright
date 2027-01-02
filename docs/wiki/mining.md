@@ -106,15 +106,15 @@ They keep growing while nobody is there. On a server everyone shares the same as
 2. **Scan again from nearer.** The circle shrinks. Scanning twice from the same place tells you nothing new.
 3. **Fly there.** When you arrive in the right system you see what it is and how much there is. From then on your map marks the system, with what was left when you last looked.
 
-The research project [Anomaly Mapping](research.md#exploration) makes this much quicker: readings come from your whole scan range, and name the system. What the ore is stays a surprise.
+The research project [Anomaly Mapping](research.md#exploration) makes the circles half as wide, so you have fewer systems to visit. They still get no smaller than 3 light years from the middle to the edge. Which system it is, and what the ore is, you find out by going there.
 
 The list beside the map (**Nearby** on a phone with the map open) shows the nearest veins you know of under **Very rare ore**. Tap one to see it on the map.
 
 | Ore | Near Deep Void to 350 LY | Outer arms | Far reaches | Units in a vein | An empty vein is full again after |
 |---|---|---|---|---|---|
-| **Voidglass** | 2% of systems | 4% | 6% | 8–15 | 1 week |
-| **Chronite** | 1% | 3% | 4% | 8–15 | 1 week |
-| **Neutronium** | None | 1% | 1.2% | 3–6 | Never. It moves to other systems every 30 days |
+| **Voidglass** | 2% of systems | 4% | 6% | 8–15 | 30 hours |
+| **Chronite** | 1% | 3% | 4% | 8–15 | 36 hours |
+| **Neutronium** | None | 1% | 1.2% | 3–6 | 2 days. All of it moves to other systems every 30 days |
 
 - **Clues in the sky.** Voidglass is twice as common inside [nebulae](travel.md#nebulae), and Chronite within 100 LY of a [black hole](travel.md#black-holes).
 - **Getting it out is slow and dangerous.** Your laser works at a tenth of its speed, and the risk of an [ambush](combat.md#ambushes) rises five times as fast. Expect drones before you are done.

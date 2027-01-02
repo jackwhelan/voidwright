@@ -19,6 +19,7 @@ import { bindFolds, openRowHtml } from './open-row';
 import { bindTuningEvents, renderTuningHtml, tuningStatus } from './research-ui';
 import { skyEvent } from '../sim-core/sky';
 import { skyJobsHtml } from './sky-ui';
+import { huntersJobsHtml } from './hunters-ui';
 import { peopleJobsHtml, peopleWrite, unreadCount } from './people-ui';
 import { lockedHtml, meterHtml, rowHtml, type Tone } from './ui-kit';
 import { bindWorkshopEvents, renderWorkshopHtml, workshopKey, type WorkshopState } from './workshop-ui';
@@ -73,6 +74,8 @@ export interface StationActs {
   /** Draws it anew with the next news from the game, which leaves fields alone that the caller still changes. */
   stale: () => void;
   openPage: (page: StationPage) => void;
+  /** Who goes down to a planet in a ship from the hangar, and how they are getting on. */
+  openCrew: () => void;
   openEmpire: (tab: EmpireTab) => void;
   /** Goes to the workshop for a module or hull that no shop sells. */
   make: (gear: string) => void;
@@ -274,6 +277,7 @@ function jobsPage(snap: SimStateSnapshot, ui: StationUi): string {
   const jobs =
     skyJobsHtml(snap) +
     peopleJobsHtml(snap) +
+    huntersJobsHtml(snap) +
     renderHaulsHtml(snap, ui.haul, ui.mp.nameMenuId, { own: ownContractsHtml(snap, ui.mp, open), middle: renderBountyBoardHtml(snap, open) }) +
     renderContractsTabHtml(snap, ui.mp, open);
   return jobs || '<p class="vw-muted-note">There are no jobs here right now.</p>';
@@ -324,7 +328,7 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     snap.activeMarketPrices, snap.warehouses, cityHere(snap)?.storage, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
-    snap.stories, skyEvent(snap) && [snap.sky!.event!.id, snap.sky!.event!.phase, snap.sky!.event!.seen, Math.ceil(snap.sky!.event!.nextSec / 600)], peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
+    snap.stories, snap.hunt?.seen, snap.hunt?.hunters.map((h) => [h.id, h.state, h.traces, h.systemId]), snap.letters, snap.captains, snap.fleetUpkeep, skyEvent(snap) && [snap.sky!.event!.id, snap.sky!.event!.phase, snap.sky!.event!.seen, Math.ceil(snap.sky!.event!.nextSec / 600)], peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
     mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.giftsFromMs, mp.mustAccept],
   ]);
 }
@@ -395,7 +399,7 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
       bindDeckEvents(el, on.dispatch, (shipId) => {
         ui.fitting.shipId = shipId === snap.player.shipId ? undefined : shipId;
         on.openPage('fitting');
-      });
+      }, on.openCrew);
       break;
     case 'market':
       clicks(el, '#btn-sell-all', () => {

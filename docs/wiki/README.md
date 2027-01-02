@@ -25,6 +25,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
 | Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
 | The fortresses the raids come from, and how to destroy them | [Hive strongholds](strongholds.md) |
+| The five Hive ships with a name, and how to hunt them | [Hive hunters](hunters.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
 | The five people who write to you, and their stories | [Messages from people](people.md) |
 | Comets, stars that burst, and how to shield what you built | [Comets and supernovas](sky-events.md) |
@@ -34,6 +35,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | AI miners, haulers and escorts | [AI fleet](fleet.md) |
 | All 48 projects, and how to get data | [Research](research.md) |
 | Accounts and deleting them, chat, friends, reporting and blocking, contracts and sharing | [Multiplayer](multiplayer.md) |
+| Flying with up to five others: jumping together, full rewards for all, and quick calls | [Wings](wings.md) |
 | Playing offline, and the phone app | [Solo play and the app](solo-and-app.md) |
 | Every choice at a site or at a camp or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |
 

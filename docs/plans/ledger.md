@@ -224,7 +224,8 @@ Build something that stays on everyone's map: a beacon, a great statue, an orbit
 Built on 31 December 2026. How they work for players is in [the wiki](../wiki/colonies.md#monuments), the numbers are in `monuments.json` and the rules in `sim/monuments.go`. Chosen by Claude where the plan was silent or is changed:
 
 - **One for each pilot in each system**, not one to a system. Otherwise the first pilot at Cradle Prime would keep everyone else out. At most 6 float in one system, so that it stays readable.
-- **Five designs**, drawn as 3D models in the style of the cities: the same model stands in a colony, or on a platform in space.
+- **Five designs**, drawn as 3D models in the style of the cities.
+- **Statues only in colonies.** Since 2 January 2027 only the Great Beacon and the Halo Ring can float in space, drawn without a base and about a third as wide as a planet. Jack found statues on plinths in space weird, and bigger than planets. The server takes down any that were there when it starts, for the full price. Jack also picked new looks for the Colossus and the Flagship Memorial.
 - **A colony of any stage** can have one, on one hex, without using a building place.
 - **Half comes back** when it is taken down, as for a grand project.
 - The list of all monuments goes to every client. With thousands of them, send only those near the pilot.

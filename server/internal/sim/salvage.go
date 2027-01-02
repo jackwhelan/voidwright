@@ -18,16 +18,19 @@ const salvageSalt int32 = 31259
 
 // hiddenPart settles what is hidden in the wreck of one ship, or "" for most of them.
 func (w *World) hiddenPart(star catalog.StarSystemDef, dr *catalog.DroneEntity) catalog.ResourceID {
-	def := catalog.DroneTypes[dr.Variant]
+	class, parts := catalog.DroneTypes[dr.Variant].Class, catalog.DroneTypes[dr.Variant].Parts
+	if dr.Hunter != nil {
+		class, parts = catalog.Hunters.Class, catalog.Hunters.Parts
+	}
 	rng := prng.NewSeededRng(prng.HashCoords(star.Seed^prng.HashString(dr.ID), int32(w.simTime), 0, salvageSalt))
 	roll, tier := rng.Next(), 0
-	chances := catalog.DroneClasses[def.Class].Chance
+	chances := catalog.DroneClasses[class].Chance
 	for tier < len(chances) && roll >= chances[tier] {
 		roll -= chances[tier]
 		tier++
 	}
 	pick := []catalog.ResourceID{}
-	for _, p := range def.Parts {
+	for _, p := range parts {
 		if catalog.PartTier(p.ID) == tier {
 			pick = append(pick, slices.Repeat([]catalog.ResourceID{p.ID}, p.Weight)...)
 		}
@@ -96,6 +99,9 @@ func (w *World) searchWreckLocked(ps *PlayerSession, inst *SystemInstance, stats
 			w.pushEvent(ps, "info", "You have searched the whole wreck. There was no part in it.")
 		}
 		wr.Search, wr.Part, found = false, "", true
+		if wr.Origin == "drone" {
+			w.traceLocked(ps, inst.State.Star.ID, catalog.Hunters.Traces)
+		}
 	}
 	if !began && !found {
 		return
@@ -145,18 +151,18 @@ func (w *World) fadeWrecksLocked(inst *SystemInstance) {
 
 // saveCargoLocked sends a share of the cargo of a ship that is lost to the pilot's warehouse at Cradle, but never
 // relics or Hive cores. What they carry for a job is saved too: they still owe all of it, as if they had sold it.
-func (w *World) saveCargoLocked(ps *PlayerSession) {
+func (w *World) saveCargoLocked(ps *PlayerSession, cargo map[catalog.ResourceID]int) {
 	share := ps.bonus("cargoSaved")
 	if share == 0 {
 		return
 	}
-	p, units := &ps.Player, 0
-	for _, rid := range slices.Sorted(maps.Keys(p.Cargo)) {
-		n := p.Cargo[rid] * share / 100
+	units := 0
+	for _, rid := range slices.Sorted(maps.Keys(cargo)) {
+		n := cargo[rid] * share / 100
 		if n <= 0 || rid == catalog.ResourceRelic || rid == catalog.ResourceHiveCore {
 			continue
 		}
-		takeGoods(p.Cargo, rid, n)
+		takeGoods(cargo, rid, n)
 		ps.addToWarehouse(catalog.CoreHomeSystemID, rid, n)
 		units += n
 	}

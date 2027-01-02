@@ -53,11 +53,10 @@ export function hazardWarning(snap: SimStateSnapshot, star: StarSystemDef): stri
   if (better) return `${danger} A tier ${ROMAN[better.tier]} shield would do.`;
   const best = Math.max(...parts('shield').map((m) => m.hazardRating ?? 0));
   const wards = (rating: number) => parts('ward').find((m) => rating + m.hazardRating! >= need);
-  const fits = wards(hull + best);
+  const fits = wards(hull + best)!;
   const over = best + HULLS.meridian.innateHazardRating;
   const less = over >= need ? null : wards(over)!;
   const meridian = `a Meridian with a tier III shield${less ? ` and a ${less.name}` : ''}`;
-  if (!fits) return `${danger} Only ${meridian} can live there.`;
   // It needs less than other small ships do, and what a ship needs less of is closer to home.
   const also = less === fits ? '' : ` So would ${meridian}.`;
   return `${danger} ${shield < best ? 'A tier III shield and a' : 'A'} ${fits.name} in one of its bays would do.${also}`;

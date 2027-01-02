@@ -197,19 +197,21 @@ func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus fl
 			// A recalled ship still gets home when its upkeep cannot be paid.
 			if ship.Role == role && (paid || ship.State == "recalled") {
 				repairEscort(ship, dt)
-				w.stepAutomatedShipMacroLocked(ps, ship, dt, refineBonus)
+				if work := workCaptain(ps, ship, dt); work > 0 {
+					w.stepAutomatedShipMacroLocked(ps, ship, work, refineBonus)
+				}
 			}
 		}
 	}
 }
 
 // legSecondsLocked is how long an AI ship takes from one system to another.
-func (w *World) legSecondsLocked(ps *PlayerSession, a, b catalog.StarSystemDef) float64 {
+func (w *World) legSecondsLocked(ps *PlayerSession, ship *catalog.AutomatedShip, a, b catalog.StarSystemDef) float64 {
 	r, relayMult := catalog.Rules.Fleet, 1.0
 	if w.isRelayLinkedLocked(ps.ID, a.ID, b.ID) {
 		relayMult = r.HaulerRelayMult
 	}
-	return math.Max(r.HaulerLegMinSec, math.Round((r.HaulerLegBaseSec+starDist(a, b)*r.HaulerLegPerLYSec)*relayMult*ps.effect("haulTime")))
+	return math.Max(r.HaulerLegMinSec, math.Round((r.HaulerLegBaseSec+starDist(a, b)*r.HaulerLegPerLYSec)*relayMult*ps.effect("haulTime")*(1-ps.captainOf(ship.ID).Strong(catalog.StrengthQuick))))
 }
 
 // isRecalled reports whether an AI ship is out of work: on its way home for good, or waiting there.
@@ -233,7 +235,7 @@ func (w *World) recallLocked(ps *PlayerSession, ship *catalog.AutomatedShip) {
 	away := ship.Role != catalog.RoleHauler || ship.State == "transit_out" || ship.State == "loading"
 	left := legLeft(ship)
 	if away && ship.HomeSystemID != ship.TargetSystemID {
-		left += w.legSecondsLocked(ps, w.stars[ship.TargetSystemID], w.stars[ship.HomeSystemID])
+		left += w.legSecondsLocked(ps, ship, w.stars[ship.TargetSystemID], w.stars[ship.HomeSystemID])
 	}
 	ship.State, ship.CycleProgress, ship.CycleDuration = "parked", 0, left
 	if left > 0 {
@@ -273,7 +275,7 @@ func (w *World) rerouteLocked(ps *PlayerSession, ship *catalog.AutomatedShip, ho
 		}
 	}
 	if at != to {
-		left += w.legSecondsLocked(ps, w.stars[at], w.stars[to])
+		left += w.legSecondsLocked(ps, ship, w.stars[at], w.stars[to])
 	} else if left == 0 { // it is there already
 		state, left = "loading", haulerLoadSec
 		if laden {
@@ -346,7 +348,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 			iters++
 			if ship.State == "mining" {
 				ship.CycleDuration = minerCycleSec // some old saves hold a shorter one
-				phaseSec := minerCycleSec / math.Max(0.1, refineBonus)
+				phaseSec := minerCycleSec / math.Max(0.1, refineBonus*(1+ps.captainOf(ship.ID).Strong(catalog.StrengthQuick)))
 				timeToFinish := math.Max(0, (1-ship.CycleProgress)*phaseSec)
 				if remainingDt+cycleEps < timeToFinish {
 					ship.CycleProgress = math.Min(1, ship.CycleProgress+remainingDt/phaseSec)
@@ -405,7 +407,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 		}
 
 	case catalog.RoleHauler:
-		legSeconds := w.legSecondsLocked(ps, starA, starB)
+		legSeconds := w.legSecondsLocked(ps, ship, starA, starB)
 
 		if ship.State == "idle" || ship.State == "mining" || ship.State == "patrolling" {
 			ship.State = "loading"
@@ -812,7 +814,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, pilots []*Play
 				bestDist := math.MaxFloat64
 				for idx := range sys.Drones {
 					dr := &sys.Drones[idx]
-					if dr.Hull <= 0 || dr.Covered {
+					if dr.Hull <= 0 || dr.Covered || dr.Sealed {
 						continue
 					}
 					dAnchor := math.Hypot(dr.X-anchorX, dr.Y-anchorY)

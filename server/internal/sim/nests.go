@@ -171,11 +171,15 @@ func (w *World) helpStrengthLocked(n *hiveNest) float64 {
 
 // nestHarmLocked is how many times as hard the drones of a nest that is awake hit a pilot, by the ship they fly.
 func (w *World) nestHarmLocked(ps *PlayerSession) float64 {
-	if strengthOf(ps) <= float64(catalog.Encounters.Nest.Pilots) {
+	return w.nestHarmTo(ps.CurrentSystemID, ps.Player.HullID)
+}
+
+func (w *World) nestHarmTo(sysID string, hull catalog.HullID) float64 {
+	if catalog.Hulls[hull].Pilots <= float64(catalog.Encounters.Nest.Pilots) {
 		return 1
 	}
-	if n := w.nestInLocked(ps.CurrentSystemID); n != nil && n.awake() {
-		return cmp.Or(catalog.Encounters.Nest.Levels[n.Level-1].BigShipHarm[ps.Player.HullID], 1)
+	if n := w.nestInLocked(sysID); n != nil && n.awake() {
+		return cmp.Or(catalog.Encounters.Nest.Levels[n.Level-1].BigShipHarm[hull], 1)
 	}
 	return 1
 }
@@ -198,7 +202,7 @@ func (w *World) nestsKnownLocked(ps *PlayerSession) []catalog.HiveNest {
 		}
 		view := n.HiveNest
 		view.SecLeft, view.NextWaveIn = math.Ceil(view.SecLeft), math.Ceil(view.NextWaveIn)
-		view.Hull, view.Helpers, view.DamageDone = math.Ceil(view.Hull), n.helpers(), math.Floor(n.damage[ps.ID])
+		view.Hull, view.Helpers, view.DamageDone = math.Ceil(view.Hull), n.helpers(), math.Floor(w.countedLocked(n.damage, ps, n.DamageNeed))
 		out = append(out, view)
 	}
 	return out
@@ -416,12 +420,10 @@ func (w *World) beatNestLocked(n *hiveNest) {
 		dealt float64
 	}
 	var by []helper
-	for id, dealt := range n.damage {
-		if ps := w.players[id]; ps != nil && dealt >= n.DamageNeed {
-			ps.did("nests")
-			w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("The Hive carrier is destroyed! You earn %d Hive core%s", level.Cores, plural(level.Cores)))
-			by = append(by, helper{ps.Callsign, dealt})
-		}
+	for _, ps := range w.earnedLocked(n.damage, n.DamageNeed, catalog.Rules.Wing.LeastShare) {
+		ps.did("nests")
+		w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("The Hive carrier is destroyed! You earn %d Hive core%s", level.Cores, plural(level.Cores)))
+		by = append(by, helper{ps.Callsign, n.damage[ps.ID]})
 	}
 	slices.SortFunc(by, func(a, b helper) int { return cmp.Or(cmp.Compare(b.dealt, a.dealt), cmp.Compare(a.name, b.name)) })
 	names := make([]string, 0, 3)

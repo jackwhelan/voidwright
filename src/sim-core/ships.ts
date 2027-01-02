@@ -14,10 +14,13 @@ export function corePart(ship: Pick<Ship, 'core'>, slot: CoreSlot): ModuleDef {
   return MODULES[ship.core[slot] ?? ''] ?? MODULES[`${slot}_t1`];
 }
 
+/** The most hazard a system can have, and a ship can be rated for. */
+export const WORST_HAZARD = 5;
+
 /** The shield, the hull and the best ward together. Further wards add nothing. */
 export function hazardRating(ship: Pick<Ship, 'chassis' | 'core' | 'bays'>): number {
   const ward = Math.max(0, ...modulesOf(ship.bays, 'ward').map((m) => m.hazardRating!));
-  return (corePart(ship, 'shield').hazardRating ?? 0) + (HULLS[ship.chassis] ?? HULLS.vesper).innateHazardRating + ward;
+  return Math.min(WORST_HAZARD, (corePart(ship, 'shield').hazardRating ?? 0) + (HULLS[ship.chassis] ?? HULLS.vesper).innateHazardRating + ward);
 }
 
 export function modulesOf(places: readonly string[], slot: SlotType): ModuleDef[] {

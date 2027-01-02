@@ -20,7 +20,7 @@ Neither can mine. Both can salvage wrecks.
 
 ## Building one
 
-You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Deep Wards.
+You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Voidglass Wards.
 
 1. Add a **Dry dock** to a [station](stations.md#parts) of yours. It costs 25,000 cr and 60 Titan Alloy, and draws 4 power.
 2. Dock there, open **Ship**, then **Big ships**, and press **Lay the keel**. It is free. A Dry Dock builds one ship at a time.
@@ -42,10 +42,10 @@ You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **
 | Armour | Everything else | 5.4 h |
 | Launch | – | 1.8 h |
 
-That is 36 hours in all, and a quarter less with a City of yours in the same system.
+That is 36 hours in all, a quarter less with a City of yours in the same system, and half with an [Orbital Berth](colonies.md#the-orbital-berth). The screen shows the time it will really take.
 
 - **Friends can help.** Tick **Other pilots may bring parts**. Anyone in the system can then tap the ship and give what it lacks. Their names stay on it.
-- **Take Down** gives every part back to your warehouse. The time is lost.
+- **Take it down** costs you the time and a quarter of each kind of part. The button says how many before you confirm. The rest goes to your warehouse there.
 - If the station is taken apart, the ship is still finished where it is.
 - You can have 4 cruisers, with those being built.
 
@@ -71,14 +71,14 @@ Leave the station, then press **Helm** (`F` on a computer).
 
 | Control | Phone | Computer |
 |---|---|---|
-| Course | Push the left stick. Let go, and the ship keeps its course | `W` `A` `S` `D` |
-| Stop | **Stop** | `X`, or the button |
+| Course | Push the left stick. Let go, and the ship slows down and stops | `W` `A` `S` `D` |
+| Get away in a small ship | **Launch**, if one is in the hangar | The same button |
 | Pick a target | Tap a drone. The guns turn to it by themselves, and then to the next one that hunts you | Click it |
 | Fire | Hold **Fire**, or aim by hand with the right stick | Hold the left button |
 | Brace | **Brace** | `1` |
 
 - The ship and its guns turn slowly. The amber arrow shows the course you set. The faint line shows where the guns point, and they fire only once they are lined up.
-- **Bracing** halves the damage that drones do for 6 seconds. Your guns are silent meanwhile, and you can brace again 30 seconds later.
+- **Bracing** halves the damage that drones do for 6 seconds. Meanwhile you cannot fire. Guns that shoot by themselves go on: the small ones along the hull, and the batteries, slowly, at the drone they follow. You can brace again 30 seconds later.
 - Batteries are made for big targets. Smaller drones, which are all but Sentinels and carriers, take only 35% of the damage.
 - Small guns along the hull shoot mines and small drones that come close, by themselves.
 - **Leave helm** stops the ship. Its batteries are silent while nobody is at the helm, unless you gave an order to attack. Left alone in the Deep Void, it is lost within minutes.
@@ -91,12 +91,23 @@ Leave the station, then press **Helm** (`F` on a computer).
 
 ## It stays where you leave it
 
-Small ships can be boarded at any shipyard. A cruiser is somewhere. When you change to another ship, it waits there with its fuel and hold, and nothing harms it.
+Small ships can be boarded at any shipyard. A cruiser is somewhere. When you change to another ship, it waits there with its fuel and hold. Nothing harms it, unless you leave it in the middle of a fight.
 
 - To board it, dock at the station where it is moored, or fly up to it in open space. Tap it for the button. If that station has closed to other pilots, fly up to your ship there.
 - The [map](travel.md) marks the system, and **Your ships** in the Shipyard names it.
-- You cannot leave or board one in the middle of a fight. Changing ships calls off a jump that is charging.
+- You cannot board one in the middle of a fight, but you can [leave](#leaving-in-a-fight). Changing ships calls off a jump that is charging.
 - You cannot take a Heavy Hold out of a waiting cruiser while its goods need the room.
+
+## Leaving in a fight
+
+If a fight goes badly, press **Launch** at the helm, or open **Deck**, and get away in a small ship from the hangar. A [Snare](combat.md#drones) holds that ship too while you are near it. Check first that it can survive the system's [hazard](travel.md#hazards).
+
+- **The big ship stays in the fight.** It lies still, its shield does not come back, and only the small guns along its hull shoot. The drones go on at it, even if you jump away or go offline, until it is crippled.
+- It is safe again once no drone has seen it for 15 seconds. So you can also turn around and beat them, alone or with friends.
+- You can board it again when the attack is over. Its name and a red bar show how much hull is left.
+- Guests aboard are launched in their own ships.
+
+In the Core, nothing harms a ship you leave.
 
 ## Losing one
 
@@ -116,7 +127,7 @@ If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**, wh
 Press **Deck** while you fly it.
 
 - **Workshop.** It has a Refinery and an Assembly Plant, as fast as those of a station and without tax. They go on while you fly. What they make goes into your hold, or to the warehouse in the system you are in if there is no room. Nothing is handed over during a jump.
-- **Hangar.** It carries one small ship, which is repaired on the way once you know [Hangar Decks](research.md#shipwright). The one you came in goes aboard by itself. To take another, dock at a shipyard, tap it in the **Shipyard** and press **Put it in the Caravan’s hangar**. **Launch** it to fly on by yourself. The Caravan waits.
+- **Hangar.** It carries one small ship, which is repaired on the way once you know [Hangar Decks](research.md#shipwright). The one you came in goes aboard by itself. To take another, dock at a shipyard, tap it in the **Shipyard** and press **Put it in the Caravan’s hangar**. If another ship is inside, the game asks before it takes that one out. **Launch** it to fly on by yourself. The Caravan waits.
 - **Two docks for friends** on a server. On the **Deck**, choose who may dock: **Everyone**, [**Friends**](multiplayer.md#friends) or **Only invited**. You can always invite single pilots who are in the same system. They tap your ship and press **Dock Aboard**.
 
 Guests jump along with you, even while they are offline, and nothing can harm them. Their hull is repaired for free, they may use the workshop without tax, and they can fill their tank from yours until a quarter of it is left. They can undock whenever you are not in a jump. To free a dock, open **Deck** on the **Ship** tab and press **Send off** beside a guest, even one who is offline. They then wait there in their own ship, and need a new invitation to come back. It does not work in a fight, nor where their ship would not survive. If the Caravan is beaten or you leave it, they are launched beside it.

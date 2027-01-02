@@ -1,5 +1,6 @@
 /** What the crew screens show. The rules are in server/internal/planet/crew.go and cave.go. */
 import data from '../../server/internal/catalog/data/expeditions.json';
+import LIVES from '../../server/internal/catalog/data/lives.json';
 import { RESOURCES } from './catalog';
 import type { Expedition } from './expedition';
 import type { Terrain } from './planets';
@@ -14,6 +15,17 @@ export interface CrewMember {
   trips: number;
   skill: number; // 1 to 3
   hurt?: boolean;
+  /** Further habits. */
+  more?: string[];
+  friends?: { id: number; name: string }[];
+  /** What happened to them, oldest first. */
+  log?: { text: string; big?: boolean }[];
+  wish?: string;
+  /** The system they come from, and the colony there, if they wish to see it again. */
+  wishAt?: string;
+  wishHome?: string;
+  wishDone?: boolean;
+  mourns?: boolean;
 }
 export interface CrewMemberView extends CrewMember {
   restMin: number;
@@ -23,6 +35,7 @@ export interface CrewPack {
   crew: number[];
   items: Record<string, number>;
   goal: string;
+  boat?: number;
 }
 export interface CrewView {
   members: CrewMemberView[];
@@ -33,6 +46,8 @@ export interface CrewView {
   gear: Record<string, number>;
   last: CrewPack | null;
   memorial: string[] | null;
+  /** The ships in the hangar that can take a crew down. */
+  boats?: { shipId: number; slots: number; speed: number }[];
 }
 export interface CaveView {
   kind: string;
@@ -89,13 +104,21 @@ export function fit(e: Expedition, role?: string): CrewMember | undefined {
 /** The choices a crew has at a place, which come after those a rover has. */
 export const crewChoices = (site: string): CrewChoice[] => CREW_PLACES[site]?.choices ?? (EXTRA[site] ? [EXTRA[site]] : []);
 
+/** All habits of somebody, their own first. */
+export const habitsOf = (m: CrewMember) => [m.habit, ...(m.more ?? [])].flatMap((id) => CREW_HABITS[id] ?? []);
+
+/** Whether two friends are along, both on their feet. */
+export const friendsAlong = (crew: readonly CrewMember[]): boolean =>
+  crew.some((m) => !m.hurt && m.friends?.some((f) => crew.some((o) => o.id === f.id && !o.hurt)));
+
 /** In percent. */
 export function crewOdds(e: Expedition, c: CrewChoice): number {
   if (c.odds >= 100) return 100;
-  let odds = c.odds + (e.crew ?? []).reduce((n, m) => n + (CREW_HABITS[m.habit]?.odds ?? 0), 0);
+  let odds = c.odds + (e.crew ?? []).flatMap(habitsOf).reduce((n, h) => n + (h.odds ?? 0), 0);
   const m = fit(e, c.role);
   if (m) odds += CREW.roleOdds + CREW.skillOdds * m.skill;
   if (c.danger && fit(e, 'guard')) odds += CREW.guardOdds;
+  if (friendsAlong(e.crew ?? [])) odds += LIVES.friendOdds;
   return Math.min(CREW.mostOdds, odds);
 }
 

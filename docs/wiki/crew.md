@@ -2,7 +2,7 @@
 
 A rover goes alone and comes back in a few minutes. A crew stays out longer, carries more, camps, goes underground, and can do things at a site that no machine can. It costs credits and supplies, and people can get hurt.
 
-You need nothing but credits to begin: no research, no special ship.
+You need nothing but credits to begin: no research, no special ship. From a Haven or a Leviathan you can also [send a crew in a small ship](capital-ships.md#sending-a-crew-down): they work by themselves while you fly on, and the rules for leaving them are easier.
 
 | | Rover | Crew |
 |---|---|---|
@@ -51,6 +51,51 @@ After **4 trips** somebody reaches skill 2, and after **12 trips** skill 3. Each
 | Writes everything down | 1 more Survey Data for a goal you reach |
 | Talks without pause | 3 less air underground, and 5 more power from each camp |
 | Never without the lucky coin | 3% better odds in every choice |
+
+Somebody can get more habits later, from a [wish](#wishes) or from a [friend](#friends) who died.
+
+## Their lives
+
+Open **Empire → Crew** and tap somebody to read who they are: their habits, friends and wish, and up to 12 lines about what they have been through. You need to do nothing for any of it. There is no pay, no mood and no quarrel, and nothing is lost if you never look.
+
+What they want to tell you comes as a [message](people.md#messages-from-your-crew-and-captains).
+
+### Wishes
+
+After their **third trip**, somebody tells you one thing they would like. There is no time limit, and everybody wishes for something else.
+
+| Wish | Comes true when |
+|---|---|
+| Stand on an ocean world | They come home from a trip to an Ocean World |
+| Walk on a garden world | They come home from a trip to a Garden World |
+| Cook on a volcano | They come home from a trip to a Volcanic World |
+| Walk on snow | They come home from a trip to a Cryo-Crust planet |
+| Touch the bottom of something | They reach the lowest level of a [way down](#underground) |
+| Carry a relic | They bring a relic home from a trip |
+| See a black hole | You fly to a [black hole](travel.md#black-holes) with them aboard |
+| Go home | You fly to the system they come from. Their page names it |
+| See past the edge of the map | You fly 200 light years or more from Cradle with them aboard |
+
+A wish that comes true gives them a **second habit**, always one without a bad side.
+
+### Friends
+
+Two people who came home from **three trips together** are friends from then on. While two friends who are not hurt are on a trip, **every choice has 5% better odds**. It counts once, however many friends are along. The card for packing tells you when friends go together.
+
+If somebody dies, their friends **rest for 2 days**. Each takes over the habit of the one who is gone, and one of them asks you what should be written on the memorial.
+
+### Settling down
+
+After **20 trips**, somebody may ask to live in the biggest colony of yours that has room.
+
+- Say yes, and they leave the crew and live there by name. The [morale](colonies.md#morale) of that colony rests **2 higher** for each of them, and at most 3 can live in one colony. Now and then they write.
+- Say no, and they stay, without hard feelings. They may ask again 10 trips later.
+
+If you lose the colony, they get out in time and tell you so.
+
+### A ship of their own
+
+Somebody with **skill 3** can become the [captain](fleet.md#captains) of one of your AI ships, as a veteran from the first day. Press **Give them an AI ship** on their page. This makes room in your crew, and they can come back whenever there is room again.
 
 ## Packing
 
@@ -114,7 +159,7 @@ Somebody who is hurt can't use their role until they are healed. A medical kit h
 | Somebody healthy, with a Medic who is not hurt or a medical kit along | 1 in 100 |
 | Somebody who is hurt already | 6 in 100 |
 
-So bring people home when they are hurt. The dead leave your crew for good, and their names stay on your memorial. Running out of power or air, a wrecked rover or a lost ship never kills anyone.
+So bring people home when they are hurt. The dead leave your crew for good, their [friends](#friends) grieve, and their names stay on your memorial. Running out of power or air, a wrecked rover or a lost ship never kills anyone.
 
 ### Camps
 

@@ -92,7 +92,7 @@ func (w *World) callEscortLocked(ps *PlayerSession, raw json.RawMessage) *CmdErr
 		from = ship.HomeSystemID
 	}
 	if from != ps.CurrentSystemID {
-		left += w.legSecondsLocked(ps, w.stars[from], w.stars[ps.CurrentSystemID])
+		left += w.legSecondsLocked(ps, ship, w.stars[from], w.stars[ps.CurrentSystemID])
 	}
 	if left == 0 {
 		joinWing(ps, ship)
@@ -137,7 +137,7 @@ func wingTarget(ps *PlayerSession, sys *catalog.ActiveSystemState, ship *catalog
 	for i := range sys.Drones {
 		dr := &sys.Drones[i]
 		hx, hy := nearestOnHull(p, dr.X, dr.Y)
-		if dr.Hull <= 0 || dr.Covered || math.Hypot(hx-dr.X, hy-dr.Y) > catalog.Rules.Fleet.WingReach {
+		if dr.Hull <= 0 || closedTo(ps, dr) || math.Hypot(hx-dr.X, hy-dr.Y) > catalog.Rules.Fleet.WingReach {
 			continue
 		}
 		if dr.ID == chosen {
@@ -231,10 +231,15 @@ func (w *World) hitWingLocked(ps *PlayerSession, ax, ay, bx, by, reach, damage f
 		}
 		hit = true
 		before := ship.Damage
-		ship.Damage, ship.HitDelay = before+damage/r.WingHull, r.WingRestSec
+		ship.Damage, ship.HitDelay = before+damage/(r.WingHull*(1+ps.captainOf(ship.ID).Strong(catalog.StrengthTough))), r.WingRestSec
 		if ship.Damage >= 1 {
-			w.pushEvent(ps, "danger", fmt.Sprintf("%s was destroyed.", ship.Name))
+			said := ship.Name + " was destroyed."
+			if c := ps.captainOf(ship.ID); c != nil {
+				said += " " + c.Name + " got out, and waits for your next AI ship."
+			}
+			w.pushEvent(ps, "danger", said)
 			ps.FleetShips, ps.Dirty = slices.Delete(ps.FleetShips, i, i+1), true
+			w.manShipsLocked(ps)
 		} else if before < wingWarnAt && ship.Damage >= wingWarnAt {
 			w.pushEvent(ps, "warn", fmt.Sprintf("%s is badly damaged. Call it home to save it.", ship.Name))
 		}

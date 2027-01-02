@@ -5,6 +5,7 @@
 
 import type { DroneVariant } from './drones';
 import type { CrewView } from './crew';
+import type { Captain, Letter, Settler } from './lives';
 import type { Expedition, PlanetInfo, SurfaceView, SurveyFocus } from './expedition';
 import type { VaultAction } from './planets';
 
@@ -326,6 +327,70 @@ export interface DroneBeam {
   secLeft: number;
 }
 
+/** What others see of a named hunter. */
+export interface HunterMark {
+  look: string;
+  scar?: boolean;
+  /** Hard to see. */
+  veil?: boolean;
+  /** About to charge, and then charging. */
+  glow?: boolean;
+  rush?: boolean;
+  /** Out of breath or stunned. */
+  still?: boolean;
+  /** Was just hit where it hurts. */
+  weak?: boolean;
+  flees?: boolean;
+}
+
+/** A named hunter as this pilot knows it. */
+export interface HunterView {
+  id: string;
+  name: string;
+  /** Empty until they know. */
+  look: string;
+  hazard: number;
+  state: 'roams' | 'lair' | 'gone';
+  /** The middle of its region. */
+  aroundId: string;
+  traces: number;
+  /** They did their part in its first fight. */
+  fought?: boolean;
+  /** Those they know of. */
+  habits: string[];
+  weakness?: string;
+  /** Where it is, once they know. */
+  systemId?: string;
+  x: number;
+  y: number;
+  scarBy?: string[];
+  /** It is awake where they are. */
+  fights?: boolean;
+  /** Share of its hull. */
+  hull: number;
+  /** Of what earns a share in this fight, up to 1. */
+  part: number;
+  /** They have earned it. */
+  sure?: boolean;
+  backSec?: number;
+}
+
+export interface Trophy {
+  name: string;
+  look: string;
+  hazard: number;
+  ship: HullId;
+  atMs: number;
+}
+
+export interface HuntView {
+  /** They have opened the page. */
+  seen: boolean;
+  /** None until they hear of them. */
+  hunters: HunterView[];
+  trophies: Trophy[];
+}
+
 export interface DroneEntity {
   id: string;
   name: string;
@@ -370,6 +435,10 @@ export interface DroneEntity {
   callId?: string;
   /** Part of a stronghold that can't be harmed until others are gone. */
   covered?: boolean;
+  /** It is a named hunter, or the image of one. */
+  hunter?: HunterMark;
+  /** Its shield lets through only what a capital ship shoots, until it breaks. */
+  sealed?: boolean;
   /** By a Hive carrier or stronghold. There is nothing to salvage. */
   launched?: boolean;
 }
@@ -444,6 +513,10 @@ export interface Stronghold {
   helpers: number;
   damageDone: number;
   damageNeed: number;
+  /** More drones come, as only one pilot fights. Missing from older servers. */
+  alone?: boolean;
+  /** The player's part of the reward as it stands, from 0 to 1. Missing from older servers. */
+  share?: number;
 }
 
 /** A Hive nest as the player sees it. */
@@ -853,6 +926,8 @@ export interface Ship {
   place?: ShipPlace;
   /** The ships in its hangar, the last one to come in at the end. */
   carries?: number[];
+  /** Down on a planet with a crew, or on its way. */
+  away?: boolean;
   /** Hired for a heavy ship. */
   crew?: number;
   /** Beaten, and of no use until it is repaired. */
@@ -871,6 +946,8 @@ export interface ShipPlace {
   angle: number;
   fuel: number;
   cargo: Partial<Record<ResourceId, number>>;
+  /** While it is still in the fight that its pilot left. */
+  fight?: { left: number; shield: number; maxHull: number };
 }
 
 /** A heavy ship without its pilot, as everyone in the system sees it. */
@@ -900,6 +977,8 @@ export interface Vessel {
   mounts: string[];
   bays: string[];
   crippled?: boolean;
+  /** The share of its hull that is left, while it is under attack. */
+  hull?: number;
   /** Only of a ship being built. */
   siteId?: number;
   stage?: number;
@@ -1002,6 +1081,8 @@ export interface PlayerState {
     fuelFrom?: RelayFuelSource;
   } | null;
   jumpTransit: JumpTransitState | null;
+  /** The small ship that flies a crew between the big one and a planet. */
+  boat?: { hullId: HullId; x: number; y: number; angle: number } | null;
   emergenceFlash: number;
   hazardDamageRate: number;
   /** Where the risk was built up. */
@@ -1138,6 +1219,8 @@ export interface OutpostState {
   short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
   delivery?: { own: boolean; buy: boolean; keep: number };
   morale: number; // 0..100
+  /** How many from the owner's crew live there. */
+  settled?: number;
   boostPercent: number; // a temporary change in output
   boostSec: number;
   eventCount: number;
@@ -1282,7 +1365,8 @@ export type ResearchId =
   | 'signal_triangulation'
   | 'survey_probes'
   | 'anomaly_mapping'
-  | 'deep_wards'
+  | 'voidglass_wards'
+  | 'neutronium_wards'
   | 'quiet_running'
   | 'precursor_overdrive'
   | 'target_analysis'
@@ -1605,7 +1689,7 @@ export interface BlueprintCopy {
 
 export interface ChatMessage {
   id: string;
-  channel: 'system' | 'global';
+  channel: 'system' | 'global' | 'wing';
   systemId: string;
   fromPlayerId: string;
   fromCallsign: string;
@@ -1654,6 +1738,12 @@ export interface MultiplayerSnapshotExt {
   friendAsks?: Friend[];
   /** Looks offline to friends. */
   hideWhere?: boolean;
+  /** Who flies with this pilot. Missing if nobody does. */
+  wing?: Wing;
+  /** What others wrote in wings that this pilot left in the last half hour, to report. */
+  wingPast?: ChatMessage[];
+  /** Who asks this pilot to fly along. Missing on a server older than wings. */
+  wingAsks?: WingAsk[];
   /** Has no password, so can only read what others write. Missing on an older server, like the next three. */
   guest?: boolean;
   /** Has to accept the rules before writing or naming anything. */
@@ -1667,6 +1757,57 @@ export interface MultiplayerSnapshotExt {
   push?: boolean;
   /** Until when a new guest can give others nothing. Missing for everyone else. */
   giftsFromMs?: number;
+}
+
+/** The part of it that wings need. */
+export type WingView = Pick<MultiplayerSnapshotExt, 'playerId' | 'callsign' | 'peers' | 'wing' | 'wingAsks' | 'friends' | 'blocked'>;
+
+export type WingCallKind = 'help' | 'target' | 'wait' | 'dock' | 'go' | 'thanks';
+
+/** Up to six pilots who fly together. The server never saves them. */
+export interface Wing {
+  id: string;
+  leaderId: string;
+  /** The longest in it first. */
+  members: WingMember[];
+  /** Where whoever leads is going, a system ID. */
+  course?: string;
+  calls: WingCall[];
+  /** Only what was said since this pilot joined. */
+  chat: ChatMessage[];
+}
+
+export interface WingMember {
+  playerId: string;
+  callsign: string;
+  online: boolean;
+  systemId: string;
+  hullId: HullId;
+  /** From 0 to 1, like the shield. */
+  hull: number;
+  shield: number;
+  /** The system they are jumping to. */
+  jumpTo?: string;
+  docked?: boolean;
+  fighting?: boolean;
+  follows?: boolean;
+  /** Why somebody who follows does not jump yet. */
+  waits?: 'docked' | 'fight' | 'ground';
+}
+
+export interface WingCall {
+  n: number;
+  playerId: string;
+  call: WingCallKind;
+  systemId: string;
+  targetId?: string;
+}
+
+export interface WingAsk {
+  playerId: string;
+  callsign: string;
+  /** Who else is in the wing. */
+  with: string[];
 }
 
 /** A message from the operator that the player has not read yet, oldest first. */
@@ -1818,6 +1959,8 @@ export interface SimStateSnapshot {
   ahead?: AheadNote[];
   /** Comets and supernovas, and what they left. Older servers don't send it. */
   sky?: SkyView;
+  /** The named hunters of the Hive. Older servers don't send it. */
+  hunt?: HuntView;
   /** Of the current system. */
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
@@ -1835,9 +1978,19 @@ export interface SimStateSnapshot {
   hauls?: HaulView;
   /** How far the pilot is with each person who writes. Missing on a server older than them. */
   stories?: Record<string, StoryView>;
+  /** Of the AI ships, and those who wait for one. This and the next three are missing on a server older than captains. */
+  captains?: Captain[];
+  /** Credits an hour for all AI ships. */
+  fleetUpkeep?: number;
+  /** From the crew and captains, oldest first. */
+  letters?: Letter[];
+  /** Those of the crew who live in the player's colonies now. */
+  crewSettled?: Settler[];
   /** The very rare veins the player knows of. Older servers do not send them. */
   readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
+  /** In solo, the pilots that the test tool brings. */
+  testWing?: WingView;
   /** In solo, the stations that the game runs. Online they are in `multiplayer.sharedStructures`. */
   gameStations?: SharedModularStructure[];
 }
@@ -1864,6 +2017,8 @@ export type SimCommand =
   | { type: 'REPAIR_RELAY' }
   /** Marks the news of the event in the sky as read. */
   | { type: 'READ_SKY' }
+  /** Marks the page about hunters as read. */
+  | { type: 'READ_HUNTERS' }
   | { type: 'TAKE_SETTLERS' }
   | { type: 'GIVE_SUPPLIES'; resourceId: ResourceId }
   | { type: 'PLACE_PROBE' }
@@ -1915,9 +2070,9 @@ export type SimCommand =
   /** Keeps a layout under a name, in place of the build of that name for the same chassis. */
   | ({ type: 'SAVE_BUILD' } & Build)
   | { type: 'DELETE_BUILD'; chassis: HullId; name: string }
-  | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
+  | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean; /** The ship to take out of a full hangar. */ out?: number }
   /** Puts a small ship in the hangar of the one flown, at a shipyard. */
-  | { type: 'STOW_SHIP'; shipId: number }
+  | { type: 'STOW_SHIP'; shipId: number; out?: number }
   | { type: 'EQUIP_MODULE'; moduleId: string }
   | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }
   | { type: 'EQUIP_HULL'; hullId: HullId }
@@ -1961,7 +2116,9 @@ export type SimCommand =
   | { type: 'HOLD_COUNCIL'; outpostId: string; choices: number[] }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
-  | { type: 'START_EXPEDITION'; planetId: string; hex: number; crew?: number[]; items?: Record<string, number>; goal?: string }
+  | { type: 'START_EXPEDITION'; planetId: string; hex: number; crew?: number[]; items?: Record<string, number>; goal?: string; /** The ship from the hangar that takes them. */ boat?: number }
+  /** Has a crew with a ship of its own work by itself, or wait for orders. */
+  | { type: 'CREW_ALONE'; on: boolean }
   | { type: 'HIRE_CREW' | 'DISMISS_CREW'; crewId: number }
   | { type: 'USE_ITEM'; item: string }
   | { type: 'MOVE_LANDER' }
@@ -1993,6 +2150,10 @@ export type SimCommand =
   | { type: 'TOGGLE_PAUSE' }
   | { type: 'READ_STORY'; person: string; chapter: number }
   | { type: 'ANSWER_STORY'; person: string; chapter: number; answer: number }
+  | { type: 'READ_LETTER'; id: number }
+  | { type: 'ANSWER_LETTER'; id: number; answer: number }
+  /** Puts somebody from the crew in command of an AI ship, or brings them back to the crew with no ship. */
+  | { type: 'CREW_CAPTAIN'; crewId: number; shipId: string }
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
@@ -2099,10 +2260,10 @@ export interface StoryView {
   unread?: boolean;
 }
 
-export type TestTool = 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
+export type TestTool = 'named' | 'trace' | 'wing' | 'comet' | 'nova' | 'skyskip' | 'skypart' | 'skyturn' | 'story' | 'word' | 'oldhands' | 'wish' | 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'snare' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'empire' | 'port' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold' | 'wreck' | 'loseship' | 'fortify';
 
 export type MultiplayerCommand =
-  | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
+  | { type: 'SEND_CHAT'; channel: ChatMessage['channel']; text: string }
   | { type: 'REPORT_CHAT'; messageId: string; reason: ReportReason }
   | { type: 'REPORT'; kind: NameKind; id: string; reason: ReportReason }
   | { type: 'ACCEPT_RULES'; version: number }
@@ -2112,6 +2273,16 @@ export type MultiplayerCommand =
   | { type: 'ANSWER_FRIEND'; playerId: string; yes: boolean }
   | { type: 'DROP_FRIEND'; playerId: string }
   | { type: 'HIDE_WHERE'; on: boolean }
+  | { type: 'ASK_WING'; playerId: string }
+  | { type: 'ANSWER_WING'; playerId: string; yes: boolean }
+  | { type: 'LEAVE_WING' }
+  | { type: 'DROP_FROM_WING'; playerId: string }
+  | { type: 'LEAD_WING'; playerId: string }
+  /** Jump when the leader does. */
+  | { type: 'FOLLOW_WING'; on: boolean }
+  /** The stops to where the leader is going, for the others to see. */
+  | { type: 'WING_COURSE'; route: string[] }
+  | { type: 'WING_CALL'; call: WingCallKind; /** The selected one if missing. */ targetId?: string }
   /** What to send to this phone while the pilot is away. With nothing turned on, the server forgets it. */
   | { type: 'SET_PHONE'; token: string; colony: boolean; raid: boolean; done: boolean; quiet: boolean; zone: string; hour12: boolean }
   /** Send a message to the pilot's phones now. */

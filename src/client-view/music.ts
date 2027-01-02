@@ -63,6 +63,7 @@ function inBattle(snap: SimStateSnapshot): boolean {
   return Boolean(
     snap.nests?.some((n) => here(n) && (n.state === 'waves' || n.state === 'boss')) ||
       snap.strongholds?.some((s) => here(s) && s.state === 'fight') ||
+      snap.hunt?.hunters.some((h) => h.fights) ||
       snap.raids?.raids.some((r) => here(r) && r.arrived) ||
       snap.distress?.some((c) => here(c) && c.wave > 0) ||
       snap.activeSystem.drones.some((d) => d.variant === 'carrier' && near(d, snap.player, d.aggroRange)),

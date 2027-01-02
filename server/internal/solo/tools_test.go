@@ -116,6 +116,18 @@ func TestTestTools(t *testing.T) {
 	}
 	use(sim.ToolRepair)
 
+	// A named hunter, and a trace of another.
+	use(sim.ToolNamed)
+	use(sim.ToolTrace)
+	hunted, traced := false, false
+	for _, h := range snapshot().Hunt.Hunters {
+		hunted = hunted || h.Fights
+		traced = traced || h.Traces > 0 && !h.Fights
+	}
+	if !hunted || !traced {
+		t.Errorf("hunters after the tools: %+v", snapshot().Hunt)
+	}
+
 	// Left alone for longer still, it is lost.
 	command(g, fmt.Sprintf(`{"type":"REPAIR_COLONY","outpostId":%q}`, op.ID))
 	use(sim.ToolAway)
@@ -336,5 +348,40 @@ func TestSkyTools(t *testing.T) {
 	}
 	if v := use(sim.ToolSkyTurn); v.Changes[0].Kind != catalog.SkyStar || v.Chronicle[0].End != catalog.SkyGathered {
 		t.Errorf("still there: %+v", v)
+	}
+}
+
+// What the crew and the captains say can be tried at once.
+func TestLivesTools(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func() (s catalog.SimStateSnapshot) {
+		_ = g.world.WithSnapshot(pilotID, true, func(now *catalog.SimStateSnapshot) { s = *now })
+		return s
+	}
+	for _, tool := range []string{sim.ToolOldHands, sim.ToolWord, sim.ToolWord, sim.ToolWish} {
+		g.TakeMessages()
+		command(g, `{"type":"TEST_TOOL","tool":"`+tool+`"}`)
+		if out := strings.Join(g.TakeMessages(), ""); strings.Contains(out, "cmd_error") {
+			t.Fatal(tool, out)
+		}
+	}
+	s := snapshot()
+	if len(s.Captains) == 0 || len(s.Captains) < len(s.FleetShips) || len(s.Letters) < 2 || s.FleetUpkeep <= 0 {
+		t.Fatalf("%d captains, %d ships, %d letters", len(s.Captains), len(s.FleetShips), len(s.Letters))
+	}
+	done := 0
+	for _, m := range s.Crew.Members {
+		if m.Skill < 3 || m.Wish == "" || len(m.Friends) == 0 {
+			t.Errorf("%+v", m)
+		}
+		if m.WishDone {
+			done++
+		}
+	}
+	if done != 1 {
+		t.Errorf("%d wishes came true", done)
 	}
 }

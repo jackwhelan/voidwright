@@ -1,4 +1,5 @@
-import { bindFriends, commsTabsHtml, friendsKey, renderFriendsHtml } from './friends-ui';
+import { bindFriends, commsTabsHtml, type CommsTab, friendsKey, renderFriendsHtml } from './friends-ui';
+import { bindWing, renderWingHtml, wingAskHtml, wingKey, wingOf, wingStripHtml } from './wing-ui';
 import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
@@ -29,6 +30,7 @@ import {
   landmarksIn,
   scanRangeHere,
   sharedStations,
+  flyers,
 } from '../sim-core/queries';
 import { isHeld } from '../sim-core/drones';
 import type {
@@ -63,6 +65,8 @@ import {
   bindChatModeration,
   readableChat,
   renderChatPanelHtml,
+  wingChatHtml,
+  wingPastHtml,
   nameMenuActions,
   nameMenuButton,
 
@@ -89,6 +93,8 @@ import { shipSheetHtml, shipSheetTitle } from './ship-sheet';
 import { bindMapLegend } from './map-legend';
 import { hazardText } from './banner-text';
 import { skyHere } from '../sim-core/sky';
+import { HUNTERS } from '../sim-core/hunters';
+import { hunterBar, Hunters, huntersMenuHtml } from './hunters-ui';
 import { Sky, skyBar, skyMenuHtml, skyNote, type SkyStep } from './sky-ui';
 import { People, peopleWrite, setPeopleWrite, unreadCount } from './people-ui';
 import { Mood, Music, musicSays, musicSettingHtml } from './music';
@@ -103,6 +109,7 @@ import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RelayRoad, rela
 import { flightMenuHtml, menuBadge, placeText, topStatsHtml } from './flight-ui';
 import { nearby, nearbyHtml, nearbyKey } from './nearby';
 import { type Action, activityText, inspectorHtml, localFleet, plain, roadSummary, routeSummary, type Selection, selectInSystem, selectStar, stillOffered, structureById, tapBarHtml } from './selection';
+import { BoatScreen, boatText } from './boat-ui';
 import { captainOf, isAboard } from './deck-ui';
 import { marketSub, sellEverything } from './market-ui';
 import { drawPage, drawTabs, newStationState, pageAbove, pageTitle, pageToShow, type StationActs, stationKey, type StationPage, type StationPlace, stationSub, type StationUi } from './station-ui';
@@ -188,6 +195,7 @@ export class VoidwrightApp {
   /** A notification about this game was tapped, so Empire opens with it. */
   private tapped: AlertGame | null = null;
   private planetScreen: PlanetScreen;
+  private boatScreen!: BoatScreen;
   private cityView: CityView;
   private combat: CombatControls;
   private digView: DigView;
@@ -219,6 +227,7 @@ export class VoidwrightApp {
   /** The phone's model, once the browser has told it. */
   private device = '';
   private commsOpen = false;
+  private lastWing = { 'wing-strip': '', 'wing-ask': '' };
   private stationModalManuallyClosed = false;
   private wasDocked = false;
   private wasInTransit = false;
@@ -270,6 +279,7 @@ export class VoidwrightApp {
   private routesPlanned = 0;
   private route: { key: string; inputs: unknown[]; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', inputs: [], legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
+  private hunters = new Hunters((cmd) => this.dispatch(cmd), () => this.clearForPeople(), (id) => this.showRegion(id));
   private sky = new Sky((cmd) => this.dispatch(cmd), () => this.clearForPeople(), (step) => this.followSky(step));
   private people = new People((cmd) => this.dispatch(cmd), () => this.clearForPeople());
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
@@ -322,6 +332,11 @@ export class VoidwrightApp {
 
     this.cityView = new CityView(this.renderer.art, (cmd) => this.dispatch(cmd), () => this.graphics.calm, () => this.openDeck());
     this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd), this.renderer.art, () => this.graphics.calm);
+    this.boatScreen = new BoatScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd), (id) => this.openPlanet(id), (id) => {
+      const systemId = id.slice(0, id.lastIndexOf('-p'));
+      const system = starById(this.transport.getSnapshot().knownStars, systemId)?.name ?? systemId;
+      return { planet: planetName(system, id), system };
+    });
     this.combat = new CombatControls(
       (cmd) => this.dispatch(cmd),
       (x, y) => {
@@ -329,6 +344,10 @@ export class VoidwrightApp {
         return this.renderer.screenToSystem(x - box.left, y - box.top, this.cam);
       },
       () => this.cam.sysZoom,
+      () => {
+        this.combat.leave();
+        this.openDeck();
+      },
     );
     this.digView = new DigView(this.audio, (ms) => this.buzz(ms));
     this.dig = new DigControls(
@@ -395,6 +414,7 @@ export class VoidwrightApp {
   }
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
+    if (this.boatScreen?.asks(cmd)) return;
     if (NEW_COURSE.has(cmd.type)) this.pageOnDock = null;
     // A docked ship stays where it is until it is told to leave.
     const docked = this.transport.getSnapshot().player.dockedStationId;
@@ -432,6 +452,7 @@ export class VoidwrightApp {
       return false;
     }
     this.confirmJumpStarId = null;
+    if (!this.routeTargetId) this.tellWing([targetSystemId]);
     this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId, maxTollCredits: assess.tollCredits });
     return true;
   }
@@ -471,8 +492,15 @@ export class VoidwrightApp {
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
+  /** Says where this pilot is going, if they lead a wing. */
+  private tellWing(route: string[]): void {
+    const mp = flyers(this.transport.getSnapshot());
+    if (mp?.wing?.leaderId === mp?.playerId && mp?.wing && route.at(-1) !== mp.wing.course) this.dispatch({ type: 'WING_COURSE', route: route.slice(0, 60) });
+  }
+
   private startRoute(targetId: string, leg: RouteLeg): void {
     this.routeTargetId = targetId;
+    this.tellWing(this.route.stars.map((s) => s.id));
     this.requestJump(leg.to.id);
   }
 
@@ -491,6 +519,7 @@ export class VoidwrightApp {
     this.confirmJumpStarId = null;
     this.routeTargetId = targetId;
     this.pickingPath = false;
+    this.tellWing(this.route.stars.map((s) => s.id));
     this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: end.id, via: stops.slice(0, -1).map((s) => s.id), maxTollCredits: road.toll, fuelFrom: this.route.choice ? this.fuelFrom : undefined });
     this.renderHud(this.transport.getSnapshot(), true);
   }
@@ -1079,6 +1108,7 @@ export class VoidwrightApp {
     if (this.flightMenuOpen) this.toggleFlightMenu(false);
     else if (this.people.isOpen) this.people.back();
     else if (this.sky.isOpen) this.sky.close();
+    else if (this.hunters.isOpen) this.hunters.close();
     else if (this.guide.isOpen) this.guide.close();
     else if (this.combat.active) this.combat.leave();
     else if (this.dig.active && !this.mpModalOpen && !this.empireModalOpen) this.dig.stop();
@@ -1086,6 +1116,7 @@ export class VoidwrightApp {
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
     else if (this.isCrewAwayOpen()) this.closeCrewAway();
+    else if (this.boatScreen.isOpen) this.boatScreen.back();
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) {
       if (empireBack(this.transport.getSnapshot(), this.empireState)) this.renderEmpireModal(this.transport.getSnapshot(), true);
@@ -1289,7 +1320,8 @@ export class VoidwrightApp {
     });
     document.getElementById('btn-rover')?.addEventListener('click', () => {
       const e = this.transport.getSnapshot().expedition;
-      if (e?.waitHours) this.openCrewAway();
+      if (e?.ship) this.boatScreen.open();
+      else if (e?.waitHours) this.openCrewAway();
       else if (e) this.openPlanet(e.planetId);
     });
     document.getElementById('btn-close-crew')?.addEventListener('click', () => this.closeCrewAway());
@@ -1562,6 +1594,27 @@ export class VoidwrightApp {
 
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
+    for (const id of ['comms-body', 'wing-strip', 'wing-ask']) {
+      const root = document.getElementById(id);
+      if (!root) continue;
+      bindWing(root, this.mpState.wing, {
+        dispatch: (cmd) => this.dispatch(cmd),
+        setCourse: (systemId) => {
+          if (this.commsOpen) this.toggleCommsDrawer();
+          this.showOnMap(systemId);
+        },
+        open: () => {
+          if (!this.commsOpen) this.toggleCommsDrawer();
+          this.mpState.commsTab = 'wing';
+          this.renderCommsDrawer(this.transport.getSnapshot(), true);
+        },
+        redraw: () => {
+          const snap = this.transport.getSnapshot();
+          this.renderWing(snap);
+          if (this.commsOpen) this.renderCommsDrawer(snap, true);
+        },
+      }, () => flyers(this.transport.getSnapshot())?.playerId ?? '');
+    }
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
       if (this.hideId) this.hiddenCalls.add(this.hideId);
       this.renderHud(this.transport.getSnapshot(), true);
@@ -1616,6 +1669,7 @@ export class VoidwrightApp {
         this.closeMpModal();
         this.closeLandmark();
         this.closeCrewAway();
+        this.boatScreen.close();
         this.closeMobileSheet();
         this.closeLegend();
         if (this.commsOpen) {
@@ -1657,14 +1711,16 @@ export class VoidwrightApp {
 
   /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
   private closePages(): boolean {
-    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.people.isOpen || this.sky.isOpen || this.hunters.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen() || this.boatScreen.isOpen;
     this.people.close();
     this.sky.close();
+    this.hunters.close();
     this.planetScreen.close();
     this.guide.close();
     if (this.mpModalOpen) this.closeMpModal();
     this.closeLandmark();
     this.closeCrewAway();
+    this.boatScreen.close();
     if (this.commsOpen) this.toggleCommsDrawer();
     return open;
   }
@@ -1717,6 +1773,7 @@ export class VoidwrightApp {
     const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : !p.dockedStationId && p.notice >= 0.5 ? ` The Hive is on your trail: ${Math.floor(p.notice * 100)}%.` : '';
     const canBegin = !this.combat.active || isHeavy(p.hullId); // a big ship is flown there from the helm
     const sky = skyBar(snap);
+    const hunter = hunterBar(snap);
     let next: EncounterAction = null;
     let text = '';
     let action = '';
@@ -1735,6 +1792,9 @@ export class VoidwrightApp {
     } else if (sky?.danger) {
       ({ text } = sky);
       danger = true;
+    } else if (hunter?.danger) {
+      ({ text } = hunter);
+      danger = true;
     } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
       danger = true;
@@ -1744,6 +1804,12 @@ export class VoidwrightApp {
     } else if (sky && !here && !raidHere && !this.combat.active && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet') {
       ({ text, action } = sky);
       if (sky.step) next = { kind: 'sky', to: { systemId: snap.currentSystemId }, step: sky.step };
+    } else if (hunter && !here && !raidHere && !this.combat.active) {
+      ({ text } = hunter);
+      if (hunter.to) {
+        action = 'Fly there';
+        next = { kind: 'fly', to: hunter.to };
+      }
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
@@ -1761,7 +1827,7 @@ export class VoidwrightApp {
       const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
-      text = strongholdText(fortHere, true, !snap.multiplayer);
+      text = strongholdText(fortHere, true, !snap.multiplayer, p.hullId, snap.activeSystem.drones.filter((d) => d.sealed).length);
       if (!p.dockedStationId && canBegin) {
         const to = { id: fortHere.id, systemId: snap.currentSystemId };
         if (dist > ENCOUNTERS.stronghold.wakeRange * 0.8) {
@@ -1775,7 +1841,7 @@ export class VoidwrightApp {
     } else if (fortAway?.systemId && !here && !this.combat.active) {
       const target = starById(snap.knownStars, fortAway.systemId);
       if (target) {
-        text = `${strongholdText(fortAway, false, !snap.multiplayer)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
+        text = `${strongholdText(fortAway, false, !snap.multiplayer, p.hullId)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
         action = 'Show on map';
         next = { kind: 'map', to: { id: fortAway.id, systemId: target.id, x: 0, y: 0 } };
       }
@@ -1880,6 +1946,15 @@ export class VoidwrightApp {
       this.cameraFollow = true;
       this.dispatch(step.do === 'mine' ? { type: 'MINE', targetId: step.id } : { type: 'MOVE_TO', x: step.x, y: step.y });
     }
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  /** The map over the region of a hunter, with the circle in full. */
+  private showRegion(systemId: string): void {
+    this.closeEmpireModal();
+    this.showOnMap(systemId);
+    const { width, height } = this.renderer.getSize();
+    this.cam.mapZoom = Math.max(this.renderer.minMapZoom, Math.min(this.cam.mapZoom, (Math.min(width, height) * 0.4) / HUNTERS.regionLY));
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
@@ -2069,7 +2144,6 @@ export class VoidwrightApp {
     if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) x += 1;
     if (x === this.lastManualThrust.x && y === this.lastManualThrust.y) return;
     this.lastManualThrust = { x, y };
-    if (!x && !y && this.combat.active && isHeavy(this.transport.getSnapshot().player.hullId)) return; // at the helm it holds its course
     this.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
@@ -2131,8 +2205,18 @@ export class VoidwrightApp {
     this.renderFlightMenu(this.transport.getSnapshot());
   }
 
+  private renderWing(snap: SimStateSnapshot): void {
+    for (const [id, html] of [['wing-strip', wingStripHtml(snap, this.mpState.wing)], ['wing-ask', wingAskHtml(flyers(snap))]] as const) {
+      if (this.lastWing[id] === html) continue;
+      this.lastWing[id] = html;
+      const box = document.getElementById(id);
+      if (box) box.innerHTML = html;
+      box?.classList.toggle('hidden', !html);
+    }
+  }
+
   private renderFlightMenu(snap: SimStateSnapshot): void {
-    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap) };
+    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused, unread: unreadCount(snap), sky: skyMenuHtml(snap), hunters: huntersMenuHtml(snap), wing: Boolean(wingOf(snap) || snap.testWing) };
     this.setText('menu-badge', menuBadge(state));
     if (!this.flightMenuOpen) return;
     const html = flightMenuHtml(state);
@@ -2148,6 +2232,7 @@ export class VoidwrightApp {
     if (this.commsOpen) {
       const mp = this.transport.getSnapshot().multiplayer;
       if (mp?.notices?.length) this.mpState.commsTab = 'chat';
+      else if (mp?.wingAsks?.length) this.mpState.commsTab = 'wing';
       else if (mp?.friendAsks?.length) this.mpState.commsTab = 'friends';
       this.lastCommsKey = '';
       this.renderCommsDrawer(this.transport.getSnapshot(), true);
@@ -2628,7 +2713,7 @@ export class VoidwrightApp {
       this.showToast(latestEv.message, latestEv.severity);
     }
     const notice = snap.multiplayer?.notices?.at(-1)?.atMs ?? 0;
-    document.body.classList.toggle('vw-has-notice', notice > 0 || Boolean(snap.multiplayer?.friendAsks?.length));
+    document.body.classList.toggle('vw-has-notice', notice > 0 || Boolean(snap.multiplayer?.friendAsks?.length || snap.multiplayer?.wingAsks?.length));
     if (notice > this.lastNoticeMs && !this.commsOpen) this.showToast(`You have a message from the server's operator. ${isNarrow ? 'Press the menu button, then Chat,' : 'Press Chat'} to read it.`, 'warn');
     this.lastNoticeMs = Math.max(this.lastNoticeMs, notice);
 
@@ -2645,6 +2730,7 @@ export class VoidwrightApp {
       }
     }
 
+    this.renderWing(snap);
     this.renderInspector(snap, forceLists);
     this.renderContactsList(snap, forceLists);
     this.renderCargoMini(snap, forceLists);
@@ -2653,9 +2739,10 @@ export class VoidwrightApp {
     if (this.empireModalOpen) this.renderEmpireModal(snap, forceLists);
     if (this.commsOpen) this.renderCommsDrawer(snap, forceLists);
     this.planetScreen.update(snap);
+    this.boatScreen.update();
     const trip = snap.expedition;
     document.getElementById('btn-rover')?.classList.toggle('hidden', !trip || this.planetScreen.isOpen);
-    this.setText('btn-rover', trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
+    this.setText('btn-rover', trip?.ship ? boatText(trip) : trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
     if (!trip?.waitHours) this.closeCrewAway();
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
@@ -2670,9 +2757,11 @@ export class VoidwrightApp {
     const playing = !this.start.open && !(this.transport instanceof MenuTransport);
     const flying = playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen();
     this.guide.update(snap, flying, forceLists);
-    const quiet = flying && !this.people.isOpen && !this.sky.isOpen && this.combatSecondsLeft() === 0;
+    const quiet = flying && !this.people.isOpen && !this.sky.isOpen && !this.hunters.isOpen && this.combatSecondsLeft() === 0;
     this.people.update(snap, quiet);
     this.sky.update(snap, quiet);
+    this.hunters.update(snap, quiet);
+    this.renderer.hunterShown = this.hunters.shown;
   }
 
   /** The page with the goals lies over the flight screen alone. */
@@ -2924,11 +3013,12 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${this.mpState.commsTab}${JSON.stringify(friendsKey(snap))}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${this.mpState.commsTab}${JSON.stringify([friendsKey(snap), wingKey(snap)])}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
-    if (this.transport.mode === 'solo') {
+    const solo = this.transport.mode === 'solo';
+    if (solo && !snap.testWing) {
       body.innerHTML = `<p class="vw-muted-note">Chat is for playing online. You play offline now, so nobody else is here.</p><button id="btn-chat-online" type="button" class="vw-btn vw-btn-ghost">Play online</button>`;
       body.querySelector('#btn-chat-online')!.addEventListener('click', () => {
         this.toggleCommsDrawer();
@@ -2941,9 +3031,11 @@ export class VoidwrightApp {
     // Stay at the newest message, unless the player has scrolled up to read.
     const old = body.querySelector('.vw-chat-log');
     const scrolled = old && old.scrollHeight - old.scrollTop - old.clientHeight > 24 ? old.scrollTop : null;
-    const friends = this.mpState.commsTab === 'friends' && Boolean(mp?.friends);
+    const tab: CommsTab = solo || (this.mpState.commsTab === 'wing' && mp?.wingAsks) ? 'wing' : this.mpState.commsTab === 'friends' && mp?.friends ? 'friends' : 'chat';
     const listAt = body.querySelector('.vw-friends')?.scrollTop ?? 0;
-    body.innerHTML = commsTabsHtml(mp, friends ? 'friends' : 'chat') + (friends ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
+    body.innerHTML =
+      (solo ? '' : commsTabsHtml(mp, tab)) +
+      (tab === 'wing' ? renderWingHtml(snap, this.mpState.wing, solo ? '' : wingChatHtml(snap, this.mpState), wingPastHtml(snap, this.mpState)) : tab === 'friends' ? renderFriendsHtml(snap, this.mpState) : renderChatPanelHtml(snap, this.mpState));
     const log = body.querySelector('.vw-chat-log');
     if (log) log.scrollTop = scrolled ?? log.scrollHeight;
     const list = body.querySelector('.vw-friends');
@@ -2951,7 +3043,7 @@ export class VoidwrightApp {
     const redraw = () => this.renderCommsDrawer(this.transport.getSnapshot(), true);
     body.querySelectorAll<HTMLElement>('[data-comms-tab]').forEach((b) =>
       b.addEventListener('click', () => {
-        this.mpState.commsTab = b.dataset.commsTab as 'chat' | 'friends';
+        this.mpState.commsTab = b.dataset.commsTab as CommsTab;
         redraw();
       }),
     );
@@ -2970,7 +3062,7 @@ export class VoidwrightApp {
       const text = input?.value.trim() ?? '';
       if (!text) return;
       input!.value = '';
-      this.dispatch({ type: 'SEND_CHAT', channel: this.mpState.chatChannel, text });
+      this.dispatch({ type: 'SEND_CHAT', channel: tab === 'wing' ? 'wing' : this.mpState.chatChannel, text });
     };
     chSel?.addEventListener('change', () => {
       this.mpState.chatChannel = chSel.value === 'system' ? 'system' : 'global';
@@ -3464,6 +3556,7 @@ export class VoidwrightApp {
       },
       stale: () => (this.lastModalKey = ''),
       openPage: (page) => this.openStationPage(page),
+      openCrew: () => this.boatScreen.open(),
       openEmpire: (tab) => this.openEmpireModal(tab),
       make: (gear) => this.openWorkshopFor(gear),
       showOnMap: (id) => this.showOnMap(id),

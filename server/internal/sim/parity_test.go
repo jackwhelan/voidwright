@@ -117,6 +117,12 @@ func TestRecordedResults(t *testing.T) {
 			if step.Command["hex"] == "$monument" { // the nearest place for a monument
 				step.Command["hex"] = monumentSpot(w, ps.outpost(step.Command["outpostId"].(string)))
 			}
+			if step.Command["id"] == "$last" { // the newest letter
+				step.Command["id"] = ps.Lives.Letters[len(ps.Lives.Letters)-1].ID
+			}
+			if step.Command["shipId"] == "$ship" { // the first AI ship
+				step.Command["shipId"] = ps.FleetShips[0].ID
+			}
 			raw, _ := json.Marshal(step.Command)
 			if err := w.Dispatch(ps.ID, raw); (err != nil) != step.Refused {
 				t.Fatalf("%s: refused = %v (%v), want %v", raw, err != nil, err, step.Refused)
@@ -336,6 +342,10 @@ func TestRecordedResults(t *testing.T) {
 			check(step.Name, got)
 		case "stronghold":
 			inst, p := parityPlace(w, ps, 9000)
+			flown := p.HullID
+			if catalog.Encounters.Stronghold.Levels[step.Slot-1].Seal > 0 {
+				p.HullID = catalog.HullMonolith
+			}
 			h := w.placeStrongholdLocked(step.Slot, 3, inst.State.Star.ID)
 			w.strongholds, w.nests, w.calls = []*stronghold{h}, nil, nil
 			start := toJSON(h.Stronghold)
@@ -353,12 +363,13 @@ func TestRecordedResults(t *testing.T) {
 				}
 				drones := make([]interface{}, 0)
 				for _, d := range inst.State.Drones {
-					drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.Covered})
+					drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.Shield, d.Covered, d.Sealed})
 				}
 				runs = append(runs, object{"phase": h.Phase, "left": h.Left, "hull": h.Hull, "drones": drones})
 				destroyParts(w, h, ps.ID)
 			}
 			w.stepStrongholdLocked(inst, 0.05)
+			p.HullID = flown
 			check(step.Name, object{"start": start, "runs": runs, "beaten": h.State == catalog.StrongholdReturning, "peace": w.raidsViewLocked(ps).PeaceHours, "credits": ps.Player.Credits, "goods": toJSON(ps.Warehouses["core-0"])})
 		case "raid":
 			ps.CurrentSystemID = step.SystemID
@@ -512,6 +523,10 @@ func parityState(w *World, ps *PlayerSession) object {
 	for _, j := range jobs.([]any) {
 		drop(j, "place")
 	}
+	letters := []object{}
+	for _, l := range ps.lettersView() {
+		letters = append(letters, object{"from": l.From, "title": l.Title, "chosen": l.Chosen, "got": l.Got, "unread": l.Unread})
+	}
 	return object{
 		"fuel": ps.Player.Fuel, "spool": spool, "transit": transit, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark, "stories": ps.storiesView(),
 		"relays": w.relayLinksLocked(ps.ID), "repairedRelays": w.repairedRelaysLocked(),
@@ -525,6 +540,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
 		"warehouses": ps.Warehouses, "allowance": ps.ExchangeAllowance, "fleetLimit": fleetLimit(ps),
 		"fleetUnpaid": ps.FleetUnpaid, "reserves": w.fleetReservesLocked(ps), "readings": w.readingsLocked(ps),
+		"captains": ps.captainsView(), "letters": letters,
 	}
 }
 
@@ -784,6 +800,9 @@ func parityCrew() object {
 		e := &catalog.Expedition{MaxHull: 5, Items: map[string]int{"climbing": n % 2}}
 		for i, role := range roles {
 			e.Crew = append(e.Crew, catalog.CrewMember{ID: i, Role: role, Habit: catalog.Expeditions.Habits[(i+3*n)%len(catalog.Expeditions.Habits)].ID, Skill: 1 + (i+n)%3, Hurt: n == 0 && i == 2})
+		}
+		if n == 1 { // friends, one of whom has a second habit
+			e.Crew[0].Friends, e.Crew[1].More = []catalog.CrewFriend{{ID: 1}}, []string{"lucky"}
 		}
 		moves, choices := object{}, object{}
 		for _, t := range catalog.Planets.Terrain {

@@ -449,7 +449,7 @@ func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem
 }
 
 func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, CASE WHEN proven_only THEN 5 ELSE least_done END, CASE WHEN proven_only THEN 90 ELSE least_kept END FROM contracts WHERE status IN ('open', 'accepted')`)
+	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, CASE WHEN proven_only THEN 5 ELSE least_done END, CASE WHEN proven_only THEN 90 ELSE least_kept END FROM contracts WHERE status IN ('open', 'accepted') ORDER BY created_at_ms, id`)
 	if err != nil {
 		return nil, err
 	}
@@ -509,7 +509,7 @@ func (s *PostgresStore) LoadRecentChat(ctx context.Context, limit int) ([]catalo
 		limit = 50
 	}
 	rows, err := s.conn.Query(ctx,
-		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages ORDER BY ts DESC LIMIT $1`, limit)
+		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages WHERE channel <> 'wing' ORDER BY ts DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
 	}
