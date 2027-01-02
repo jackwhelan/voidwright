@@ -162,7 +162,7 @@ A **Storm Shield** of level 3 can hold one of your [ships' wards](ships.md#wards
 2. Fly to the colony's system.
 3. Open the colony in **Empire**, then **All details**, and press **Put in the Voidglass Ward** or **Put in the Neutronium Ward**. You can also tap the Storm Shield on the planet.
 
-It is free, and you can take the ward out again at any time. You also get it back if you remove the shield or let the colony go. Only when you lose the colony is the ward lost.
+It is free, and you can take the ward out again at any time. You also get it back if you remove the shield. **If you lose the colony or let it go, the ward is lost**, so take it out first.
 
 ### Growing up
 
@@ -517,7 +517,7 @@ Open **Going away for a while?** in **Empire** and press **I'm going away**. A f
 
 #### Letting a colony go
 
-If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. If it has no market, they go to your hold if you are there, and otherwise when you next arrive. What doesn't fit waits for your next visit. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
+If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. If it has no market, they go to your hold if you are there, and otherwise when you next arrive. What doesn't fit waits for your next visit. You get nothing for a grand project or monument there, so take it down first if you want half of it back. A [ward](#a-ward-for-a-colony) in its Storm Shield is lost too, unless you take it out first. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 

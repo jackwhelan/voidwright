@@ -426,8 +426,8 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
   if (wr) {
     const loot = Object.entries(wr.cargo).filter(([, n]) => (n ?? 0) > 0).map(([r, n]) => `${n} ${RESOURCES[r as ResourceId].name}`).join(', ') || (wr.search ? 'Empty, but not searched yet' : 'Empty');
     const mine = wr.origin === 'player' && (!snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck`);
-    const { dataSec, partSec, partChance } = DRONES.salvage;
-    const more = [wr.more ? `${dataSec} s: ${wr.more} more Combat Data` : '', `${partSec} s: a ${Math.round(partChance * 100)}% chance of a part`].filter(Boolean);
+    const { dataSec, partSec } = DRONES.salvage;
+    const more = [wr.more ? `${dataSec} s: ${wr.more} more Combat Data` : '', `${partSec} s: perhaps a part`].filter(Boolean);
     return {
       id: tid,
       kind: 'wreck',

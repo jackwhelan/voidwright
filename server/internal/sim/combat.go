@@ -453,8 +453,7 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 	if loot == nil {
 		loot = map[catalog.ResourceID]int{}
 	}
-	data := catalog.DroneTypes[dr.Variant].Data
-	loot[catalog.ResourceDataCombat] += data
+	loot[catalog.ResourceDataCombat] += catalog.DroneTypes[dr.Variant].Data
 	near := slices.IndexFunc(inst.State.Wrecks, func(wr catalog.WreckEntity) bool {
 		return wr.Origin == "drone" && math.Hypot(wr.X-dr.X, wr.Y-dr.Y) <= catalog.Drones.WreckMergeRange
 	})
@@ -462,9 +461,8 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 		near = len(inst.State.Wrecks)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
 			ID: w.genID("wreck"), Name: dr.Name + " Wreck",
-			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime, Search: true,
+			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime,
 		})
-		inst.State.Wrecks[near].Part = w.partInWreckLocked(inst.State.Star, inst.State.Wrecks[near].ID)
 	} else {
 		wr := &inst.State.Wrecks[near]
 		wr.Name, wr.Cargo = "Drone Wreckage", maps.Clone(wr.Cargo)
@@ -472,9 +470,7 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 			wr.Cargo[id] += n
 		}
 	}
-	if wr := &inst.State.Wrecks[near]; wr.Search {
-		wr.More += int(math.Ceil(float64(data) * catalog.Drones.Salvage.DataShare))
-	}
+	w.hidePartLocked(inst.State.Star, &inst.State.Wrecks[near], &dr)
 	wreckID := inst.State.Wrecks[near].ID
 	for _, p := range w.players {
 		if p.Player.SelectedTargetID != nil && *p.Player.SelectedTargetID == dr.ID {

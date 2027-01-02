@@ -559,6 +559,21 @@
     "unpacks": "missiles_t2"
   },
   {
+    "id": "packed_lance_t4",
+    "group": "gear",
+    "name": "Hive Lance IV Crate",
+    "shortName": "LN4",
+    "volumePerUnit": 8,
+    "basePrice": 34641,
+    "color": "#e06fa8",
+    "tier": 3,
+    "description": "A lance cut out of a Hive carrier, still warm. Nobody makes these from a plan. Unpack it at a market to own it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "unpacks": "lance_t4"
+  },
+  {
     "id": "packed_kestrel",
     "group": "gear",
     "name": "Kestrel Crate",

@@ -31,7 +31,7 @@ export const MODULES: Record<string, ModuleDef> = byId(MODULE_LIST);
 
 const CRATE_VALUES = new Map(RESOURCE_LIST.filter((r) => r.unpacks).map((r) => [r.unpacks!, r.basePrice]));
 /** The crate a module or hull is made as, if it can be made. */
-export const CRATES = new Map(RESOURCE_LIST.filter((r) => r.unpacks).map((r) => [r.unpacks!, r.id]));
+export const CRATES = new Map(RESOURCE_LIST.filter((r) => r.unpacks && !MODULES[r.unpacks]?.from).map((r) => [r.unpacks!, r.id]));
 
 /**
  * What a module or hull is worth to an insurer: the goods it is made of, or its price if nobody can
