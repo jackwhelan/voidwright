@@ -182,7 +182,7 @@ The four kinds of weapon fight very differently. See [choosing a weapon](combat.
 
 ### Tier IV modules
 
-Made under **Your ship** from a tier III module you own, credits and [Hive cores](combat.md#hive-nests). The old module is used up. Bring the cores in your hold, or keep them in your stores in that system.
+Made under **Your ship** from a tier III module you own, credits and [Hive cores](combat.md#hive-nests). The old module is used up. A finished Hive Lance IV may also lie in the [wreck](combat.md#wrecks) of a Hive carrier, about once in a hundred. Bring the cores in your hold, or keep them in your stores in that system.
 
 | Module | Made from | Hive cores | Credits | What it does |
 |---|---|---|---|---|

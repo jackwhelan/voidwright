@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"strings"
 	"testing"
 
@@ -105,18 +106,114 @@ func TestPlayersAreNotToldOfPartsInWrecks(t *testing.T) {
 	if raw, _ := json.Marshal(wrecksSeen(inst.State.Wrecks)); strings.Contains(string(raw), "power_unit") || inst.State.Wrecks[0].Part == "" {
 		t.Errorf("sent %s", raw)
 	}
+}
+
+// kill destroys drones of some kinds at one place, and returns the wreck they leave.
+func kill(t *testing.T, w *World, inst *SystemInstance, x float64, kinds ...string) *catalog.WreckEntity {
+	t.Helper()
+	for _, kind := range kinds {
+		inst.State.Drones = []catalog.DroneEntity{{ID: w.genID("dr"), Name: kind, Variant: kind, X: x, Hull: 1}}
+		w.destroyDroneLocked(inst, 0, nil)
+	}
+	return &inst.State.Wrecks[len(inst.State.Wrecks)-1]
+}
+
+func TestTheClassOfAShipDecidesWhatItsWreckHides(t *testing.T) {
 	w := newContractWorld(t)
-	star, n := w.stars["cluster-vela-1"], 0
-	star.HazardLevel = 3
-	for i := range 2000 {
-		if part := w.partInWreckLocked(star, fmt.Sprint("wreck-", i)); part == "power_unit" {
-			n++
-		} else if part != "" {
-			t.Fatal("found", part)
+	inst := w.ensureSystem("cluster-vela-1")
+	for _, def := range catalog.Drones.Types {
+		if def.Fixed {
+			continue
+		}
+		found, n, tiers := map[catalog.ResourceID]int{}, 5000, [catalog.PartTiers]float64{}
+		for range n {
+			inst.State.Wrecks = nil
+			found[kill(t, w, inst, 0, def.Variant).Part]++
+		}
+		delete(found, "")
+		for _, p := range def.Parts {
+			if found[p.ID] == 0 {
+				t.Errorf("%s never leaves a %s", def.Variant, p.ID)
+			}
+			tiers[catalog.PartTier(p.ID)] += float64(found[p.ID]) / float64(n)
+			delete(found, p.ID)
+		}
+		if len(found) > 0 {
+			t.Errorf("%s left %v", def.Variant, found)
+		}
+		for tier, want := range catalog.DroneClasses[def.Class].Chance {
+			if math.Abs(tiers[tier]-want) > 4*math.Sqrt(want*(1-want)/float64(n)) {
+				t.Errorf("%s: a part of tier %d in %.3f of its wrecks, want %.3f", def.Variant, tier, tiers[tier], want)
+			}
 		}
 	}
-	if n < 500 || n > 700 {
-		t.Errorf("%d of 2000 wrecks had a part", n)
+}
+
+func TestShipsThatShareAWreckLeaveOnePartAtMost(t *testing.T) {
+	w := newContractWorld(t)
+	inst := w.ensureSystem("cluster-vela-1")
+	wr := kill(t, w, inst, 0, "carrier", "scout", "sentinel", "carrier")
+	if len(inst.State.Wrecks) != 1 || catalog.Resources[wr.Part].BasePrice < catalog.Resources["reactor_cell"].BasePrice || wr.More != 20+3+5+20 {
+		t.Fatalf("%+v", inst.State.Wrecks)
+	}
+	if betterPart("grav_coil", "circuitry") != "grav_coil" || betterPart("circuitry", "grav_coil") != "grav_coil" || betterPart("", "circuitry") != "circuitry" {
+		t.Error("a worse part hides a better one")
+	}
+	inst.State.Wrecks = nil
+	wr = kill(t, w, inst, 0, "warden", "sentinel")
+	// What was searched already is worth it again once another ship falls there.
+	wr.Search, wr.Part, wr.More = false, "", 0
+	if wr = kill(t, w, inst, 0, "sentinel"); len(inst.State.Wrecks) != 1 || !wr.Search || wr.More != 5 {
+		t.Errorf("after a search: %+v", wr)
+	}
+}
+
+// What a group is worth, as the wiki and the plans say. Run it with -v after changing a class.
+func TestWorthOfHiddenParts(t *testing.T) {
+	price := func(id catalog.ResourceID) float64 { return float64(catalog.Resources[id].BasePrice) }
+	w := newContractWorld(t)
+	inst := w.ensureSystem("cluster-vela-1")
+	goods := func(d catalog.DroneDef) float64 {
+		sum := 1.5 * float64(d.Data) * price(catalog.ResourceDataCombat)
+		for _, l := range d.Loot {
+			sum += float64(l.Min+l.Max) / 2 * price(l.ID)
+		}
+		return sum
+	}
+	for _, d := range catalog.Drones.Types {
+		if !d.Fixed {
+			all := 0.0
+			for tier, chance := range catalog.DroneClasses[d.Class].Chance {
+				worth, weight := 0.0, 0.0
+				for _, p := range d.Parts {
+					if catalog.PartTier(p.ID) == tier {
+						worth, weight = worth+float64(p.Weight)*price(p.ID), weight+float64(p.Weight)
+					}
+				}
+				if weight > 0 {
+					all += worth / weight * chance
+				}
+			}
+			t.Logf("%-10s goods %5.0f, parts %5.0f", d.Variant, goods(d), all)
+		}
+	}
+	for hazard := 1; hazard <= 5; hazard++ {
+		var all, parts, weight float64
+		for _, g := range catalog.GuardGroups(hazard) {
+			sum := 0.0
+			for range 400 {
+				inst.State.Wrecks = nil
+				sum += price(kill(t, w, inst, 0, g.Drones...).Part)
+			}
+			for _, v := range g.Drones {
+				all += float64(g.Weight) * goods(catalog.DroneTypes[v])
+			}
+			parts, weight = parts+float64(g.Weight)*sum/400, weight+float64(g.Weight)
+		}
+		t.Logf("hazard %d: a group carries %.0f cr, and hides %.0f cr more", hazard, all/weight, parts/weight)
+		if parts > all*0.6 {
+			t.Errorf("at hazard %d parts are worth %.0f, against %.0f for everything else", hazard, parts/weight, all/weight)
+		}
 	}
 }
 
@@ -137,13 +234,37 @@ func TestShieldedHoldsSaveAQuarterOfTheCargo(t *testing.T) {
 		left := wrecks[len(wrecks)-1].Cargo
 		for rid, n := range carried {
 			want := 0
-			if done && (rid == ferrite || rid == "circuitry") {
+			if done && rid != catalog.ResourceRelic && rid != catalog.ResourceHiveCore {
 				want = n / 4
 			}
 			if kept[rid] != want || left[rid] != n-want {
 				t.Errorf("researched %v: %d of %d %s saved, %d in the wreck", done, kept[rid], n, rid, left[rid])
 			}
 		}
+	}
+}
+
+// A pilot who loses a ship with the goods of a job still owes all of them, and can't give the job up for free.
+func TestSavedGoodsOfAJobAreStillOwed(t *testing.T) {
+	w, _, worker, job := newHaulWorld(t)
+	worker.UnlockedResearch = append(worker.UnlockedResearch, "shielded_holds")
+	do(t, w, "issuer", postMove(""))
+	do(t, w, "worker", job("ACCEPT_CONTRACT"))
+	do(t, w, "worker", job("LOAD_HAUL"))
+	away(w, "worker", frontierSys)
+	worker.Player.Cargo = map[catalog.ResourceID]int{ferrite: 60}
+	w.destroyPlayerShipLocked(worker, "a test")
+	if n := worker.Warehouses[catalog.CoreHomeSystemID][ferrite]; n != 15 {
+		t.Fatalf("%d saved", n)
+	}
+	if owed := w.haulGoodsLocked(worker)[ferrite]; owed != 60 {
+		t.Errorf("owes %d of 60", owed)
+	}
+	refuse(t, w, "worker", job("LOAD_HAUL")) // no second load while the first is missing
+	before := worker.Player.Credits
+	do(t, w, "worker", job("DROP_HAUL"))
+	if worker.Player.Credits != before || worker.Haul.Record.Missed != 1 {
+		t.Errorf("gave up for free: %d missed", worker.Haul.Record.Missed)
 	}
 }
 
@@ -185,7 +306,7 @@ func TestWardsInColonies(t *testing.T) {
 		t.Error("something that is no change was accepted")
 	}
 
-	// Without its shield a ward comes back out, and so it does when a colony is let go.
+	// Without its shield a ward comes back out. It is lost with the colony, also with one that is let go.
 	_ = put("ward_t3")
 	hex := planet.WardShield(op).Hex
 	if err := w.Dispatch(ps.ID, json.RawMessage(fmt.Sprintf(`{"type":"REMOVE_BUILDING","outpostId":%q,"hex":%d}`, op.ID, hex))); err != nil {
@@ -208,7 +329,7 @@ func TestWardsInColonies(t *testing.T) {
 		} else {
 			w.releaseAsLocked(ps, 0, ps.ID, false, 1)
 		}
-		if now := w.lost[len(w.lost)-1].Colony; now.Ward != "" || now.Works.Hazard != 3 || ps.Player.Parts["ward_t3"] == 1 != letGo {
+		if now := w.lost[len(w.lost)-1].Colony; now.Ward != "" || now.Works.Hazard != 3 || ps.Player.Parts["ward_t3"] != 0 {
 			t.Errorf("let go %v: ward %q, cancels %d, spares %v", letGo, now.Ward, now.Works.Hazard, ps.Player.Parts)
 		}
 	}

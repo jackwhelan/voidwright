@@ -236,7 +236,7 @@ A beaten nest returns after **3 days**, in another system. It has to be found ag
 
 ### Hive cores
 
-Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. You can trade them with other players.
+Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. A Hive carrier's [wreck](#wrecks) hides a finished Hive Lance IV about once in a hundred. You can trade cores with other players.
 
 ## Wrecks
 
@@ -248,17 +248,39 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 |---|---|
 | A moment | The goods |
 | 8 seconds | Half the Combat Data again |
-| 20 seconds | A 30% chance of a [part](crafting.md#components) |
+| 20 seconds | Perhaps a part |
 
-| Hazard | Part |
-|---|---|
-| 1 | A Hull Frame or a Circuitry |
-| 2 and 3 | A Power Unit |
-| 4 and 5 | A Grav Coil |
+How likely a part is, and of which tier, depends on the **class** of the Hive ship. Parts to build with go into the [workshop](crafting.md). The rest are finished [modules](ships.md#modules) in a crate, which you unpack at a market.
 
+| Class | Ships | Any part | To build with | Tier I | Tier II | Tier III | Tier IV |
+|---|---|---|---|---|---|---|---|
+| **Swarm** | Swarm drone | 3% | 3% | – | – | – | – |
+| **Light** | Patrol drone, Mender, Minelayer, Marksman | 12% | 9% | 2% | 1% | – | – |
+| **Heavy** | Warden, Snare | 30% | 20% | 5% | 5% | – | – |
+| **Elite** | Sentinel | 45% | 33% | 4% | 8% | – | – |
+| **Capital** | Hive carrier | 100% | 75% | – | 20% | 4% | 1% |
+
+Each ship has parts of its own, the likeliest first:
+
+| Ship | To build with | Modules |
+|---|---|---|
+| Swarm drone | Circuitry | None |
+| Patrol drone | Hull Frame, Circuitry | Side Thrusters I, Twin Autocannon II |
+| Mender | Circuitry | Shield Booster I, Shield Booster II |
+| Minelayer | Hull Frame | Cargo Rack I, Expanded Hold II |
+| Marksman | Circuitry, Power Unit | Side Thrusters I, Focused Lance II |
+| Warden | Heavy Frame, Power Unit | Plate Armour I, Rad-Hardened Aegis II |
+| Snare | Power Unit, Reactor Cell | Side Thrusters I, Phase-Slip Drive II |
+| Sentinel | Power Unit, Reactor Cell, Grav Coil | Plate Armour I, Rail-Pulse Turret II |
+| Hive carrier | Reactor Cell, Grav Coil | Seeker Rack II, Bulwark Armour III, Lattice Booster III, Hive Lance IV |
+
+The game does not show these numbers on the ships or their wrecks.
+
+- **Ships that share a wreck** each have their own chance, but there is **one part in it at most**, the dearest. A Warden and a Sentinel together make 62%.
 - **Being hit or flying off ends the search.** You keep what you have, and can start the ring again.
 - Your [ambush risk](#ambushes) rises while you search.
-- Whether there is a part was settled when the drone died, so searching twice does not help. Drones that share a wreck share one chance.
+- Whether there is a part was settled when the ship died, so searching twice does not help. If another ship falls beside a wreck you have searched, you can search it again.
+- What a carrier or a stronghold launches leaves no wreck.
 - Anyone may search a wreck. Whoever gets to a mark first has what is there.
 - An empty wreck that nobody searches is gone after 5 minutes.
 - Wrecks of ships have nothing hidden in them. There the button says **Take the cargo**.
@@ -283,7 +305,7 @@ A [cruiser](cruisers.md#losing-one) or a [capital ship](capital-ships.md#losing-
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 
-With **[Shielded Holds](research.md#shipwright)**, a quarter of each good in your hold goes to your warehouse at Cradle Prime instead of the wreck. Relics, Hive cores, very rare ore, crates and goods you carry for a [haul job](hauling.md) are never saved.
+With **[Shielded Holds](research.md#shipwright)**, a quarter of each good in your hold goes to your warehouse at Cradle Prime instead of the wreck. Relics and Hive cores are never saved. Goods you carry for a [haul job](hauling.md) are, but you still owe all of them.
 
 Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back and look under **Nearby** to find it.
 

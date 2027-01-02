@@ -114,7 +114,7 @@ func validateRecipes() error {
 		}
 	}
 	for id, r := range Resources {
-		if _, ok := Recipes[id]; (r.Made() && !r.Grown) != ok {
+		if _, ok := Recipes[id]; (r.Made() && !r.Grown && Modules[r.Unpacks].From == "") != ok { // a wreck may hide what no workshop makes
 			return fmt.Errorf("%q needs a recipe if it is made and not grown, and none if not", id)
 		}
 		_, module := Modules[r.Unpacks]
