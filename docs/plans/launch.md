@@ -229,7 +229,9 @@ A banned guest can start again under another name. *Proposed:* **guests can read
 ### Alerts and answers
 
 - A new report sends one message to `ALERT_URL`: how many are open, and of which kind. It leaves out the text and names, so that no player data goes to Discord. At most one message every 5 minutes.
-- *Proposed:* Jack answers within **24 hours**. A reminder comes after 20.
+- Jack answers within **72 hours**, and looks at danger and harm to children first. A reminder comes after 48 hours, and for danger every 12. It was 24 hours until Jack said on 2 January 2027 that this can't always be kept.
+- To cover the gap, one report of danger or three other reports [hide a chat message](../DEPLOYMENT.md#reports-bans-and-names) until Jack looks.
+- No EU, Irish or UK rule that was read gives a number of hours for reports from players. **Apple may ask for 24 hours:** its guidelines only say "timely", but a [rejection posted by a developer](https://developer.apple.com/forums/thread/807358) asks to remove content and the user within 24 hours. Settle this before the iPhone version.
 - A simple ladder: remove the text, then mute for a day, then for a week, then ban. Threats, hate and anything sexual about children go straight to a ban.
 - Anything that may involve harm to a child is kept, not deleted, and reported to the authorities. Look up the right body for Jack's country before launch and write it down.
 

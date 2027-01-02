@@ -1606,7 +1606,7 @@ export interface BlockedPilot {
   callsign: string;
 }
 
-export type ReportReason = 'abuse' | 'spam' | 'other';
+export type ReportReason = 'abuse' | 'spam' | 'other' | 'danger';
 
 export interface MultiplayerSnapshotExt {
   playerId: string;

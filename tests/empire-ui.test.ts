@@ -247,7 +247,7 @@ describe('chat moderation and deleting an account', () => {
   it('offers to report or block others, but not yourself', () => {
     const html = renderChatPanelHtml(chatSnap([]), { ...st, chatMenuId: 'c2' });
     expect(html.match(/data-chat-menu="[^"]+"/g)).toEqual(['data-chat-menu="c2"', 'data-chat-menu="c3"']);
-    expect(html.match(/data-chat-report="c2"/g)).toHaveLength(3);
+    expect(html.match(/data-chat-report="c2"/g)).toHaveLength(4);
     expect(html).toContain('data-chat-block="rude"');
     expect(html).not.toContain('btn-chat-blocked');
   });

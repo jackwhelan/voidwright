@@ -1775,6 +1775,10 @@ body {
   flex-direction: column;
   gap: 8px;
   min-height: 0;
+  overflow-y: auto;
+}
+.vw-chat-wrap > * {
+  flex: none;
 }
 .vw-chat-log {
   max-height: 165px;
