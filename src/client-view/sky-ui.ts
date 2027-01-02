@@ -39,16 +39,16 @@ function words(snap: SimStateSnapshot, e: SkyEvent): string {
   switch (e.phase) {
     case 'shell':
       return e.back
-        ? `Look who is back. ${escapeHtml(e.name)} left us whole last time. Let's see what is inside her.`
-        : `${escapeHtml(e.name)} is an old one, and she won't stay. Under that ice is ore you can't buy anywhere. Crack her open before she leaves.`;
+        ? `${escapeHtml(e.name)} is back. She left us whole last time, and I said some things. Let's see what is inside her.`
+        : `${escapeHtml(e.name)} is older than all of us, and she won't stay. Under that ice is ore you can't buy anywhere. I asked at the exchange. They sold me a bucket.`;
     case 'heart':
-      return `She is open! Take your share from the heart while it lasts. The ice she leaves in ${star} is for whoever comes after us.`;
+      return `She is open! Take your share from the heart while it lasts. The ice she leaves in ${star} is for whoever comes after us. I never got a thank you from them either.`;
     case 'swell':
-      return `${star} is dying, pilot. People live beside it, and Tully wants them out. I have waited all my life to measure this. You can help either of us.`;
+      return `${star} is dying, pilot. People live beside it, and Tully wants them out. I have waited all my life to measure this, and packed a sandwich. You can help either of us.`;
     default:
-      if (e.left === 'saved') return `It is done. Where ${star} was, there is a nebula now. And its people have a new home, ${escapeHtml(e.colony ?? 'nearby')}.`;
-      if (e.left === 'seen') return `It is done. ${star} fell in on itself. My numbers were right, and there is a black hole to prove it.`;
-      return `${star} is gone. What a light. I wish somebody had been there.`;
+      if (e.left === 'saved') return `It is done. Where ${star} was, there is a nebula now. Its people live in ${escapeHtml(e.colony ?? 'a new home nearby')}. They asked for a place with a quieter star.`;
+      if (e.left === 'seen') return `It is done. ${star} fell in on itself. My numbers were right, and there is a black hole to prove it. I had hoped to be wrong, a little.`;
+      return `${star} is gone. What a light. I wish somebody had been there. I had sandwiches for two.`;
   }
 }
 
