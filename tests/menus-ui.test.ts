@@ -82,7 +82,7 @@ describe('the main menu', () => {
 });
 
 describe('settings', () => {
-  const view: SettingsView = { mode: 'solo', connState: 'local', rttMs: null, onlineCount: 1, muted: false, canInstall: false, native: true, session: null, mustRename: false, updateUrl: null, graphics: '' };
+  const view: SettingsView = { mode: 'solo', connState: 'local', rttMs: null, onlineCount: 1, muted: false, canInstall: false, native: true, session: null, mustRename: false, updateUrl: null, music: '', graphics: '' };
   const st = createInitialMpUiState();
 
   it('keeps the test tools to the offline game, and asks before it erases anything', () => {

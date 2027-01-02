@@ -53,6 +53,8 @@ scripts/voidwright-update.sh
 ```
 **It goes back by itself.** If the new server does not answer well at `/healthz` within 2 minutes, the script shows its last messages, and starts the version from before again, with its website. Nothing on the running server changes while it builds, so a build that fails does no harm. It needs Node, npm, curl and Go or Docker, and builds the website into `dist`.
 
+**Install the newest app first.** The server refuses apps and websites older than `oldestClient` in `server/internal/net/server.go`, and shows them **Update the game**. Since 2 January 2027 that is every app from before this rule. The script updates the website along with the server, and a new app still plays on the server from before. `/api/status` shows `oldestClient`, so you can check what a running server accepts.
+
 If an update redraws the galaxy, the new server refuses to start until you [start a new world](#starting-a-new-world), and the script goes back as well. Follow the steps there instead.
 
 To run it from anywhere as `voidwright-update`, link it once. If you have a script with that name already, read it first, keep a copy, and check that it does nothing that this one leaves out:
@@ -511,7 +513,7 @@ The app is the same client in a native shell ([Capacitor](https://capacitorjs.co
 
 https://github.com/jackwhelan/voidwright/releases/latest/download/voidwright.apk
 
-Update the server whenever a new app is published, so both understand the same commands. The app tells players when a newer version is out.
+Update the server whenever a new app is published, so both understand the same commands. If the server's `oldestClient` was raised, publish the app first and [then update the server](#updating). The app tells players when a newer version is out.
 
 ### Signing Key
 

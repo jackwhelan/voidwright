@@ -131,24 +131,13 @@ func TestNewGuestsCanReceiveAndTrade(t *testing.T) {
 	}
 }
 
-func TestNewPilotsWithAPasswordSendALittle(t *testing.T) {
+func TestNewPilotsWithAPasswordSendWhatTheyLike(t *testing.T) {
 	w, me := newcomerWorld(t)
 	w.SetSignIn(me.ID, false, 1)
 	send := func(n int) string {
 		return fmt.Sprintf(`{"type":"P2P_TRANSFER","targetCallsign":"issuer","credits":%d}`, n)
 	}
-	refuse(t, w, me.ID, send(newcomerGifts+1))
-	do(t, w, me.ID, send(newcomerGifts-5))
-	refuse(t, w, me.ID, send(6))
-	refuse(t, w, me.ID, `{"type":"P2P_TRANSFER","targetCallsign":"issuer","resourceId":"ferrite","quantity":20}`)
-	do(t, w, me.ID, send(5))
-	w.WaitForSaves()
-	rec, err := w.store.GetPlayerByID(t.Context(), me.ID)
-	if err != nil || !strings.Contains(rec.StateJSON, `"gaveNew":10000`) {
-		t.Errorf("a restart would forget what they sent: %v", err)
-	}
-	later := w.now().Add(newcomerFor)
-	w.now = func() time.Time { return later }
+	do(t, w, me.ID, send(10_000))
 	do(t, w, me.ID, send(20_000))
 
 	// Whoever gives most of what they earn away is in the report.

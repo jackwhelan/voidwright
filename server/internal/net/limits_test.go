@@ -57,12 +57,8 @@ func TestFullServerTurnsPilotsAway(t *testing.T) {
 func TestOldClientsAreToldToUpdate(t *testing.T) {
 	a := newAccounts(t)
 	token := a.post("/api/auth/guest", "", 201, map[string]any{"callsign": "First"})["token"].(string)
-	if a.welcome(token) == nil {
-		t.Error("an app from before versions can no longer play")
-	}
-	a.srv.minClient = 2
 	// Apps from before versions only know the code for a ban, and show its reason.
-	if c := a.closing(token); c.Code != closeBanned || !strings.HasPrefix(c.Text, "Update the game") {
+	if c := a.closing(token + "&p=0"); c.Code != closeBanned || !strings.HasPrefix(c.Text, "Update the game") {
 		t.Errorf("an old app is closed with %v", c)
 	}
 	if c := a.closing(token + "&p=1"); c.Code != closeUpdate || c.Text != updateNotice {

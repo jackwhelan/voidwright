@@ -145,7 +145,7 @@ A guest account is free to make, and each has its own selling limit. Someone cou
 
 They can receive gifts, sell, buy and take contracts as anyone. Choosing a password lifts the limit at once: that is a small step for a person and a tiresome one for a cheat. The button says why: "Guests can send credits after their first day. Or **keep your pilot** with a password."
 
-- Accounts under 24 hours old **with** a password can send at most 10,000 cr a day.
+- Accounts **with** a password have no limit, also on their first day, as Jack chose on 2 January 2027. So a guest gets past all of this by setting a password, and the economy report is what shows somebody who does that often.
 - **It is not a wall.** A patient cheat waits a day. So the economy report also lists pilots who gave away more than half of what they earned in a week, for the operator to look at.
 
 # Simulated traders
@@ -185,7 +185,6 @@ A dozen named traders fly between Cradle and the NPC markets, buying and selling
 |---|---|---|
 | Haul contracts (built) | A contract gained `loaded`, `delivered`, `dueAtMs` and `provenOnly`, and pilots a record. Goods not loaded yet sit in the ledger's contract account. | [In the protocol](../PROTOCOL.md#haul-jobs) |
 | Prices | `seenPrices` in the pilot's save | `SEND_PRICES { targetCallsign }` |
-| Gift limit (built) | `gaveNew`, what a pilot sent on their first day | – |
 | Traders | A small world state: stock, mood and pot | – |
 
 Everything is an addition with a safe default. Existing contracts keep working.

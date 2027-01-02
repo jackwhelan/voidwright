@@ -15,6 +15,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	gateway "github.com/jackwhelan/voidwright/server/internal/net"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
@@ -96,7 +97,7 @@ func (b *bot) connect() error {
 		}
 		return countedConn{c, &b.bytes}, nil
 	}
-	url := fmt.Sprintf("%s/ws?token=%s&d=1&map=%d", strings.Replace(b.run.srv.base, "http", "ws", 1), b.token, universe.MapVersion)
+	url := fmt.Sprintf("%s/ws?token=%s&d=1&p=%d&map=%d", strings.Replace(b.run.srv.base, "http", "ws", 1), b.token, gateway.ClientVersion, universe.MapVersion)
 	if b.zip {
 		url += "&z=1"
 	}
