@@ -99,16 +99,19 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	}
 	busy := min(sec, catalog.Rules.Player.OfflineHours*3600)
 	for left := busy; left > 1e-6; left -= soloChunkSec {
+		w.behindSec = left + max(0, sec-busy)
 		w.stepMacroLocked(min(left, soloChunkSec))
 	}
 	// After that everything rests, but colonies still wear down and governors still wait for their council.
 	for left := min(sec, soloMostAwaySec) - busy; left > 1e-6; left -= soloCareSec {
 		dt := min(left, soloCareSec)
 		ps.OfflineSec += dt
+		w.behindSec = left - dt
 		w.stepGovernorsLocked(ps, dt)
 		w.stepCareLocked(ps, dt)
 		w.stepRaidClockLocked(ps, dt)
 	}
+	w.behindSec = 0
 	ps.ResearchQueue, ps.Jobs, ps.Player.Sites = queue, jobs, sites
 	if sec >= 60 && len(ps.Outposts)+len(ps.FleetShips) > 0 {
 		msg := fmt.Sprintf("While you were away (%s), your outposts and AI ships kept working", awayText(sec))

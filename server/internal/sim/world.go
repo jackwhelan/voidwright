@@ -174,6 +174,7 @@ type World struct {
 	tickHz           int
 	simTime          float64
 	macroAccum       float64
+	behindSec        float64 // how far back the moment is that a solo game is catching up on
 	flushAccum       float64
 	store            *store.Queue     // nil if nothing is saved
 	saveSoon         []*PlayerSession // to save at the end of this step, with what they traded goods with

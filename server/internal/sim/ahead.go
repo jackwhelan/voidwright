@@ -56,6 +56,8 @@ type decline struct {
 	empty    float64 // when nothing is left of its condition
 	parts    bool    // it begins for want of parts
 	rate     float64
+	stock    float64 // days that its parts last
+	lead     float64 // days that somebody is in charge
 }
 
 // declinesLocked says when each colony would fall, as stepCareLocked will have it.
@@ -85,7 +87,7 @@ func (w *World) declinesLocked(ps *PlayerSession) (out []decline) {
 				rate = def.FallPerDay
 			}
 		}
-		d := decline{op: op, begins: math.Min(parts, lead), parts: parts < lead, rate: rate}
+		d := decline{op: op, begins: math.Min(parts, lead), parts: parts < lead, rate: rate, stock: parts, lead: lead}
 		neglect := math.Max(0, op.Neglect-c.RisePerDay*d.begins)
 		worst := 100 - c.Stages[len(c.Stages)-2].Least
 		if d.disarray = d.begins + (worst-neglect)/rate; neglect > worst {
@@ -262,10 +264,11 @@ func (w *World) raidsAheadLocked(ps *PlayerSession) (out []catalog.AheadNote) {
 	all, guards := w.raidableLocked(ps), w.guardsLocked(ps)
 	var points map[string]int // when a raid arrives, as defences wane
 	weak := func(h holding) bool { return points[h.sysID] < raidNeed(ps, w.raidHazard(&h), 1) }
-	if first, days := w.firstUnsafeLocked(ps, all, guards); first != nil {
+	// One that wears out sooner has been told in the game already.
+	if first, days := w.firstUnsafeLocked(ps, all, guards); first != nil && days > rules.Wane.WarnDays {
 		warn := rules.Wane.WarnDays
-		out = append(out, catalog.AheadNote{Kind: catalog.AheadRaid, InSec: math.Max(0, days-warn) * daySec, Title: "The defences of " + first.name + " are wearing out",
-			Text: fmt.Sprintf("In about %.0f days they no longer stop a raid. Open the game to look after them.", math.Max(1, math.Min(days, warn)))})
+		out = append(out, catalog.AheadNote{Kind: catalog.AheadRaid, InSec: (days - warn) * daySec, Title: "The defences of " + first.name + " are wearing out",
+			Text: fmt.Sprintf("In about %.0f days they no longer stop a raid. Open the game to look after them.", warn)})
 	}
 	at, clock, number, n := s.Peace, s.Clock, s.Number, 0
 	if r := s.Now; r != nil { // they know of this one

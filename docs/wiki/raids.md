@@ -79,7 +79,8 @@ Defences stay at full strength for **7 days, and 1 day more for each point** of 
 **To restore them,** press **Restore** at the top of **Empire**. One tap does all your places that need it, from anywhere, and the days start again. It takes 1 Maintenance Part for every 3 points, so 3 for a place with Defence 3. They come from your hold and warehouses, and what you lack is bought for 216 cr each. If you can't pay for everything, the places that need it most come first.
 
 - **You are warned 3 days before** a place stops being safe, in Empire and, if you turned them on, by a [notification](solo-and-app.md#notifications).
-- **A [governor](colonies.md#governors) does it for you** in every colony they run, from the parts in its store. They always leave enough to keep the colony itself in order for 5 days. They stop when the parts run low or a council is late, so there is nothing extra to remember.
+- **A [governor](colonies.md#governors) does it for you** in every colony they run, from the parts in its store and then those in your warehouse in that system. They always leave enough to keep the colony itself in order for 5 days. They stop when the parts run low or a council is late, so there is nothing extra to remember.
+- **New defences start fresh.** If you add to worn ones, only the old part is worn.
 - Outposts and stations have no governor, so restore those yourself.
 - It goes on while you are away. In the Core nothing wears out.
 
@@ -103,7 +104,7 @@ If all waves are destroyed, everyone who did at least 100 damage is paid, once a
 | 4 | 1,400 | 70 |
 | 5 | 1,800 | 90 |
 
-**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. It counts once a day too. If you beat a whole raid later that day, you get the other three quarters.
+**If your defences stop a raid without any help, you earn a quarter of this**, also while you are away. It counts once a day too. If you beat a whole raid later that day, you get the rest of its reward.
 
 The data goes to your warehouse at Cradle Prime. [Bounties](combat.md#daily-bounties) count the drones too.
 

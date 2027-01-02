@@ -523,6 +523,62 @@ func TestGovernorsKeepDefencesUp(t *testing.T) {
 	}
 }
 
+// What is built after a long time is new, and a governor also uses the warehouse in the system.
+func TestNewDefencesAreNew(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 3)
+	op.DefenseLevel, ps.Raids.Peace = 0, 1000*raidDay
+	pass := func(days int) {
+		for range days * 24 {
+			w.stepRaidClockLocked(ps, 3600)
+		}
+	}
+	pass(40)
+	op.DefenseLevel = 1
+	pass(10)
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 3 {
+		t.Errorf("new defences are worth %d points", got)
+	}
+	op.DefenseLevel = 3
+	pass(1)
+	if d := w.raidsViewLocked(ps).Holdings[op.ID]; d.Points != 9 || d.SafeDays < 12 {
+		t.Errorf("better defences: %+v", d)
+	}
+
+	op.Governor = &catalog.Governor{Name: "G", Type: catalog.GovernorCaretaker}
+	op.Storage[partID], op.Stocked = 0, true
+	ps.Warehouses = map[string]map[catalog.ResourceID]int{op.SystemID: {partID: 50}}
+	pass(40)
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 9 || ps.Warehouses[op.SystemID][partID] != 44 {
+		t.Errorf("%d points, %d parts left", got, ps.Warehouses[op.SystemID][partID])
+	}
+}
+
+// Deliveries bring a governor enough for the defences too, all year round.
+func TestDeliveriesKeepDefencesUp(t *testing.T) {
+	w, ps, op := raided(t)
+	w.relayNetworkLocked(ps.ID)[op.SystemID] = true // remembered until relays change
+	if !w.relayNetworkLocked(ps.ID)[op.SystemID] {
+		t.Fatal("no relays")
+	}
+	setHazard(w, op.SystemID, 5)
+	for _, levels := range []int{5, 25} {
+		op.Works.Levels = levels
+		op.DefenseLevel, op.Ward, ps.Raids = 3, "ward_t3", raidState{Peace: 1000 * raidDay}
+		op.Governor = &catalog.Governor{Name: "G", Type: catalog.GovernorCaretaker}
+		op.Delivery = &catalog.DeliveryPlan{Buy: true}
+		op.Storage, op.Stocked, op.PartsWaitSec = map[catalog.ResourceID]int{}, true, 0
+		ps.Player.Credits = 1e9
+		for hour := range 365 * 24 {
+			w.stepCareLocked(ps, 3600)
+			w.stepRaidClockLocked(ps, 3600)
+			if got := w.defencePointsLocked(ps)[op.SystemID]; got != 18 {
+				t.Fatalf("%d levels: %d points after %d days, with %d parts", levels, got, hour/24, op.Storage[partID])
+			}
+		}
+	}
+}
+
 func TestMorePlacesDrawMoreRaids(t *testing.T) {
 	for places, want := range map[int]float64{1: 1, 3: 1, 4: 2, 6: 2, 7: 3, 10: 4, 50: 4} {
 		if got := raidRate(places); got != want {
@@ -579,6 +635,32 @@ func TestDefencesEarnAShare(t *testing.T) {
 	ps.Online = false
 	if got := raid(3, 0, 0); got != 250 {
 		t.Errorf("safe while away: %d cr", got)
+	}
+	tomorrow()
+	raid(3, 0, 0)
+	setHazard(w, op.SystemID, 5)
+	if got := raid(0, 3, 200); got != 1550 {
+		t.Errorf("a full win after a share of a weaker raid: %d cr", got)
+	}
+}
+
+// Raids of a long absence come days apart, also when a solo game plays them all at once.
+func TestSoloEarnsASharePerDay(t *testing.T) {
+	w, ps, op := raided(t)
+	setHazard(w, op.SystemID, 1)
+	op.DefenseLevel = 3
+	ps.Raids.Number, ps.Raids.Clock = 1, 3600
+	w.leaveSoloLocked(ps, 0, 13*raidDay)
+	if n := len(ps.Raids.Reports); n != 3 {
+		t.Fatalf("%d raids", n)
+	}
+	for i, r := range ps.Raids.Reports {
+		if r.Paid != 75 {
+			t.Errorf("raid %d paid %d cr", i, r.Paid)
+		}
+	}
+	if w.behindSec != 0 {
+		t.Error("still catching up")
 	}
 }
 

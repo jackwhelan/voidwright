@@ -32,10 +32,12 @@ type raidState struct {
 	Peace   float64              `json:"peace,omitempty"`   // seconds without raids, from helping to beat a stronghold
 	PaidDay int64                `json:"paidDay,omitempty"` // the day after the one they were last paid on
 	SafeDay int64                `json:"safeDay,omitempty"` // the same for the share their defences earned
+	SafeHaz int                  `json:"safeHaz,omitempty"` // hazard of the raid that earned it
 	Now     *raid                `json:"now,omitempty"`
 	Reports []catalog.RaidReport `json:"reports,omitempty"` // newest first
 
 	kept     map[string]float64 // by colony, for how many more seconds its governor looks after its defences
+	points   map[string]int     // by holding, what its defences were worth at full strength a moment ago
 	keptWait float64            // until that is worked out again
 }
 
@@ -295,11 +297,15 @@ func (w *World) needsLocked(ps *PlayerSession, all []holding) map[string]int {
 // keptEverySec is how often it is worked out how long governors can go on.
 const keptEverySec = 300
 
-// governorCanLocked is whether a governor can restore the defences of a colony from its own store. That has to
-// leave enough to keep the colony itself in order for some days.
-func (w *World) governorCanLocked(op *catalog.OutpostState, g *guard) bool {
+// governorCanLocked is whether a governor can restore the defences of a colony, from its own store or with their
+// owner's warehouse in the system. That has to leave enough to keep the colonies there in order for some days.
+func (w *World) governorCanLocked(ps *PlayerSession, op *catalog.OutpostState, g *guard) bool {
 	c := catalog.Town.Care
-	return op.Hex != nil && op.Governor != nil && planet.Led(op, 0) && op.Storage[c.Part]-g.parts() >= int(math.Ceil(planet.PartsPerDay(op)*c.WarnDays))
+	if op.Hex == nil || op.Governor == nil || !planet.Led(op, 0) {
+		return false
+	}
+	left, stock := op.Storage[c.Part]-g.parts(), ps.Warehouses[op.SystemID][c.Part]
+	return left >= int(math.Ceil(planet.PartsPerDay(op)*c.WarnDays)) || stock > 0 && left+stock >= int(math.Ceil(partsUsedIn(ps, op.SystemID)*c.WarnDays))
 }
 
 // getsPartsLocked is whether anything brings a colony parts by itself.
@@ -418,20 +424,36 @@ func (w *World) stepGuardLocked(ps *PlayerSession, dt float64) {
 		s.Unkept, s.Warned = nil, nil
 		return
 	}
-	old := s.Unkept
-	s.Unkept = make(map[string]float64, len(all))
+	now := make(map[string]int, len(all))
+	for _, g := range w.guardsLocked(ps) {
+		now[g.id] = g.points
+	}
+	old, before := s.Unkept, s.points
+	s.Unkept, s.points = make(map[string]float64, len(all)), now
 	for i := range all {
-		sec := old[all[i].id]
-		s.Unkept[all[i].id] = sec + dt
+		id := all[i].id
+		if now[id] == 0 {
+			continue // it has nothing yet that could wane
+		}
+		sec := old[id]
+		if had, known := before[id]; known && had < now[id] {
+			sec *= float64(had) / float64(now[id]) // what was added is new
+		}
+		s.Unkept[id] = sec + dt
 		if math.Floor(sec/3600) != math.Floor((sec+dt)/3600) {
 			ps.Dirty = true // nothing else may change while their owner is away
 		}
 	}
 	if s.keptWait -= dt; s.keptWait <= 0 || s.kept == nil {
 		s.keptWait, s.kept = keptEverySec, map[string]float64{}
+		perDay := map[string]float64{} // parts that go into defences
+		for _, g := range w.guardsLocked(ps) {
+			perDay[g.id] = float64(g.parts()) / (g.hold / daySec)
+		}
 		for _, d := range w.declinesLocked(ps) {
-			if d.op.Governor != nil {
-				s.kept[d.op.ID] = math.Max(0, d.begins-catalog.Town.Care.WarnDays) * daySec
+			if use := planet.PartsPerDay(d.op); d.op.Governor != nil {
+				lasts := d.stock*use/(use+perDay[d.op.ID]) - catalog.Town.Care.WarnDays
+				s.kept[d.op.ID] = math.Max(0, math.Min(d.lead, lasts)) * daySec
 			}
 		}
 	}
@@ -442,9 +464,9 @@ func (w *World) stepGuardLocked(ps *PlayerSession, dt float64) {
 			continue
 		}
 		op := ps.outpost(g.id)
-		switch can := op != nil && w.governorCanLocked(op, g); {
+		switch can := op != nil && w.governorCanLocked(ps, op, g); {
 		case can && g.since >= g.hold:
-			op.Storage[catalog.Town.Care.Part] -= g.parts()
+			w.takePartsLocked(ps, op, g.parts(), false)
 			s.Unkept[g.id], ps.Dirty = 0, true
 		case !can && (g.since >= g.hold || !w.getsPartsLocked(ps, op)):
 			s.kept[g.id] = 0
@@ -683,8 +705,8 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 	case loss == nil:
 		what := fmt.Sprintf("The defences of %s drove off a raid. Nothing was lost", h.name)
 		if points >= raidNeed(ps, r.Hazard, 1) && !w.raidPaidLocked(ps) && !w.safePaidLocked(ps) {
-			ps.Raids.SafeDay = w.boardDay() + 1
-			credits, goods := safeReward(r)
+			ps.Raids.SafeDay, ps.Raids.SafeHaz = w.raidDay()+1, r.Hazard
+			credits, goods := safeReward(r.Hazard)
 			rep.Paid = credits
 			w.rewardLocked(ps, credits, goods, what)
 		} else {
@@ -728,25 +750,26 @@ func (w *World) payRaiderLocked(ps *PlayerSession, r *raid) {
 		w.pushEvent(ps, "info", "You were already paid for a raid today. Wrecks are still yours to salvage.")
 		return
 	}
-	ps.Raids.PaidDay = w.boardDay() + 1
+	ps.Raids.PaidDay = w.raidDay() + 1
 	credits, goods := w.raidRewardLocked(ps, r)
 	w.rewardLocked(ps, credits, goods, "You helped to save "+r.Name)
 }
 
 // safeReward is what an owner earns when their defences stop a raid without any help.
-func safeReward(r *raid) (int64, map[catalog.ResourceID]int) {
+func safeReward(hazard int) (int64, map[catalog.ResourceID]int) {
+	level := &catalog.Encounters.Raid.Levels[hazard-1]
 	share, goods := catalog.Encounters.Raid.SafeShare, map[catalog.ResourceID]int{}
-	for rid, n := range r.level().Goods {
+	for rid, n := range level.Goods {
 		goods[rid] = int(float64(n) * share)
 	}
-	return int64(float64(r.level().Credits) * share), goods
+	return int64(float64(level.Credits) * share), goods
 }
 
 // raidRewardLocked is what a pilot earns today for destroying a raid: all of it, less what their own defences earned.
 func (w *World) raidRewardLocked(ps *PlayerSession, r *raid) (int64, map[catalog.ResourceID]int) {
 	credits, goods := r.level().Credits, maps.Clone(r.level().Goods)
 	if w.safePaidLocked(ps) {
-		had, hadGoods := safeReward(r)
+		had, hadGoods := safeReward(max(1, min(ps.Raids.SafeHaz, r.Hazard)))
 		credits -= had
 		for rid, n := range hadGoods {
 			goods[rid] -= n
@@ -755,8 +778,13 @@ func (w *World) raidRewardLocked(ps *PlayerSession, r *raid) (int64, map[catalog
 	return credits, goods
 }
 
-func (w *World) raidPaidLocked(ps *PlayerSession) bool { return ps.Raids.PaidDay == w.boardDay()+1 }
-func (w *World) safePaidLocked(ps *PlayerSession) bool { return ps.Raids.SafeDay == w.boardDay()+1 }
+// raidDay is the day that counts for rewards. While a solo game catches up, it is the one being caught up on.
+func (w *World) raidDay() int64 {
+	return (w.now().UnixMilli() - int64(w.behindSec*1000)) / (int64(catalog.Encounters.Board.Hours) * 3_600_000)
+}
+
+func (w *World) raidPaidLocked(ps *PlayerSession) bool { return ps.Raids.PaidDay == w.raidDay()+1 }
+func (w *World) safePaidLocked(ps *PlayerSession) bool { return ps.Raids.SafeDay == w.raidDay()+1 }
 
 // turretsOf counts what drones can shoot down at a place.
 func turretsOf(h *holding) (n int) {
