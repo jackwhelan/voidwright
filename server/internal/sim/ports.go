@@ -281,7 +281,7 @@ func passengerRoom(ps *PlayerSession) (m3 float64) {
 			m3 += float64(j.Quantity) * catalog.Ports.Passengers.Volume
 		}
 	}
-	return m3
+	return m3 + float64(ps.Player.Settlers)*catalog.Sky.Nova.PersonVolume
 }
 
 // portNear is a spaceport somebody may want to go to. It has no station ID if its colony has not been built yet.

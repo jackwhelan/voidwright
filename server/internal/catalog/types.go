@@ -413,6 +413,7 @@ type StarSystemDef struct {
 	Region         string       `json:"region,omitempty"` // empty near Cradle
 	Trait          RegionTrait  `json:"trait,omitempty"`
 	ExtraOres      []ResourceID `json:"extraOres,omitempty"` // held whatever its own rolls say
+	Iced           bool         `json:"-"`                   // a comet broke open here
 }
 
 // RegionTrait is the character of a part of the outer galaxy.
@@ -810,6 +811,7 @@ type ComputedShipStats struct {
 }
 
 type PlayerState struct {
+	Settlers         int                `json:"settlers"` // that fled from a star about to burst, aboard
 	X                float64            `json:"x"`
 	Y                float64            `json:"y"`
 	VX               float64            `json:"vx"`
@@ -1719,6 +1721,7 @@ type SimStateSnapshot struct {
 	TradeHistory map[ResourceID][]TradeDay `json:"tradeHistory"`
 	Hauls        HaulView                  `json:"hauls"`
 	Stories      map[string]StoryView      `json:"stories"`        // by person, in people.json
+	Sky          SkyView                   `json:"sky"`            // comets and supernovas, and what they left
 	Landmark     *LandmarkView             `json:"landmark"`       // of the current system
 	Readings     []DeepReading             `json:"readings"`       // very rare veins they know of
 	OpenRelays   []string                  `json:"repairedRelays"` // system IDs of repaired Precursor relays

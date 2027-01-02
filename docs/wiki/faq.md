@@ -69,7 +69,7 @@ Scan in the Frontier, and follow the systems it names. Vaults outside the Core a
 No. Only drones do, and outside the Core they also [raid your outposts, colonies and stations](raids.md).
 
 **Can I lose a colony in a raid?**
-Never. A raid takes at most a quarter of its stored ore, and nothing at all if it has [enough defences](raids.md#being-safe).
+Never. A raid takes at most a quarter of its stored ore, and nothing at all if it has [enough defences](raids.md#being-safe) that you [keep up](raids.md#defences-wear-out).
 
 **Someone is being unpleasant in chat. What can I do?**
 Press **⋯** beside their message to [report or block them](multiplayer.md#reporting-and-blocking).

@@ -110,6 +110,7 @@ const SIGNS: Record<string, [string, string?]> = {
   tune: ['<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/><circle cx="18" cy="8" r="2.2"/>', '#b79ae8'],
   check: ['<path d="M5 12.500l4.5 4.500L19 7.5"/>', '#5bbd86'],
   lock: ['<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', '#7f93a8'],
+  comet: ['<circle cx="8" cy="16" r="4"/><path d="M11.5 12.5L20 4M8 9l6-6M15 16l6-6"/>', '#a8e6ff'],
   next: ['<path d="M9 6l6 6-6 6"/>', '#7f93a8'],
   down: ['<path d="M6 9l6 6 6-6"/>', '#7f93a8'],
   back: ['<path d="M15 5l-7 7 7 7"/>', '#e6edf3'],

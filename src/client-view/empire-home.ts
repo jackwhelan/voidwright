@@ -15,6 +15,8 @@ import { fundHtml } from './colony-team-ui';
 import { type EmpireUiState, escapeHtml, formatHours } from './empire-ui';
 import { goalsRowHtml } from './guide-ui';
 import { icon } from './icons';
+import { skyEvent, unshielded } from '../sim-core/sky';
+import { longTime } from './sky-ui';
 import { daysOr, raidSafe, raidStakes, repairPrice, upkeepPrice, wearsOut } from './raids-ui';
 import { canStart, researchPace } from './research-ui';
 import { STATION_FROM } from './stations-ui';
@@ -48,6 +50,14 @@ export function getNeeds(snap: SimStateSnapshot): Need[] {
   const out: Need[] = [];
   const towns = snap.outposts.filter(isTown);
   const here = snap.currentSystemId;
+
+  const risks = unshielded(snap);
+  if (risks.length) {
+    out.push({
+      id: 'star', icon: 'ui_shield', tone: 'bad', title: `A star bursts in ${longTime(skyEvent(snap)!.nextSec)}`,
+      text: `It destroys ${list(risks.map((r) => r.name))}, unless you shield ${risks.length > 1 ? 'them' : 'it'} for ${cr(risks.reduce((sum, r) => sum + r.cost, 0))}.`, button: 'Shield', does: { 'data-open-sky': '1' },
+    });
+  }
 
   // Raids. What else attacks, such as a Hive stronghold, belongs here too.
   const raids = (snap.raids?.raids ?? []).filter((r) => r.mine && !raidSafe(r) && !r.free).sort((a, b) => Number(b.arrived) - Number(a.arrived) || a.secLeft - b.secLeft);

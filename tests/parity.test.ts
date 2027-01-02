@@ -11,7 +11,7 @@ import { HULL_LIST, MODULE_LIST, RESOURCE_IDS } from '../src/sim-core/catalog';
 import { CREW_HABITS, CREW_PLACES, crewChoiceCost, crewChoices, crewMoveCost, crewOdds, crewRisk } from '../src/sim-core/crew';
 import type { Expedition } from '../src/sim-core/expedition';
 import { ensureRareOres, generateGalaxy, starList } from '../src/sim-core/galaxy';
-import { landmarksOf } from '../src/sim-core/landmarks';
+import { landmarksOf, withSky } from '../src/sim-core/landmarks';
 import { computeGridUpgradeDeltaCost, computeStructureSalvageRefund, validateModularGrid } from '../src/sim-core/modular';
 import {
   createJumpRelayPresetGrid,
@@ -25,7 +25,7 @@ import {
 import { createProfile, planetSeed, TERRAIN } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { shipsFromModules } from '../src/sim-core/ships';
-import type { ActiveSystemState, GridTileType, SecurityZone, SlotType } from '../src/sim-core/types';
+import type { ActiveSystemState, GridTileType, SecurityZone, SkyChange, SlotType } from '../src/sim-core/types';
 import { generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity, oresIn } from '../src/sim-core/universe';
 
 const ZONES: SecurityZone[] = ['CORE', 'FRONTIER', 'DEEP_VOID'];
@@ -42,8 +42,8 @@ const GRIDS: Record<string, Record<string, GridTileType>> = {
 
 const countRelics = (sys: ActiveSystemState): number => [...sys.derelicts, ...sys.drones].reduce((n, d) => n + (d.loot.relic ?? 0), 0);
 
-function readLandmarks(seed: number) {
-  const { sites, nebulae, clouded } = landmarksOf(seed);
+function readLandmarks(seed: number, changes: SkyChange[] = []) {
+  const { sites, nebulae, clouded } = withSky(landmarksOf(seed), seed, changes);
   const ids = [...sites.keys()].sort();
   return {
     count: ids.length,
@@ -52,6 +52,12 @@ function readLandmarks(seed: number) {
     first: nebulae.slice(0, 5),
     sites: ids.filter((_, i) => i % 10 === 0).map((id) => ({ id, kind: sites.get(id) })),
   };
+}
+
+/** One of each thing that an event can leave, at the first stars of the Deep Void far from Cradle. skyChanges in parity_test.go does the same. */
+function skyChanges(seed: number): SkyChange[] {
+  const wild = [...generateGalaxy(seed).stars.values()].filter((s) => s.security === 'DEEP_VOID' && Math.hypot(s.x, s.y) > 120).map((s) => s.id).sort();
+  return (['black_hole', 'nebula', 'ice', 'colony'] as const).map((kind, i) => ({ systemId: wild[i * 7], kind, name: `Left ${i}`, radiusLY: kind === 'nebula' ? 25 : undefined, atMs: 0 }));
 }
 
 function readTables(seed: number) {
@@ -161,6 +167,7 @@ function readTables(seed: number) {
     openMap,
     galaxy,
     landmarks: readLandmarks(seed),
+    skyLandmarks: readLandmarks(seed, skyChanges(seed)),
     jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8, 100, 150].map((ly) => [
       computeJumpDurationSec(ly, false),
       computeJumpDurationSec(ly, true),

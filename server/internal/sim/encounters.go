@@ -36,7 +36,7 @@ func hazardOf(star catalog.StarSystemDef) int { return min(max(star.HazardLevel,
 func (w *World) raiseAmbushRiskLocked(ps *PlayerSession, star catalog.StarSystemDef, dt float64) {
 	p, a := &ps.Player, catalog.Encounters.Ambush
 	fill := a.FillSec[star.Security]
-	if fill <= 0 || p.AmbushIn > 0 {
+	if fill <= 0 || p.AmbushIn > 0 || w.cometInLocked(star.ID) != nil { // the Hive has other plans there
 		return
 	}
 	if p.AmbushSystemID != star.ID {
@@ -124,6 +124,9 @@ func stepVisitors(inst *SystemInstance, dt float64) {
 func (w *World) creditDroneHitsLocked(dr *catalog.DroneEntity, star catalog.StarSystemDef) {
 	for id, dealt := range dr.HitBy {
 		if ps := w.players[id]; ps != nil && dealt >= (dr.MaxHull+dr.MaxShield)*catalog.Encounters.Board.KillShare {
+			if e := w.cometInLocked(star.ID); e != nil && dr.CallID == e.id() {
+				w.workAtCometLocked(ps, catalog.Sky.Comet.KillMin)
+			}
 			w.countBountyLocked(ps, dr.Variant, star.Security)
 			w.creditTrustKillLocked(ps, star)
 		}
@@ -254,6 +257,9 @@ func (w *World) callSiteLocked(ps *PlayerSession) string {
 	}
 	for sysID := range w.raids {
 		busy[sysID] = true
+	}
+	if w.sky.Now != nil {
+		busy[w.sky.Now.sys()] = true
 	}
 	var sites []string
 	w.starIndex.Near(here.X, here.Y, near, func(s catalog.StarSystemDef, _ float64) {

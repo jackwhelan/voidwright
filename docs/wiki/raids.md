@@ -2,7 +2,7 @@
 
 [Back to the wiki](README.md)
 
-Drones raid what you own outside the Core: outposts, colonies and stations. A raid takes some of the ore stored there and slows the work for a while. **With enough defences you never lose anything.** Other players cannot raid you.
+Drones raid what you own outside the Core: outposts, colonies and stations. A raid takes some of the ore stored there and slows the work for a while. **With enough defences you lose nothing**, as long as you [look after them](#defences-wear-out) now and then. Other players cannot raid you.
 
 The drones come from [Hive strongholds](strongholds.md). Each raid leaves you a clue to the nearest one, and helping to destroy it gives you 7 days without raids.
 
@@ -18,8 +18,16 @@ Your **first raid takes nothing**, so you can see what one is like. The Core is 
 
 ## When they come
 
-- About every **24 hours of play**. For someone who plays 2 hours a day, that is every 3 days.
-- While you are away they come **4 days apart**, and **at most 3 times** until you return.
+- The more you own outside the Core, the more often they come:
+
+| Your places outside the Core | A raid about every | If you play 2 hours a day |
+|---|---|---|
+| 1 to 3 | 24 hours of play | Every 3 days |
+| 4 to 6 | 12 hours of play | Every 2 to 3 days |
+| 7 to 9 | 8 hours of play | Every 2 days |
+| 10 or more | 6 hours of play | Every 2 days |
+
+- While you are away they come **4 days apart**, and **at most 3 times** until you return, however much you own.
 - There is one raid at a time, on one of your places. Those with more levels and more ore are picked more often, and never the same one twice in a row unless it is your only one.
 - You get a warning **20 minutes** before the drones arrive, or 40 with [Siege Shielding](research.md#defence), and none in your first 10 minutes back.
 - The phone app can [tell you about 2 hours before](solo-and-app.md#notifications) a raid that your defences can't stop, while the game is closed.
@@ -28,7 +36,7 @@ A raid that is on its way stands at the top of **Empire**, under **Needs you**. 
 
 ## Being safe
 
-Each place shows its points, such as "Against raids: 6 of 8", on its card in **Empire**. Everything you own in one system defends it together.
+Each place shows its points, such as "Against raids: 9 of 8, safe for 18 days", on its card in **Empire**. Everything you own in one system defends it together.
 
 | Defence | Points |
 |---|---|
@@ -55,14 +63,32 @@ Far from the Core there are two ways to be safe, and you never need both. **Rese
 | At least half | 10% of the ore is lost, and work is 25% slower |
 | Less than half | 25% of the ore is lost, and work is 50% slower |
 
-Ore that you collect, or that AI haulers take away, before the drones arrive is safe. Defences are never damaged, so what is enough today is enough tomorrow.
+Ore that you collect, or that AI haulers take away, before the drones arrive is safe. Nothing a raid does lowers your points.
+
+## Defences wear out
+
+Defences stay at full strength for **7 days, and 1 day more for each point** of the place itself. After that they lose 5% of their points a day. The better they are, the longer you can forget about them:
+
+| Example | At full strength for | Safe for |
+|---|---|---|
+| H1 with Defence 1 | 10 days | 10 days |
+| H2 with Defence 2 | 13 days | 16 days |
+| H3 with Defence 3 | 16 days | 18 days |
+| H1 with Defence 3 | 16 days | 29 days |
+
+**To restore them,** press **Restore** at the top of **Empire**. One tap does all your places that need it, from anywhere, and the days start again. It takes 1 Maintenance Part for every 3 points, so 3 for a place with Defence 3. They come from your hold and warehouses, and what you lack is bought for 216 cr each. If you can't pay for everything, the places that need it most come first.
+
+- **You are warned 3 days before** a place stops being safe, in Empire and, if you turned them on, by a [notification](solo-and-app.md#notifications).
+- **A [governor](colonies.md#governors) does it for you** in their own colony, from the parts in its store. They always leave enough to keep the colony itself in order for 5 days. They stop when the parts run low or a council is late, so there is nothing extra to remember.
+- Outposts and stations have no governor, so restore those yourself.
+- It goes on while you are away. In the Core nothing wears out.
 
 ## Fighting a raid
 
 You can also beat a raid yourself, however weak your defences are.
 
 1. Press **Show on map** in the warning, jump there, and press **Fly there**.
-2. Destroy 2 waves of drones, or 3 from H3 on. At H4 and H5 the last ones are led by two or three Sentinels. Your turrets shoot along with you.
+2. Destroy 2 waves of drones, or 3 from H3 on. At H4 and H5 the last ones are led by two or three Sentinels. Your turrets shoot along with you, and the drones can **shoot down turrets and shields**. They stand again after the fight. If your points are enough to stop the raid, at least half keep standing and the raid still fails.
 3. Every wave you destroy makes the raid weaker. If all are gone, nothing is lost. If you have to leave after some of them, your defences only need to beat the rest.
 
 The raid is over after 10 minutes, or once no pilot has been flying there for 1 minute. Being docked, or having closed the game, does not count. In multiplayer, **pilots within 100 light years are called to help** when your defences are not enough. Each extra pilot brings one more patrol drone in every wave, up to 4.

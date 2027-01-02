@@ -556,6 +556,10 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 		}
 	}
 
+	if star.Iced {
+		asteroids = append(asteroids, IceField(star, delta)...)
+	}
+
 	if star.Security != catalog.SecurityCore {
 		derelictCount := 0
 		if star.Security == catalog.SecurityDeepVoid {

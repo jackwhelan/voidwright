@@ -38,6 +38,7 @@ func (w *World) aheadLocked(ps *PlayerSession) []catalog.AheadNote {
 
 func (w *World) workOutAheadLocked(ps *PlayerSession) []catalog.AheadNote {
 	out := append([]catalog.AheadNote{}, w.coloniesAheadLocked(ps)...)
+	out = append(out, w.blastAheadLocked(ps)...)
 	out = append(append(out, w.raidsAheadLocked(ps)...), w.doneAheadLocked(ps)...)
 	out = slices.DeleteFunc(out, func(n catalog.AheadNote) bool { return n.InSec > aheadDays*daySec })
 	for i := range out {

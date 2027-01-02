@@ -43,7 +43,7 @@ You can upgrade an outpost from anywhere. Costs vary with the planet, and Surfac
 
 **Hazards:** outside the Core, each hazard level cuts output by 15%, down to 55% at worst. Each defence level or [AI escort](fleet.md) in the system cancels one.
 
-**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them, or 4 with [Fortified Outposts](research.md#defence).
+**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them, or 4 with [Fortified Outposts](research.md#defence). Defences [wear out slowly](raids.md#defences-wear-out), and a governor or one tap in Empire restores them.
 
 ## Founding a colony
 
@@ -549,6 +549,7 @@ Tap **Choose a governor** on the colony's page, and pick how often you want to b
 - **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Both questions stand on one page. Tap an answer to each, see what they cost and do together, and press **Give these answers**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free. A change in mine output lasts 2 days and replaces one that is still running.
 - **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.
 - **One council puts things right:** unrest ends at once, and a Steward is back to normal.
+- **Defences:** they also [keep the colony's defences up](raids.md#defences-wear-out), with Maintenance Parts from its store. Deliveries bring a few more parts for that.
 - **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.
 - **The clock runs on while you are away**, also when the colony itself is paused. These are real days, also in solo while the game is closed.
 
@@ -625,4 +626,4 @@ This [research](research.md) is for pilots with many colonies, and for long brea
 
 ## While you are away
 
-Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on, and up to 3 [raids](raids.md) can come, 4 days apart.
+Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance), the [wear of defences](raids.md#defences-wear-out) and governors' clocks go on, and up to 3 [raids](raids.md) can come, 4 days apart.

@@ -51,7 +51,7 @@ A browser from before 2023 can't play offline. The menu says so if you try.
 
 ### Test tools
 
-Solo has tools for trying things without playing for hours first. Open the [settings](controls.md#settings), then **Test tools**, and then a group: ships and goods, colonies and planets, travel, or time. What a tool did is shown above the groups.
+Solo has tools for trying things without playing for hours first. Open the [settings](controls.md#settings), then **Test tools**, and then a group: ships and goods, colonies and planets, travel, the sky, or time. What a tool did is shown above the groups.
 
 | Button | What it does |
 |---|---|
@@ -70,6 +70,10 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a scan would |
 | **Fly the Rampart**, **Fly the Caravan**, **Fly the Monolith**, **Fly the Haven**, **Fly the Leviathan** | Puts you in a fitted [cruiser](cruisers.md) or [capital ship](capital-ships.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock or a Great Slip, and skip hours |
 | **Bring the Hive** | A [Hive carrier](capital-ships.md#the-hive-comes-looking) comes for your capital ship after 10 seconds. Fly a Monolith, a Haven or the Leviathan first, and undock |
+| **Bring a comet** | A [comet](sky-events.md#a-comet) comes at once, in safe or deep space by chance. What was going on in the sky ends |
+| **Make a star swell** | A [star](sky-events.md#a-star-about-to-burst) gets ready to burst. If you have a place outside the Core, it is a star close to it, so you can try the shields. Bring a strong ship, such as with **Fly the Monolith** |
+| **Do my part** | Does your part at the comet or the star. The comet then needs a few more seconds of mining or shooting to break |
+| **Skip ahead** | The comet moves to its next stop. A star bursts in a minute, or at once if you tap again. One more tap ends the event |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |
@@ -100,7 +104,7 @@ The app can warn you while the game is closed, online and in solo. Once you have
 | Switch | Tells you |
 |---|---|
 | **Colonies in trouble** | A day before a colony [starts to fall apart](colonies.md#condition-and-maintenance), 7 days before it is in disarray, 7 days and 1 day before you [lose it](colonies.md#losing-a-colony), and when it is lost |
-| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it |
+| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it, and 3 days before your defences [wear out](raids.md#defences-wear-out) too far |
 | **Finished work** | When your research, your workshops or a big ship are done, or its shipyard waits for parts. Online, if the server sends your notifications, also when your offer on the [exchange](trading.md) is complete, or another pilot finished your contract or haul job |
 | **Quiet at night** | On at first: nothing comes from 22:00 to 08:00. Messages wait until the morning, and you hear of a raid at night the evening before |
 

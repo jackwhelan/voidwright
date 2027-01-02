@@ -229,7 +229,9 @@ That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give mo
 
 Built on 31 December 2026, in one piece with the battles, as Jack chose. The rules are in `server/internal/sim/raids.go`, the numbers under `raid` in `encounters.json`, and the [wiki page](../wiki/raids.md) has them for players. The rest of this chapter is the plan. What differs from it:
 
-- **No coolant.** Turrets and pylons always count in full, because Jack chose that good defences keep a place safe for good.
+- **No coolant. Defences wane instead**, and the better they are, the longer they hold. Jack decided on 2 January 2027 that nothing should be safe for good: "i dont want settlements to be able to be left totally alone indefinitely". They hold for 7 days and 1 more for each point of the place, then lose 5% a day. Maintenance parts restore them from anywhere, or a governor does it from the colony's own store, which makes it part of the same chore as [maintenance](maintenance.md).
+- **More bases draw more raids**, as Jack chose: the clock runs once as fast for every 3 places, up to 4 times. While a player is away it stays at 4 days, and at most 3 raids.
+- **Turrets and shields can be shot down in the fight**, and stand again after it. Jack's rule is that whoever wins on paper also wins the fight, so at least half stay up at a place with enough points, and the points still decide.
 - **The Warden doesn't count yet**, because doctrines aren't built. Whoever builds it adds it in `defencePointsLocked`. The Aegis Spire counts for 6. [Wards in colonies, Fortified Outposts and Siege Shielding](what-is-left.md#4-defence-and-salvage) are built since 2 January 2027.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
 - **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest. Jack added on 2 January 2027 that an owner whose defences need no help earns 25% of the reward, under the same limit of once a day.
@@ -276,8 +278,8 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 - **A basic outpost** will fill its stores in 6 to 9 hours, at the production plan's new and slower rates, with ore worth about 2,500 cr. One raid takes at most about 650 cr of that, or 2 hours of digging. Three take about 1,500 cr, or 3 to 5 hours.
 - **A city** digs ore worth about 29,000 cr in a 10-hour day. With one day's ore in store, one raid takes at most about 7,000 cr of it and three about 17,000. The exchange buys 36,000 cr a day from a 2-hour pilot, so even this is under half a day's sales.
 - Goods moved to a warehouse are safe, so AI haulers are also a defence.
-- With several holdings the raids spread out, because the same one is not hit twice in a row. A large empire is not raided more often than a small one.
-- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough, as long as there is coolant for the 8 hours that your holdings work without you. The Empire screen warns if there is not.
+- With several holdings the raids spread out, because the same one is not hit twice in a row. While away, a large empire is not raided more often than a small one.
+- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. They do [wane with time](#raids-as-built), and Empire shows for how many days they hold.
 
 **No raid causes a shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
 
@@ -573,7 +575,7 @@ The ship line follows the ship plan's own steps.
 
 | Risk | Answer |
 |---|---|
-| Raids feel like a chore | Good defences end them for good at that hazard. Watch how many warnings are ignored, and slow the clock if it is most. |
+| Raids feel like a chore | Good defences end them for weeks at that hazard, and governors keep them up. Watch how many warnings are ignored, and slow the clock if it is most. |
 | Raids are too weak to matter | Raise strength before raising losses. The limits while offline stay. |
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, and 4 pilots in tier III ships can beat the near one |
