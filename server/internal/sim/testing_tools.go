@@ -367,13 +367,9 @@ func (w *World) markVeinsLocked(ps *PlayerSession) string {
 			nearest[s.vein.ResourceID] = s
 		}
 	}
-	mapped := hasResearch(ps, catalog.ResearchAnomalyMapping)
 	for _, rid := range catalog.ResourceOrder {
 		if s := nearest[rid]; s != nil {
-			w.noteDeepLocked(ps, here, s, mapped)
-			if mapped {
-				ps.Charted[s.star.ID] = true
-			}
+			w.noteDeepLocked(ps, here, s)
 		}
 	}
 	return "The nearest vein of each very rare ore is on your map."

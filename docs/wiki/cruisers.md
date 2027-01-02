@@ -20,7 +20,7 @@ Neither can mine. Both can salvage wrecks.
 
 ## Building one
 
-You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Deep Wards.
+You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Voidglass Wards.
 
 1. Add a **Dry dock** to a [station](stations.md#parts) of yours. It costs 25,000 cr and 60 Titan Alloy, and draws 4 power.
 2. Dock there, open **Ship**, then **Big ships**, and press **Lay the keel**. It is free. A Dry Dock builds one ship at a time.

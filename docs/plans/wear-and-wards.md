@@ -48,9 +48,9 @@ This is the plan. [What was built](#what-was-built) says where the game differs.
 
 | Ore | Deep Void | Outer arms | Far reaches | Units in a vein | Full again after | Base price |
 |---|---|---|---|---|---|---|
-| **Voidglass** | 2%, about 12 systems | 4% | 6% | 8–15 | 1 week | 900 cr |
-| **Chronite** | 1% | 3%, about 130 | 4% | 8–15 | 1 week | 1,400 cr |
-| **Neutronium** | – | 0.5%, about 22 (built: 1%) | 1.2%, about 170 | 3–6 | 1 month, in another system | 4,000 cr |
+| **Voidglass** | 2%, about 12 systems | 4% | 6% | 8–15 | 30 hours | 900 cr |
+| **Chronite** | 1% | 3%, about 130 | 4% | 8–15 | 36 hours | 1,400 cr |
+| **Neutronium** | – | 0.5%, about 22 (built: 1%) | 1.2%, about 170 | 3–6 | 2 days. It moves each month | 4,000 cr |
 
 - Each takes 3 m³ a unit, and the exchange buys them at 50% like other rare ore. The daily limit applies, so other pilots pay more.
 - Mined by hand only, at **half speed**. A vein takes under a minute, but it raises the ambush risk three times as fast. The fun is in the search and the getaway.
@@ -68,16 +68,13 @@ This is the plan. [What was built](#what-was-built) says where the game differs.
 ## Finding them
 
 1. **A ping reports "unusual readings"** when one is within half your ping range, with a rough direction and no name.
-2. **Anomaly Mapping** (tier 3, 14,000 cr, 60 Survey Data, 2 hours, needs Survey Probes) uses the whole ping range and names the system, but still not the ore.
+2. **Anomaly Mapping** (tier 3, 14,000 cr, 60 Survey Data, 2 hours, needs Survey Probes) makes the circles on the map half as wide. It names neither the system nor the ore.
 3. **Clues in the sky:** Chronite is twice as likely near dying stars, and Voidglass inside nebulae.
 4. **It is worth money.** A pilot who finds one and doesn't want it can sell the place with a Chart contract.
 
 **Secrecy.** Pilots know the map's seed, so the server mixes in its own secret, as it does for planet surfaces. Solo has no secret, and a curious player can cheat only themselves. The list is never sent. An ore appears in the messages only once you are in its system.
 
-**Nobody gets stuck.** After placing them, the generator checks and adds what is missing at the furthest systems in reach:
-
-- 4 Voidglass systems for a Meridian with a tier III drive, at hazard 3 or less
-- 3 Chronite and 2 Neutronium systems for the same ship with a Voidglass ward, at hazard 4 or less, within 700 LY of Cradle
+**Chance decides** whether there is enough in reach. The first version always put at least 4 Voidglass, 3 Chronite and 2 Neutronium systems where a ship that needs them could go. Jack chose to leave it to chance. [How often that leaves somebody stuck](#after-jacks-review).
 
 # Wards
 
@@ -88,16 +85,16 @@ Past 350 LY your ship burns. A ward is the key to the rest of the galaxy: 97 of 
 | Ward | Made from | Ore value | Fee, at your own station | Time | Hazard rating |
 |---|---|---|---|---|---|
 | **Voidglass** | 12 Voidglass, 4 grav coils, 6 heavy frames | 19,228 cr | about 2,900 cr, 1,500 | 4 h | +1 |
-| **Neutronium** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 grav coils, 6 reactor cells | 60,778 cr | about 7,900 cr, 4,000 | 8 h | +2 |
+| **Neutronium** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 grav coils, 6 reactor cells | 60,778 cr | about 7,900 cr, 4,000 | 8 h | +3, and 5 at most in all |
 
 - Made in an Assembly Plant, or at Cradle at half speed.
-- **Deep Wards** (tier 4, needs Grav-Forging): 45,000 cr, 120 Industrial and 200 Survey Data, 8 hours, 1 relic. It unlocks both.
+- **One project for each**, both tier 4 in Exploration. **Voidglass Wards** needs Grav-Forging: 20,000 cr, 60 Industrial and 80 Survey Data, 4 hours, 1 relic. **Neutronium Wards** needs Voidglass Wards: 25,000 cr, 60 Industrial and 120 Survey Data, 4 hours.
 - Only the best ward on a ship counts. Hazard protection adds up as shield + hull + ward:
 
 | | No ward | Voidglass | Neutronium |
 |---|---|---|---|
 | Meridian, shield III | 3 | 4 | 5 |
-| Other small ships, shield III | 2 | 3 | 4 |
+| Other small ships, frigates and cruisers, shield III | 2 | 3 | 5 |
 
 - A ward is a crate, so it can be sold. It is what a lone explorer sells to a busy captain.
 - **It takes a bay** once the ship builder exists. Before that it has a seventh place of its own, which moves to a bay later.
@@ -112,7 +109,7 @@ Past 350 LY your ship burns. A ward is the key to the rest of the galaxy: 97 of 
 
 ## Effect on the economy and casual players
 
-- The 4 grav coils and 6 heavy frames keep tier III builders in work. Deep Wards takes out 45,000 cr and a relic for each explorer.
+- The 4 grav coils and 6 heavy frames keep tier III builders in work. The two research projects take out 45,000 cr and a relic for each explorer.
 - Nothing a casual player does today needs a ward. The first is about 10 hours of play after a tier III drive, by estimate.
 
 # What was built
@@ -126,9 +123,9 @@ Step 4, on 31 December 2026. The rules are in `server/internal/sim/deep_veins.go
 | Mining speed | Half | A tenth | At half speed a vein took about 10 seconds with a tier III laser. That is no getaway. |
 | Ambush risk | 3 times as fast | 5 times | So that drones come before a full vein is mined, after about a minute |
 | Clues from a ping | A rough direction | A direction, and a circle on the map that shrinks as you ping from nearer by | A direction alone is gone once the message scrolls away |
-| Refilling | Full again at once | One unit at a time over a week | Taking a vein's last unit does not reset the wait for everyone |
+| Refilling | Full again at once | One unit at a time, over 30 hours to 2 days | Taking a vein's last unit does not reset the wait for everyone |
 | Chart contracts | You can sell a place | Not built | They only name systems, so a buyer would have to trust the seller |
-| Colonies | Use wards in a Storm Shield | Not built | It belongs with [raids](late-game.md) |
+| Colonies | Use wards in a Storm Shield | [Built later](what-is-left.md#4-defence-and-salvage) | It belonged with [raids](late-game.md) |
 
 **Chosen while building**
 
@@ -143,27 +140,58 @@ Step 4, on 31 December 2026. The rules are in `server/internal/sim/deep_veins.go
 
 **Secrecy.** Each vein has a 256-bit key made from the server's secret. Its circles and the name it goes by in messages come from that key, so nobody can work back from them to the system. An AI miner without ore no longer circles a very rare vein, which would have shown its distant owner that one is there. Changing `AUTH_SECRET` moves all veins.
 
-**Hours of play**, by the scripted pilots of the simulator who make straight for the wards, 10 pilots, 3 runs of 50 days:
-
-| | Target | Measured |
-|---|---|---|
-| Tier III drive to Voidglass Ward | 8–15 | **12 to 14** |
-| Voidglass Ward to Neutronium Ward | 15–25 | **34 to 50**, by the 9 pilots who got that far |
-
-The second ward takes longer than planned. With Neutronium at 0.5% in the outer arms, as planned, it took 34 and 46 hours, and only 3 pilots in 2 runs got there. It is **1% now**, which helped more of them get one, but not faster. So Neutronium alone is not what holds them up. It is left so, because hazard 5 is meant to be the far end of the game. If it feels too long on a phone, lower the number of units in the recipe next.
-
 **Credits grow faster for a while** in the simulator with wards than without, because pilots who search buy AI ships and colonies later. After 150 days the difference is gone. [The figures](README.md#growth-with-projects-monuments-and-wards).
 
 **Not tried:** a real phone, and many pilots after the same veins.
+
+## After Jack's review
+
+On 2 January 2027 Jack answered the list of choices. Five things changed:
+
+| | Before | Now |
+|---|---|---|
+| Anomaly Mapping | Pings reached twice as far and named the system | Circles are half as wide, and nothing names the system |
+| Empty veins | Voidglass and Chronite back after a week, Neutronium never | 30 hours, 36 hours and 2 days. Jack: "the rarest should take up to a day or two". Ordinary ore already went from minutes to a day, and did not change. |
+| Hazard 5 | Only for a Meridian and capital ships | For every ship, with shield III and a Neutronium Ward |
+| Research | Deep Wards opened both wards | One project for each ward. Together they cost the same. |
+| Ore in reach | At least 4, 3 and 2 systems | Left to chance |
+
+- **No new world is needed.** Veins are where they were. Only those that the old guarantee had added are gone, and it was used in 2 of 300 secrets tried with the map of the live server, for Voidglass. In solo it never was.
+- **Who finished Deep Wards keeps both wards**, and who was researching it gets both when it ends.
+- **The Meridian keeps a reason.** It jumps 32% further, and with the first ward it reaches hazard 4, where other small ships reach 3. The ore for the second ward lies in hazard 4, so you need one to fetch it yourself. Capital ships can too.
+- **A circle from before Anomaly Mapping and one from after it, from the same place,** are drawn apart from each other. Otherwise the two would point straight at the system.
+
+**How often somebody gets stuck**, for a Meridian with a tier III drive:
+
+| Galaxy | Tried | No Voidglass in reach | No Chronite | No Neutronium |
+|---|---|---|---|---|
+| The live server's map, which solo uses too | 300 secrets, and 24 months of solo | Never, 2 systems at least and 12 on average | Never | Never |
+| 12 other maps | 40 secrets each | Never | Never | 12 of 480, all on one map with few systems in reach |
+
+Neutronium moves each month, so the next month may help.
+
+**Hours of play** and **growth in credits**, 10 scripted pilots for 90 days, 4 runs of each:
+
+| | Target | Before | Now |
+|---|---|---|---|
+| Tier III drive to Voidglass Ward | 8–15 | 24 to 26 | **22 to 24** |
+| Voidglass Ward to Neutronium Ward | 15–25 | 56 to 72 | **34 to 62** |
+| Pilots of 10 with a Neutronium Ward | | 5 or 6 | 2 to 5 |
+| Growth a week over 28 days | under 5% | 0.7 to 9.0%, 4.8% on average | 1.7 to 6.8%, 5.0% on average |
+
+- **Growth does not clearly rise.** Runs that differ only by chance are further apart than these. If idle owners stop buying, it is 1.0 and 10.5% now, and was 8.3 and 11.6% before (2 runs each).
+- **Those who get the second ward need fewer hours, but fewer get it within 90 days.** Searching takes longer with circles, and veins that grow back make up for part of it. The hours are only those of pilots who got there.
+- The first ward took 12 to 14 hours when it was built. The game has changed a lot since, and the rows here compare the same game with only these five changes.
+- Scripted pilots used to look for Neutronium near home, where there is none, which made the second ward look about 15 hours slower. Now they fly out past 350 LY first, in both columns.
 
 # Build steps
 
 | Step | What, in order | Depends on | Tested by |
 |---|---|---|---|
 | **3. AI ships** | Maintenance parts, service hours, buying, the new upkeep | – | Eight hours away give the same as eight hours in steps |
-| **4a. Ores** (built) | Placement with the secret, refill times, Neutronium moving | – | Ladder test on 200 secrets. No message holds an ore the pilot hasn't found. |
+| **4a. Ores** (built) | Placement with the secret, refill times, Neutronium moving | – | `TestVeryRareOreIsInReach` on 40 secrets. No message holds an ore the pilot hasn't found. |
 | **4b. Hints** (built) | Unusual readings, **Anomaly Mapping** | 4a | A reading always has a cause and never a name |
-| **4c. Wards** (built) | **Deep Wards**, recipes, the place on the ship, map colours | 4a | A Meridian lives in hazard 5 with the second ward and dies without it |
+| **4c. Wards** (built) | **Voidglass Wards** and **Neutronium Wards**, recipes, the place on the ship, map colours | 4a | A Meridian lives in hazard 5 with the second ward and dies without it |
 
 Each comes with its wiki pages: mining, crafting, ships, fleet, travel and research.
 
@@ -178,6 +206,6 @@ Each comes with its wiki pages: mining, crafting, ships, fleet, travel and resea
 | Risk | Answer |
 |---|---|
 | Someone writes down where the veins are | Neutronium moves each month. A group that shares a map has earned it. |
-| The search is bad luck | The guarantee above, and hints that reach further with research |
-| A few pilots empty every vein | Mining is by hand and refills in a week. Watch Voidglass prices in the monthly report. |
+| The search is bad luck | Veins grow back within two days, Neutronium is elsewhere each month, and pilots can trade |
+| A few pilots empty every vein | Mining is by hand, and veins grow back within two days. Watch Voidglass prices in the monthly report. |
 | Wards end the danger of the outer arms | They stop the hazard, not the drones |

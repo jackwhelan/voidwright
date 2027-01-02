@@ -364,19 +364,12 @@ type GameRules struct {
 		AmbushMult    float64 `json:"ambushMult"` // how much faster the ambush risk rises
 		NebulaMult    float64 `json:"nebulaMult"` // how much likelier Voidglass is inside nebulae
 		BlackHoleMult float64 `json:"blackHoleMult"`
-		BlackHoleLY   float64 `json:"blackHoleLY"` // and Chronite this close to a black hole
-		MoveDays      int64   `json:"moveDays"`    // after which Neutronium is elsewhere
-		PingShare     float64 `json:"pingShare"`   // of the ping range, before Anomaly Mapping
-		CircleShare   float64 `json:"circleShare"` // of the distance: how vague a reading is
+		BlackHoleLY   float64 `json:"blackHoleLY"`   // and Chronite this close to a black hole
+		MoveDays      int64   `json:"moveDays"`      // after which Neutronium is elsewhere
+		PingShare     float64 `json:"pingShare"`     // of the ping range
+		CircleShare   float64 `json:"circleShare"`   // of the distance: how vague a reading is
+		MappedCircles float64 `json:"mappedCircles"` // how wide circles are with Anomaly Mapping, as a share
 		MinCircleLY   float64 `json:"minCircleLY"`
-		// AtLeast is how many systems with an ore a Meridian with a tier III drive can reach, while
-		// staying within a hazard level and a distance from Cradle. The first ones it needs come first.
-		AtLeast []struct {
-			Ore      ResourceID `json:"ore"`
-			Systems  int        `json:"systems"`
-			Hazard   int        `json:"hazard"`
-			WithinLY float64    `json:"withinLY"`
-		} `json:"atLeast"`
 	} `json:"deepVeins"`
 	Insurance struct {
 		PayShare   float64 `json:"payShare"`   // of the value of the ship
@@ -556,11 +549,6 @@ func validate() error {
 	if m := Rules.Map; m.CellRadius < 1 || m.CellRadius > 7 || m.RelicChance[SecurityFrontier] <= 0 || m.RelicChance[SecurityDeepVoid] <= 0 {
 		return fmt.Errorf("the map needs 1-7 rings and a relic chance for each zone that has derelicts")
 	}
-	for _, need := range Rules.DeepVeins.AtLeast {
-		if !Resources[need.Ore].Hidden || need.Systems < 1 || need.WithinLY <= 0 || need.Hazard < 1 {
-			return fmt.Errorf("the least number of veins of %q makes no sense", need.Ore)
-		}
-	}
 	if g := Rules.Galaxy; g.CellLY <= 0 || len(g.CrossingsLY) != int(g.Arms) || len(Rules.Map.PlanetWeights) != 10 {
 		return fmt.Errorf("the galaxy needs a crossing for each arm and a weight for 1 to 10 planets")
 	}
@@ -680,7 +668,7 @@ func validate() error {
 		}
 	}
 	for _, id := range []ResearchID{ResearchOutpostAutomation, ResearchJumpRelayTech, ResearchFleetAI, ResearchColonyHabitats, ResearchDeepRefining, ResearchPrecursorOverdrive,
-		ResearchPatrolEscorts, ResearchAutomatedFreight, ResearchFieldRepairs, ResearchSurveyProbes, ResearchAnomalyMapping, ResearchDeepWards} {
+		ResearchPatrolEscorts, ResearchAutomatedFreight, ResearchFieldRepairs, ResearchSurveyProbes, ResearchAnomalyMapping, ResearchVoidglassWards, ResearchNeutroniumWards} {
 		if _, ok := ResearchTree[id]; !ok {
 			return fmt.Errorf("research %q is missing", id)
 		}

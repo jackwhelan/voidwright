@@ -102761,7 +102761,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1.3,
     "jumpRangeLY": 11,
     "magazine": 8,
@@ -103090,7 +103090,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -103387,7 +103387,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
     "magazine": 0,
@@ -103700,7 +103700,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -104045,7 +104045,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -104342,7 +104342,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 3,
+    "hazardRating": 4,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
     "magazine": 0,
@@ -104671,7 +104671,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -105016,7 +105016,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 3,
+    "hazardRating": 4,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -105345,7 +105345,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 3,
+    "hazardRating": 4,
     "hullDamage": 1.3,
     "jumpRangeLY": 13.9,
     "magazine": 8,
@@ -105674,7 +105674,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 3,
+    "hazardRating": 4,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -105987,7 +105987,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
     "magazine": 8,
@@ -106300,7 +106300,7 @@
       "type": "autocannon"
      }
     ],
-    "hazardRating": 2,
+    "hazardRating": 3,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
     "magazine": 8,

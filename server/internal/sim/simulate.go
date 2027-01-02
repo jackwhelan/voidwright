@@ -150,11 +150,11 @@ var (
 		project("patrol_escorts"), project("damage_types"), project("field_repairs"), project("module_tuning"), project("auxiliary_slot"),
 		project("surface_engineering"), project("hostile_suits"), project("precursor_overdrive"), mod("weapon_t2"), mod("weapon_t3"), hull(catalog.HullAegis),
 	}
-	wards = []simGoal{project("anomaly_mapping"), project("deep_wards"), mod("ward_t2")}
+	wards = []simGoal{project("anomaly_mapping"), project("voidglass_wards"), mod("ward_t2")}
 	// monumentGoods is what it takes to fetch the ore for a monument and make its goods.
 	monumentGoods = slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, []simGoal{project("basic_refining"), project("component_assembly"), project("fusion_assembly")})
 	// Neutronium takes long to find, and meanwhile a player saves up for something else.
-	afterWards = slices.Concat(frigates, []simGoal{mod("ward_t3")})
+	afterWards = slices.Concat(frigates, []simGoal{project("neutronium_wards"), mod("ward_t3")})
 	frigates   = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
 	// farColonies is what it takes to live with the storms past 60 LY, where a third colony has to go.
 	farColonies = []simGoal{project("explorer_hull_yards"), mod("shield_t3"), project("hostile_suits"), project("extreme_habitats"), hull(catalog.HullMeridian), project("colony_specialisation")}
@@ -827,8 +827,12 @@ func (s *simulation) scan(b *simPlayer) {
 // routeTo is the shortest chain of jumps from home to a charted system that is wanted and
 // survivable, through systems where the tank can be filled. It is nil if there is none.
 func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, wanted func(id string) bool) []string {
-	dist, from, done := map[string]float64{catalog.CoreHomeSystemID: 0}, map[string]string{}, map[string]bool{}
-	edge := []string{catalog.CoreHomeSystemID} // reached but not done, always few
+	return s.routeFrom(b, catalog.CoreHomeSystemID, stats, wanted)
+}
+
+func (s *simulation) routeFrom(b *simPlayer, start string, stats catalog.ComputedShipStats, wanted func(id string) bool) []string {
+	dist, from, done := map[string]float64{start: 0}, map[string]string{}, map[string]bool{}
+	edge := []string{start} // reached but not done, always few
 	for len(edge) > 0 {
 		n := 0
 		for i, id := range edge {
@@ -838,9 +842,9 @@ func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, want
 		}
 		at := edge[n]
 		edge = slices.Delete(edge, n, n+1)
-		if at != catalog.CoreHomeSystemID && wanted(at) {
+		if at != start && wanted(at) {
 			var route []string
-			for id := at; id != catalog.CoreHomeSystemID; id = from[id] {
+			for id := at; id != start; id = from[id] {
 				route = append(route, id)
 			}
 			slices.Reverse(route)
