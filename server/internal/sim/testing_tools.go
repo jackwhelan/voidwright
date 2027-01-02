@@ -38,6 +38,7 @@ const (
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
+	ToolStory      = "story"      // brings the next message from one of the people who write
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
 
 	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
@@ -168,6 +169,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.stepSitesLocked(ps, 30*24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
+	case ToolStory:
+		var err *CmdError
+		if said, err = w.storyForTestLocked(ps); err != nil {
+			return err
+		}
 	case ToolWreck:
 		if ps.Player.DockedStationID != nil {
 			return &CmdError{Code: "FORBIDDEN", Message: "Undock first."}

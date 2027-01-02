@@ -17,6 +17,7 @@ import { bindMarketTabEvents, renderMarketTabHtml, sellEverything } from './mark
 import { bindMpStationEvents, type MpUiState, ownContractsHtml, pilotTradeHtml, renderBountyBoardHtml, renderContractsTabHtml } from './mp-ui';
 import { bindFolds, openRowHtml } from './open-row';
 import { bindTuningEvents, renderTuningHtml, tuningStatus } from './research-ui';
+import { peopleJobsHtml, peopleWrite, unreadCount } from './people-ui';
 import { lockedHtml, meterHtml, rowHtml, type Tone } from './ui-kit';
 import { bindWorkshopEvents, renderWorkshopHtml, workshopKey, type WorkshopState } from './workshop-ui';
 import { bindYardEvents, renderYardHtml, yardKey, yardStatus } from './yard-ui';
@@ -115,11 +116,12 @@ export function stationTabs(snap: SimStateSnapshot, place: StationPlace): Tab[] 
   const make: Tab = { tab: 'workshop', icon: 'ui_workshop', name: 'Make', badge: '' };
   if (place.deck) return [{ tab: 'deck', icon: 'ui_people', name: 'Deck', badge: '' }, ...(flyingFactory(snap) ? [make] : [])];
   const jobs = haulStatus(snap)?.count ?? 0;
+  const written = unreadCount(snap) > 0;
   return [
     { tab: 'market', icon: 'ui_market', name: 'Trade', badge: '' },
     { tab: 'ship', icon: 'ui_ship', name: 'Ship', badge: place.hasMarket && (isDamaged(snap) || isLowOnFuel(snap)) ? '•' : '' },
     make,
-    { tab: 'contracts', icon: 'ui_jobs', name: 'Jobs', badge: jobs > 0 ? String(jobs) : '' },
+    { tab: 'contracts', icon: 'ui_jobs', name: 'Jobs', badge: written ? '•' : jobs > 0 ? String(jobs) : '' },
   ];
 }
 
@@ -268,6 +270,7 @@ export function stationSub(snap: SimStateSnapshot, place: StationPlace): string 
 function jobsPage(snap: SimStateSnapshot, ui: StationUi): string {
   const { open } = ui.haul;
   const jobs =
+    peopleJobsHtml(snap) +
     renderHaulsHtml(snap, ui.haul, ui.mp.nameMenuId, { own: ownContractsHtml(snap, ui.mp, open), middle: renderBountyBoardHtml(snap, open) }) +
     renderContractsTabHtml(snap, ui.mp, open);
   return jobs || '<p class="vw-muted-note">There are no jobs here right now.</p>';
@@ -318,7 +321,7 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     snap.activeMarketPrices, snap.warehouses, cityHere(snap)?.storage, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
-    snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
+    snap.stories, peopleWrite(), snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
     mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.giftsFromMs, mp.mustAccept],
   ]);
 }

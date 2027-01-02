@@ -472,6 +472,7 @@ func (w *World) beatStrongholdLocked(h *stronghold) {
 			w.pushEvent(ps, "info", "The raid on its way to "+r.Name+" turns back.")
 		}
 		ps.Raids.Peace = math.Max(ps.Raids.Peace, d.PeaceHours*3600)
+		ps.did("nests")
 		w.rewardLocked(ps, level.Credits, goods, fmt.Sprintf("%s is destroyed! You earn %d Hive cores and %d relic%s, and no drones raid you for %.0f days",
 			h.Name, level.Cores, level.Relics, plural(level.Relics), d.PeaceHours/24))
 		for _, other := range w.strongholds { // each leads to the next

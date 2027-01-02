@@ -14,11 +14,12 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 | Pinch | Zoom |
 | **Combat** button (when drones are in the system) | Steer, aim and fire with two thumbsticks |
 | **Scan** button | Find new systems |
+| A face above the buttons | Read a new [message](people.md) |
 | Round target button (map only) | Center the map on your ship |
 | **?** button (map only) | See what the signs on the map mean |
 | **Nearby**, with the map open | [Search](travel.md#the-map) for systems and see your bookmarks |
 
-**At the top** you see where you are and how safe it is, your credits, your fuel and your hold. From a million on, credits are shortened: 1.2M is 1,200,000. The **menu button** in the corner has the settings and the chat (online), and in solo the speed and pause. A small sign on it tells you when time runs twice as fast or stands still.
+**At the top** you see where you are and how safe it is, your credits, your fuel and your hold. From a million on, credits are shortened: 1.2M is 1,200,000. The **menu button** in the corner has the settings, your [messages](people.md) and the chat (online), and in solo the speed and pause. A small sign on it tells you when time runs twice as fast or stands still.
 
 **Near the bottom** are your shield and hull. While the ship does something, a line above them says what, such as "Mining, hold full in 1m 19s", with a **Stop** button.
 
@@ -73,10 +74,10 @@ Opens when you dock. Its tabs are at the bottom on a phone, where the game's own
 | **Trade** | What your hold is worth, with **Sell everything**. Below it, the [exchange](trading.md): what pilots, colonies and the station pay and ask for every good, and what you have stored |
 | **Ship** | Hull and fuel, with one button to **repair and refuel**. Below it are the pages for your ship |
 | **Make** | The workshop: [make parts, modules and ships](crafting.md), and unpack crates |
-| **Jobs** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) |
+| **Jobs** | [Messages from people](people.md), [haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) |
 | **Undock** | Flies you out |
 
-A number on **Jobs** counts the haul jobs on offer. A dot on **Ship** means that it is damaged, or has less than half a tank.
+A number on **Jobs** counts the haul jobs on offer, and a dot means that somebody has written to you. A dot on **Ship** means that it is damaged, or has less than half a tank.
 
 The **Ship** tab leads to these pages. The arrow at the top, or Android's back button, brings you back.
 
@@ -117,7 +118,7 @@ Below that is a line for each part of your empire. Tap it to open its page, and 
 
 ## Settings
 
-On a phone, press the menu button at the top right and then **Settings**. On a computer, press the **Solo** or **Online** label at the top. From top to bottom you find the sound, the graphics, [notifications](solo-and-app.md#notifications) in the phone app, the way to the main menu and out of your account, [another server](multiplayer.md), the [test tools](solo-and-app.md#test-tools) in solo, and at the very bottom what erases things: your offline game or your account.
+On a phone, press the menu button at the top right and then **Settings**. On a computer, press the **Solo** or **Online** label at the top. From top to bottom you find the sound, whether [people write to you](people.md), the graphics, [notifications](solo-and-app.md#notifications) in the phone app, the way to the main menu and out of your account, [another server](multiplayer.md), the [test tools](solo-and-app.md#test-tools) in solo, and at the very bottom what erases things: your offline game or your account.
 
 For the graphics you can choose:
 
